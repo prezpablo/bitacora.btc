@@ -16,10 +16,12 @@ test("no Google Fonts in app source or Caddy", () => {
   ].map(read).join("\n");
   assert.doesNotMatch(src, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
   assert.match(read("src/styles.css"), /@fontsource\/ubuntu/);
-  assert.match(read("deploy/Caddyfile"), /font-src 'self'/);
-  const caddy = read("deploy/Caddyfile");
-  assert.match(caddy, /img-src 'self'/);
-  assert.doesNotMatch(caddy, /img-src[^"]*\shttps:\s/);
+  // The page CSP lives in the app (nonce). Caddy must not repeat it or it overwrites that nonce.
+  const csp = read("src/domain/csp.ts");
+  assert.match(csp, /font-src 'self'/);
+  assert.match(csp, /img-src 'self'/);
+  assert.doesNotMatch(csp, /img-src[^"]*\shttps:\s/);
+  assert.doesNotMatch(csp, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
 });
 
 test("legal anchors exist in LEGAL_EU", () => {
@@ -136,9 +138,13 @@ test("map tiles are OpenFreeMap then OpenTopoMap, never OSMF or Carto keys", () 
   assert.doesNotMatch(map, /basemaps\.cartocdn/);
   assert.match(read("src/components/map/map-gate.tsx"), /rel="preconnect"/);
   assert.match(read("src/lib/map-query.ts"), /prefetchMapPins/);
-  assert.match(caddy, /tiles\.openfreemap\.org/);
-  assert.match(caddy, /tile\.opentopomap\.org/);
-  assert.match(caddy, /tile\.openstreetmap\.fr/);
+  const csp = read("src/domain/csp.ts");
+  assert.match(csp, /tiles\.openfreemap\.org/);
+  assert.match(csp, /tile\.opentopomap\.org/);
+  assert.match(csp, /tile\.openstreetmap\.fr/);
+  assert.doesNotMatch(csp, /arcgisonline/);
+  assert.doesNotMatch(csp, /tile\.openstreetmap\.org/);
+  assert.doesNotMatch(csp, /basemaps\.cartocdn/);
   assert.doesNotMatch(caddy, /arcgisonline/);
   assert.doesNotMatch(caddy, /tile\.openstreetmap\.org/);
   assert.doesNotMatch(caddy, /basemaps\.cartocdn/);
