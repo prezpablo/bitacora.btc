@@ -3,7 +3,7 @@ import { PrivacyAccept } from "@/components/privacy-accept";
 import { Button } from "@/components/ui/button";
 import type { WeekHours } from "@/domain/hours";
 import type { PayKey } from "@/domain/pays";
-import type { SocialKey } from "@/domain/socials";
+import { linksFromPicked, type SocialKey } from "@/domain/socials";
 import { formatStreet, type StreetHit } from "@/infrastructure/address";
 import type { AppLang } from "@/lib/locale";
 import { useT } from "@/lib/i18n";
@@ -105,12 +105,16 @@ export function MapComposeForm({
   const slugBad = formErr === t("needSlug") || formErr === t("slugTaken");
   const captchaBad = formErr === t("captchaNeed") || formErr === t("captchaSlow");
   const privacyBad = formErr === t("privacyAcceptNeed");
-  // Comercio: pin + nombre + captcha + privacidad + vínculo. Comunidad no pide vínculo. La dirección es opcional.
-  const shopReady = Boolean(shopName.trim()) && captchaOk && privacyOk && linkOk;
-  const commReady = Boolean(form.name.trim()) && captchaOk && privacyOk;
+  const socialOk = linksFromPicked(picked, handles).length > 0;
+  // Comercio: pin + nombre + una red + captcha + privacidad + vínculo. Comunidad no pide vínculo. La dirección es opcional.
+  const shopReady = Boolean(shopName.trim()) && captchaOk && privacyOk && linkOk && socialOk;
+  const commReady = Boolean(form.name.trim()) && captchaOk && privacyOk && socialOk;
+  const named = kind === "comunidad" ? Boolean(form.name.trim()) : Boolean(shopName.trim());
+  const blockedTitle = !socialOk && named && captchaOk && privacyOk && (kind === "comunidad" || linkOk) ? t("needSocial") : t("reqHint");
   if (kind === "comercio") {
     return (
       <div className="space-y-2">
+        <p className="text-sm font-medium text-foreground">{t("cargaStep1")}</p>
         <p className="text-sm text-pretty text-muted-foreground">{t("joinWho")}</p>
         <p className="text-sm text-pretty text-muted-foreground">{t("composeHow")}</p>
         <p className="text-xs text-pretty text-muted-foreground">{t("shopKeeper")}</p>
@@ -166,7 +170,7 @@ export function MapComposeForm({
         <PrivacyAccept id="privacy-map-shop" variant="publish" keep="listing" checked={privacyOk} onChange={onPrivacy} invalid={privacyBad} describedBy={privacyBad ? errId : undefined} />
         <CaptchaBox key="shop" ok={captchaOk} onOk={onCaptcha} onTicket={onTicket} invalid={captchaBad} describedBy={captchaBad ? errId : undefined} />
         {formErr ? <p id={errId} role="alert" className="text-sm text-short">{formErr}</p> : null}
-        <Button type="button" className="w-full" onClick={onPublish} disabled={!shopReady} title={shopReady ? undefined : t("reqHint")}>
+        <Button type="button" className="w-full" onClick={onPublish} disabled={!shopReady} title={shopReady ? undefined : blockedTitle}>
           {t("proposeShop")}
         </Button>
         <Button type="button" variant="outline" className="w-full" onClick={onCancel}>
@@ -177,6 +181,7 @@ export function MapComposeForm({
   }
   return (
     <div className="space-y-2">
+      <p className="text-sm font-medium text-foreground">{t("cargaStep1")}</p>
       <p className="text-sm text-pretty text-muted-foreground">{t("composeHow")}</p>
       <p className="text-xs text-muted-foreground">{t("reqHint")}</p>
       <label className="block text-sm">
@@ -195,7 +200,7 @@ export function MapComposeForm({
         />
       </label>
       <label className="block text-sm">
-        {t("phSlug")}
+        {t("fldSlug")}
         <input
           className="mt-1 h-10 w-full rounded-md bg-elevated px-3 text-sm shadow-[var(--shadow-border)]"
           placeholder={t("phSlug")}
@@ -218,7 +223,7 @@ export function MapComposeForm({
       <PrivacyAccept id="privacy-map-comm" variant="publish" keep="listing" checked={privacyOk} onChange={onPrivacy} invalid={privacyBad} describedBy={privacyBad ? errId : undefined} />
       <CaptchaBox key="comm" ok={captchaOk} onOk={onCaptcha} onTicket={onTicket} invalid={captchaBad} describedBy={captchaBad ? errId : undefined} />
       {formErr ? <p id={errId} role="alert" className="text-sm text-short">{formErr}</p> : null}
-      <Button type="button" className="w-full" onClick={onPublish} disabled={!commReady} title={commReady ? undefined : t("reqHint")}>
+      <Button type="button" className="w-full" onClick={onPublish} disabled={!commReady} title={commReady ? undefined : blockedTitle}>
         {t("publishComm")}
       </Button>
       <Button type="button" variant="outline" className="w-full" onClick={onCancel}>

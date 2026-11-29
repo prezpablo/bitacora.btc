@@ -152,7 +152,13 @@ export function SocialPicker({
   };
   return (
     <div className="space-y-2">
-      <p className="text-xs tracking-wide text-muted-foreground uppercase">{t("fldSocials")}</p>
+      <p className="text-xs tracking-wide text-muted-foreground uppercase">
+        {t("fldSocials")}{" "}
+        <span className="text-primary" aria-hidden="true">
+          *
+        </span>
+      </p>
+      <p className="text-xs text-pretty text-muted-foreground">{t("socialProofHint")}</p>
       <div className="flex flex-wrap gap-1">
         {SOCIALS.map((s) => {
           const on = picked.includes(s.key);
