@@ -63,7 +63,7 @@ test("home and contact point crawlers at /mapa", () => {
   assert.match(read("src/components/dashboard/conciencia.tsx"), /href="\/mapa"/);
   assert.match(read("src/components/dashboard/contact.tsx"), /href="\/mapa"/);
   assert.match(read("src/components/site-header.tsx"), /href="\/mapa"/);
-  assert.match(read("scripts/grok-pwa-shared.mjs"), /bitacorabtc\.org/);
+  assert.match(read("src/lib/seo.ts"), /export const ORG_ORIGIN = "https:\/\/bitacorabtc\.org"/);
 });
 
 test("footer does not list Privacidad twice", () => {
