@@ -1,0 +1,92 @@
+# CI de bitacora.btc.
+#
+# El artefacto que sirve Caddy es Nitro `node-server`. En package.json,
+# `NITRO_PRESET=node-server` solo precede a `stamp-sitemap.mjs` (el `&&`
+# corta la asignación). El deploy del VPS exporta la variable antes de
+# `npm run build:vps` (docs/COMANDOS-ZIP.md); este workflow hace lo mismo.
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verificar
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Node.js 22
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          # El VPS corre Node 22 (22.23.4 al documentar esto).
+          node-version: 22
+          cache: npm
+
+      - name: Instalar
+        run: npm ci
+        env:
+          # `npm test` no abre navegador. Los probes con Playwright son
+          # scripts aparte y pegan a producción.
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+      - name: Typecheck
+        id: typecheck
+        run: npm run typecheck
+        continue-on-error: true
+
+      - name: Lint
+        id: lint
+        run: npm run lint
+        continue-on-error: true
+
+      - name: Tests
+        id: test
+        run: npm test
+        continue-on-error: true
+
+      - name: Build
+        id: build
+        run: npm run build:vps
+        env:
+          NITRO_PRESET: node-server
+          VITE_PUBLIC_HOSTNAME: bitacorabtc.org
+        continue-on-error: true
+
+      - name: npm audit
+        id: audit
+        # Falla con high o critical. Moderate y low quedan en el log:
+        # no deben poner el CI en rojo solo por avisos de desarrollo.
+        run: npm audit --audit-level=high
+        continue-on-error: true
+
+      # Cada paso corre aunque el anterior falle, para ver el árbol completo.
+      # Este paso es el que deja el job en rojo.
+      - name: Resultado
+        if: always()
+        run: |
+          fail=0
+          check() {
+            echo "$1: $2"
+            if [ "$2" != "success" ]; then fail=1; fi
+          }
+          check typecheck "${{ steps.typecheck.outcome }}"
+          check lint "${{ steps.lint.outcome }}"
+          check test "${{ steps.test.outcome }}"
+          check build "${{ steps.build.outcome }}"
+          check audit "${{ steps.audit.outcome }}"
+          exit "$fail"
