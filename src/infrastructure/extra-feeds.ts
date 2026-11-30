@@ -564,7 +564,7 @@ function parseRss(xml: string, source: string, tag: string) {
     const published = pub ? Date.parse(pub) : 0;
     out.push({
       id: `rss:${source}:${url}`,
-      title,
+      title: stripFeedAds(title),
       summary: rssSummary(block),
       source,
       url,
@@ -705,7 +705,7 @@ async function fetchNews(signal: AbortSignal) {
         .filter((row) => row.title && row.url)
         .map((row) => ({
           id: String(row.id),
-          title: row.title.trim(),
+          title: stripFeedAds(row.title.trim()),
           summary: clipText(decodeXml(row.body ?? "")),
           source: row.source_info?.name || row.source || "CryptoCompare",
           url: row.url,

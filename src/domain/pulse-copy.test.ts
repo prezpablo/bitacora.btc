@@ -30,6 +30,26 @@ test("feed ads and usted calls to action leave the summary", () => {
     "El margen cayó.",
   );
   assert.equal(stripFeedAds("Bitcoin sube tras el dato de empleo."), "Bitcoin sube tras el dato de empleo.");
+  assert.equal(
+    stripFeedAds("▶Revista Bitcoin Bitcoin: ¿Rally de Papá Noel o carbón para Navidad?"),
+    "¿Rally de Papá Noel o carbón para Navidad?",
+  );
+  assert.equal(
+    stripFeedAds("Las ballenas acumulan BTC. Esta publicación Las ballenas apareció por primera vez en la revista Bitcoin y está escrito por Ada."),
+    "Las ballenas acumulan BTC.",
+  );
+  assert.equal(
+    stripFeedAds("Whales keep buying. This post Whales keep buying appeared first on Bitcoin Magazine and is written by Ada."),
+    "Whales keep buying.",
+  );
+  assert.equal(
+    stripFeedAds("Baleias continuam comprando. Esta publicação Baleias apareceu primeiro na Bitcoin Magazine e foi escrito por Ada."),
+    "Baleias continuam comprando.",
+  );
+  assert.equal(
+    stripFeedAds("¿Santa traerá un repunte de Bitcoin este año? Esta publicación Bitcoin: ¿Rally de Papá Noel? apareció por primera vez en la revista Bitcoin y está escrito por Patrick Green."),
+    "¿Santa traerá un repunte de Bitcoin este año?",
+  );
 });
 
 function contrast(ink: string, paper: string) {

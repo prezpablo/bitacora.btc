@@ -21,6 +21,7 @@ export function NewsCycle({ data, fetching = false }: { data: PulsePayload | nul
   const t = useT();
   const news: NewsItem[] = (data?.news ?? []).map((item) => ({
     ...item,
+    title: stripFeedAds(item.title),
     summary: item.summary ? stripFeedAds(item.summary) : item.summary,
   }));
   const trends = onlyBtcTrends(data?.trends ?? []);

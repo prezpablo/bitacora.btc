@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
-import { hubChipOn, type NavItem } from "@/domain/nav";
+import { LEARN_SECTION_IDS, hubChipOn, learnChipId, learnSectionInPort, type NavItem } from "@/domain/nav";
 import { useT, type CopyKey } from "@/lib/i18n";
 import { scrollDeskTo } from "@/lib/desk-scroll";
 import { cn } from "@/lib/utils";
@@ -43,7 +43,38 @@ export function HubIndex({
   parentHash?: string;
 }) {
   const t = useT();
-  const hash = useDeskHash();
+  const urlHash = useDeskHash();
+  const [visible, setVisible] = useState("");
+  useEffect(() => {
+    const tick = () => {
+      const room = document.querySelector(".scroll-free:not([inert])");
+      const portTop = room instanceof HTMLElement ? room.getBoundingClientRect().top : 0;
+      const rows: { id: string; top: number; bottom: number }[] = [];
+      for (const id of LEARN_SECTION_IDS) {
+        const node = document.getElementById(id);
+        if (!node || node.offsetParent === null) continue;
+        const rect = node.getBoundingClientRect();
+        rows.push({ id, top: rect.top, bottom: rect.bottom });
+      }
+      setVisible(learnSectionInPort(rows, portTop));
+    };
+    tick();
+    const rooms = document.querySelectorAll(".scroll-free");
+    rooms.forEach((room) => room.addEventListener("scroll", tick, { passive: true }));
+    window.addEventListener("hashchange", tick);
+    window.addEventListener("bitacora-desk", tick);
+    const ro = new ResizeObserver(tick);
+    rooms.forEach((room) => ro.observe(room));
+    const kicks = [80, 400, 1200].map((ms) => window.setTimeout(tick, ms));
+    return () => {
+      kicks.forEach((id) => window.clearTimeout(id));
+      ro.disconnect();
+      rooms.forEach((room) => room.removeEventListener("scroll", tick));
+      window.removeEventListener("hashchange", tick);
+      window.removeEventListener("bitacora-desk", tick);
+    };
+  }, []);
+  const hash = learnChipId(visible || urlHash);
   return (
     <header className="sticky top-0 z-20 space-y-1 bg-background pb-1 sm:space-y-2 sm:pb-2">
       <p className="text-[10px] font-medium tracking-wide text-primary uppercase sm:text-xs">{t(kicker)}</p>

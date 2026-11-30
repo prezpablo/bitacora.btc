@@ -7,7 +7,7 @@ import { SkipLink } from "@/components/skip-link";
 import { COPY, useAppLang, useT, type CopyKey } from "@/lib/i18n";
 import { LANGS, legalHref, useLocale } from "@/lib/locale";
 import { cn } from "@/lib/utils";
-import { LEGAL_NAV, PRIMARY_NAV, SPY_SECTION_IDS, TELEGRAM_COMMUNITY, UTILITY_NAV, internalHash, navUnderline, sectionInPort, spyOf, type NavItem } from "@/domain/nav";
+import { LEARN_SECTION_IDS, LEGAL_NAV, PRIMARY_NAV, SPY_SECTION_IDS, TELEGRAM_COMMUNITY, UTILITY_NAV, internalHash, learnSectionInPort, navUnderline, sectionInPort, spyOf, type NavItem } from "@/domain/nav";
 import { LEGAL } from "@/domain/legal-config";
 import { BUILD_REV } from "@/build-rev";
 import { scrollDeskTo } from "@/lib/desk-scroll";
@@ -92,30 +92,29 @@ export function SiteHeader() {
       setSpy(navUnderline(id, legalPage));
     };
 
-    let userMoved = false;
-    const onScroll = (event?: Event) => {
+    const onScroll = () => {
       if (lockRef.current) return;
-      if (event?.isTrusted) userMoved = true;
       const hashId = window.location.hash.replace(/^#/, "");
-      if (!userMoved && hashId) {
-        setSpy(navUnderline(hashId, legalPage));
-        return;
-      }
       const room = document.querySelector(".scroll-free:not([inert])");
       const portTop = room instanceof HTMLElement ? room.getBoundingClientRect().top : offsetRef.current;
-      const target = hashId ? document.getElementById(hashId) : null;
-      const targetTop = target && target.offsetParent !== null ? target.getBoundingClientRect().top : null;
+      const learnRows: { id: string; top: number; bottom: number }[] = [];
+      for (const id of LEARN_SECTION_IDS) {
+        const node = document.getElementById(id);
+        if (!node || node.offsetParent === null) continue;
+        const rect = node.getBoundingClientRect();
+        learnRows.push({ id, top: rect.top, bottom: rect.bottom });
+      }
+      const learn = learnSectionInPort(learnRows, portTop);
+      if (learn || (hashId && spyOf(hashId) === "aprender")) {
+        setSpy(navUnderline(learn || hashId, legalPage));
+        return;
+      }
       const rows: { id: string; top: number; bottom: number }[] = [];
       for (const id of SPY_SECTION_IDS) {
         const node = document.getElementById(id);
         if (!node || node.offsetParent === null) continue;
         const rect = node.getBoundingClientRect();
         rows.push({ id, top: rect.top, bottom: rect.bottom });
-      }
-      const targetInPort = targetTop != null && targetTop <= portTop + 160 && targetTop + 80 > portTop;
-      if (targetInPort && hashId) {
-        setSpy(navUnderline(hashId, legalPage));
-        return;
       }
       const current = sectionInPort(rows, portTop);
       if (current) setSpy(legalPage ? current : spyOf(current) || "mapa");

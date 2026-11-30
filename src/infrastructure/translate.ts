@@ -275,7 +275,7 @@ export async function translateNews(news: PulsePayload["news"], to: string, sign
   let ok = 0;
   let fail = 0;
   const rows = await mapPool(news, 3, async (item) => {
-    const originalTitle = item.originalTitle ?? item.title;
+    const originalTitle = stripFeedAds(item.originalTitle ?? item.title);
     const originalSummary = stripFeedAds(item.originalSummary ?? item.summary ?? "");
     const [titleTr, sumTr] = await Promise.all([
       translateAuto(originalTitle, to, signal, item.url || ""),
@@ -289,7 +289,7 @@ export async function translateNews(news: PulsePayload["news"], to: string, sign
       ...item,
       originalTitle,
       originalSummary,
-      title: titleTr.text || originalTitle,
+      title: stripFeedAds(titleTr.text || originalTitle),
       summary: stripFeedAds(sumTr?.text || originalSummary),
       sourceLang: from.toUpperCase(),
     };

@@ -48,6 +48,9 @@ export const LEARN_HUB: readonly NavItem[] = [
   { id: "repaso", hash: "repaso" },
 ];
 
+/** Anclas de Aprender, en el orden de la página. FAQ vive dentro de Qué es. */
+export const LEARN_SECTION_IDS = ["conciencia", "faq-seo", "historia", "minado", "pulso", "repaso"] as const;
+
 /** D-NAV-03: Red vive dentro de Mercado. #red queda como ancla. */
 export const MARKET_HUB: readonly NavItem[] = [
   { id: "mercado", hash: "mercado" },
@@ -111,6 +114,26 @@ export function navUnderline(hash: string, legal = false): string {
   const id = hash.replace(/^#/, "") || (legal ? "privacidad" : "mapa");
   if (legal) return id;
   return spyOf(id) || "mapa";
+}
+
+/** La sección de Aprender que cruza la línea de lectura. Vacío si ninguna está a la vista. */
+export function learnSectionInPort(
+  rows: readonly { id: string; top: number; bottom: number }[],
+  portTop: number,
+): string {
+  const line = portTop + 160;
+  let current = "";
+  for (const row of rows) {
+    if (row.top <= line && row.bottom > line) current = row.id;
+  }
+  return current;
+}
+
+/** FAQ no tiene chip propio: queda en Qué es Bitácora. */
+export function learnChipId(sectionId: string): string {
+  const id = sectionId.replace(/^#/, "");
+  if (id === "faq-seo") return "conciencia";
+  return id;
 }
 
 /**

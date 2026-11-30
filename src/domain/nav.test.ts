@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
-import { COMMUNITY_HUB, FOOTER_COMMUNITY, FOOTER_LEGAL, FOOTER_PROJECT, LEARN_HUB, LEGAL_NAV, MARKET_HUB, PRIMARY_NAV, TELEGRAM_COMMUNITY, UTILITY_NAV, hubChipOn, internalHash, navUnderline, sectionInPort, sectorOf, spyOf } from "./nav.ts";
+import { COMMUNITY_HUB, FOOTER_COMMUNITY, FOOTER_LEGAL, FOOTER_PROJECT, LEARN_HUB, LEARN_SECTION_IDS, LEGAL_NAV, MARKET_HUB, PRIMARY_NAV, TELEGRAM_COMMUNITY, UTILITY_NAV, hubChipOn, internalHash, learnChipId, learnSectionInPort, navUnderline, sectionInPort, sectorOf, spyOf } from "./nav.ts";
 
 test("D-NAV-01 primary bar is four destinations", () => {
   assert.deepEqual(
@@ -120,6 +120,56 @@ test("Aprender chip: un solo foco, y la sala sigue siendo llegar", () => {
   for (const hash of ["", "aprender", "conciencia", "historia", "minado", "pulso", "mapa", "comunidad", "mercado", "repaso"]) {
     assert.ok(lit(hash).length <= 1, hash);
   }
+});
+
+test("every Aprender tab underlines Aprender and lights its own chip", () => {
+  const chips = LEARN_HUB.map((item) => item.hash);
+  const lit = (hash: string) => chips.filter((id) => hubChipOn(hash, id, "conciencia", "aprender"));
+  for (const id of ["conciencia", "historia", "minado", "pulso", "repaso", "aprender", "faq-seo"]) {
+    assert.equal(navUnderline(id), "aprender", id);
+    assert.equal(spyOf(id), "aprender", id);
+  }
+  for (const id of ["conciencia", "historia", "minado", "pulso", "repaso"]) {
+    assert.deepEqual(lit(learnChipId(id)), [id], id);
+  }
+  assert.deepEqual(lit(learnChipId("faq-seo")), ["conciencia"]);
+  const port = 120;
+  assert.equal(
+    learnSectionInPort(
+      [
+        { id: "pulso", top: -500, bottom: 40 },
+        { id: "repaso", top: 140, bottom: 900 },
+      ],
+      port,
+    ),
+    "repaso",
+  );
+  assert.equal(
+    learnSectionInPort(
+      [
+        { id: "conciencia", top: -800, bottom: 40 },
+        { id: "pulso", top: 150, bottom: 980 },
+      ],
+      port,
+    ),
+    "pulso",
+  );
+  assert.equal(
+    learnSectionInPort(
+      [
+        { id: "historia", top: -600, bottom: 30 },
+        { id: "minado", top: 130, bottom: 700 },
+      ],
+      port,
+    ),
+    "minado",
+  );
+  assert.equal(learnSectionInPort([{ id: "conciencia", top: 900, bottom: 2000 }], port), "");
+  assert.ok(LEARN_SECTION_IDS.includes("repaso"));
+  const hub = readFileSync(new URL("../components/dashboard/hub-index.tsx", import.meta.url), "utf8");
+  const header = readFileSync(new URL("../components/site-header.tsx", import.meta.url), "utf8");
+  assert.match(hub, /learnSectionInPort/);
+  assert.match(header, /learnSectionInPort/);
 });
 
 test("#historia underlines Aprender, not Mapa", () => {
