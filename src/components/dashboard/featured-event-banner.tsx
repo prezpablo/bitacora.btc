@@ -29,7 +29,15 @@ const LINK_SHORT: Record<FeaturedLinkKind, CopyKey> = {
   agenda: "featuredAgendaShort",
 };
 
-function Marked({ text, textLang, uiLang }: { text: string; textLang: EventLang; uiLang: AppLang }) {
+function Marked({
+  text,
+  textLang,
+  uiLang,
+}: {
+  text: string;
+  textLang: EventLang;
+  uiLang: AppLang;
+}) {
   const mark = foreignLang(textLang, uiLang);
   return mark ? <span lang={mark}>{text}</span> : text;
 }
@@ -60,7 +68,9 @@ function FeaturedEventCard({ event }: { event: FeaturedEvent }) {
   const title = featuredText(event.title, lang);
   const titleLang = foreignLang(event.lang, lang);
   const place = featuredText(event.place, lang);
+  const whenLine = featuredText(event.whenLine, lang);
   const when = event.startsAt ? formatFeaturedCompact(event.startsAt, lang) : "";
+  const line = whenLine || when;
   const links = featuredLinks(event);
   const src = siteAsset(event.image.src);
   const avif = siteAsset(event.image.avif);
@@ -70,7 +80,8 @@ function FeaturedEventCard({ event }: { event: FeaturedEvent }) {
   const kickerId = `featured-${event.id}-kicker`;
   const externalId = `featured-${event.id}-external`;
   const creditName = event.credit.kind === "bitacora" ? event.credit.identity : event.credit.artist;
-  const creditTemplate = event.credit.kind === "bitacora" ? t("featuredCreditDesign") : t("featuredCreditArt");
+  const creditTemplate =
+    event.credit.kind === "bitacora" ? t("featuredCreditDesign") : t("featuredCreditArt");
   const creditToken = event.credit.kind === "bitacora" ? "identity" : "artist";
   const [creditBefore, creditAfter] = creditTemplate.split(`{${creditToken}}`);
 
@@ -100,9 +111,9 @@ function FeaturedEventCard({ event }: { event: FeaturedEvent }) {
           <p id={titleId} lang={titleLang} className="sr-only">
             {title}
           </p>
-          {when && event.startsAt ? (
+          {line ? (
             <p className="text-sm text-foreground">
-              <time dateTime={event.startsAt}>{when}</time>
+              {whenLine || !event.startsAt ? line : <time dateTime={event.startsAt}>{when}</time>}
               {place ? ` · ${place}` : null}
             </p>
           ) : null}
