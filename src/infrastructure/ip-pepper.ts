@@ -6,7 +6,7 @@ const DEV_FALLBACK = "bitacora.btc";
 const NOT_A_SERVER = new Set(["build", "build:vps", "build:dev", "preview", "typecheck", "test"]);
 
 export const MISSING_IP_PEPPER =
-  "BITACORA_IP_PEPPER no está definido. En producción el servidor no arranca sin esa pimienta: el HMAC de las IP no puede usar un secreto público. Definila en el entorno (por ejemplo /etc/bitacora.env) antes de iniciar.";
+  "BITACORA_IP_PEPPER no está en el entorno del proceso. En el VPS, systemd la inyecta desde /etc/bitacora.env (EnvironmentFile) antes de ejecutar node. La app no abre ese archivo ni un .env del proyecto. Sin esa variable el servidor no arranca: el HMAC de las IP no puede usar un secreto público.";
 
 /** True when this process is the production server, not a build or the test runner. */
 export function productionServer(env: NodeJS.ProcessEnv = process.env): boolean {
