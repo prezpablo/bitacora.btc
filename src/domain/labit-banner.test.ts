@@ -59,7 +59,9 @@ test("the banner rotates to the next event and hides when that instant passes", 
   assert.equal(pickFeatured("2026-11-27T00:00:00-03:00")?.id, "bitdevs-ba-2026-11-28");
   assert.equal(pickFeatured("2026-11-28T16:00:00-03:00")?.id, "bitdevs-ba-2026-11-28");
   assert.equal(pickFeatured("2026-11-28T18:29:00-03:00")?.id, "bitdevs-ba-2026-11-28");
-  assert.equal(pickFeatured("2026-11-28T18:30:00-03:00"), null);
+  assert.equal(pickFeatured("2026-11-28T18:30:00-03:00")?.id, "cafe-puntabitcoin-2026-11-30");
+  assert.equal(pickFeatured("2026-11-30T18:59:00-03:00")?.id, "cafe-puntabitcoin-2026-11-30");
+  assert.equal(pickFeatured("2026-11-30T19:00:00-03:00")?.id, "la-crypta-cowork-2026-12-01");
 });
 
 test("the next three BitDevs meetups chain without a gap and keep one clean link each", () => {
@@ -289,7 +291,7 @@ test("Crypto Talks stays a special banner above BitdevsBA and hides at 22:00 Mon
     live.map((event) => event.id),
     ["crypto-talks-2026-11-28"],
   );
-  assert.equal(pickFeatured("2026-11-28T18:30:00-03:00"), null);
+  assert.equal(pickFeatured("2026-11-28T18:30:00-03:00")?.id, "cafe-puntabitcoin-2026-11-30");
   assert.equal(pickSpecialFeatured("2026-11-28T18:30:00-03:00")[0]?.id, "crypto-talks-2026-11-28");
   assert.equal(pickSpecialFeatured("2026-11-28T21:59:00-03:00")[0]?.id, "crypto-talks-2026-11-28");
   assert.deepEqual(pickSpecialFeatured("2026-11-28T22:00:00-03:00"), []);
@@ -381,6 +383,56 @@ test("Crypto Talks stays a special banner above BitdevsBA and hides at 22:00 Mon
   assert.match(view, /height=\{event\.image\.height\}/);
   assert.match(view, /#2d61e6,#1f4ed5/);
   assert.doesNotMatch(view, /#3671f5|Plus Jakarta|fontsource|https?:\/\/|utm_|Agenda<\/a>/);
+});
+
+test("Café PuntaBitcoin is the compact featured card and hides at 19:00 Montevideo", () => {
+  const during = "2026-11-29T12:00:00-03:00";
+  assert.deepEqual(pickSpecialFeatured(during), []);
+  assert.equal(pickFeatured("2026-11-28T18:30:00-03:00")?.id, "cafe-puntabitcoin-2026-11-30");
+  const event = pickFeatured(during);
+  assert.equal(event?.id, "cafe-puntabitcoin-2026-11-30");
+  assert.equal(pickFeatured("2026-11-30T17:00:00-03:00")?.id, "cafe-puntabitcoin-2026-11-30");
+  assert.equal(pickFeatured("2026-11-30T18:59:00-03:00")?.id, "cafe-puntabitcoin-2026-11-30");
+  assert.equal(pickFeatured("2026-11-30T19:00:00-03:00")?.id, "la-crypta-cowork-2026-12-01");
+  assert.equal(pickFeatured("2026-11-30T22:00:00Z")?.id, "la-crypta-cowork-2026-12-01");
+  assert.ok(event);
+  if (!event) return;
+  assert.equal(event.variant, undefined);
+  assert.equal(Date.parse(event.startsAt || ""), Date.parse("2026-11-30T20:00:00Z"));
+  assert.equal(Date.parse(event.endsAt), Date.parse("2026-11-30T22:00:00Z"));
+  assert.equal(formatFeaturedCompact(event.startsAt || "", "es"), "Lun 30 nov · 17:00");
+  assert.equal(formatFeaturedCompact(event.startsAt || "", "en"), "Mon 30 Nov · 17:00");
+  assert.equal(formatFeaturedCompact(event.startsAt || "", "pt"), "Seg 30 nov · 17:00");
+  assert.equal(event.lang, "es");
+  assert.equal(featuredText(event.title, "en"), "Café PuntaBitcoin · Wallets y Seguridad");
+  assert.equal(foreignLang(event.lang, "en"), "es");
+  assert.equal(foreignLang(event.lang, "pt"), "es");
+  assert.equal(foreignLang(event.lang, "es"), undefined);
+  assert.equal(featuredText(event.place, "es"), "Punta del Este");
+  assert.match(featuredText(event.where, "es"), /Local 3/);
+  assert.match(featuredText(event.where, "en"), /Unit 3/);
+  assert.match(featuredText(event.where, "pt"), /Uruguai/);
+  assert.equal(featuredText(event.note, "es"), "Entrada libre. Cupo: 50 personas.");
+  assert.equal(featuredText(event.note, "en"), "Free entry. Capacity: 50.");
+  assert.equal(featuredText(event.note, "pt"), "Entrada livre. Vagas: 50.");
+  assert.match(event.alt.es, /Afiche de Café PuntaBitcoin/);
+  assert.match(event.alt.en, /Poster for Café PuntaBitcoin/);
+  assert.match(event.alt.pt, /Cartaz de Café PuntaBitcoin/);
+  assert.deepEqual(featuredLinks(event).map((link) => link.kind), ["event", "tickets"]);
+  assert.equal(featuredLinks(event)[0]?.href, "https://www.satlantis.io/events/1003113/cafe-puntabitcoin-wallets-y-seguridad");
+  assert.equal(featuredLinks(event)[1]?.href, "https://app.cluborange.org/YimX2a8F");
+  for (const link of featuredLinks(event)) assert.equal(link.href.includes("utm_"), false);
+  assert.equal(event.credit.kind, "bitacora");
+  if (event.credit.kind !== "bitacora") return;
+  assert.equal(event.credit.identity, "PuntaBitcoin");
+  assert.equal(event.credit.source, featuredLinks(event)[0]?.href);
+  assert.equal(featuredSourceLabel(event.credit.source), "www.satlantis.io/events/1003113/cafe-puntabitcoin-wallets-y-seguridad");
+  assert.equal(event.image.width, 1200);
+  assert.equal(event.image.height, 630);
+  assert.equal(event.image.src, "/eventos/cafe-puntabitcoin-2026-11-30.png");
+  assert.equal(event.image.avif, "/eventos/cafe-puntabitcoin-2026-11-30.avif");
+  assert.equal(event.image.webp, "/eventos/cafe-puntabitcoin-2026-11-30.webp");
+  assert.ok(contrast(event.ink, event.accent) >= 4.5);
 });
 
 test("a card with two windows hides in the gap and yields to the one that closes first", () => {

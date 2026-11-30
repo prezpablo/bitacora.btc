@@ -463,6 +463,53 @@ export const FEATURED_EVENTS: readonly FeaturedEvent[] = [
       },
     },
   },
+  {
+    id: "cafe-puntabitcoin-2026-11-30",
+    lang: "es",
+    // 17:00–19:00 America/Montevideo (UTC−3 todo el año).
+    // Mismos instantes que 2026-11-30T20:00:00Z y 2026-11-30T22:00:00Z.
+    startsAt: "2026-11-30T17:00:00-03:00",
+    endsAt: "2026-11-30T19:00:00-03:00",
+    title: {
+      es: "Café PuntaBitcoin · Wallets y Seguridad",
+      en: "Café PuntaBitcoin · Wallets y Seguridad",
+      pt: "Café PuntaBitcoin · Wallets y Seguridad",
+    },
+    where: {
+      es: "Bemlocal, Parada 5, Pedragosa Sierra y San Francisco (Local 3), Punta del Este, Maldonado, Uruguay",
+      en: "Bemlocal, Parada 5, Pedragosa Sierra y San Francisco (Unit 3), Punta del Este, Maldonado, Uruguay",
+      pt: "Bemlocal, Parada 5, Pedragosa Sierra y San Francisco (Local 3), Punta del Este, Maldonado, Uruguai",
+    },
+    place: { es: "Punta del Este", en: "Punta del Este", pt: "Punta del Este" },
+    note: {
+      es: "Entrada libre. Cupo: 50 personas.",
+      en: "Free entry. Capacity: 50.",
+      pt: "Entrada livre. Vagas: 50.",
+    },
+    alt: {
+      es: "Afiche de Café PuntaBitcoin · Wallets y Seguridad. Foto del local con el logo de Bitcoin, fondo grafito, título en blanco y naranja, y el texto: lunes 30 de noviembre de 2026, de 17:00 a 19:00, entrada libre, Bemlocal, Parada 5, Pedragosa Sierra y San Francisco, Punta del Este.",
+      en: "Poster for Café PuntaBitcoin · Wallets y Seguridad. A photo of the venue with the Bitcoin logo, graphite background, white and orange title, and the text: Monday 30 November 2026, 17:00–19:00, free entry, Bemlocal, Parada 5, Pedragosa Sierra y San Francisco, Punta del Este.",
+      pt: "Cartaz de Café PuntaBitcoin · Wallets y Seguridad. Foto do local com o logo do Bitcoin, fundo grafite, título em branco e laranja, e o texto: segunda-feira 30 de novembro de 2026, das 17:00 às 19:00, entrada livre, Bemlocal, Parada 5, Pedragosa Sierra y San Francisco, Punta del Este.",
+    },
+    credit: {
+      kind: "bitacora",
+      identity: "PuntaBitcoin",
+      source: "https://www.satlantis.io/events/1003113/cafe-puntabitcoin-wallets-y-seguridad",
+    },
+    accent: "#f0923a",
+    ink: "#1e1f24",
+    image: {
+      src: "/eventos/cafe-puntabitcoin-2026-11-30.png",
+      avif: "/eventos/cafe-puntabitcoin-2026-11-30.avif",
+      webp: "/eventos/cafe-puntabitcoin-2026-11-30.webp",
+      width: 1200,
+      height: 630,
+    },
+    links: {
+      event: "https://www.satlantis.io/events/1003113/cafe-puntabitcoin-wallets-y-seguridad",
+      tickets: "https://app.cluborange.org/YimX2a8F",
+    },
+  },
   // Semana del 30/11/2026. Un tramo a la vez, en hora de Uruguay.
   // Café PuntaBitcoin cierra 2026-11-30T19:00:00-03:00 en otro PR: estos tramos arrancan ahí.
   // Africa cede el 3/12 entero a BitDevs CDMX y vuelve hasta el fin del 5/12.
