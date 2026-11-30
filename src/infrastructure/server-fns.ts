@@ -21,7 +21,7 @@ import { loadExperiences, saveExperiences, replaceExperiences, countPendingExper
 import { loadPatches, savePatch, replacePatches, countPendingPatches, saveContactTicket } from "./patches-io";
 import { scrapeShowsToken } from "./pin-verify";
 import { enqueuePendingMap, enqueuePendingPins } from "./pin-queue";
-import { persistContact, MAIL_RE, mailboxDomainOk, contactRelay, ackRelay, forwardFormSubmit, forwardAck } from "./contact-mail";
+import { persistContact, MAIL_RE, mailboxDomainOk, contactRelay, forwardFormSubmit, forwardAck, contactCapped } from "./contact-mail";
 import { clientKey, hashClientIp, peerFromHeaders, tooMany } from "./rate-limit";
 import { acceptCommunityPin, acceptMapListing } from "./carga-accept";
 import { recordConsent } from "./consent-log";
@@ -680,7 +680,6 @@ export const sendContact = createServerFn({ method: "POST" })
     ok: boolean;
     error?: string;
     relay?: string;
-    ack?: string;
     subject?: string;
     activate?: boolean;
     ticket?: string;
@@ -694,16 +693,15 @@ export const sendContact = createServerFn({ method: "POST" })
     const topic = (data.topic || "general").slice(0, 24);
     const listingId = (data.listingId || "").trim().slice(0, 80);
     const ticket = makeContactTicket();
-    const autoRaw = (data.auto || "").trim().slice(0, 2000);
-    const auto = autoRaw.replaceAll("{ticket}", ticket).replaceAll("{listing}", listingId || "—");
     if (name.length < 2 || message.length < 2 || !email) return { ok: false, error: "need" };
     if (!MAIL_RE.test(email)) return { ok: false, error: "email" };
     if (!(await mailboxDomainOk(email))) return { ok: false, error: "email" };
     const now = Date.now();
     const stamp = contactHits.get(email) || 0;
     if (now - stamp < 12_000) return { ok: false, error: "rate" };
+    if (contactCapped(clientKey("contact"))) return { ok: false, error: "rate" };
     if (tooMany(clientKey(`mail:${email}`), 5, 60 * 60_000)) return { ok: false, error: "rate" };
-    await persistContact({ name, email, message, topic, auto, ticket, listingId });
+    await persistContact({ name, email, message, topic, ticket, listingId });
     saveContactTicket({ id: ticket, topic, listingId, name, email, message, created: now });
     try {
       recordConsent(data.form || "", ticket, data.textVersion || "");
@@ -711,18 +709,16 @@ export const sendContact = createServerFn({ method: "POST" })
       /* el envío no depende del log */
     }
     contactHits.set(email, now);
-    const payload = { name, email, message, topic, auto, ticket, listingId };
+    const payload = { name, email, message, topic, ticket, listingId };
     const wantAck = data.ack === true;
     const sent = await forwardFormSubmit(payload);
     const ack = wantAck ? await forwardAck(payload) : "skip";
     const relay = contactRelay();
-    const ackUrl = ackRelay(email).url;
     const activate = wantAck && (sent === "activate" || ack === "activate");
     if (sent === "ok" && ack === "ok") return { ok: true, subject: `${relay.subject} · ${topic} · ${ticket}`, activate, ticket };
     return {
       ok: true,
       relay: sent === "ok" ? undefined : relay.url,
-      ack: wantAck && ack !== "ok" ? ackUrl : undefined,
       subject: `${relay.subject} · ${topic} · ${ticket}`,
       activate,
       ticket,
