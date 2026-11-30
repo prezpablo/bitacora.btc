@@ -1,4 +1,5 @@
 import type { PulsePayload } from "@/domain/entities";
+import { stripFeedAds } from "../domain/pulse-copy.ts";
 
 const TTL_OK = 24 * 60 * 60_000;
 const TTL_FAIL = 20_000;
@@ -275,7 +276,7 @@ export async function translateNews(news: PulsePayload["news"], to: string, sign
   let fail = 0;
   const rows = await mapPool(news, 3, async (item) => {
     const originalTitle = item.originalTitle ?? item.title;
-    const originalSummary = item.originalSummary ?? item.summary;
+    const originalSummary = stripFeedAds(item.originalSummary ?? item.summary ?? "");
     const [titleTr, sumTr] = await Promise.all([
       translateAuto(originalTitle, to, signal, item.url || ""),
       originalSummary ? translateAuto(originalSummary, to, signal, item.url || "") : Promise.resolve(null),
@@ -289,7 +290,7 @@ export async function translateNews(news: PulsePayload["news"], to: string, sign
       originalTitle,
       originalSummary,
       title: titleTr.text || originalTitle,
-      summary: sumTr?.text || originalSummary,
+      summary: stripFeedAds(sumTr?.text || originalSummary),
       sourceLang: from.toUpperCase(),
     };
   });

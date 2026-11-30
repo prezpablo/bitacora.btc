@@ -1,4 +1,5 @@
 import { homeLookback, liquidityScore } from "@/domain";
+import { stripFeedAds } from "../domain/pulse-copy.ts";
 import { feesFromBitcoiner, feesFromEsplora, feesFromMempool, quoteReady, type FeeQuote } from "@/domain/fees";
 import type {
   ChartRange,
@@ -478,17 +479,7 @@ type CcNews = {
   }[];
 };
 
-type CgTrend = {
-  coins?: {
-    item?: {
-      id?: string;
-      name?: string;
-      symbol?: string;
-      market_cap_rank?: number;
-      data?: { price_change_percentage_24h?: { usd?: number } };
-    };
-  }[];
-};
+type CgBtc = { bitcoin?: { usd_24h_change?: number } };
 
 const TAG_ES: Record<string, string> = {
   BTC: "Bitcoin",
@@ -542,7 +533,7 @@ function decodeXml(s: string) {
 }
 
 function clipText(s: string, n = 280) {
-  const t = s.replace(/\s+/g, " ").trim();
+  const t = stripFeedAds(s);
   if (t.length <= n) return t;
   return `${t.slice(0, n).replace(/\s+\S*$/, "")}…`;
 }
@@ -750,19 +741,22 @@ async function fetchTrends(signal: AbortSignal) {
   if (cgCache?.inflight) return cgCache.inflight;
   const job = (async () => {
     try {
-      const j = await fetchJson<CgTrend>("https://api.coingecko.com/api/v3/search/trending", signal);
-      const rows = (j.coins ?? [])
-        .map((row) => row.item)
-        .filter((item): item is NonNullable<typeof item> => Boolean(item?.name && item.symbol))
-        .map((item) => ({
-          id: item.id || item.symbol!,
-          name: item.name!,
-          symbol: item.symbol!.toUpperCase(),
-          rank: item.market_cap_rank ?? null,
-          change24h: item.data?.price_change_percentage_24h?.usd ?? null,
-        }));
-      if (rows.length) cgCache = { at: Date.now(), rows };
-      return rows.length ? rows : (cgCache?.rows ?? []);
+      const j = await fetchJson<CgBtc>(
+        "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true",
+        signal,
+      );
+      const change = j.bitcoin?.usd_24h_change;
+      const rows = [
+        {
+          id: "bitcoin",
+          name: "Bitcoin",
+          symbol: "BTC",
+          rank: 1,
+          change24h: typeof change === "number" ? change : null,
+        },
+      ];
+      cgCache = { at: Date.now(), rows };
+      return rows;
     } catch {
       return cgCache?.rows ?? [];
     } finally {

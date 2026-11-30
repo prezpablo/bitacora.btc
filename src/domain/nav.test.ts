@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { COMMUNITY_HUB, FOOTER_COMMUNITY, FOOTER_LEGAL, FOOTER_PROJECT, LEARN_HUB, LEGAL_NAV, MARKET_HUB, PRIMARY_NAV, TELEGRAM_COMMUNITY, UTILITY_NAV, hubChipOn, internalHash, sectorOf, spyOf } from "./nav.ts";
+import { readFileSync } from "node:fs";
+import { COMMUNITY_HUB, FOOTER_COMMUNITY, FOOTER_LEGAL, FOOTER_PROJECT, LEARN_HUB, LEGAL_NAV, MARKET_HUB, PRIMARY_NAV, TELEGRAM_COMMUNITY, UTILITY_NAV, hubChipOn, internalHash, navUnderline, sectionInPort, sectorOf, spyOf } from "./nav.ts";
 
 test("D-NAV-01 primary bar is four destinations", () => {
   assert.deepEqual(
@@ -119,6 +120,45 @@ test("Aprender chip: un solo foco, y la sala sigue siendo llegar", () => {
   for (const hash of ["", "aprender", "conciencia", "historia", "minado", "pulso", "mapa", "comunidad", "mercado", "repaso"]) {
     assert.ok(lit(hash).length <= 1, hash);
   }
+});
+
+test("#historia underlines Aprender, not Mapa", () => {
+  assert.equal(navUnderline("historia"), "aprender");
+  assert.equal(navUnderline("#historia"), "aprender");
+  assert.equal(navUnderline("conciencia"), "aprender");
+  assert.equal(navUnderline("pulso"), "aprender");
+  assert.equal(navUnderline("repaso"), "aprender");
+  assert.equal(navUnderline(""), "mapa");
+  assert.equal(navUnderline("mapa"), "mapa");
+  assert.equal(
+    sectionInPort(
+      [
+        { id: "mapa", top: 160, bottom: 880 },
+        { id: "conciencia", top: 900, bottom: 2400 },
+      ],
+      160,
+    ),
+    "mapa",
+  );
+  assert.equal(
+    spyOf(
+      sectionInPort(
+        [
+          { id: "mapa", top: -640, bottom: 80 },
+          { id: "conciencia", top: 170, bottom: 1800 },
+        ],
+        160,
+      ),
+    ),
+    "aprender",
+  );
+  const header = readFileSync(new URL("../components/site-header.tsx", import.meta.url), "utf8");
+  assert.match(header, /navUnderline\(/);
+  assert.match(header, /scroll-free/);
+  assert.match(header, /data-on=/);
+  const chips = readFileSync(new URL("../components/dashboard/hub-index.tsx", import.meta.url), "utf8");
+  assert.match(chips, /sticky top-0/);
+  assert.doesNotMatch(chips, /sm:sticky/);
 });
 
 test("an external # link is not an internal anchor", () => {

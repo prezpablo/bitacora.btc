@@ -63,7 +63,7 @@ export const COMMUNITY_HUB: readonly NavItem[] = [
 
 export type DeskSector = "llegar" | "comunidad" | "mercado" | "pie";
 
-const LLEGAR = new Set(["", "mapa", "aprender", "conciencia", "historia", "pulso", "minado", "repaso"]);
+const LLEGAR = new Set(["", "mapa", "aprender", "conciencia", "historia", "pulso", "minado", "repaso", "faq-seo"]);
 const COMUNIDAD = new Set(["comunidad", "anuncios", "eventos", "experiencias", "feed"]);
 const MERCADO = new Set(["mercado", "red"]);
 
@@ -75,17 +75,58 @@ export function sectorOf(hash: string): DeskSector {
   return "pie";
 }
 
+/** Secciones que el subrayado puede ver, en el orden de la página. */
+export const SPY_SECTION_IDS = [
+  "mapa",
+  "conciencia",
+  "faq-seo",
+  "historia",
+  "minado",
+  "pulso",
+  "repaso",
+  "comunidad",
+  "anuncios",
+  "eventos",
+  "experiencias",
+  "feed",
+  "mercado",
+  "red",
+] as const;
+
 /** What the primary bar underlines. Pie hashes underline nothing. */
 export function spyOf(hash: string): string {
   const id = hash.replace(/^#/, "") || "mapa";
   const sector = sectorOf(id);
   if (sector === "llegar") {
-    if (id === "conciencia" || id === "historia" || id === "pulso" || id === "minado" || id === "aprender" || id === "repaso") return "aprender";
+    if (id === "conciencia" || id === "historia" || id === "pulso" || id === "minado" || id === "aprender" || id === "repaso" || id === "faq-seo") return "aprender";
     return "mapa";
   }
   if (sector === "comunidad") return "comunidad";
   if (sector === "mercado") return "mercado";
   return "";
+}
+
+/** Subrayado de la barra a partir del hash. #historia queda en Aprender, no en Mapa. */
+export function navUnderline(hash: string, legal = false): string {
+  const id = hash.replace(/^#/, "") || (legal ? "privacidad" : "mapa");
+  if (legal) return id;
+  return spyOf(id) || "mapa";
+}
+
+/**
+ * Sección que ocupa el tope de la sala.
+ * El mapa queda arriba de Aprender: si ya se fue de la vista, no sigue subrayado.
+ */
+export function sectionInPort(
+  rows: readonly { id: string; top: number; bottom: number }[],
+  portTop: number,
+): string {
+  let current = "";
+  const edge = portTop + 24;
+  for (const row of rows) {
+    if (row.top <= portTop + 140 && row.bottom > edge) current = row.id;
+  }
+  return current;
 }
 
 /**
