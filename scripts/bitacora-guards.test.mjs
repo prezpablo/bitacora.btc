@@ -55,7 +55,7 @@ test("D-TR-CACHE stores a good translation by URL and not a failure", () => {
   assert.match(src, /saveTr\(page, to, trimmed, result\.text, result\.from\)/);
   assert.match(src, /if \(from === to\) return \{ text: trimmed, from, ok: true \}/);
   assert.doesNotMatch(src, /saveTr\([\s\S]{0,80}ok: false/);
-  assert.match(read("src/lib/i18n.ts"), /pulseLead: "Traducción automática por API/);
+  assert.match(read("src/lib/i18n.ts"), /pulseLead: "Traducción automática\. Entre paréntesis, el idioma del texto original\./);
   assert.match(read("src/components/dashboard/news-cycle.tsx"), /trStatus !== "ok"/);
 });
 

@@ -7,7 +7,7 @@ import { SkipLink } from "@/components/skip-link";
 import { COPY, useAppLang, useT, type CopyKey } from "@/lib/i18n";
 import { LANGS, legalHref, useLocale } from "@/lib/locale";
 import { cn } from "@/lib/utils";
-import { LEGAL_NAV, PRIMARY_NAV, TELEGRAM_COMMUNITY, UTILITY_NAV, internalHash, spyOf, type NavItem } from "@/domain/nav";
+import { LEARN_SECTION_IDS, LEGAL_NAV, PRIMARY_NAV, SPY_SECTION_IDS, TELEGRAM_COMMUNITY, UTILITY_NAV, internalHash, learnSectionInPort, navUnderline, sectionInPort, spyOf, type NavItem } from "@/domain/nav";
 import { LEGAL } from "@/domain/legal-config";
 import { BUILD_REV } from "@/build-rev";
 import { scrollDeskTo } from "@/lib/desk-scroll";
@@ -65,11 +65,7 @@ export function SiteHeader() {
   const lockTimer = useRef(0);
   const legalPage = pathname === "/legal";
   const items = legalPage ? LEGAL_NAV : PRIMARY_NAV;
-  const [spy, setSpy] = useState(() => {
-    const h = String(hash || "").replace(/^#/, "");
-    if (h) return h;
-    return pathname === "/legal" ? "privacidad" : "mapa";
-  });
+  const [spy, setSpy] = useState(() => navUnderline(String(hash || ""), legalPage));
 
   useEffect(() => {
     hydrate();
@@ -90,7 +86,39 @@ export function SiteHeader() {
   }, [lang]);
 
   useEffect(() => {
-    const ids = items.map((n) => n.hash);
+    const fromHash = () => {
+      const id = window.location.hash.replace(/^#/, "");
+      if (!id && !legalPage) return;
+      setSpy(navUnderline(id, legalPage));
+    };
+
+    const onScroll = () => {
+      if (lockRef.current) return;
+      const hashId = window.location.hash.replace(/^#/, "");
+      const room = document.querySelector(".scroll-free:not([inert])");
+      const portTop = room instanceof HTMLElement ? room.getBoundingClientRect().top : offsetRef.current;
+      const learnRows: { id: string; top: number; bottom: number }[] = [];
+      for (const id of LEARN_SECTION_IDS) {
+        const node = document.getElementById(id);
+        if (!node || node.offsetParent === null) continue;
+        const rect = node.getBoundingClientRect();
+        learnRows.push({ id, top: rect.top, bottom: rect.bottom });
+      }
+      const learn = learnSectionInPort(learnRows, portTop);
+      if (learn || (hashId && spyOf(hashId) === "aprender")) {
+        setSpy(navUnderline(learn || hashId, legalPage));
+        return;
+      }
+      const rows: { id: string; top: number; bottom: number }[] = [];
+      for (const id of SPY_SECTION_IDS) {
+        const node = document.getElementById(id);
+        if (!node || node.offsetParent === null) continue;
+        const rect = node.getBoundingClientRect();
+        rows.push({ id, top: rect.top, bottom: rect.bottom });
+      }
+      const current = sectionInPort(rows, portTop);
+      if (current) setSpy(legalPage ? current : spyOf(current) || "mapa");
+    };
 
     const go = (id: string) => {
       lockRef.current = id;
@@ -122,25 +150,25 @@ export function SiteHeader() {
       go(id);
     };
 
-    const onScroll = () => {
-      if (lockRef.current) return;
-      const line = offsetRef.current + 8;
-      let current = "";
-      for (const id of ids) {
-        const node = document.getElementById(id);
-        if (!node || node.offsetParent === null) continue;
-        if (node.getBoundingClientRect().top <= line + 2) current = id;
-      }
-      if (current) setSpy(current);
-    };
-
+    const boxes = document.querySelectorAll(".scroll-free");
+    boxes.forEach((box) => box.addEventListener("scroll", onScroll, { passive: true }));
     window.addEventListener("click", onClick, true);
     window.addEventListener("scroll", onScroll, { passive: true, capture: true });
-    onScroll();
+    window.addEventListener("hashchange", fromHash);
+    window.addEventListener("bitacora-desk", fromHash);
+    fromHash();
+    const kicks = [400, 1200, 2400].map((ms) => window.setTimeout(onScroll, ms));
+    const ro = new ResizeObserver(() => onScroll());
+    boxes.forEach((box) => ro.observe(box));
     return () => {
+      kicks.forEach((id) => window.clearTimeout(id));
+      ro.disconnect();
       window.clearTimeout(lockTimer.current);
+      boxes.forEach((box) => box.removeEventListener("scroll", onScroll));
       window.removeEventListener("click", onClick, true);
-      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", onScroll, { capture: true });
+      window.removeEventListener("hashchange", fromHash);
+      window.removeEventListener("bitacora-desk", fromHash);
     };
   }, [pathname, legalPage]);
 
@@ -171,6 +199,7 @@ export function SiteHeader() {
         className="border-t border-border"
         aria-label={labels.navAria}
         lang={lang}
+        data-underline={activeHash}
         data-destinos={legalPage ? undefined : items.map((n) => n.id).join(",")}
       >
         <div className="mx-auto grid max-w-6xl grid-cols-4 px-1 sm:px-[1.618rem]">
@@ -182,6 +211,7 @@ export function SiteHeader() {
               <a
                 key={`${lang}-${item.id}`}
                 href={href}
+                data-on={active ? "1" : "0"}
                 className={cn(
                   "inline-flex items-center justify-center border-b-2 px-[0.5rem] py-[0.618rem] text-center text-[0.7rem] leading-tight no-underline sm:px-[0.618rem] sm:text-sm",
                   active

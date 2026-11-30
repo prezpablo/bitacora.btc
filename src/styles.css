@@ -314,6 +314,10 @@ body {
   background: #9a5600;
   color: #fff;
 }
+/* Destacada: verde sobre #f6f6f6. #0ecb81 queda en 1.97:1; #0b6e3a queda en 5.88:1. */
+.text-pulse-kicker {
+  color: #0b6e3a;
+}
 .chip:focus-visible {
   outline: 2px solid #f7931a;
   outline-offset: 2px;
