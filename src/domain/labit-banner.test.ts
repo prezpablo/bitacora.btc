@@ -1,7 +1,21 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { FEATURED_EVENTS, featuredActions, featuredHref, featuredLinks, featuredLinkSplit, featuredSourceLabel, featuredText, foreignLang, formatFeaturedCompact, formatFeaturedWhen, pickFeatured, pickSpecialFeatured, siteAsset } from "./featured-event.ts";
+import {
+  FEATURED_EVENTS,
+  featuredActions,
+  featuredHref,
+  featuredLinks,
+  featuredLinkSplit,
+  featuredSourceLabel,
+  featuredText,
+  foreignLang,
+  formatFeaturedCompact,
+  formatFeaturedWhen,
+  pickFeatured,
+  pickSpecialFeatured,
+  siteAsset,
+} from "./featured-event.ts";
 import type { FeaturedEvent } from "./featured-event.ts";
 
 function contrast(ink: string, accent: string) {
@@ -47,7 +61,7 @@ test("the banner rotates to the next event and hides when that instant passes", 
   assert.equal(pickFeatured("2026-11-28T18:29:00-03:00")?.id, "bitdevs-ba-2026-11-28");
   assert.equal(pickFeatured("2026-11-28T18:30:00-03:00")?.id, "cafe-puntabitcoin-2026-11-30");
   assert.equal(pickFeatured("2026-11-30T18:59:00-03:00")?.id, "cafe-puntabitcoin-2026-11-30");
-  assert.equal(pickFeatured("2026-11-30T19:00:00-03:00"), null);
+  assert.equal(pickFeatured("2026-11-30T19:00:00-03:00")?.id, "la-crypta-cowork-2026-12-01");
 });
 
 test("the next three BitDevs meetups chain without a gap and keep one clean link each", () => {
@@ -61,12 +75,27 @@ test("the next three BitDevs meetups chain without a gap and keep one clean link
   assert.equal(ba?.id, "bitdevs-ba-2026-11-28");
   assert.ok(bh && sp && ba);
   if (!bh || !sp || !ba) return;
-  assert.deepEqual(featuredLinks(bh).map((link) => link.kind), ["event"]);
-  assert.equal(featuredLinks(bh)[0]?.href, "https://www.meetup.com/pt-br/belo-horizonte-bitdevs/events/317255330/");
-  assert.deepEqual(featuredLinks(sp).map((link) => link.kind), ["event"]);
-  assert.equal(featuredLinks(sp)[0]?.href, "https://saopaulobitdevs.org/2026-11-26-socratic-seminar-050");
+  assert.deepEqual(
+    featuredLinks(bh).map((link) => link.kind),
+    ["event"],
+  );
+  assert.equal(
+    featuredLinks(bh)[0]?.href,
+    "https://www.meetup.com/pt-br/belo-horizonte-bitdevs/events/317255330/",
+  );
+  assert.deepEqual(
+    featuredLinks(sp).map((link) => link.kind),
+    ["event"],
+  );
+  assert.equal(
+    featuredLinks(sp)[0]?.href,
+    "https://saopaulobitdevs.org/2026-11-26-socratic-seminar-050",
+  );
   assert.equal(sp.startsAt, undefined);
-  assert.deepEqual(featuredLinks(ba).map((link) => link.kind), ["event", "tickets"]);
+  assert.deepEqual(
+    featuredLinks(ba).map((link) => link.kind),
+    ["event", "tickets"],
+  );
   assert.equal(featuredLinks(ba)[1]?.href, "https://app.evento.so/e/evt_nHFKpYNeAxpVQq1f");
   for (const event of [bh, sp, ba]) {
     assert.equal(event.credit.kind, "bitacora");
@@ -109,18 +138,30 @@ test("La Crypta keeps the event page and tickets, and skips a missing agenda", (
     ["event", "tickets"],
   );
   assert.equal(links[0]?.href, "https://eventos.lacrypta.ar/o/la-crypta/events/cowork-2026-11-24");
-  assert.equal(links[1]?.href, "https://eventos.lacrypta.ar/o/la-crypta/events/cowork-2026-11-24#reservar");
+  assert.equal(
+    links[1]?.href,
+    "https://eventos.lacrypta.ar/o/la-crypta/events/cowork-2026-11-24#reservar",
+  );
   assert.equal(formatFeaturedWhen(event.startsAt || "", "es").includes("11:59"), true);
   assert.match(formatFeaturedWhen(event.startsAt || "", "es"), /24/);
   assert.match(formatFeaturedWhen(event.startsAt || "", "es"), /noviembre/i);
   assert.equal(featuredText(event.where, "en"), "Villanueva 1367, CABA, Argentina");
-  assert.equal(formatFeaturedWhen(event.startsAt || "", "es"), "martes 24 de noviembre de 2026, 11:59");
+  assert.equal(
+    formatFeaturedWhen(event.startsAt || "", "es"),
+    "martes 24 de noviembre de 2026, 11:59",
+  );
   assert.equal(formatFeaturedCompact(event.startsAt || "", "es"), "Mar 24 nov · 11:59");
   assert.equal(formatFeaturedCompact(event.startsAt || "", "en"), "Tue 24 Nov · 11:59");
   assert.equal(formatFeaturedCompact(event.startsAt || "", "pt"), "Ter 24 nov · 11:59");
   assert.equal(featuredText(event.place, "es"), "CABA");
-  assert.deepEqual(featuredLinkSplit("Página del evento {title}", "Página del evento"), { lead: " ", tail: "" });
-  assert.deepEqual(featuredLinkSplit("Entradas para {title}", "Entradas"), { lead: " para ", tail: "" });
+  assert.deepEqual(featuredLinkSplit("Página del evento {title}", "Página del evento"), {
+    lead: " ",
+    tail: "",
+  });
+  assert.deepEqual(featuredLinkSplit("Entradas para {title}", "Entradas"), {
+    lead: " para ",
+    tail: "",
+  });
   assert.equal(featuredLinkSplit("Otra cosa {title}", "Entradas"), null);
   assert.match(event.alt.es, /Coworking en La Crypta/);
   assert.match(event.alt.es, /24 de noviembre de 2026/);
@@ -165,7 +206,10 @@ test("duplicate and non-https links are dropped", () => {
   assert.equal(featuredHref("https://example.com/e?fbclid=1"), "");
   assert.equal(siteAsset("https://eventos.lacrypta.ar/banner.png"), "");
   assert.equal(siteAsset("//cdn.example/banner.png"), "");
-  assert.equal(siteAsset("/eventos/la-crypta-cowork-2026-11-24.avif"), "/eventos/la-crypta-cowork-2026-11-24.avif");
+  assert.equal(
+    siteAsset("/eventos/la-crypta-cowork-2026-11-24.avif"),
+    "/eventos/la-crypta-cowork-2026-11-24.avif",
+  );
 });
 
 test("every featured image stays on this site and button colors clear 4.5:1", () => {
@@ -180,7 +224,10 @@ test("every featured image stays on this site and button colors clear 4.5:1", ()
 });
 
 test("the banner is a link row, not a sponsored seal, and does not hardcode the event", () => {
-  const banner = readFileSync(new URL("../components/dashboard/featured-event-banner.tsx", import.meta.url), "utf8");
+  const banner = readFileSync(
+    new URL("../components/dashboard/featured-event-banner.tsx", import.meta.url),
+    "utf8",
+  );
   const i18n = readFileSync(new URL("../lib/i18n.ts", import.meta.url), "utf8");
   assert.match(banner, /pickFeatured/);
   assert.match(banner, /featuredLinks/);
@@ -206,10 +253,19 @@ test("the banner is a link row, not a sponsored seal, and does not hardcode the 
   assert.doesNotMatch(banner, /event\.note|event\.where|featuredSource[^L]/);
   assert.ok(contrast("#ffffff", "#9a5600") >= 4.5);
   assert.ok(contrast("#5c6370", "#ffffff") >= 4.5);
-  assert.doesNotMatch(banner, /labitKicker|Patrocinado|Sponsored|patrocinado|alianza|lacrypta\.ar|https?:\/\/|youtube|Ver en vivo/);
-  const special = readFileSync(new URL("../components/dashboard/labitconf-banner.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(
+    banner,
+    /labitKicker|Patrocinado|Sponsored|patrocinado|alianza|lacrypta\.ar|https?:\/\/|youtube|Ver en vivo/,
+  );
+  const special = readFileSync(
+    new URL("../components/dashboard/labitconf-banner.tsx", import.meta.url),
+    "utf8",
+  );
   const data = readFileSync(new URL("../content/featured-events.ts", import.meta.url), "utf8");
-  assert.doesNotMatch(special + data + i18n, /youtube|cryptaCta|Ver en vivo|Watch live|Ver ao vivo/);
+  assert.doesNotMatch(
+    special + data + i18n,
+    /youtube|cryptaCta|Ver en vivo|Watch live|Ver ao vivo/,
+  );
   assert.match(data, /sovereign-2026/);
   assert.match(special, /SovereignBanner/);
   assert.match(special, /BeachSplit/);
@@ -221,7 +277,10 @@ test("the banner is a link row, not a sponsored seal, and does not hardcode the 
   assert.match(i18n, /Entradas para \{title\}/);
   assert.match(i18n, /Agenda de la comunidad: \{title\}/);
   assert.match(i18n, /Se abre el sitio del evento en otra pestaña/);
-  assert.doesNotMatch(i18n, /labitKicker|Destacado · LABITCONF|Featured · LABITCONF|Destaque · LABITCONF|Patrocinado|en alianza/);
+  assert.doesNotMatch(
+    i18n,
+    /labitKicker|Destacado · LABITCONF|Featured · LABITCONF|Destaque · LABITCONF|Patrocinado|en alianza/,
+  );
 });
 
 test("Crypto Talks stays a special banner above BitdevsBA and hides at 22:00 Montevideo", () => {
@@ -248,7 +307,12 @@ test("Crypto Talks stays a special banner above BitdevsBA and hides at 22:00 Mon
   assert.equal(formatFeaturedCompact(talk.startsAt || "", "en"), "Sat 28 Nov · 18:00");
   assert.equal(formatFeaturedCompact(talk.startsAt || "", "pt"), "Sáb 28 nov · 18:00");
   assert.equal(talk.links?.agenda, undefined);
-  assert.equal(featuredLinks(talk).map((link) => link.kind).join(), "event");
+  assert.equal(
+    featuredLinks(talk)
+      .map((link) => link.kind)
+      .join(),
+    "event",
+  );
   assert.deepEqual(
     featuredActions(talk).map((link) => link.href),
     ["https://luma.com/u6dg4pio", "https://luma.com/u6dg4pio"],
@@ -260,18 +324,27 @@ test("Crypto Talks stays a special banner above BitdevsBA and hides at 22:00 Mon
   assert.equal(featuredText(talk.cta?.tickets?.short, "es"), "Inscribirse (gratis)");
   assert.equal(featuredText(talk.cta?.tickets?.short, "en"), "Register (free)");
   assert.equal(featuredText(talk.cta?.tickets?.short, "pt"), "Inscrever-se (grátis)");
-  assert.deepEqual(featuredLinkSplit(featuredText(talk.cta?.tickets?.full, "es"), "Inscribirse (gratis)"), {
-    lead: " a ",
-    tail: "",
-  });
-  assert.deepEqual(featuredLinkSplit(featuredText(talk.cta?.tickets?.full, "en"), "Register (free)"), {
-    lead: " for ",
-    tail: "",
-  });
-  assert.deepEqual(featuredLinkSplit(featuredText(talk.cta?.tickets?.full, "pt"), "Inscrever-se (grátis)"), {
-    lead: " em ",
-    tail: "",
-  });
+  assert.deepEqual(
+    featuredLinkSplit(featuredText(talk.cta?.tickets?.full, "es"), "Inscribirse (gratis)"),
+    {
+      lead: " a ",
+      tail: "",
+    },
+  );
+  assert.deepEqual(
+    featuredLinkSplit(featuredText(talk.cta?.tickets?.full, "en"), "Register (free)"),
+    {
+      lead: " for ",
+      tail: "",
+    },
+  );
+  assert.deepEqual(
+    featuredLinkSplit(featuredText(talk.cta?.tickets?.full, "pt"), "Inscrever-se (grátis)"),
+    {
+      lead: " em ",
+      tail: "",
+    },
+  );
   assert.match(featuredText(talk.note, "es"), /desde cero/);
   assert.match(featuredText(talk.note, "en"), /from scratch/);
   assert.match(featuredText(talk.note, "pt"), /a partir do zero/);
@@ -287,8 +360,14 @@ test("Crypto Talks stays a special banner above BitdevsBA and hides at 22:00 Mon
   // #3671f5 (el extremo claro pedido) queda en 4.34:1 con blanco. El botón arranca en #2d61e6.
   assert.ok(contrast("#ffffff", "#3671f5") < 4.5);
 
-  const view = readFileSync(new URL("../components/dashboard/special-event-banner.tsx", import.meta.url), "utf8");
-  const shell = readFileSync(new URL("../components/dashboard/featured-event-banner.tsx", import.meta.url), "utf8");
+  const view = readFileSync(
+    new URL("../components/dashboard/special-event-banner.tsx", import.meta.url),
+    "utf8",
+  );
+  const shell = readFileSync(
+    new URL("../components/dashboard/featured-event-banner.tsx", import.meta.url),
+    "utf8",
+  );
   assert.match(shell, /pickSpecialFeatured/);
   assert.match(shell, /SpecialEventBanner/);
   assert.match(view, /featuredActions/);
@@ -314,8 +393,8 @@ test("Café PuntaBitcoin is the compact featured card and hides at 19:00 Montevi
   assert.equal(event?.id, "cafe-puntabitcoin-2026-11-30");
   assert.equal(pickFeatured("2026-11-30T17:00:00-03:00")?.id, "cafe-puntabitcoin-2026-11-30");
   assert.equal(pickFeatured("2026-11-30T18:59:00-03:00")?.id, "cafe-puntabitcoin-2026-11-30");
-  assert.equal(pickFeatured("2026-11-30T19:00:00-03:00"), null);
-  assert.equal(pickFeatured("2026-11-30T22:00:00Z"), null);
+  assert.equal(pickFeatured("2026-11-30T19:00:00-03:00")?.id, "la-crypta-cowork-2026-12-01");
+  assert.equal(pickFeatured("2026-11-30T22:00:00Z")?.id, "la-crypta-cowork-2026-12-01");
   assert.ok(event);
   if (!event) return;
   assert.equal(event.variant, undefined);
@@ -354,4 +433,217 @@ test("Café PuntaBitcoin is the compact featured card and hides at 19:00 Montevi
   assert.equal(event.image.avif, "/eventos/cafe-puntabitcoin-2026-11-30.avif");
   assert.equal(event.image.webp, "/eventos/cafe-puntabitcoin-2026-11-30.webp");
   assert.ok(contrast(event.ink, event.accent) >= 4.5);
+});
+
+test("a card with two windows hides in the gap and yields to the one that closes first", () => {
+  const image = { src: "/x.png", width: 1, height: 1 };
+  const base = {
+    lang: "es" as const,
+    title: { es: "x", en: "x", pt: "x" },
+    alt: { es: "x", en: "x", pt: "x" },
+    accent: "#000000",
+    ink: "#ffffff",
+    credit,
+    image,
+  };
+  const wide = {
+    ...base,
+    id: "wide",
+    startsAt: "2026-12-02T04:00:00-03:00",
+    endsAt: "2026-12-06T00:00:00-03:00",
+    windows: [
+      { startsAt: "2026-12-02T00:00:00-03:00", endsAt: "2026-12-03T00:00:00-03:00" },
+      { startsAt: "2026-12-04T00:00:00-03:00", endsAt: "2026-12-06T00:00:00-03:00" },
+    ],
+  } satisfies FeaturedEvent;
+  const local = {
+    ...base,
+    id: "local",
+    startsAt: "2026-12-03T21:00:00-03:00",
+    endsAt: "2026-12-04T00:00:00-03:00",
+    windows: [{ startsAt: "2026-12-03T00:00:00-03:00", endsAt: "2026-12-04T00:00:00-03:00" }],
+  } satisfies FeaturedEvent;
+  const events = [wide, local];
+  assert.equal(pickFeatured("2026-12-01T12:00:00-03:00", events), null);
+  assert.equal(pickFeatured("2026-12-02T12:00:00-03:00", events)?.id, "wide");
+  assert.equal(pickFeatured("2026-12-03T00:00:00-03:00", events)?.id, "local");
+  assert.equal(pickFeatured("2026-12-03T22:00:00-03:00", events)?.id, "local");
+  assert.equal(pickFeatured("2026-12-04T00:00:00-03:00", events)?.id, "wide");
+  assert.equal(pickFeatured("2026-12-05T23:59:00-03:00", events)?.id, "wide");
+  assert.equal(pickFeatured("2026-12-06T00:00:00-03:00", events), null);
+  const loose = {
+    ...base,
+    id: "loose-window",
+    endsAt: "2026-12-02T00:00:00-03:00",
+    windows: [{ startsAt: "2026-12-01T00:00:00", endsAt: "2026-12-02T00:00:00-03:00" }],
+  } satisfies FeaturedEvent;
+  assert.equal(pickFeatured("2026-12-01T12:00:00-03:00", [loose]), null);
+});
+
+test("the week of 30 Nov 2026 shows one card at a time", () => {
+  const want: ReadonlyArray<readonly [string, string | null]> = [
+    ["2026-11-30T20:00:00-03:00", "la-crypta-cowork-2026-12-01"],
+    ["2026-12-01T12:00:00-03:00", "la-crypta-cowork-2026-12-01"],
+    ["2026-12-02T12:00:00-03:00", "africa-bitcoin-conference-2026"],
+    ["2026-12-03T22:00:00-03:00", "bitdevs-cdmx-018-2026-12-03"],
+    ["2026-12-04T12:00:00-03:00", "africa-bitcoin-conference-2026"],
+    ["2026-12-06T12:00:00-03:00", "aureo-privacidad-2026-12-09"],
+    ["2026-12-17T12:00:00-03:00", "bitdevs-sp-2026-12-17"],
+    ["2026-12-20T12:00:00-03:00", "bitchill-s04-2027-01-16"],
+    ["2027-01-28T12:00:00-03:00", "plan-b-forum-2027-01-29"],
+    ["2027-02-01T12:00:00-03:00", null],
+  ];
+  for (const [iso, id] of want) assert.equal(pickFeatured(iso)?.id ?? null, id, iso);
+
+  // Hasta las 19:00 esta rama no muestra nada. Café PuntaBitcoin (PR #5) ocupa ese hueco y cierra a las 19:00.
+  for (const iso of ["2026-11-28T18:30:00-03:00", "2026-11-30T18:59:00-03:00"]) {
+    const id = pickFeatured(iso)?.id ?? null;
+    assert.ok(id === null || id === "cafe-puntabitcoin-2026-11-30", `${iso} ${id}`);
+  }
+  assert.equal(pickFeatured("2026-11-30T19:00:00-03:00")?.id, "la-crypta-cowork-2026-12-01");
+  assert.equal(pickFeatured("2026-12-02T00:00:00-03:00")?.id, "africa-bitcoin-conference-2026");
+  assert.equal(pickFeatured("2026-12-03T00:00:00-03:00")?.id, "bitdevs-cdmx-018-2026-12-03");
+  assert.equal(pickFeatured("2026-12-04T00:00:00-03:00")?.id, "africa-bitcoin-conference-2026");
+  assert.equal(pickFeatured("2026-12-06T00:00:00-03:00")?.id, "aureo-privacidad-2026-12-09");
+  assert.equal(pickFeatured("2026-12-09T22:00:00-03:00")?.id, "bitcoin-night-2026-12-16");
+  assert.equal(pickFeatured("2026-12-16T23:00:00-03:00")?.id, "bitdevs-sp-2026-12-17");
+  assert.equal(pickFeatured("2026-12-18T00:00:00-03:00")?.id, "btc-in-dc-2026-12-18");
+  assert.equal(pickFeatured("2026-12-19T19:00:00-03:00")?.id, "bitchill-s04-2027-01-16");
+  assert.equal(pickFeatured("2027-01-27T18:00:00-03:00")?.id, "plan-b-forum-2027-01-29");
+  assert.equal(pickFeatured("2027-01-31T02:44:00-03:00")?.id, "plan-b-forum-2027-01-29");
+  assert.equal(pickFeatured("2027-01-31T02:45:00-03:00"), null);
+
+  const ids = [
+    "la-crypta-cowork-2026-12-01",
+    "africa-bitcoin-conference-2026",
+    "bitdevs-cdmx-018-2026-12-03",
+    "aureo-privacidad-2026-12-09",
+    "bitcoin-night-2026-12-16",
+    "bitdevs-sp-2026-12-17",
+    "btc-in-dc-2026-12-18",
+    "bitchill-s04-2027-01-16",
+    "plan-b-forum-2027-01-29",
+  ];
+  const byId = new Map(FEATURED_EVENTS.map((event) => [event.id, event]));
+  const chain = [
+    ["2026-11-30T19:00:00-03:00", "2026-12-02T00:00:00-03:00"],
+    ["2026-12-02T00:00:00-03:00", "2026-12-03T00:00:00-03:00"],
+    ["2026-12-03T00:00:00-03:00", "2026-12-04T00:00:00-03:00"],
+    ["2026-12-04T00:00:00-03:00", "2026-12-06T00:00:00-03:00"],
+    ["2026-12-06T00:00:00-03:00", "2026-12-09T22:00:00-03:00"],
+    ["2026-12-09T22:00:00-03:00", "2026-12-16T23:00:00-03:00"],
+    ["2026-12-16T23:00:00-03:00", "2026-12-18T00:00:00-03:00"],
+    ["2026-12-18T00:00:00-03:00", "2026-12-19T19:00:00-03:00"],
+    ["2026-12-19T19:00:00-03:00", "2027-01-27T18:00:00-03:00"],
+    ["2027-01-27T18:00:00-03:00", "2027-01-31T02:45:00-03:00"],
+  ];
+  const windows = ids
+    .flatMap((id) => byId.get(id)?.windows ?? [])
+    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+  assert.deepEqual(
+    windows.map((window) => [window.startsAt, window.endsAt]),
+    chain,
+  );
+  for (let i = 1; i < chain.length; i += 1) assert.equal(chain[i]?.[0], chain[i - 1]?.[1]);
+
+  const crypta = byId.get("la-crypta-cowork-2026-12-01");
+  assert.equal(formatFeaturedCompact(crypta?.startsAt || "", "es"), "Mar 1 dic · 11:59");
+  assert.equal(crypta?.links?.agenda, undefined);
+  assert.deepEqual(
+    featuredLinks(crypta!).map((link) => link.kind),
+    ["event", "tickets"],
+  );
+
+  const africa = byId.get("africa-bitcoin-conference-2026");
+  assert.equal(africa?.windows?.length, 2);
+  assert.equal(featuredText(africa?.whenLine, "es"), "Mié 2 dic – Sáb 5 dic");
+  assert.equal(featuredText(africa?.whenLine, "en"), "Wed 2 Dec – Sat 5 Dec");
+  assert.equal(featuredText(africa?.whenLine, "pt"), "Qua 2 dez – Sáb 5 dez");
+  assert.deepEqual(
+    featuredLinks(africa!).map((link) => link.kind),
+    ["event", "tickets", "agenda"],
+  );
+  assert.equal(africa?.links?.agenda, "https://africabitcoinconference2026.sched.com/");
+
+  const cdmx = byId.get("bitdevs-cdmx-018-2026-12-03");
+  assert.equal(Date.parse(cdmx?.startsAt || ""), Date.parse("2026-12-04T00:00:00Z"));
+  assert.equal(Date.parse(cdmx?.endsAt || ""), Date.parse("2026-12-04T03:00:00Z"));
+  assert.equal(formatFeaturedCompact(cdmx?.startsAt || "", "es"), "Jue 3 dic · 21:00");
+  assert.deepEqual(
+    featuredLinks(cdmx!).map((link) => link.kind),
+    ["event"],
+  );
+  assert.equal(cdmx?.links?.tickets, "https://luma.com/02bin3ql");
+
+  const aureo = byId.get("aureo-privacidad-2026-12-09");
+  assert.equal(formatFeaturedCompact(aureo?.startsAt || "", "pt"), "Qua 9 dez · 21:00");
+  assert.equal(aureo?.endsAt, "2026-12-09T22:00:00-03:00");
+  assert.deepEqual(
+    featuredLinks(aureo!).map((link) => link.kind),
+    ["event"],
+  );
+
+  const night = byId.get("bitcoin-night-2026-12-16");
+  assert.equal(night?.startsAt, "2026-12-16T20:00:00-03:00");
+  assert.equal(night?.endsAt, "2026-12-16T23:00:00-03:00");
+  assert.equal(formatFeaturedCompact(night?.startsAt || "", "en"), "Wed 16 Dec · 20:00");
+  assert.equal(night?.links?.agenda, undefined);
+  assert.deepEqual(
+    featuredLinks(night!).map((link) => link.kind),
+    ["event"],
+  );
+
+  const sp = byId.get("bitdevs-sp-2026-12-17");
+  assert.equal(sp?.startsAt, undefined);
+  assert.equal(featuredText(sp?.whenLine, "es"), "Jue 17 dic · Horario a confirmar");
+  assert.equal(featuredText(sp?.whenLine, "pt"), "Qui 17 dez · Horário a confirmar");
+  assert.equal(featuredText(sp?.whenLine, "en"), "Thu 17 Dec · Time TBC");
+  assert.deepEqual(
+    featuredLinks(sp!).map((link) => link.kind),
+    ["event"],
+  );
+  assert.equal(sp?.links?.tickets, undefined);
+  assert.equal(sp?.links?.agenda, undefined);
+
+  const dc = byId.get("btc-in-dc-2026-12-18");
+  assert.equal(dc?.endsAt, "2026-12-19T19:00:00-03:00");
+  assert.deepEqual(
+    featuredLinks(dc!).map((link) => link.kind),
+    ["event", "tickets", "agenda"],
+  );
+
+  const chill = byId.get("bitchill-s04-2027-01-16");
+  assert.equal(chill?.endsAt, "2027-01-27T18:00:00-03:00");
+  assert.equal(featuredText(chill?.place, "es"), "Roatán");
+
+  const plan = byId.get("plan-b-forum-2027-01-29");
+  assert.equal(plan?.endsAt, "2027-01-31T02:45:00-03:00");
+  assert.equal(Date.parse(plan?.endsAt || ""), Date.parse("2027-01-31T05:45:00Z"));
+  assert.equal(plan?.links?.agenda, undefined);
+  assert.deepEqual(
+    featuredLinks(plan!).map((link) => link.kind),
+    ["event", "tickets"],
+  );
+  assert.equal(plan?.links?.tickets, "https://tickets.planb.sv/events/planbelsalvador/2043475");
+
+  for (const id of ids) {
+    const event = byId.get(id);
+    assert.ok(event, id);
+    if (!event) continue;
+    assert.equal(event.variant, undefined, id);
+    assert.equal(event.credit.kind, "bitacora", id);
+    assert.equal(event.image.width, 1200, id);
+    assert.equal(event.image.height, 630, id);
+    assert.ok(event.windows?.length, id);
+    assert.equal(event.endsAt, event.windows[event.windows.length - 1]?.endsAt, id);
+    assert.equal(event.credit.source, event.links?.event, id);
+    for (const rel of [event.image.src, event.image.avif, event.image.webp]) {
+      assert.equal(existsSync(new URL(`../../public${rel}`, import.meta.url)), true, rel);
+    }
+    for (const lang of ["es", "en", "pt"] as const) {
+      assert.ok(event.alt[lang].length > 20, `${id} ${lang}`);
+      assert.ok(event.title[lang].length > 0, `${id} ${lang}`);
+    }
+    for (const link of featuredLinks(event)) assert.equal(link.href.includes("utm_"), false, id);
+  }
 });

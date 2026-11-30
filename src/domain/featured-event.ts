@@ -5,14 +5,24 @@ import {
   type LangText,
 } from "../content/featured-events.ts";
 
-export type { EventLang, FeaturedCredit, FeaturedCtaLabel, FeaturedEvent, FeaturedImage, FeaturedLinks, LangText } from "../content/featured-events.ts";
+export type {
+  EventLang,
+  FeaturedCredit,
+  FeaturedCtaLabel,
+  FeaturedEvent,
+  FeaturedImage,
+  FeaturedLinks,
+  FeaturedWindow,
+  LangText,
+} from "../content/featured-events.ts";
 export { FEATURED_EVENTS } from "../content/featured-events.ts";
 
 export type AppLang = "es" | "en" | "pt";
 
 const OFFSET = /(?:Z|[+-]\d{2}:\d{2})$/;
 const HTTPS = /^https:\/\/\S+$/;
-const TRACKING = /(?:^|[?&])(utm_[^=&#]*|fbclid|gclid|gclsrc|dclid|mc_eid|mc_cid|igshid|vero_id|_hsenc|_hsmi|mkt_tok)=/i;
+const TRACKING =
+  /(?:^|[?&])(utm_[^=&#]*|fbclid|gclid|gclsrc|dclid|mc_eid|mc_cid|igshid|vero_id|_hsenc|_hsmi|mkt_tok)=/i;
 
 export type FeaturedLinkKind = "event" | "tickets" | "agenda";
 
@@ -33,7 +43,25 @@ function featuredNowMs(now: Date | number | string): number | null {
   return Number.isFinite(ms) ? ms : null;
 }
 
-/** El que cierra antes, mientras `now` sea anterior a `endsAt`. En el instante de cierre, ya no.
+/** Cierre del tramo vigente, o `endsAt` si el evento no declara tramos. `null` si no está en pantalla. */
+function activeEndMs(event: FeaturedEvent, ms: number): number | null {
+  if (event.windows?.length) {
+    let best: number | null = null;
+    for (const window of event.windows) {
+      const from = featuredEndMs(window.startsAt);
+      const until = featuredEndMs(window.endsAt);
+      if (from == null || until == null || ms < from || ms >= until) continue;
+      if (best == null || until < best) best = until;
+    }
+    return best;
+  }
+  const end = featuredEndMs(event.endsAt);
+  if (end == null || ms >= end) return null;
+  return end;
+}
+
+/** El que cierra antes, entre los que están en pantalla. En el instante de cierre, ya no.
+ *  Con `windows`, solo cuenta el tramo que contiene a `now`.
  *  `variant: "special"` no entra: se muestra aparte, arriba. */
 export function pickFeatured(
   now: Date | number | string = new Date(),
@@ -45,8 +73,8 @@ export function pickFeatured(
   let nextEnd = Infinity;
   for (const event of events) {
     if (event.variant === "special") continue;
-    const end = featuredEndMs(event.endsAt);
-    if (end == null || ms >= end || end >= nextEnd) continue;
+    const end = activeEndMs(event, ms);
+    if (end == null || end >= nextEnd) continue;
     next = event;
     nextEnd = end;
   }
@@ -89,7 +117,13 @@ export function featuredHref(raw: string | undefined): string {
 /** Ruta de este sitio. Un https externo no se usa: el navegador no pide el archivo a un tercero. */
 export function siteAsset(raw: string | undefined): string {
   const value = raw?.trim() ?? "";
-  if (!value.startsWith("/") || value.startsWith("//") || value.includes("://") || value.includes("\\")) return "";
+  if (
+    !value.startsWith("/") ||
+    value.startsWith("//") ||
+    value.includes("://") ||
+    value.includes("\\")
+  )
+    return "";
   return value;
 }
 
@@ -139,13 +173,60 @@ export function foreignLang(textLang: EventLang, uiLang: AppLang): EventLang | u
 const WEEKDAY: Record<AppLang, readonly string[]> = {
   es: ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-  pt: ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"],
+  pt: [
+    "domingo",
+    "segunda-feira",
+    "terça-feira",
+    "quarta-feira",
+    "quinta-feira",
+    "sexta-feira",
+    "sábado",
+  ],
 };
 
 const MONTH: Record<AppLang, readonly string[]> = {
-  es: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
-  en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
-  pt: ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"],
+  es: [
+    "enero",
+    "febrero",
+    "marzo",
+    "abril",
+    "mayo",
+    "junio",
+    "julio",
+    "agosto",
+    "septiembre",
+    "octubre",
+    "noviembre",
+    "diciembre",
+  ],
+  en: [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ],
+  pt: [
+    "janeiro",
+    "fevereiro",
+    "março",
+    "abril",
+    "maio",
+    "junho",
+    "julho",
+    "agosto",
+    "setembro",
+    "outubro",
+    "novembro",
+    "dezembro",
+  ],
 };
 
 /** Fecha y hora tal como están escritas en el ISO, con su zona. No usa el reloj del servidor ni Intl. */
@@ -193,7 +274,10 @@ export function formatFeaturedCompact(iso: string, lang: AppLang): string {
  * Lo que sigue, incluido `{title}`, queda para lectores de pantalla y tiene que
  * empezar por el texto visible (WCAG 2.5.3).
  */
-export function featuredLinkSplit(full: string, visible: string): { lead: string; tail: string } | null {
+export function featuredLinkSplit(
+  full: string,
+  visible: string,
+): { lead: string; tail: string } | null {
   const [before = "", after = ""] = full.split("{title}");
   if (!before.startsWith(visible)) return null;
   return { lead: before.slice(visible.length), tail: after };
