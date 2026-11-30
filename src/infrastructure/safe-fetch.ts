@@ -112,28 +112,36 @@ function pinFamily(address: string, family: number): 4 | 6 | 0 {
   return 0;
 }
 
-async function dnsPin(host: string, resolve: HostLookup = systemLookup): Promise<Pin | null> {
+async function dnsPins(host: string, resolve: HostLookup = systemLookup): Promise<Pin[] | null> {
   const name = host.replace(/^\[|\]$/g, "").toLowerCase();
   if (!name) return null;
   if (isIP(name)) {
     if (!ipPublic(name) || SELF_IP.has(name)) return null;
     const family = pinFamily(name, isIP(name));
-    return family === 0 ? null : { address: name, family };
+    return family === 0 ? null : [{ address: name, family }];
   }
   try {
     const rows = await resolve(name);
     if (!rows.length) return null;
     const pins: Pin[] = [];
+    const seen = new Set<string>();
     for (const row of rows) {
       const address = row.address.toLowerCase();
       const family = pinFamily(address, row.family);
       if (!family || !ipPublic(address) || SELF_IP.has(address)) return null;
+      if (seen.has(address)) continue;
+      seen.add(address);
       pins.push({ address, family });
     }
-    return pins[0] ?? null;
+    return pins.length ? pins : null;
   } catch {
     return null;
   }
+}
+
+async function dnsPin(host: string, resolve: HostLookup = systemLookup): Promise<Pin | null> {
+  const pins = await dnsPins(host, resolve);
+  return pins?.[0] ?? null;
 }
 
 export async function urlResolvesPublic(raw: string) {
@@ -304,7 +312,9 @@ function requestPinned(
           servername: isIP(host) ? undefined : host,
           headers,
           lookup: pinnedLookup(pin.address, pin.family),
-        },
+          // Una sola IP. Si no, Node abre otra conexión y el error queda sin listener.
+          autoSelectFamily: false,
+        } as https.RequestOptions,
         (res) => {
           incoming = res;
           try {
@@ -332,6 +342,7 @@ function requestPinned(
     };
     signal.addEventListener("abort", stop, { once: true });
     req.on("error", fail);
+    req.on("socket", (sock) => sock.on("error", fail));
     req.end();
   });
 }
@@ -348,9 +359,14 @@ export type FetchImageDeps = {
   request?: PinnedRequest;
 };
 
+/** IPv4 primero: si el AAAA no tiene ruta, el logo igual sale por la otra IP ya validada. */
+function pinsToTry(pins: Pin[]) {
+  return [...pins.filter((p) => p.family === 4), ...pins.filter((p) => p.family === 6)];
+}
+
 /**
  * GET de imagen en el puerto 443. Cada salto, redirects incluidos, se resuelve
- * otra vez y el socket usa solo esa IP. Máximo: la petición inicial y dos redirects.
+ * otra vez. El socket solo usa IPs de esa respuesta. Máximo: la petición inicial y dos redirects.
  */
 export async function fetchPublicImage(
   raw: string,
@@ -377,14 +393,18 @@ export async function fetchPublicImage(
     } catch {
       return null;
     }
-    const pin = await dnsPin(target.hostname, resolve);
-    if (!pin) return null;
-    let hop: HopResult;
-    try {
-      hop = await requestPinned(target, pin, { timeoutMs, headers: options.headers, request });
-    } catch {
-      return null;
+    const pins = await dnsPins(target.hostname, resolve);
+    if (!pins?.length) return null;
+    let hop: HopResult | null = null;
+    for (const pin of pinsToTry(pins)) {
+      try {
+        hop = await requestPinned(target, pin, { timeoutMs, headers: options.headers, request });
+        break;
+      } catch {
+        hop = null;
+      }
     }
+    if (!hop) return null;
     if (hop.kind === "redirect") {
       if (!hop.location) return null;
       try {

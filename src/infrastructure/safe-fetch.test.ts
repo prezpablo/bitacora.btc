@@ -259,6 +259,109 @@ test("redirects stop after the initial request plus two hops", async () => {
   assert.equal(calls.every((c) => c.address === "1.1.1.1" && c.port === 443), true);
 });
 
+test("dual-stack uses the public IPv4 first and falls back if that connect fails", async () => {
+  let lookups = 0;
+  const lookup = async () => {
+    lookups += 1;
+    return [
+      { address: "2620:0:861:ed1a::2:b", family: 6 },
+      { address: "208.80.154.240", family: 4 },
+    ];
+  };
+  const body = Buffer.from("dual-stack-logo");
+  const preferred = recordedRequest(() => ({ status: 200, headers: { "content-type": "image/jpeg" }, body }));
+  const ok = await fetchPublicImage(
+    "https://upload.wikimedia.org/wikipedia/commons/thumb/a.png",
+    { timeoutMs: 1000 },
+    { lookup, request: preferred.request },
+  );
+  assert.equal(lookups, 1);
+  assert.deepEqual(Buffer.from(await ok!.arrayBuffer()), body);
+  assert.deepEqual(preferred.calls.map((c) => c.address), ["208.80.154.240"]);
+  assert.equal(preferred.calls[0]?.port, 443);
+
+  lookups = 0;
+  const fallback = recordedRequest((options) => {
+    let pinned = "";
+    const lookupFn = options.lookup as
+      | ((host: string, opts: { all?: boolean }, cb: (err: NodeJS.ErrnoException | null, address: string) => void) => void)
+      | undefined;
+    lookupFn?.(String(options.hostname), {}, (_err, address) => {
+      pinned = address;
+    });
+    if (!pinned.includes(":")) {
+      const err = Object.assign(new Error("ENETUNREACH"), { code: "ENETUNREACH" });
+      throw err;
+    }
+    return { status: 200, headers: { "content-type": "image/jpeg" }, body };
+  });
+  const res = await fetchPublicImage(
+    "https://upload.wikimedia.org/wikipedia/commons/thumb/a.png",
+    { timeoutMs: 1000 },
+    { lookup, request: fallback.request },
+  );
+  assert.equal(lookups, 1);
+  assert.deepEqual(Buffer.from(await res!.arrayBuffer()), body);
+  assert.deepEqual(
+    fallback.calls.map((c) => c.address),
+    ["208.80.154.240", "2620:0:861:ed1a::2:b"],
+  );
+  assert.equal(fallback.calls.every((c) => c.port === 443), true);
+});
+
+test("an IPv6-only host is fetched on that address", async () => {
+  const body = Buffer.from("v6-only");
+  const { request, calls } = recordedRequest(() => ({
+    status: 200,
+    headers: { "content-type": "image/jpeg" },
+    body,
+  }));
+  const res = await fetchPublicImage(
+    "https://cdn.example/logo.jpg",
+    { timeoutMs: 1000 },
+    { lookup: async () => [{ address: "2620:0:861:ed1a::2:b", family: 6 }], request },
+  );
+  assert.ok(res);
+  assert.deepEqual(Buffer.from(await res.arrayBuffer()), body);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0]?.address, "2620:0:861:ed1a::2:b");
+  assert.equal(calls[0]?.family, 6);
+  assert.equal(calls[0]?.port, 443);
+});
+
+test("two redirects, the Wikimedia FilePath shape, still return the image", async () => {
+  const body = Buffer.from("commons-jpeg");
+  const lookup = async (host: string) => {
+    if (host === "commons.wikimedia.org") return [{ address: "208.80.154.224", family: 4 }];
+    if (host === "upload.wikimedia.org") return [{ address: "208.80.154.240", family: 4 }];
+    return [{ address: "127.0.0.1", family: 4 }];
+  };
+  const { request, calls } = recordedRequest((options) => {
+    if (options.hostname === "commons.wikimedia.org" && options.path === "/wiki/Special:FilePath/Logo.jpg") {
+      return { status: 302, headers: { location: "/wiki/Special:Redirect/file/Logo.jpg" } };
+    }
+    if (options.hostname === "commons.wikimedia.org") {
+      return { status: 301, headers: { location: "https://upload.wikimedia.org/wikipedia/commons/a/a6/Logo.jpg" } };
+    }
+    return { status: 200, headers: { "content-type": "image/jpeg" }, body };
+  });
+  const res = await fetchPublicImage(
+    "https://commons.wikimedia.org/wiki/Special:FilePath/Logo.jpg",
+    { timeoutMs: 1000 },
+    { lookup, request },
+  );
+  assert.equal(res?.status, 200);
+  assert.deepEqual(Buffer.from(await res!.arrayBuffer()), body);
+  assert.deepEqual(
+    calls.map((c) => ({ host: c.hostname, address: c.address, port: c.port })),
+    [
+      { host: "commons.wikimedia.org", address: "208.80.154.224", port: 443 },
+      { host: "commons.wikimedia.org", address: "208.80.154.224", port: 443 },
+      { host: "upload.wikimedia.org", address: "208.80.154.240", port: 443 },
+    ],
+  );
+});
+
 test("a name that also points at a private address is not fetched", async () => {
   const { request, calls } = recordedRequest(() => ({ status: 200, body: Buffer.from("x") }));
   const res = await fetchPublicImage(
