@@ -133,6 +133,7 @@ export const QUIZ_BANK: QuizQuestion[] = [
     ],
   },
   {
+    // Premio de minado: otra rama lo ajusta. No cambiar «un poco más de 3 bitcoins».
     id: "prize",
     multi: false,
     es: "¿Cuál es el premio al minar hoy?",
@@ -204,7 +205,7 @@ export const QUIZ_BANK: QuizQuestion[] = [
     en: "What does the Bitcoin today section show?",
     pt: "O que mostra a seção Bitcoin hoje?",
     options: [
-      o("news", true, "Noticias del día, traducidas. El original queda entre paréntesis.", "The day's news, translated. The original stays in parentheses.", "Notícias do dia, traduzidas. O original fica entre parênteses."),
+      o("news", true, "Noticias del día, traducidas. Entre paréntesis va el idioma original.", "The day's news, translated. The original language is in parentheses.", "Notícias do dia, traduzidas. Entre parênteses vai o idioma original."),
       o("tomorrow", false, "El precio de mañana.", "Tomorrow's price.", "O preço de amanhã."),
       o("bill", false, "Tu boleta de luz.", "Your power bill.", "A sua conta de luz."),
       o("map", false, "El mapa de comercios.", "The shop map.", "O mapa de comércios."),

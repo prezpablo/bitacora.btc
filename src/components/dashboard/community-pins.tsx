@@ -64,7 +64,8 @@ export function CommunityPinsBoard() {
   const [err, setErr] = useState("");
   const errId = useId();
   const nameBad = err === t("pinNeed");
-  const linksBad = err === t("pinNoIg") || err === t("verifyNeedLink");
+  const linksOk = links.trim().length > 0;
+  const linksBad = err === t("needSocial") || err === t("pinNoIg") || err === t("verifyNeedLink");
   const captchaBad = err === t("captchaNeed") || err === t("captchaSlow");
   const privacyBad = err === t("privacyAcceptNeed");
   const [_copied, setCopied] = useState(false);
@@ -158,6 +159,10 @@ export function CommunityPinsBoard() {
       setErr(t("pinNeed"));
       return;
     }
+    if (!links.trim()) {
+      setErr(t("needSocial"));
+      return;
+    }
     setBusy(true);
     setGenerating(true);
     cancelled.current = false;
@@ -174,14 +179,14 @@ export function CommunityPinsBoard() {
       await holdCargaSpinner(started);
       if (cancelled.current) return;
       if (!res?.ok || !res.token || !res.id) {
-        setErr(res?.error === "rate" ? t("pinRate") : res?.error === "captcha" ? t("captchaSlow") : res?.error === "save" ? t("pinSaveFail") : t("pinNeed"));
+        setErr(res?.error === "rate" ? t("pinRate") : res?.error === "captcha" ? t("captchaSlow") : res?.error === "need" ? t("pinNeed") : t("pinSaveFail"));
         if (res?.error === "captcha") setCaptchaOk(false);
         return;
       }
       keepPending({ id: res.id, token: res.token, name: name.trim(), proof: "", created: Date.now() });
       await q.refetch();
     } catch {
-      setErr(t("pinNeed"));
+      setErr(t("pinSaveFail"));
     } finally {
       setBusy(false);
       setGenerating(false);
@@ -252,6 +257,7 @@ export function CommunityPinsBoard() {
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <p className="text-sm font-medium text-foreground">{t("pinFormTitle")}</p>
+                <p className="text-sm font-medium text-foreground">{t("cargaStep1")}</p>
                 <p className="mt-1 text-sm text-muted-foreground">{t("pinHow")}</p>
                 <p className="mt-1 text-xs text-muted-foreground">{t("reqHint")}</p>
                 <div className="mt-2">
@@ -313,12 +319,19 @@ export function CommunityPinsBoard() {
               />
             </label>
             <label className="block text-sm sm:col-span-2">
-              <span className="text-muted-foreground">{t("pinLinks")}</span>
+              <span className="text-muted-foreground">
+                {t("pinLinks")}{" "}
+                <span className="text-primary" aria-hidden="true">
+                  *
+                </span>
+              </span>
               <input
                 className="mt-1 h-9 w-full rounded-md border border-border bg-background px-2"
                 value={links}
                 onChange={(e) => setLinks(e.target.value)}
                 placeholder="https://x.com/…  https://t.me/…"
+                aria-required="true"
+                required
                 {...fieldErr(errId, linksBad)}
               />
             </label>
@@ -342,8 +355,8 @@ export function CommunityPinsBoard() {
               <button
                 type="submit"
                 className="h-9 min-w-40 flex-1 rounded-md bg-primary px-3 text-sm font-medium text-white disabled:opacity-50"
-                disabled={busy || !privacyOk || !captchaOk || !name.trim()}
-                title={name.trim() && captchaOk && privacyOk ? undefined : t("reqHint")}
+                disabled={busy || !privacyOk || !captchaOk || !name.trim() || !linksOk}
+                title={name.trim() && captchaOk && privacyOk && linksOk ? undefined : !linksOk && name.trim() ? t("needSocial") : t("reqHint")}
               >
                 {t("pinSubmit")}
               </button>

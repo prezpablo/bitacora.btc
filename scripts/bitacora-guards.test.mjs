@@ -55,7 +55,7 @@ test("D-TR-CACHE stores a good translation by URL and not a failure", () => {
   assert.match(src, /saveTr\(page, to, trimmed, result\.text, result\.from\)/);
   assert.match(src, /if \(from === to\) return \{ text: trimmed, from, ok: true \}/);
   assert.doesNotMatch(src, /saveTr\([\s\S]{0,80}ok: false/);
-  assert.match(read("src/lib/i18n.ts"), /pulseLead: "Traducción automática por API/);
+  assert.match(read("src/lib/i18n.ts"), /pulseLead: "Traducción automática\. Entre paréntesis, el idioma del texto original\./);
   assert.match(read("src/components/dashboard/news-cycle.tsx"), /trStatus !== "ok"/);
 });
 
@@ -163,7 +163,9 @@ test("scraper rejects loopback and self-host", () => {
 
 test("map HTML escapes user names", () => {
   const src = read("src/components/map/spend-map.tsx");
-  assert.match(src, /escapeHtml\(imgSrc/);
+  // leafletImg escapes and then drops anything that is not a same-origin path or BTC Map https.
+  assert.match(src, /leafletImg\(imgSrc/);
+  assert.match(read("src/lib/utils.ts"), /function leafletImg\(raw: string\) \{\n  const src = escapeHtml\(raw\)/);
   assert.match(src, /\{c\.name\}/);
   assert.match(src, /\{p\.name\}/);
   assert.equal(src.includes("innerHTML =") && src.includes("${c.name}"), false);

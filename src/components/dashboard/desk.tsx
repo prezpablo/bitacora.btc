@@ -106,7 +106,9 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
     };
   }, []);
   useEffect(() => {
-    setDeskHash(String(hash || "").replace(/^#/, "") || "mapa");
+    const fromRoute = String(hash || "").replace(/^#/, "");
+    const fromWindow = window.location.hash.replace(/^#/, "");
+    setDeskHash(fromWindow || fromRoute || "mapa");
   }, [hash]);
   const live = useInView("280px");
   const tab = deskHash;

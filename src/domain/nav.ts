@@ -48,6 +48,9 @@ export const LEARN_HUB: readonly NavItem[] = [
   { id: "repaso", hash: "repaso" },
 ];
 
+/** Anclas de Aprender, en el orden de la página. FAQ vive dentro de Qué es. */
+export const LEARN_SECTION_IDS = ["conciencia", "faq-seo", "historia", "minado", "pulso", "repaso"] as const;
+
 /** D-NAV-03: Red vive dentro de Mercado. #red queda como ancla. */
 export const MARKET_HUB: readonly NavItem[] = [
   { id: "mercado", hash: "mercado" },
@@ -63,7 +66,7 @@ export const COMMUNITY_HUB: readonly NavItem[] = [
 
 export type DeskSector = "llegar" | "comunidad" | "mercado" | "pie";
 
-const LLEGAR = new Set(["", "mapa", "aprender", "conciencia", "historia", "pulso", "minado", "repaso"]);
+const LLEGAR = new Set(["", "mapa", "aprender", "conciencia", "historia", "pulso", "minado", "repaso", "faq-seo"]);
 const COMUNIDAD = new Set(["comunidad", "anuncios", "eventos", "experiencias", "feed"]);
 const MERCADO = new Set(["mercado", "red"]);
 
@@ -75,17 +78,78 @@ export function sectorOf(hash: string): DeskSector {
   return "pie";
 }
 
+/** Secciones que el subrayado puede ver, en el orden de la página. */
+export const SPY_SECTION_IDS = [
+  "mapa",
+  "conciencia",
+  "faq-seo",
+  "historia",
+  "minado",
+  "pulso",
+  "repaso",
+  "comunidad",
+  "anuncios",
+  "eventos",
+  "experiencias",
+  "feed",
+  "mercado",
+  "red",
+] as const;
+
 /** What the primary bar underlines. Pie hashes underline nothing. */
 export function spyOf(hash: string): string {
   const id = hash.replace(/^#/, "") || "mapa";
   const sector = sectorOf(id);
   if (sector === "llegar") {
-    if (id === "conciencia" || id === "historia" || id === "pulso" || id === "minado" || id === "aprender" || id === "repaso") return "aprender";
+    if (id === "conciencia" || id === "historia" || id === "pulso" || id === "minado" || id === "aprender" || id === "repaso" || id === "faq-seo") return "aprender";
     return "mapa";
   }
   if (sector === "comunidad") return "comunidad";
   if (sector === "mercado") return "mercado";
   return "";
+}
+
+/** Subrayado de la barra a partir del hash. #historia queda en Aprender, no en Mapa. */
+export function navUnderline(hash: string, legal = false): string {
+  const id = hash.replace(/^#/, "") || (legal ? "privacidad" : "mapa");
+  if (legal) return id;
+  return spyOf(id) || "mapa";
+}
+
+/** La sección de Aprender que cruza la línea de lectura. Vacío si ninguna está a la vista. */
+export function learnSectionInPort(
+  rows: readonly { id: string; top: number; bottom: number }[],
+  portTop: number,
+): string {
+  const line = portTop + 160;
+  let current = "";
+  for (const row of rows) {
+    if (row.top <= line && row.bottom > line) current = row.id;
+  }
+  return current;
+}
+
+/** FAQ no tiene chip propio: queda en Qué es Bitácora. */
+export function learnChipId(sectionId: string): string {
+  const id = sectionId.replace(/^#/, "");
+  if (id === "faq-seo") return "conciencia";
+  return id;
+}
+
+/**
+ * Sección que ocupa el tope de la sala.
+ * El mapa queda arriba de Aprender: si ya se fue de la vista, no sigue subrayado.
+ */
+export function sectionInPort(
+  rows: readonly { id: string; top: number; bottom: number }[],
+  portTop: number,
+): string {
+  let current = "";
+  const edge = portTop + 24;
+  for (const row of rows) {
+    if (row.top <= portTop + 140 && row.bottom > edge) current = row.id;
+  }
+  return current;
 }
 
 /**

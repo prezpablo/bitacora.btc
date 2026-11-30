@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ExternalLink, Radio } from "lucide-react";
 import type { NewsItem, PulsePayload } from "@/domain";
+import { onlyBtcTrends, stripFeedAds } from "@/domain/pulse-copy";
 import { formatAgo, useAppLang, useT } from "@/lib/i18n";
 import { usePrefersReducedMotion } from "@/lib/motion";
 import { StaleStamp } from "./stale-stamp";
@@ -18,8 +19,12 @@ export function NewsCycle({ data, fetching = false }: { data: PulsePayload | nul
   const lang = useAppLang();
   const setLang = useLocale((s) => s.setLang);
   const t = useT();
-  const news: NewsItem[] = data?.news ?? [];
-  const trends = data?.trends ?? [];
+  const news: NewsItem[] = (data?.news ?? []).map((item) => ({
+    ...item,
+    title: stripFeedAds(item.title),
+    summary: item.summary ? stripFeedAds(item.summary) : item.summary,
+  }));
+  const trends = onlyBtcTrends(data?.trends ?? []);
   const [i, setI] = useState(0);
   const [held, setHeld] = useState(false);
   const [hot, setHot] = useState(false);
@@ -62,6 +67,7 @@ export function NewsCycle({ data, fetching = false }: { data: PulsePayload | nul
           <p className="text-sm text-pretty text-muted-foreground">
             {t("pulseLead")}
           </p>
+          <p className="text-sm text-pretty text-muted-foreground">{t("pulseNote")}</p>
           <StaleStamp asOf={asOf} />
           <div role="group" aria-label={t("langAria")} className="mt-2 inline-flex rounded-md bg-elevated p-0.5 shadow-[var(--shadow-border)]">
             {LANGS.map((l) => (
@@ -115,7 +121,7 @@ export function NewsCycle({ data, fetching = false }: { data: PulsePayload | nul
           rel="noopener noreferrer"
           className="velar-news-in mt-4 block rounded-xl bg-elevated px-4 py-3 shadow-[var(--shadow-border)] hover:bg-subtle"
         >
-          <p className="text-xs font-medium tracking-wide text-long uppercase">
+          <p className="text-pulse-kicker text-xs font-medium tracking-wide uppercase">
             {t("featured")} · {featured.tag}
           </p>
           <p className="mt-1 text-base font-medium text-pretty text-foreground">{headline(featured)}</p>

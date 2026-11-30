@@ -519,6 +519,19 @@ export async function runDeuda({ live = false, cola } = {}) {
   const rows = [];
   for (const it of doc.items) {
     if (!it.open) {
+      // These three stay closed only while the repo probe still passes. A
+      // cola.open=false flag must not hide a missing footer commit, a hardcoded
+      // Montevideo bbox, or a /__grok/ manifest in the document root.
+      if (it.id === "D-FOSS" || it.id === "D-PIN-01" || it.id === "D-PWA") {
+        const r = repoCheck(it.id);
+        rows.push({
+          id: it.id,
+          pri: it.pri,
+          state: r.pass ? "CERRADO" : "ABIERTO",
+          detail: r.detail,
+        });
+        continue;
+      }
       rows.push({ id: it.id, pri: it.pri, state: "CERRADO", detail: "cola.open=false" });
       continue;
     }

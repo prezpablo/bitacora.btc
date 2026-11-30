@@ -114,6 +114,7 @@ export function CargaProofStep({
 
   return (
     <div className="space-y-3">
+      <p className="text-sm font-medium text-foreground">{t("cargaStep2")}</p>
       <p className="text-sm text-foreground">{t("pinPostCode")}</p>
       <button
         type="button"
