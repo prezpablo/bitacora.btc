@@ -34,7 +34,7 @@ export function AppErrorComponent({ error }: ErrorComponentProps) {
       </span>
       <h1 className="text-lg font-semibold">{t("errorOops")}</h1>
       <p className="max-w-md text-sm break-words text-zinc-500 dark:text-zinc-400">
-        {isChunkMiss(error) ? t("errorReload") : error.message || t("errorReload")}
+        {isChunkMiss(error) ? t("errorReload") : (error instanceof Error && error.message) || t("errorReload")}
       </p>
       <button
         type="button"

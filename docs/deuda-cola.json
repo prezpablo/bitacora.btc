@@ -273,9 +273,9 @@
     {
       "id": "D-DEPS",
       "pri": "P3",
-      "open": true,
+      "open": false,
       "kind": "repo",
-      "done": "package.json sin firebase ni better-auth; npm ci; no bump tanstack a ciegas. Diferido: no se saca en este corte."
+      "done": "Firebase, better-auth y el cliente OAuth de preview salieron del árbol. TanStack quedó en la línea que resuelve seroval parcheado. BITACORA_IP_PEPPER es obligatorio en producción."
     },
     {
       "id": "D-BAK-ON",
