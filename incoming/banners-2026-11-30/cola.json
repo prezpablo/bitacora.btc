@@ -1,0 +1,330 @@
+{
+  "generado": "2026-11-30T09:30:00-03:00",
+  "zona_horaria": "America/Montevideo (UTC-3)",
+  "sitio": "bitacorabtc.org",
+  "nota": "Cola semanal de banners de eventos Bitcoin. bitacorabtc.org es el mapa/bitácora propio de Pablo (no es BTC Map). Material preparado, nada publicado.",
+  "cola": [
+    {
+      "puesto": 1,
+      "slug": "cafe-puntabitcoin-wallets-y-seguridad",
+      "nombre": "Café PuntaBitcoin · Wallets y Seguridad",
+      "fecha_inicio": "2026-11-30",
+      "fecha_fin": "2026-11-30",
+      "horario": "17:00–19:00 (hora de Uruguay)",
+      "ciudad": "Punta del Este",
+      "pais": "Uruguay",
+      "sede": "Bemlocal, Parada 5 (Pedragosa Sierra y San Francisco)",
+      "relevancia": "media — encuentro semanal local, Uruguay",
+      "motivo_puesto": "Banner actualmente en el sitio; se mantiene en el puesto 1 hasta que termine el evento (lunes 30/11 19:00 UY). Archivos reutilizados, no se rehicieron.",
+      "enlaces_verificados": {
+        "pagina": "https://www.satlantis.io/events/1003113/cafe-puntabitcoin-wallets-y-seguridad",
+        "entradas": "https://app.cluborange.org/YimX2a8F",
+        "agenda": null
+      },
+      "fuente_estilo": "Flyer oficial de PuntaBitcoin (Satlantis/Club Orange) + puntabitcoin.uy — src/puntabitcoin-flyer-oficial.png, src/puntabitcoin-og-oficial.jpg",
+      "png": "/workspace/banners/cafe-puntabitcoin-wallets-y-seguridad-2026-11-30-1200x630.png",
+      "html": "/workspace/banners/cafe-puntabitcoin-wallets-y-seguridad-botones.html",
+      "banner_en_el_sitio": true,
+      "agregado": "2026-11-29"
+    },
+    {
+      "puesto": 2,
+      "slug": "africa-bitcoin-conference-2026",
+      "nombre": "Africa Bitcoin Conference 2026 (ABC26)",
+      "fecha_inicio": "2026-12-02",
+      "fecha_fin": "2026-12-05",
+      "horario": "Desde 09:00 hora local (UTC+2) = 04:00 de Uruguay; programa oficial 2–4/12 en Sched, el sitio anuncia 2–5/12",
+      "ciudad": "Blantyre",
+      "pais": "Malawi",
+      "sede": "Amaryllis Hotel",
+      "relevancia": "alta — la mayor conferencia de Bitcoin y freedom tech de África, 5.ª edición anual",
+      "motivo_puesto": "Regla de 10 días: evento grande del ecosistema Bitcoin que empieza el 2/12 (dentro de 10 días); va primero, solo detrás del banner en el sitio, que no se puede desplazar.",
+      "enlaces_verificados": {
+        "pagina": "https://afrobitcoin.org/",
+        "entradas": "https://afrobitcoin.org/tickets/",
+        "agenda": "https://africabitcoinconference2026.sched.com/"
+      },
+      "fuente_estilo": "https://afrobitcoin.org/ (logo AB-Conference-Logo-White.png, negro + naranja #ed9419/#f76a0c, Helvetica; foto oficial og:image) — src/abc-logo-white-oficial.png, src/abc2026-og-oficial.jpg",
+      "png": "/workspace/banners/africa-bitcoin-conference-2026-2026-12-02-1200x630.png",
+      "html": "/workspace/banners/africa-bitcoin-conference-2026-botones.html",
+      "banner_en_el_sitio": false,
+      "agregado": "2026-11-30"
+    },
+    {
+      "puesto": 3,
+      "slug": "la-crypta-coworking",
+      "nombre": "Coworking en La Crypta",
+      "fecha_inicio": "2026-12-01",
+      "fecha_fin": "2026-12-01",
+      "horario": "11:59 (hora de Buenos Aires = hora de Uruguay)",
+      "ciudad": "Buenos Aires (CABA)",
+      "pais": "Argentina",
+      "sede": "La Crypta, Villanueva 1367",
+      "relevancia": "media — comunidad Bitcoin-only con trayectoria, encuentro semanal",
+      "motivo_puesto": "Orden por fecha: es el próximo evento LatAm Bitcoin-only (martes 1/12).",
+      "enlaces_verificados": {
+        "pagina": "https://eventos.lacrypta.ar/o/la-crypta/events/cowork-2026-12-01",
+        "entradas": "https://eventos.lacrypta.ar/o/la-crypta/events/cowork-2026-12-01#reservar",
+        "agenda": null
+      },
+      "fuente_estilo": "Arte oficial del evento: og-image de https://eventos.lacrypta.ar/o/la-crypta/events/cowork-2026-12-01 — src/lacrypta-cowork-2026-12-01-og-oficial.img",
+      "png": "/workspace/banners/la-crypta-coworking-2026-12-01-1200x630.png",
+      "html": "/workspace/banners/la-crypta-coworking-botones.html",
+      "banner_en_el_sitio": false,
+      "agregado": "2026-11-30"
+    },
+    {
+      "puesto": 4,
+      "slug": "bitdevs-cdmx-018",
+      "nombre": "BitDevs CDMX 018 · Seminario Socrático Técnico de Bitcoin",
+      "fecha_inicio": "2026-12-03",
+      "fecha_fin": "2026-12-03",
+      "horario": "18:00–21:00 hora de CDMX = 21:00–24:00 de Uruguay",
+      "ciudad": "Ciudad de México",
+      "pais": "México",
+      "sede": "La Casa de Satoshi (dirección exacta al registrarse en Luma)",
+      "relevancia": "media — BitDevs técnico mensual, presentado por Gustavo Flores Echaiz (Aureo, Bitcoin Optech)",
+      "motivo_puesto": "Orden por fecha (jueves 3/12).",
+      "enlaces_verificados": {
+        "pagina": "https://luma.com/02bin3ql",
+        "entradas": "https://luma.com/02bin3ql",
+        "agenda": null
+      },
+      "fuente_estilo": "Portada oficial del evento en Luma (https://luma.com/02bin3ql) + https://www.cdmxbitdevs.org/ — src/bitdevs-cdmx-018-cover-oficial.png, src/cdmxbitdevs-logo-oficial.png, src/cdmxbitdevs-styles.css",
+      "png": "/workspace/banners/bitdevs-cdmx-018-2026-12-03-1200x630.png",
+      "html": "/workspace/banners/bitdevs-cdmx-018-botones.html",
+      "banner_en_el_sitio": false,
+      "agregado": "2026-11-30"
+    },
+    {
+      "puesto": 5,
+      "slug": "aureo-privacidad-en-bitcoin",
+      "nombre": "Cómo proteger tu privacidad al usar Bitcoin (Aureo Eventos)",
+      "fecha_inicio": "2026-12-09",
+      "fecha_fin": "2026-12-09",
+      "horario": "18:00–19:00 hora de CDMX = 21:00–22:00 de Uruguay",
+      "ciudad": "En línea (organiza Aureo Eventos, CDMX)",
+      "pais": "México (en línea)",
+      "sede": "En línea, Google Meet (figura en la agenda de La Casa de Satoshi)",
+      "relevancia": "baja-media — charla educativa en español, gratuita, 100 % Bitcoin",
+      "motivo_puesto": "Orden por fecha (miércoles 9/12); en línea y en español, accesible desde Uruguay.",
+      "enlaces_verificados": {
+        "pagina": "https://luma.com/eventos-daln",
+        "entradas": "https://luma.com/eventos-daln",
+        "agenda": null
+      },
+      "fuente_estilo": "Portada oficial del evento en Luma (https://luma.com/eventos-daln) — src/aureo-privacidad-cover-oficial.png",
+      "png": "/workspace/banners/aureo-privacidad-en-bitcoin-2026-12-09-1200x630.png",
+      "html": "/workspace/banners/aureo-privacidad-en-bitcoin-botones.html",
+      "banner_en_el_sitio": false,
+      "agregado": "2026-11-30"
+    },
+    {
+      "puesto": 6,
+      "slug": "bitcoin-night-cierre-del-ano",
+      "nombre": "Bitcoin Night · Cierre del año",
+      "fecha_inicio": "2026-12-16",
+      "fecha_fin": "2026-12-16",
+      "horario": "20:00–23:00 (hora de Buenos Aires = hora de Uruguay; Club Orange indica 20–22 h)",
+      "ciudad": "Buenos Aires (Núñez, CABA)",
+      "pais": "Argentina",
+      "sede": "L'Aperó, Iberá 1800",
+      "relevancia": "baja-media — encuentro social bitcoiner, se paga con Bitcoin",
+      "motivo_puesto": "Orden por fecha (miércoles 16/12).",
+      "enlaces_verificados": {
+        "pagina": "https://www.satlantis.io/events/1003111/fin-de-ano-en-lapero",
+        "entradas": "https://www.satlantis.io/events/1003111/fin-de-ano-en-lapero",
+        "agenda": null
+      },
+      "fuente_estilo": "Flyer oficial de Bitcoin Night en Satlantis (y el mismo arte en https://app.cluborange.org/ApPO498I) — src/bitcoin-night-fin-de-ano-satlantis-oficial.img, src/bitcoin-night-cluborange-og-oficial.img",
+      "png": "/workspace/banners/bitcoin-night-cierre-del-ano-2026-12-16-1200x630.png",
+      "html": "/workspace/banners/bitcoin-night-cierre-del-ano-botones.html",
+      "banner_en_el_sitio": false,
+      "agregado": "2026-11-30"
+    },
+    {
+      "puesto": 7,
+      "slug": "sao-paulo-bitdevs-051",
+      "nombre": "São Paulo BitDevs · Seminário Socrático 051",
+      "fecha_inicio": "2026-12-17",
+      "fecha_fin": "2026-12-17",
+      "horario": "Sin publicar en la página oficial (a confirmar)",
+      "ciudad": "São Paulo",
+      "pais": "Brasil",
+      "sede": "Vinteum (anfitrión; dirección no publicada)",
+      "relevancia": "media — BitDevs con 50+ ediciones, uno de los más constantes de LatAm",
+      "motivo_puesto": "Orden por fecha (jueves 17/12).",
+      "enlaces_verificados": {
+        "pagina": "https://saopaulobitdevs.org/2026-12-17-socratic-seminar-051",
+        "entradas": null,
+        "agenda": null
+      },
+      "fuente_estilo": "https://saopaulobitdevs.org/ (tema BitDevs: Source Code Pro, #FF9900, #333) — src/saopaulobitdevs-style.css",
+      "png": "/workspace/banners/sao-paulo-bitdevs-051-2026-12-17-1200x630.png",
+      "html": "/workspace/banners/sao-paulo-bitdevs-051-botones.html",
+      "banner_en_el_sitio": false,
+      "agregado": "2026-11-30"
+    },
+    {
+      "puesto": 8,
+      "slug": "btc-in-dc-online",
+      "nombre": "BTC in DC 2026 (edición en línea)",
+      "fecha_inicio": "2026-12-18",
+      "fecha_fin": "2026-12-19",
+      "horario": "09:00–17:00 hora del Este de EE. UU. = 11:00–19:00 de Uruguay, ambos días",
+      "ciudad": "En línea (Washington D. C.)",
+      "pais": "Estados Unidos (en línea)",
+      "sede": "Riverside Webinar, un solo escenario",
+      "relevancia": "media — foro anual de Bitcoin y políticas públicas; en línea, accesible desde LatAm",
+      "motivo_puesto": "Orden por fecha (viernes 18/12). Se prefiere a meetups chicos de Europa/Asia por ser en línea y de alcance regional.",
+      "enlaces_verificados": {
+        "pagina": "https://btcindc.com/",
+        "entradas": "https://btcindc.com/registration",
+        "agenda": "https://btcindc.com/agenda"
+      },
+      "fuente_estilo": "https://btcindc.com/ (Webflow CSS: negro, dorado #ffa503, Montserrat + Noto Sans; logo_brand.svg; foto oficial) — src/btcindc-webflow.css, src/btcindc-logo-brand-oficial.svg, src/btcindc-countdown-bg-oficial.jpg",
+      "png": "/workspace/banners/btc-in-dc-online-2026-12-18-1200x630.png",
+      "html": "/workspace/banners/btc-in-dc-online-botones.html",
+      "banner_en_el_sitio": false,
+      "agregado": "2026-11-30"
+    },
+    {
+      "puesto": 9,
+      "slug": "bitchill-s04",
+      "nombre": "Bitchill S04 · retiro bitcoiner en Próspera",
+      "fecha_inicio": "2027-01-16",
+      "fecha_fin": "2027-01-27",
+      "horario": "15:00 a 15:00 hora de Honduras (UTC-6) = 18:00 de Uruguay",
+      "ciudad": "Próspera, Roatán",
+      "pais": "Honduras",
+      "sede": "Próspera ZEDE, St. John's Bay",
+      "relevancia": "media — retiro/unconference bitcoiner en el Caribe, 4.ª temporada, cupo de 21",
+      "motivo_puesto": "Orden por fecha (16/1/2027); Caribe.",
+      "enlaces_verificados": {
+        "pagina": "https://thebitcoindistrict.com/bitchill/",
+        "entradas": "https://www.satlantis.io/events/2225/bitchill-s04",
+        "agenda": "https://bitchillplan.lovable.app/"
+      },
+      "fuente_estilo": "https://thebitcoindistrict.com/bitchill/ (ilustración oficial, Bakbak One/Poppins, naranja #ec7814) + portada oficial en Satlantis — src/bitchill-s04-satlantis-oficial.img, src/bitchill-og-oficial.png",
+      "png": "/workspace/banners/bitchill-s04-2027-01-16-1200x630.png",
+      "html": "/workspace/banners/bitchill-s04-botones.html",
+      "banner_en_el_sitio": false,
+      "agregado": "2026-11-30"
+    },
+    {
+      "puesto": 10,
+      "slug": "plan-b-forum-el-salvador-2027",
+      "nombre": "Plan ₿ Forum El Salvador 2027",
+      "fecha_inicio": "2027-01-29",
+      "fecha_fin": "2027-01-30",
+      "horario": "29/1 desde 08:00 hora de El Salvador (= 11:00 de Uruguay) hasta 30/1 23:45 (= 31/1 02:45 de Uruguay)",
+      "ciudad": "San Salvador",
+      "pais": "El Salvador",
+      "sede": "Hotel Sheraton Presidente y Museo de Arte de El Salvador (MARTE)",
+      "relevancia": "alta — principal conferencia de Bitcoin de Centroamérica",
+      "motivo_puesto": "Orden por fecha (29/1/2027); conferencia grande LatAm, fuera de la ventana de 10 días.",
+      "enlaces_verificados": {
+        "pagina": "https://planb.sv/",
+        "entradas": "https://tickets.planb.sv/events/planbelsalvador/2043475",
+        "agenda": null
+      },
+      "fuente_estilo": "og:image oficial 2027 de https://planb.sv/ (og2027.jpg) + fuentes Rubik/Raleway del sitio — src/planb-sv-og2027-oficial.jpg",
+      "png": "/workspace/banners/plan-b-forum-el-salvador-2027-2027-01-29-1200x630.png",
+      "html": "/workspace/banners/plan-b-forum-el-salvador-2027-botones.html",
+      "banner_en_el_sitio": false,
+      "agregado": "2026-11-30"
+    }
+  ],
+  "excluidos": [
+    {
+      "evento": "AI Hack for Freedom IV (HRF)",
+      "fecha": "2026-12-02 a 2026-12-04",
+      "lugar": "San Francisco, EE. UU.",
+      "motivo": "Hackatón de IA + freedom tech por postulación, no Bitcoin-only y fuera de LatAm; no aplica la regla de 10 días (no es un evento masivo del ecosistema Bitcoin)."
+    },
+    {
+      "evento": "Bitcoin MENA 2026",
+      "fecha": "2026-12-08 (original)",
+      "lugar": "Abu Dhabi, EAU",
+      "motivo": "Postergado a 2027 por BTC Inc (mena.b.tc/event-update)."
+    },
+    {
+      "evento": "Colombia Blockchain Week 2026",
+      "fecha": "2026-12-11 a 2026-12-12",
+      "lugar": "Medellín, Colombia",
+      "motivo": "Evento cripto general (trading, stablecoins, tokenización, DeFi), no está enfocado en Bitcoin."
+    },
+    {
+      "evento": "Criptoconferencia 7.ª edición",
+      "fecha": "2026-12-12",
+      "lugar": "Santa Cruz de la Sierra, Bolivia",
+      "motivo": "Cripto general (P2P de Binance, stablecoins, IA, trading) y sin entradas ni agenda publicadas."
+    },
+    {
+      "evento": "Tulum Innovation Fest 2026",
+      "fecha": "2026-12-09 a 2026-12-12",
+      "lugar": "Tulum, México",
+      "motivo": "Tecnología general (IA, pagos, tokenización), no está enfocado en Bitcoin."
+    },
+    {
+      "evento": "21MeetUp | Pre-Pizza Day (ONG Bitcoin Argentina)",
+      "fecha": "03/12/2026 según bitcoin.ar/eventos",
+      "lugar": "Buenos Aires, Argentina",
+      "motivo": "Listado inconsistente (un 'Pre-Pizza Day' en diciembre, mezclado con charlas de otros años), sin página propia ni sede verificable."
+    },
+    {
+      "evento": "Café PuntaBitcoin (lunes 7/12)",
+      "fecha": "2026-12-07 (supuesto, es semanal)",
+      "lugar": "Punta del Este, Uruguay",
+      "motivo": "Todavía no hay edición publicada (ni tema ni página en Satlantis/Club Orange). Entra cuando se publique."
+    },
+    {
+      "evento": "Bitcoin Beach Meetup (último viernes del mes)",
+      "fecha": "2026-12-25 (supuesto)",
+      "lugar": "El Zonte, El Salvador",
+      "motivo": "No hay edición de diciembre publicada (coincide con Navidad)."
+    },
+    {
+      "evento": "BitDevs Buenos Aires / Porto Alegre BitDevs / Belo Horizonte BitDevs",
+      "fecha": "—",
+      "lugar": "Argentina / Brasil",
+      "motivo": "No tienen próxima edición publicada (BA #16 fue el 28/11, POA 019 el 25/11, el Meetup de BH no tiene eventos)."
+    },
+    {
+      "evento": "Max & Stacy Bitcoin Golf Invitational 2027",
+      "fecha": "2027-01-11 a 2027-01-13",
+      "lugar": "San José Villanueva, El Salvador",
+      "motivo": "El sitio oficial (bitcoingolfinvitational.com) redirige y devuelve error 500: no se pudieron verificar ni la página ni la identidad visual."
+    },
+    {
+      "evento": "BitcoinWalk Barcelona / 'La clave es no ser la única clave' (Barcelona Bitcoin Hub)",
+      "fecha": "2026-12-05 / 2026-12-18",
+      "lugar": "Barcelona, España",
+      "motivo": "Meetups locales chicos fuera de LatAm (en el primero la sede todavía no está anunciada); quedan de reserva."
+    },
+    {
+      "evento": "Bitcoin Apes Cascais Holiday Celebration / Satoshi Christmas Flea Market Saigon / meetups de Bitcoin Indonesia",
+      "fecha": "2026-12-10 / 2026-12-13 / varias fechas",
+      "lugar": "Portugal / Vietnam / Indonesia",
+      "motivo": "Eventos sociales locales fuera de LatAm, de poca relevancia para el público del sitio; quedan de reserva."
+    },
+    {
+      "evento": "BitcoinDay Naples 2027 / Bitcoin Bush Bash Clare 2027",
+      "fecha": "2027-01-16 / 2027-01-22",
+      "lugar": "EE. UU. / Australia",
+      "motivo": "Fuera de LatAm y por fecha quedan después de los 10 lugares, detrás de las opciones LatAm."
+    },
+    {
+      "evento": "Bitcoin Medellín 2027 / Panama Blockchain Week",
+      "fecha": "sin fecha",
+      "lugar": "Colombia / Panamá",
+      "motivo": "Fechas 2027 no anunciadas."
+    },
+    {
+      "evento": "LABITCONF 2026, Adopting Bitcoin / Bitcoin Histórico 2026, Bitcoin Week Uruguay 2026, BitDevsBA #16, Crypto Talks 28/11, La Crypta 24/11, POA BitDevs 019, BH BitDevs 31",
+      "fecha": "pasados",
+      "lugar": "—",
+      "motivo": "Ya se hicieron (LABITCONF 30–31/10, Bitcoin Histórico 11–12/11, Bitcoin Week Uruguay en mayo de 2026, el resto en noviembre)."
+    }
+  ]
+}
