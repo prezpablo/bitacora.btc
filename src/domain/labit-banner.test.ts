@@ -443,8 +443,11 @@ test("the week of 30 Nov 2026 shows one card at a time", () => {
   ];
   for (const [iso, id] of want) assert.equal(pickFeatured(iso)?.id ?? null, id, iso);
 
-  assert.equal(pickFeatured("2026-11-28T18:30:00-03:00"), null);
-  assert.equal(pickFeatured("2026-11-30T18:59:00-03:00"), null);
+  // Hasta las 19:00 esta rama no muestra nada. Café PuntaBitcoin (PR #5) ocupa ese hueco y cierra a las 19:00.
+  for (const iso of ["2026-11-28T18:30:00-03:00", "2026-11-30T18:59:00-03:00"]) {
+    const id = pickFeatured(iso)?.id ?? null;
+    assert.ok(id === null || id === "cafe-puntabitcoin-2026-11-30", `${iso} ${id}`);
+  }
   assert.equal(pickFeatured("2026-11-30T19:00:00-03:00")?.id, "la-crypta-cowork-2026-12-01");
   assert.equal(pickFeatured("2026-12-02T00:00:00-03:00")?.id, "africa-bitcoin-conference-2026");
   assert.equal(pickFeatured("2026-12-03T00:00:00-03:00")?.id, "bitdevs-cdmx-018-2026-12-03");
