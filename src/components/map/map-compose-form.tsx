@@ -128,6 +128,7 @@ export function MapComposeForm({
             className="mt-1 h-10 w-full rounded-md bg-elevated px-3 text-sm shadow-[var(--shadow-border)]"
             value={shopName}
             onChange={(e) => onShopName(e.target.value)}
+            maxLength={80}
             placeholder={t("phName")}
             aria-required="true"
             required
@@ -140,6 +141,7 @@ export function MapComposeForm({
             className="mt-1 min-h-16 w-full rounded-md bg-elevated px-3 py-2 text-sm shadow-[var(--shadow-border)]"
             value={shopDesc}
             onChange={(e) => onShopDesc(e.target.value)}
+            maxLength={500}
             placeholder={t("phDesc")}
           />
         </label>
@@ -149,6 +151,7 @@ export function MapComposeForm({
             className="mt-1 min-h-16 w-full rounded-md bg-elevated px-3 py-2 text-sm shadow-[var(--shadow-border)]"
             value={shopNotes}
             onChange={(e) => onShopNotes(e.target.value)}
+            maxLength={280}
             placeholder={t("phNotes")}
           />
         </label>
@@ -194,6 +197,7 @@ export function MapComposeForm({
           placeholder={t("phCommName")}
           value={form.name}
           onChange={(e) => onForm((f) => ({ ...f, name: e.target.value }))}
+          maxLength={80}
           aria-required="true"
           required
           {...fieldErr(errId, nameBad)}
@@ -206,6 +210,7 @@ export function MapComposeForm({
           placeholder={t("phSlug")}
           value={form.slug}
           onChange={(e) => onForm((f) => ({ ...f, slug: e.target.value }))}
+          maxLength={80}
           {...fieldErr(errId, slugBad)}
         />
       </label>
@@ -216,6 +221,7 @@ export function MapComposeForm({
           placeholder={t("phCommDesc")}
           value={form.description}
           onChange={(e) => onForm((f) => ({ ...f, description: e.target.value }))}
+          maxLength={500}
         />
       </label>
       <LogoPicker value={form.logo} onChange={(logo) => onForm((f) => ({ ...f, logo }))} />

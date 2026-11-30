@@ -192,7 +192,7 @@ export function ListingPatchForm({
         <span className="text-primary" aria-hidden="true">
           *
         </span>
-        <input className="mt-1 h-10 w-full rounded-md bg-elevated px-3 text-sm shadow-[var(--shadow-border)]" value={nextName} onChange={(e) => setNextName(e.target.value)} aria-required="true" required {...fieldErr(errId, nameBad)} />
+        <input className="mt-1 h-10 w-full rounded-md bg-elevated px-3 text-sm shadow-[var(--shadow-border)]" value={nextName} onChange={(e) => setNextName(e.target.value)} maxLength={80} aria-required="true" required {...fieldErr(errId, nameBad)} />
       </label>
       <label className="block text-sm">
         {t("fldDesc")}
@@ -202,7 +202,7 @@ export function ListingPatchForm({
         <>
           <label className="block text-sm">
             {t("fldAddr")}
-            <input className="mt-1 h-10 w-full rounded-md bg-elevated px-3 text-sm shadow-[var(--shadow-border)]" value={nextAddr} onChange={(e) => setNextAddr(e.target.value)} />
+            <input className="mt-1 h-10 w-full rounded-md bg-elevated px-3 text-sm shadow-[var(--shadow-border)]" value={nextAddr} onChange={(e) => setNextAddr(e.target.value)} maxLength={500} />
           </label>
           <label className="block text-sm">
             {t("fldNotes")}
