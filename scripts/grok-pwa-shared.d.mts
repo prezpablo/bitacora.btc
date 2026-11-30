@@ -18,6 +18,8 @@ export declare function grokPwaHeadTags(appName?: string): Array<[string, string
 export declare const GROK_EXTENSIONS_SCRIPT_SRC: string;
 export declare function readGrokProjectId(): string;
 export declare function readGrokExtensionsEnabled(): boolean;
+export declare function wantGrokExtensions(hostHeader: string | null | undefined): boolean;
+export declare function stripGrokExtensions(html: string): string;
 export declare function readXCreator(): string;
 export declare function readXCreatorId(): string;
 export declare function grokXCreatorHeadTags(creator?: string, creatorId?: string): string[];

@@ -388,25 +388,25 @@ function GlobeCanvas({
     const buttons = root.querySelectorAll<HTMLButtonElement>("button[data-pin-lat]");
     let best: HTMLButtonElement | null = null;
     let bestD = Infinity;
-    buttons.forEach((el) => {
-      if (el.style.display === "none") return;
+    for (const el of buttons) {
+      if (el.style.display === "none") continue;
       const faceLat = Number(el.dataset.faceLat);
       const faceLon = Number(el.dataset.faceLon);
-      if (!Number.isFinite(faceLat) || !Number.isFinite(faceLon) || !facesCamera(faceLat, faceLon, pov)) return;
+      if (!Number.isFinite(faceLat) || !Number.isFinite(faceLon) || !facesCamera(faceLat, faceLon, pov)) continue;
       const rect = el.getBoundingClientRect();
-      if (rect.width < 2 || rect.height < 2) return;
+      if (rect.width < 2 || rect.height < 2) continue;
       const dist = Math.hypot(clientX - (rect.left + rect.width / 2), clientY - (rect.top + rect.height / 2));
       const rad = Math.max(rect.width, rect.height) / 2 + 8;
       if (dist <= rad && dist < bestD) {
         best = el;
         bestD = dist;
       }
-    });
+    }
     if (!best) return null;
     const lat = Number(best.dataset.pinLat);
     const lon = Number(best.dataset.pinLon);
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
-    const kind = best.dataset.pinKind === "shop" || best.dataset.pinKind === "community" ? best.dataset.pinKind : undefined;
+    const kind = (["shop", "community"] as const).find((key) => key === best.dataset.pinKind);
     return { lat, lon, id: best.dataset.pinId || undefined, kind };
   }
   const htmlElement = useCallback(

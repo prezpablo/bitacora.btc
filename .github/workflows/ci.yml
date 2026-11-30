@@ -45,48 +45,52 @@ jobs:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
 
       - name: Typecheck
-        id: typecheck
         run: npm run typecheck
-        continue-on-error: true
 
       - name: Lint
-        id: lint
         run: npm run lint
-        continue-on-error: true
 
       - name: Tests
-        id: test
         run: npm test
-        continue-on-error: true
 
       - name: Build
-        id: build
         run: npm run build:vps
         env:
           NITRO_PRESET: node-server
           VITE_PUBLIC_HOSTNAME: bitacorabtc.org
-        continue-on-error: true
 
       - name: npm audit
-        id: audit
-        # Falla con high o critical. Moderate y low quedan en el log:
-        # no deben poner el CI en rojo solo por avisos de desarrollo.
-        run: npm audit --audit-level=high
-        continue-on-error: true
-
-      # Cada paso corre aunque el anterior falle, para ver el árbol completo.
-      # Este paso es el que deja el job en rojo.
-      - name: Resultado
-        if: always()
+        # Falla con high o critical. Moderate y low quedan en el log.
+        # GHSA-gg6h-894w-4m9c es re2js vía firebase; otro PR saca firebase
+        # y esta excepción se va con él.
         run: |
-          fail=0
-          check() {
-            echo "$1: $2"
-            if [ "$2" != "success" ]; then fail=1; fi
-          }
-          check typecheck "${{ steps.typecheck.outcome }}"
-          check lint "${{ steps.lint.outcome }}"
-          check test "${{ steps.test.outcome }}"
-          check build "${{ steps.build.outcome }}"
-          check audit "${{ steps.audit.outcome }}"
-          exit "$fail"
+          set +e
+          npm audit --json > "$RUNNER_TEMP/npm-audit.json"
+          code=$?
+          set -e
+          if [ "$code" -gt 1 ]; then
+            echo "npm audit no pudo consultar el registro (exit $code)"
+            exit "$code"
+          fi
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            const allow = new Set(["GHSA-gg6h-894w-4m9c"]);
+            const report = JSON.parse(readFileSync(process.env.RUNNER_TEMP + "/npm-audit.json", "utf8"));
+            const blocked = [];
+            const seen = new Set();
+            for (const vuln of Object.values(report.vulnerabilities ?? {})) {
+              for (const via of vuln.via ?? []) {
+                if (!via || typeof via !== "object") continue;
+                if (via.severity !== "high" && via.severity !== "critical") continue;
+                const id = String(via.url ?? "").split("/").filter(Boolean).pop() ?? "";
+                if (seen.has(id || via.title)) continue;
+                seen.add(id || via.title);
+                if (!allow.has(id)) blocked.push(`${via.severity} ${id || via.name}: ${via.title || via.name}`);
+              }
+            }
+            if (blocked.length) {
+              console.error(blocked.join("\n"));
+              process.exit(1);
+            }
+            console.log("sin high/critical fuera de GHSA-gg6h-894w-4m9c (re2js vía firebase)");
+          '

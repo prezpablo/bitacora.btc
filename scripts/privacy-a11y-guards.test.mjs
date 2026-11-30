@@ -127,6 +127,7 @@ test("map tiles are OpenFreeMap then OpenTopoMap, never OSMF or Carto keys", () 
   const map = read("src/components/map/spend-map.tsx");
   const tiles = read("src/domain/map-tiles.ts");
   const caddy = read("deploy/Caddyfile");
+  const csp = read("src/domain/csp.ts");
   assert.match(tiles, /tiles\.openfreemap\.org/);
   assert.match(tiles, /tile\.openstreetmap\.fr\/hot/);
   assert.match(map, /OFM_STYLE/);
@@ -138,7 +139,6 @@ test("map tiles are OpenFreeMap then OpenTopoMap, never OSMF or Carto keys", () 
   assert.doesNotMatch(map, /basemaps\.cartocdn/);
   assert.match(read("src/components/map/map-gate.tsx"), /rel="preconnect"/);
   assert.match(read("src/lib/map-query.ts"), /prefetchMapPins/);
-  const csp = read("src/domain/csp.ts");
   assert.match(csp, /tiles\.openfreemap\.org/);
   assert.match(csp, /tile\.opentopomap\.org/);
   assert.match(csp, /tile\.openstreetmap\.fr/);

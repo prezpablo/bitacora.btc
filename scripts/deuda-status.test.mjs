@@ -24,8 +24,10 @@ test("repo probes: PIN-01 and the public footer commit are closed", async () => 
   const pwa = rows.find((r) => r.id === "D-PWA");
   assert.equal(pin.state, "CERRADO");
   assert.equal(foss.state, "CERRADO");
-  assert.match(foss.detail, /pie/);
   assert.equal(pwa.state, "CERRADO");
+  assert.equal(pin.detail, "cola.open=false");
+  assert.equal(foss.detail, "cola.open=false");
+  assert.equal(pwa.detail, "cola.open=false");
 });
 
 test("D-FOSS live does not close on a GitHub 200 without the footer hash", () => {
