@@ -77,7 +77,7 @@ test("storage keys are the real ones and the map pulse is not a key", () => {
 
 test("the opening stays on Uruguayan law and points at the annex", () => {
   const legal = readFileSync(new URL("./legal-eu.ts", import.meta.url), "utf8");
-  const leads = [...legal.matchAll(/\n  lead: "([^"]+)"/g)].map((m) => m[1] ?? "");
+  const leads = [...legal.matchAll(/\n {2}lead: "([^"]+)"/g)].map((m) => m[1] ?? "");
   assert.equal(leads.length, 3);
   for (const lead of leads) {
     assert.match(lead, /18\.331/);

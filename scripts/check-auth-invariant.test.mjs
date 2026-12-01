@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -14,7 +14,7 @@ import {
   compareAuthInvariant,
   probeDevAuthEnabled,
 } from "./check-auth-invariant.mjs";
-import { projectRoot } from "./with-app-env.mjs";
+import { APP_ENV_REL_PATH, projectRoot } from "./with-app-env.mjs";
 
 /**
  * Run `body` against a real dev server carrying the template's plugin, started
@@ -114,9 +114,13 @@ test("only a divergence warns the smoke verdict", () => {
   }
 });
 
-test("the build side resolves the template's shipped app-env", () => {
-  assert.equal(buildAuthEnabled(projectRoot(), {}), false);
-  assert.equal(buildAuthEnabled(projectRoot(), { VITE_AUTH_ENABLED: "true" }), true);
+test("the build side resolves a workspace app-env, not a gitignored file", () => {
+  const off = mkdtempSync(join(tmpdir(), "auth-env-"));
+  mkdirSync(join(off, ".grok"));
+  writeFileSync(join(off, APP_ENV_REL_PATH), '{"VITE_AUTH_ENABLED":"false"}');
+  assert.equal(buildAuthEnabled(off, {}), false);
+  assert.equal(buildAuthEnabled(off, { VITE_AUTH_ENABLED: "true" }), true);
+  assert.equal(buildAuthEnabled(mkdtempSync(join(tmpdir(), "auth-env-")), {}), true);
 });
 
 test("the CLI reports rather than silently passing when run via a symlink", async () => {

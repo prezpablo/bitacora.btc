@@ -165,7 +165,7 @@ test("map HTML escapes user names", () => {
   const src = read("src/components/map/spend-map.tsx");
   // leafletImg escapes and then drops anything that is not a same-origin path or BTC Map https.
   assert.match(src, /leafletImg\(imgSrc/);
-  assert.match(read("src/lib/utils.ts"), /function leafletImg\(raw: string\) \{\n  const src = escapeHtml\(raw\)/);
+  assert.match(read("src/lib/utils.ts"), /function leafletImg\(raw: string\) \{\n {2}const src = escapeHtml\(raw\)/);
   assert.match(src, /\{c\.name\}/);
   assert.match(src, /\{p\.name\}/);
   assert.equal(src.includes("innerHTML =") && src.includes("${c.name}"), false);

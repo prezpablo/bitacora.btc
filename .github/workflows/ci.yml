@@ -1,0 +1,96 @@
+# CI de bitacora.btc.
+#
+# El artefacto que sirve Caddy es Nitro `node-server`. En package.json,
+# `NITRO_PRESET=node-server` solo precede a `stamp-sitemap.mjs` (el `&&`
+# corta la asignación). El deploy del VPS exporta la variable antes de
+# `npm run build:vps` (docs/COMANDOS-ZIP.md); este workflow hace lo mismo.
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verificar
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Node.js 22
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          # El VPS corre Node 22 (22.23.4 al documentar esto).
+          node-version: 22
+          cache: npm
+
+      - name: Instalar
+        run: npm ci
+        env:
+          # `npm test` no abre navegador. Los probes con Playwright son
+          # scripts aparte y pegan a producción.
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests
+        run: npm test
+
+      - name: Build
+        run: npm run build:vps
+        env:
+          NITRO_PRESET: node-server
+          VITE_PUBLIC_HOSTNAME: bitacorabtc.org
+
+      - name: npm audit
+        # Falla con high o critical. Moderate y low quedan en el log.
+        # GHSA-gg6h-894w-4m9c es re2js vía firebase; otro PR saca firebase
+        # y esta excepción se va con él.
+        run: |
+          set +e
+          npm audit --json > "$RUNNER_TEMP/npm-audit.json"
+          code=$?
+          set -e
+          if [ "$code" -gt 1 ]; then
+            echo "npm audit no pudo consultar el registro (exit $code)"
+            exit "$code"
+          fi
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            const allow = new Set(["GHSA-gg6h-894w-4m9c"]);
+            const report = JSON.parse(readFileSync(process.env.RUNNER_TEMP + "/npm-audit.json", "utf8"));
+            const blocked = [];
+            const seen = new Set();
+            for (const vuln of Object.values(report.vulnerabilities ?? {})) {
+              for (const via of vuln.via ?? []) {
+                if (!via || typeof via !== "object") continue;
+                if (via.severity !== "high" && via.severity !== "critical") continue;
+                const id = String(via.url ?? "").split("/").filter(Boolean).pop() ?? "";
+                if (seen.has(id || via.title)) continue;
+                seen.add(id || via.title);
+                if (!allow.has(id)) blocked.push(`${via.severity} ${id || via.name}: ${via.title || via.name}`);
+              }
+            }
+            if (blocked.length) {
+              console.error(blocked.join("\n"));
+              process.exit(1);
+            }
+            console.log("sin high/critical fuera de GHSA-gg6h-894w-4m9c (re2js vía firebase)");
+          '
