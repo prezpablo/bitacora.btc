@@ -1,5 +1,4 @@
 import { createRootRoute, HeadContent, Outlet, Scripts, useRouterState } from "@tanstack/react-router";
-import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { AppQueryProvider } from "@/lib/query";
 import { jsonLd, OG_IMAGE_PATH, PUBLIC_ORIGIN, hreflangHref, pageCanonical, pagePath, pageSeo, robotsFor } from "@/lib/seo";
@@ -109,13 +108,11 @@ function RootDoc() {
       </head>
       <body>
         <PreviewHostBridge />
-        <AuthProvider>
-          <AppQueryProvider>
-            <SsrLangProvider lang={lang}>
-              <Outlet />
-            </SsrLangProvider>
-          </AppQueryProvider>
-        </AuthProvider>
+        <AppQueryProvider>
+          <SsrLangProvider lang={lang}>
+            <Outlet />
+          </SsrLangProvider>
+        </AppQueryProvider>
         <Scripts />
       </body>
     </html>

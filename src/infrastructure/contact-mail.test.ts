@@ -156,7 +156,17 @@ test("el formulario y sendContact no reenvían un acuse escrito por el cliente",
   const ack = fn.indexOf("forwardAck(payload)");
   assert.ok(cap > 0 && owner > cap && ack > owner);
   assert.match(fn, /tooMany\(clientKey\(`mail:\$\{email\}`\), 5, 60 \* 60_000\)/);
+  assert.match(fn, /contactCapped\(clientKey\("contact"\)\)\) return \{ ok: false, error: "cap" \}/);
   assert.match(form, /postHiddenForm\(res\.relay/);
+  assert.match(form, /res\.error === "cap"\) setErr\(t\("contactCap"\)\)/);
+  assert.doesNotMatch(form, /setErr\(res\.error\)|setErr\("cap"\)|setErr\("rate"\)/);
   assert.doesNotMatch(form, /contactAuto|message: auto|res\.ack/);
   assert.equal(form.includes("\n          auto,"), false);
+  const i18n = readFileSync(new URL("../lib/i18n.ts", import.meta.url), "utf8");
+  const caps = [...i18n.matchAll(/contactCap: "([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(caps, [
+    "Ya recibimos muchos mensajes en esta hora. Esperá y volvé a escribirnos más tarde.",
+    "We already received many messages this hour. Wait and write to us again later.",
+    "Já recebemos muitas mensagens nesta hora. Espere e escreva para nós de novo mais tarde.",
+  ]);
 });

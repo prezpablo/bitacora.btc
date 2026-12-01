@@ -4,7 +4,7 @@ Informe al 15 oct 2026. Describe lo que el código hace hoy, no un plan.
 
 **Producto.** Desk público de Bitcoin en cuatro salas: **Mapa**, **Aprender**, **Comunidad** y **Mercado**. La casa abre en el globo (sala Mapa). El gráfico de precio es SVG propio (`bit-stage`), no Recharts. Frase: *el nodo que te une al mundo Bitcoin*. Iniciativa Consciencia Bitcoin By LCM.
 
-**Auth.** Apagada (`VITE_AUTH_ENABLED=false`). No hay cuentas. Postgres/Better Auth están en el scaffold y no se usan.
+**Auth.** No hay cuentas. El scaffold de Better Auth / Firebase de la plantilla no está en el código.
 
 ---
 
@@ -43,7 +43,7 @@ flowchart TB
 
 - **`domain/`** — tipos (`MarketPayload`, `OnchainPayload`, `EtfFlowPayload`, `MerchantLocal`, `Community`, `NetworkEvent`) y reglas: velas/EMA, liquidaciones, calificación 1–5, horarios CSV, recuadro de mapa (`boxAround` / `CityFrame`), serie sintética (fixture determinista).
 - **`application/`** — `loadMarket`, `loadExtras`, `assembleMarket`, `buildModelMarket`. Puertos: `MarketFeed`, `ExtrasFeed`, `LoadLiqBlend`, `ModelMarket`.
-- **`infrastructure/`** — adaptadores: klines, liquidaciones, mempool, Bitbo ETF, BTC Map, Luma/Meetup/Eventbrite, CSV, Firebase opcional. Disco: `last-known.server.ts` (suffix `.server` para no entrar al bundle). `server-fns.ts` es el único borde hacia la UI.
+- **`infrastructure/`** — adaptadores: klines, liquidaciones, mempool, Bitbo ETF, BTC Map, Luma/Meetup/Eventbrite, CSV. Disco: `last-known.server.ts` (suffix `.server` para no entrar al bundle). `server-fns.ts` es el único borde hacia la UI.
 - **`components/`** — presentación. Habla con el servidor vía `server-fns.ts` + React Query. El fallback de mercado (`buildModelMarket`) entra por `application/`, no por feeds.
 
 El servidor de TanStack Start (`createServerFn`) es el borde: el browser no pega a Binance/BTC Map en crudo para el desk; el mapa sí usa Leaflet/OSM en cliente.
@@ -167,7 +167,7 @@ flowchart LR
 |---|---|---|
 | Comercios y comunidades | sqlite `catalog` (copia de BTC Map) | ninguna en la visita. Refresco solo con `npm run catalog:sync` |
 | Comunidades mundiales | `api.btcmap.org/v2/areas` `type=community` | ninguna |
-| Overlay usuario | votos `score`/`votes`, propuestas, comunidades nuevas, horarios, logo URL, redes | CSV + localStorage (+ Firebase/GitHub si hay config) |
+| Overlay usuario | votos `score`/`votes`, propuestas, comunidades nuevas, horarios, logo URL, redes | CSV + localStorage (+ GitHub si hay `GITHUB_TOKEN`) |
 
 **CSV** (`public/data/map.csv`), headers en inglés:
 
@@ -179,7 +179,7 @@ flowchart LR
 - Logo: **URL https**, no archivo.
 - Un id no vota dos veces en el mismo envío.
 
-**Escritura.** Captcha → `saveMapCsv` (merge por `id` en disco). Opcional: commit GitHub si hay `GITHUB_TOKEN`; Firestore si hay `VITE_FIREBASE_*`. Sin eso: este dispositivo + archivo local.
+**Escritura.** Captcha → `saveMapCsv` (merge por `id` en disco). Opcional: commit GitHub si hay `GITHUB_TOKEN`. Sin eso: este dispositivo + archivo local.
 
 **Geo.** IP (GeoJS) → recuadro Nominatim; GPS al tocar el botón naranja. Autocomplete Photon/Nominatim solo al cargar un comercio nuevo.
 

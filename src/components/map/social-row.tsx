@@ -187,6 +187,7 @@ export function SocialPicker({
             placeholder={`${s.label}: ${t(hints[k])}`}
             value={handles[k] || ""}
             onChange={(e) => onHandle(k, e.target.value)}
+            maxLength={180}
           />
         );
       })}
