@@ -212,6 +212,19 @@ export function readGrokExtensionsEnabled() {
   return String(fromProcess ?? "").trim() !== "0";
 }
 
+/**
+ * The Grok preview banner stays on empty hosts, localhost and *.grok.me.
+ * bitacorabtc.org is the published site: no extensions.js there.
+ */
+export function wantGrokExtensions(hostHeader) {
+  const host = String(hostHeader ?? "")
+    .split(",")[0]
+    .trim()
+    .split(":")[0]
+    .toLowerCase();
+  return host !== "bitacorabtc.org" && host !== "www.bitacorabtc.org";
+}
+
 export function readXCreator() {
   const fromProcess = typeof process !== "undefined" ? process.env?.X_CREATOR : "";
   return String(fromProcess ?? "").trim();
@@ -381,15 +394,6 @@ export function grokOgHeadTags({
   return tags;
 }
 
-/** Published Bitácora must not load grok.com/extensions.js. Preview and *.grok.me still do. */
-export function wantGrokExtensions(host) {
-  const name = String(host ?? "")
-    .trim()
-    .toLowerCase()
-    .replace(/:\d+$/, "");
-  return name !== "bitacorabtc.org" && name !== "www.bitacorabtc.org";
-}
-
 export function stripGrokExtensions(html) {
   return String(html).replace(
     /<script\b[^>]*\bsrc\s*=\s*["'][^"']*\/grok-app-builder\/extensions\.js[^"']*["'][^>]*>\s*<\/script>/gi,
@@ -462,7 +466,7 @@ export function injectGrokPwaHead(html, ctx = {}) {
     .filter(([key]) => {
       // A first-party manifest (public/manifest.webmanifest) already counts.
       // Matching only the /__grok/ href injected a second link on bitacorabtc.org.
-      if (key === "manifest") return !/rel=["']manifest["']/i.test(next);
+      if (key === "manifest") return !/\brel\s*=\s*["']manifest["']/i.test(next);
       if (key === "apple-touch-icon") return !next.includes('href="/__grok/icon-180.png"');
       return !next.includes(`name="${key}"`);
     })

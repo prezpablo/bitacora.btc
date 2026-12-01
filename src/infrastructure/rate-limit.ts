@@ -1,5 +1,5 @@
-import { createHmac } from "node:crypto";
 import { getRequest } from "@tanstack/react-start/server";
+import { hashIp, resolveIpPepper } from "./ip-pepper.ts";
 import { openSqlite } from "./sqlite.ts";
 
 const hits = new Map<string, number[]>();
@@ -37,8 +37,7 @@ function prune(now: number) {
 }
 
 export function hashClientIp(raw: string) {
-  const pepper = process.env.BITACORA_IP_PEPPER || process.env.BITACORA_SQLITE || "bitacora.btc";
-  return createHmac("sha256", pepper).update(raw).digest("hex").slice(0, 24);
+  return hashIp(raw, resolveIpPepper());
 }
 
 /** Último hop de X-Forwarded-For = el que Caddy agrega (no el spoof al inicio). */

@@ -1,6 +1,35 @@
 import { getRequest } from "@tanstack/react-start/server";
 import { createServerFn } from "@tanstack/react-start";
-import type { ChartRange, Community, CommunityFeed, DeskExtras, EtfFlowPayload, EventBoardPage, EventBoardQuery, LiqRange, MarketPayload, MarketTick, MerchantPlace, OnchainPayload, PulsePayload, ShopPin } from "@/domain";
+import {
+  readCancelCommunityPin,
+  readCancelExperience,
+  readCancelListingPatch,
+  readCancelMapListing,
+  readCityFrame,
+  readCommunityFeed,
+  readDeskExtras,
+  readGuidePath,
+  readMarket,
+  readMerchant,
+  readMerchants,
+  readNearbyAddress,
+  readNetworkEvents,
+  readPulse,
+  readReverseAddress,
+  readSaveMapCsv,
+  readSearchAddress,
+  readSearchMap,
+  readSendContact,
+  readSubmitCommunityPin,
+  readSubmitExperience,
+  readSubmitListingPatch,
+  readSubmitMapListing,
+  readVerifyCommunityPin,
+  readVerifyExperience,
+  readVerifyListingPatch,
+  readVerifyMapListing,
+} from "./server-fn-input";
+import type { Community, CommunityFeed, DeskExtras, EtfFlowPayload, EventBoardPage, MarketPayload, MarketTick, MerchantPlace, OnchainPayload, PulsePayload, ShopPin } from "@/domain";
 import type { GlobeStats } from "@/domain/globe";
 import { fetchLiveMarket, fetchTick } from "./compose";
 import { fetchClarity, fetchEtfFlows, fetchFearGreed, fetchLiquidity, fetchOnchain, fetchOnchainLive, fetchPulse } from "./extra-feeds";
@@ -39,13 +68,13 @@ import { rewriteDataLogo } from "./logo-exif";
 import { addRepasoCount, readRepasoCount } from "./repaso-count";
 
 export const getMarket = createServerFn({ method: "POST" })
-  .validator((input: { range: ChartRange; liq: LiqRange }) => input)
+  .validator(readMarket)
   .handler(async ({ data }): Promise<MarketPayload> => {
     return await fetchLiveMarket(data.range, data.liq);
   });
 
 export const getDeskExtras = createServerFn({ method: "POST" })
-  .validator((input: { range: ChartRange }) => input)
+  .validator(readDeskExtras)
   .handler(async ({ data }): Promise<DeskExtras> => {
     const [onchain, clarity, fearGreed, liquidity, pulse] = await Promise.all([
       withLastKnown(
@@ -88,7 +117,7 @@ export const getEtfFlows = createServerFn({ method: "POST" }).handler(async (): 
 });
 
 export const getPulse = createServerFn({ method: "POST" })
-  .validator((input: { lang?: string }) => input)
+  .validator(readPulse)
   .handler(async ({ data }): Promise<PulsePayload> => {
     const raw = await withLastKnown("pulse", () => fetchPulse(data?.lang), (d) => d.news.length > 0 || d.trends.length > 0);
     const lang = localeOf(data?.lang);
@@ -128,7 +157,7 @@ export const getBtcCommunities = createServerFn({ method: "POST" }).handler(asyn
 });
 
 export const getMerchants = createServerFn({ method: "POST" })
-  .validator((input: { west: number; south: number; east: number; north: number; zoom?: number }) => input)
+  .validator(readMerchants)
   .handler(async ({ data }): Promise<ShopPin[]> => {
     try {
       return await fetchMerchants(data);
@@ -138,7 +167,7 @@ export const getMerchants = createServerFn({ method: "POST" })
   });
 
 export const getMerchant = createServerFn({ method: "POST" })
-  .validator((input: { id: string }) => input)
+  .validator(readMerchant)
   .handler(async ({ data }): Promise<MerchantPlace | null> => {
     try {
       return await fetchMerchant(data.id);
@@ -148,7 +177,7 @@ export const getMerchant = createServerFn({ method: "POST" })
   });
 
 export const searchMap = createServerFn({ method: "POST" })
-  .validator((input: { q: string }) => input)
+  .validator(readSearchMap)
   .handler(async ({ data }): Promise<{ places: MerchantPlace[]; communities: Community[]; cities: { label: string; lat: number; lon: number }[] }> => {
     const q = data.q.trim();
     const [places, communities, cities] = await Promise.all([searchMerchants(q), searchCommunities(q), searchCities(q)]);
@@ -156,7 +185,7 @@ export const searchMap = createServerFn({ method: "POST" })
   });
 
 export const getCommunityFeed = createServerFn({ method: "POST" })
-  .validator((input: { lang?: string } | undefined) => input ?? {})
+  .validator(readCommunityFeed)
   .handler(async ({ data }): Promise<CommunityFeed> => {
     const raw = await fetchCommunityFeed();
     const lang = localeOf(data?.lang);
@@ -177,7 +206,7 @@ export const getCommunityFeed = createServerFn({ method: "POST" })
   });
 
 export const getNetworkEvents = createServerFn({ method: "POST" })
-  .validator((input: EventBoardQuery | undefined) => input ?? {})
+  .validator(readNetworkEvents)
   .handler(async ({ data }): Promise<EventBoardPage> => {
     const raw = await withLastKnown("events", fetchNetworkEvents, (d) => d.events.length > 0);
     return buildEventBoard(raw.events, data, { asOf: raw.asOf, sources: raw.sources });
@@ -190,7 +219,7 @@ export const getEventHtml = createServerFn({ method: "POST" }).handler(async ():
 });
 
 export const getCityFrame = createServerFn({ method: "POST" })
-  .validator((input: { lat: number; lon: number; zoom?: number }) => input)
+  .validator(readCityFrame)
   .handler(async ({ data }): Promise<CityFrame> => {
     if (tooMany(clientKey("geo"), 40, 60 * 60_000) || tooMany("geo:global", 240, 60 * 60_000)) {
       return { lat: data.lat, lon: data.lon, south: data.lat - 0.14, north: data.lat + 0.14, west: data.lon - 0.18, east: data.lon + 0.18, label: "" };
@@ -199,7 +228,7 @@ export const getCityFrame = createServerFn({ method: "POST" })
   });
 
 export const searchAddress = createServerFn({ method: "POST" })
-  .validator((input: { q: string; lang?: string; lat?: number; lon?: number }) => input)
+  .validator(readSearchAddress)
   .handler(async ({ data }): Promise<StreetHit[]> => {
     // Autocompletar pega más que reverse/nearby: bucket aparte para no dejar la lista vacía.
     if (tooMany(clientKey("addr-q"), 400, 60 * 60_000) || tooMany("addr-q:global", 4000, 60 * 60_000)) return [];
@@ -209,21 +238,21 @@ export const searchAddress = createServerFn({ method: "POST" })
   });
 
 export const reverseAddress = createServerFn({ method: "POST" })
-  .validator((input: { lat: number; lon: number; lang?: string }) => input)
+  .validator(readReverseAddress)
   .handler(async ({ data }): Promise<StreetHit | null> => {
     if (tooMany(clientKey("addr-geo"), 80, 60 * 60_000) || tooMany("addr-geo:global", 800, 60 * 60_000)) return null;
     return await reverseStreet(data.lat, data.lon, data.lang || "es");
   });
 
 export const nearbyAddress = createServerFn({ method: "POST" })
-  .validator((input: { lat: number; lon: number; lang?: string }) => input)
+  .validator(readNearbyAddress)
   .handler(async ({ data }): Promise<StreetHit[]> => {
     if (tooMany(clientKey("addr-geo"), 80, 60 * 60_000) || tooMany("addr-geo:global", 800, 60 * 60_000)) return [];
     return await nearbyStreets(data.lat, data.lon, data.lang || "es");
   });
 
 export const getGuidePath = createServerFn({ method: "POST" })
-  .validator((input: { fromLat: number; fromLon: number; toLat: number; toLon: number }) => input)
+  .validator(readGuidePath)
   .handler(async ({ data }): Promise<{ path: GuidePath; mode: GuideMode; steps: GuideStep[]; distance: number; duration: number } | null> => {
     if (tooMany(clientKey("route"), 30, 60 * 60_000) || tooMany("route:global", 200, 60 * 60_000)) return null;
     const from = { lat: data.fromLat, lon: data.fromLon };
@@ -270,7 +299,7 @@ function voterWho() {
 }
 
 export const saveMapCsv = createServerFn({ method: "POST" })
-  .validator((input: { csv: string; captchaId?: string; captcha?: string; captchaNonce?: string; hp?: string }) => input)
+  .validator(readSaveMapCsv)
   .handler(async ({ data }): Promise<{ ok: boolean }> => {
     if (tooMany(clientKey("csv"), 6, 60 * 60_000)) return { ok: false };
     if (!consumeCaptchaTicket(data.captchaId || "", data.captcha || "", data.hp || "", data.captchaNonce || "")) return { ok: false };
@@ -280,31 +309,11 @@ export const saveMapCsv = createServerFn({ method: "POST" })
   });
 
 export const submitMapListing = createServerFn({ method: "POST" })
-  .validator((input: {
-    kind: "shop" | "community";
-    name: string;
-    slug?: string;
-    description?: string;
-    notes?: string;
-    address?: string;
-    logo?: string;
-    lat: number;
-    lon: number;
-    socials?: string;
-    hours?: string;
-    pays?: string;
-    captchaId?: string;
-    captcha?: string;
-    captchaNonce?: string;
-    hp?: string;
-    consent?: boolean;
-    textVersion?: string;
-    form?: string;
-  }) => input)
+  .validator(readSubmitMapListing)
   .handler(async ({ data }) => acceptMapListing(data));
 
 export const cancelMapListing = createServerFn({ method: "POST" })
-  .validator((input: { id: string; token: string }) => input)
+  .validator(readCancelMapListing)
   .handler(async ({ data }): Promise<{ ok: boolean; error?: string }> => {
     const token = (data.token || "").trim();
     if (!token || !data.id) return { ok: false, error: "token" };
@@ -345,11 +354,11 @@ export const getCommunityPins = createServerFn({ method: "POST" }).handler(async
 });
 
 export const submitCommunityPin = createServerFn({ method: "POST" })
-  .validator((input: { name: string; blurb: string; proof?: string; links?: string[]; captchaId?: string; captcha?: string; captchaNonce?: string; hp?: string; consent?: boolean; textVersion?: string; form?: string }) => input)
+  .validator(readSubmitCommunityPin)
   .handler(async ({ data }) => acceptCommunityPin(data));
 
 export const verifyCommunityPin = createServerFn({ method: "POST" })
-  .validator((input: { id: string; proof?: string }) => input)
+  .validator(readVerifyCommunityPin)
   .handler(async ({ data }): Promise<{ ok: boolean; error?: string }> => {
     if (tooMany(clientKey("pin-verify-burst"), 5, 5_000)) return { ok: false, error: "rate" };
     if (tooMany(clientKey("pin-verify"), 12, 60 * 60_000)) return { ok: false, error: "rate" };
@@ -380,7 +389,7 @@ export const verifyCommunityPin = createServerFn({ method: "POST" })
   });
 
 export const cancelCommunityPin = createServerFn({ method: "POST" })
-  .validator((input: { id: string; token: string }) => input)
+  .validator(readCancelCommunityPin)
   .handler(async ({ data }): Promise<{ ok: boolean; error?: string }> => {
     const token = (data.token || "").trim();
     if (!token) return { ok: false, error: "token" };
@@ -405,21 +414,7 @@ export const getExperiences = createServerFn({ method: "POST" }).handler(async (
 });
 
 export const submitExperience = createServerFn({ method: "POST" })
-  .validator((input: {
-    activity: string;
-    city: string;
-    when?: string;
-    recurrent?: boolean;
-    price?: string;
-    deal?: boolean;
-    captchaId?: string;
-    captcha?: string;
-    captchaNonce?: string;
-    hp?: string;
-    consent?: boolean;
-    textVersion?: string;
-    form?: string;
-  }) => input)
+  .validator(readSubmitExperience)
   .handler(async ({ data }): Promise<{ ok: boolean; token?: string; id?: string; error?: string }> => {
     if ((data.hp || "").trim()) return { ok: true };
     if (data.consent !== true) return { ok: false, error: "consent" };
@@ -456,7 +451,7 @@ export const submitExperience = createServerFn({ method: "POST" })
   });
 
 export const verifyExperience = createServerFn({ method: "POST" })
-  .validator((input: { id: string; proof?: string }) => input)
+  .validator(readVerifyExperience)
   .handler(async ({ data }): Promise<{ ok: boolean; error?: string }> => {
     if (tooMany(clientKey("xp-verify-burst"), 5, 5_000)) return { ok: false, error: "rate" };
     if (tooMany(clientKey("xp-verify"), 12, 60 * 60_000)) return { ok: false, error: "rate" };
@@ -480,7 +475,7 @@ export const verifyExperience = createServerFn({ method: "POST" })
   });
 
 export const cancelExperience = createServerFn({ method: "POST" })
-  .validator((input: { id: string; token: string }) => input)
+  .validator(readCancelExperience)
   .handler(async ({ data }): Promise<{ ok: boolean; error?: string }> => {
     const token = (data.token || "").trim();
     if (!token) return { ok: false, error: "token" };
@@ -494,7 +489,7 @@ export const cancelExperience = createServerFn({ method: "POST" })
   });
 
 export const verifyMapListing = createServerFn({ method: "POST" })
-  .validator((input: { id: string; token?: string; proof?: string }) => input)
+  .validator(readVerifyMapListing)
   .handler(async ({ data }): Promise<{ ok: boolean; error?: string }> => {
     if (tooMany(clientKey("map-verify-burst"), 5, 5_000)) return { ok: false, error: "rate" };
     if (tooMany(clientKey("map-verify"), 12, 60 * 60_000)) return { ok: false, error: "rate" };
@@ -522,28 +517,7 @@ export const verifyMapListing = createServerFn({ method: "POST" })
   });
 
 export const submitListingPatch = createServerFn({ method: "POST" })
-  .validator((input: {
-    listingId: string;
-    name?: string;
-    description?: string;
-    address?: string;
-    notes?: string;
-    logo?: string;
-    hours?: string;
-    pays?: string;
-    socials?: string;
-    proof?: string;
-    lat?: number;
-    lon?: number;
-    community?: boolean;
-    captchaId?: string;
-    captcha?: string;
-    captchaNonce?: string;
-    hp?: string;
-    consent?: boolean;
-    textVersion?: string;
-    form?: string;
-  }) => input)
+  .validator(readSubmitListingPatch)
   .handler(async ({ data }): Promise<{ ok: boolean; token?: string; id?: string; error?: string }> => {
     if ((data.hp || "").trim()) return { ok: true };
     if (data.consent !== true) return { ok: false, error: "consent" };
@@ -611,7 +585,7 @@ export const submitListingPatch = createServerFn({ method: "POST" })
   });
 
 export const verifyListingPatch = createServerFn({ method: "POST" })
-  .validator((input: { id: string; token?: string; proof?: string }) => input)
+  .validator(readVerifyListingPatch)
   .handler(async ({ data }): Promise<{ ok: boolean; error?: string }> => {
     if (tooMany(clientKey("patch-verify-burst"), 5, 5_000)) return { ok: false, error: "rate" };
     if (tooMany(clientKey("patch-verify"), 12, 60 * 60_000)) return { ok: false, error: "rate" };
@@ -643,7 +617,7 @@ export const verifyListingPatch = createServerFn({ method: "POST" })
   });
 
 export const cancelListingPatch = createServerFn({ method: "POST" })
-  .validator((input: { id: string; token: string }) => input)
+  .validator(readCancelListingPatch)
   .handler(async ({ data }): Promise<{ ok: boolean; error?: string }> => {
     const token = (data.token || "").trim();
     if (!token) return { ok: false, error: "token" };
@@ -659,23 +633,7 @@ export const cancelListingPatch = createServerFn({ method: "POST" })
 const contactHits = new Map<string, number>();
 
 export const sendContact = createServerFn({ method: "POST" })
-  .validator((input: {
-    name: string;
-    email: string;
-    message: string;
-    topic?: string;
-    auto?: string;
-    listingId?: string;
-    hp?: string;
-    captchaId?: string;
-    captcha?: string;
-    captchaNonce?: string;
-    consent?: boolean;
-    transfer?: boolean;
-    ack?: boolean;
-    textVersion?: string;
-    form?: string;
-  }) => input)
+  .validator(readSendContact)
   .handler(async ({ data }): Promise<{
     ok: boolean;
     error?: string;

@@ -21,7 +21,30 @@ Si ves `bitacora@Bitacora:~$`:
 sudo -i
 ```
 
-Cuando el prompt sea `root@Bitacora`, pegar **un solo bloque** (heredoc: no rompe comillas):
+Cuando el prompt sea `root@Bitacora`, primero la pimienta. Solo dice presente o ausente. No imprime el valor. systemd ya la inyecta desde `/etc/bitacora.env` (`EnvironmentFile`); la app no lee un `.env`.
+
+```bash
+bash <<'EOF'
+set -euo pipefail
+ENV=/etc/bitacora.env
+if [ -f "$ENV" ] && awk '
+  /^BITACORA_IP_PEPPER=/ {
+    v = substr($0, index($0, "=") + 1)
+    gsub(/^[ \t]+|[ \t]+$/, "", v)
+    if (length(v) > 0) found = 1
+  }
+  END { exit found ? 0 : 1 }
+' "$ENV"; then
+  echo "BITACORA_IP_PEPPER: presente"
+else
+  echo "BITACORA_IP_PEPPER: ausente"
+fi
+EOF
+```
+
+Tiene que decir `BITACORA_IP_PEPPER: presente`. Si dice `ausente`, no pegues el bloque de abajo: sin esa variable el proceso no arranca.
+
+Después, pegar **un solo bloque** (heredoc: no rompe comillas):
 
 ```bash
 bash <<'EOF'
@@ -59,11 +82,11 @@ systemctl reload caddy
 curl -s https://bitacorabtc.org/healthz
 echo
 curl -s https://bitacorabtc.org | grep -a -o Aprender | head
-curl -s https://bitacorabtc.org/sitemap.xml | grep -E 'lastmod|LICENSE'
+curl -s https://bitacorabtc.org/sitemap.xml | grep '<loc>'
 EOF
 ```
 
-Listo si `/healthz` responde `{"ok":true}` y el sitemap muestra `LICENSE`.
+Listo si `/healthz` responde `{"ok":true}` y las `<loc>` del sitemap son solo `https://bitacorabtc.org/`, `https://bitacorabtc.org/mapa` y `https://bitacorabtc.org/legal`. `/LICENSE` no va en el sitemap.
 
 ---
 
