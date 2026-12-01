@@ -51,9 +51,14 @@ test("pinned statues match the approved set", () => {
       assert.equal([...i18n.matchAll(new RegExp(`${key}:`, "g"))].length, 3, key);
     }
   }
-  assert.match(i18n, /statueZonteAbout: "Serie 21 Nodes/);
-  assert.match(i18n, /statueZonteAbout: "21 Nodes series/);
-  assert.match(i18n, /statueZonteAbout: "Série 21 Nodes/);
+  assert.match(i18n, /statueZonteAbout: "Serie 21 Nodes, de Valentina Picozzi, 2025."/);
+  assert.match(i18n, /statueZonteAbout: "21 Nodes series, by Valentina Picozzi, 2025."/);
+  assert.match(i18n, /statueZonteAbout: "Série 21 Nodes, de Valentina Picozzi, 2025."/);
+  assert.match(i18n, /statueLuganoAbout: "Serie 21 Nodes, de Valentina Picozzi, 2024. Reinstalada el 24 de octubre de 2025."/);
+  assert.match(i18n, /statueLuganoAbout: "21 Nodes series, by Valentina Picozzi, 2024. Reinstalled on 24 October 2025."/);
+  assert.match(i18n, /statueLuganoAbout: "Série 21 Nodes, de Valentina Picozzi, 2024. Reinstalada em 24 de outubro de 2025."/);
+  assert.match(i18n, /statueLuganoCredit: "Foto: StellarDancingDuck, CC BY-SA 4.0."/);
+  assert.match(i18n, /statueLuganoCredit: "Photo: StellarDancingDuck, CC BY-SA 4.0."/);
   assert.match(i18n, /solo los sábados/);
   assert.match(i18n, /on Saturdays only/);
   assert.match(i18n, /só aos sábados/);

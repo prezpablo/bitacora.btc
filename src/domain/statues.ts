@@ -1,7 +1,8 @@
 /**
- * Monumentos pinchados en el mapa y en el globo.
- * Con foto libre: se quita el fondo y se pone naranja #F7931A, cuadrada.
- * Sin foto con licencia libre: el pin queda naranja, con el ₿ y el halo dorado.
+ * Piezas instaladas.
+ * La foto entra sin el lugar: se quita el fondo y se pone naranja #F7931A,
+ * cuadrada, como Budapest y El Zonte. Esa es la regla de cada monumento.
+ * Sin una foto con licencia libre no hay esa miniatura: el pin queda naranja, con el ₿.
  */
 export type StatueId =
   | "budapest"
