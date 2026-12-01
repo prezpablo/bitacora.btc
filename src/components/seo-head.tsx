@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { FAQ, GEO, OG_IMAGE_PATH, SITE_NAME, hreflangHref, jsonLd, pageCanonical, pagePath, pageSeo, robotsFor, siteOrigin } from "@/lib/seo";
 import { langFromQuery, type AppLang } from "@/lib/locale";
-import { useAppLang } from "@/lib/i18n";
+import { COPY, useAppLang } from "@/lib/i18n";
 
 function upsertMeta(attr: "name" | "property", key: string, content: string) {
   if (typeof document === "undefined") return;
@@ -92,7 +92,7 @@ export function SeoFaq({ lang }: { lang: AppLang }) {
   return (
     <section id="faq-seo" className="scroll-mt-[var(--header-offset)] space-y-3" aria-labelledby="faq-seo-title">
       <h2 id="faq-seo-title" className="font-display text-2xl font-medium tracking-tight text-foreground">
-        FAQ
+        {COPY[lang].faqTitle}
       </h2>
       <dl className="space-y-3">
         {rows.map((f) => (

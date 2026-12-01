@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { setStorageChoice, storageChoice, wipeExtras } from "@/lib/storage-consent";
 import { useT } from "@/lib/i18n";
@@ -12,6 +12,7 @@ export function StorageBanner() {
   const search = useRouterState({ select: (s) => s.location.searchStr ?? s.location.search });
   const [show, setShow] = useState(false);
   const [compact, setCompact] = useState(false);
+  const barRef = useRef<HTMLElement>(null);
   useEffect(() => {
     if (storageChoice() !== "unset") return;
     setShow(true);
@@ -24,13 +25,27 @@ export function StorageBanner() {
     }
   }, []);
   useEffect(() => {
-    const pad = !show ? "0px" : compact ? "3.25rem" : "8.5rem";
-    document.documentElement.style.setProperty("--storage-pad", pad);
-    return () => document.documentElement.style.setProperty("--storage-pad", "0px");
+    const el = barRef.current;
+    if (!show || !el) {
+      document.documentElement.style.setProperty("--storage-pad", "0px");
+      return;
+    }
+    const apply = () => {
+      const h = Math.ceil(el.getBoundingClientRect().height);
+      document.documentElement.style.setProperty("--storage-pad", `calc(${h}px + env(safe-area-inset-bottom, 0px))`);
+    };
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      document.documentElement.style.setProperty("--storage-pad", "0px");
+    };
   }, [show, compact]);
   if (!show) return null;
   return (
     <aside
+      ref={barRef}
       id="storage-banner"
       role="region"
       aria-label={t("storeTitle")}

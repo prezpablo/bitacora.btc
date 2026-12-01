@@ -3,7 +3,7 @@ import { join } from "node:path";
 import type { Community, MerchantPlace, ShopPin } from "@/domain";
 import { likeNeedle, sqlFold } from "@/domain/map-search";
 import type { SocialLink } from "@/domain/socials";
-import { metaGet, metaSet, openSqlite, sqlTx } from "./sqlite.ts";
+import { metaSet, openSqlite, sqlTx } from "./sqlite.ts";
 
 function seedFiles(name: string) {
   return [

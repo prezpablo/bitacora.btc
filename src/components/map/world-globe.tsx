@@ -380,10 +380,7 @@ function GlobeCanvas({
   const enterRef = useRef(enter);
   enterRef.current = enter;
 
-  function pinUnder(
-    clientX: number,
-    clientY: number,
-  ): { lat: number; lon: number; id?: string; kind?: "shop" | "community" } | null {
+  function pinUnder(clientX: number, clientY: number) {
     const g = globeRef.current;
     const root = wrap.current;
     if (!g || !root) return null;
@@ -409,8 +406,7 @@ function GlobeCanvas({
     const lat = Number(best.dataset.pinLat);
     const lon = Number(best.dataset.pinLon);
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
-    const pinKind = best.dataset.pinKind;
-    const kind = pinKind === "shop" ? "shop" : pinKind === "community" ? "community" : undefined;
+    const kind = (["shop", "community"] as const).find((key) => key === best.dataset.pinKind);
     return { lat, lon, id: best.dataset.pinId || undefined, kind };
   }
   const htmlElement = useCallback(

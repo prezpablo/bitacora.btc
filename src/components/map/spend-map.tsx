@@ -1331,6 +1331,10 @@ export function SpendMap({ focus, onWorld, embedded = false }: { focus?: GlobeFo
       setFormErr(t("pinNeed"));
       return;
     }
+    if (!linksFromPicked(picked, handles).length) {
+      setFormErr(t("needSocial"));
+      return;
+    }
     const cap = ticketRef.current;
     if (!cap) {
       setFormErr(t("captchaNeed"));
@@ -1442,12 +1446,16 @@ export function SpendMap({ focus, onWorld, embedded = false }: { focus?: GlobeFo
       setFormErr(t("privacyAcceptNeed"));
       return;
     }
+    const links = linksFromPicked(picked, handles);
+    if (!links.length) {
+      setFormErr(t("needSocial"));
+      return;
+    }
     const cap = ticketRef.current;
     if (!cap) {
       setFormErr(t("captchaNeed"));
       return;
     }
-    const links = linksFromPicked(picked, handles);
     holdCargaScreen();
     setCargaDialog(true);
     setCargaGenerating(true);
@@ -2129,7 +2137,7 @@ export function SpendMap({ focus, onWorld, embedded = false }: { focus?: GlobeFo
                   className="my-2 w-full max-w-md rounded-lg bg-card p-4 shadow-[var(--shadow-border)] outline-none sm:p-5"
                 >
                   <p id="carga-proof-title" className="text-center font-mono text-3xl font-bold tracking-widest text-primary">
-                    {pendingCarga?.token || (cargaGenerating ? t("pinGenerating") : t("pinNeed"))}
+                    {pendingCarga?.token || (cargaGenerating ? t("pinGenerating") : t("cargaRetry"))}
                   </p>
                   <div className="mt-4">
                     {pendingCarga?.token || cargaGenerating ? (

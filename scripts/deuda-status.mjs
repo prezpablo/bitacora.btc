@@ -291,7 +291,7 @@ function repoCheck(id) {
   }
   if (id === "A-18") {
     const legal = read("src/domain/legal-eu.ts");
-    const leads = [...legal.matchAll(/\n  lead: "([^"]+)"/g)].map((m) => m[1] || "");
+    const leads = [...legal.matchAll(/\n {2}lead: "([^"]+)"/g)].map((m) => m[1] || "");
     const ok = leads.length === 3 && leads.every((lead) => /18\.331/.test(lead) && /anexo|annex/.test(lead) && !/RGPD|GDPR|ePrivacy/.test(lead)) && /13\.709\/2018/.test(legal) && /25\.326/.test(legal);
     return { pass: ok, detail: ok ? "apertura uruguaya; anexo ya escrito" : "la apertura sigue con el RGPD" };
   }
@@ -519,6 +519,19 @@ export async function runDeuda({ live = false, cola } = {}) {
   const rows = [];
   for (const it of doc.items) {
     if (!it.open) {
+      // These three stay closed only while the repo probe still passes. A
+      // cola.open=false flag must not hide a missing footer commit, a hardcoded
+      // Montevideo bbox, or a /__grok/ manifest in the document root.
+      if (it.id === "D-FOSS" || it.id === "D-PIN-01" || it.id === "D-PWA") {
+        const r = repoCheck(it.id);
+        rows.push({
+          id: it.id,
+          pri: it.pri,
+          state: r.pass ? "CERRADO" : "ABIERTO",
+          detail: r.detail,
+        });
+        continue;
+      }
       rows.push({ id: it.id, pri: it.pri, state: "CERRADO", detail: "cola.open=false" });
       continue;
     }

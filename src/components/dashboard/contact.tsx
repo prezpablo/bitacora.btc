@@ -10,12 +10,12 @@ import { legalHref } from "@/lib/locale";
 import { useRouterState } from "@tanstack/react-router";
 
 const TOPICS = [
-  { id: "general", label: "contactTopicGeneral", auto: "contactAutoGeneral" },
-  { id: "map", label: "contactTopicMap", auto: "contactAutoMap" },
-  { id: "dispute", label: "contactTopicDispute", auto: "contactAutoDispute" },
-  { id: "events", label: "contactTopicEvents", auto: "contactAutoEvents" },
-  { id: "collab", label: "contactTopicCollab", auto: "contactAutoCollab" },
-  { id: "rights", label: "contactTopicRights", auto: "contactAutoRights" },
+  { id: "general", label: "contactTopicGeneral" },
+  { id: "map", label: "contactTopicMap" },
+  { id: "dispute", label: "contactTopicDispute" },
+  { id: "events", label: "contactTopicEvents" },
+  { id: "collab", label: "contactTopicCollab" },
+  { id: "rights", label: "contactTopicRights" },
 ] as const;
 
 function postHiddenForm(action: string, fields: Record<string, string>) {
@@ -123,15 +123,12 @@ export function ContactBlock() {
     }
     setBusy(true);
     try {
-      const autoKey = (TOPICS.find((x) => x.id === topic) ?? TOPICS[0]).auto;
-      const auto = t(autoKey, { name: name.trim(), listing: listingId.trim() || "—" });
       const res = await sendContact({
         data: {
           name,
           email,
           message,
           topic,
-          auto,
           listingId: listingId.trim(),
           hp,
           captchaId: ticket?.id,
@@ -163,19 +160,6 @@ export function ContactBlock() {
             _subject: res.subject || "Contacto Bitacora",
             _replyto: email,
             _template: "table",
-            _captcha: "false",
-            _honey: "",
-          }),
-        );
-      }
-      if (res.ack && wantAck) {
-        jobs.push(
-          postHiddenForm(res.ack, {
-            name: "Bitácora.btc",
-            email,
-            message: auto,
-            _subject: "Bitácora.btc · recibimos tu mensaje",
-            _template: "box",
             _captcha: "false",
             _honey: "",
           }),

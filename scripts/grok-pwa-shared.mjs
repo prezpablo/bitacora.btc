@@ -212,6 +212,19 @@ export function readGrokExtensionsEnabled() {
   return String(fromProcess ?? "").trim() !== "0";
 }
 
+/**
+ * The Grok preview banner stays on empty hosts, localhost and *.grok.me.
+ * bitacorabtc.org is the published site: no extensions.js there.
+ */
+export function wantGrokExtensions(hostHeader) {
+  const host = String(hostHeader ?? "")
+    .split(",")[0]
+    .trim()
+    .split(":")[0]
+    .toLowerCase();
+  return host !== "bitacorabtc.org" && host !== "www.bitacorabtc.org";
+}
+
 export function readXCreator() {
   const fromProcess = typeof process !== "undefined" ? process.env?.X_CREATOR : "";
   return String(fromProcess ?? "").trim();
@@ -381,7 +394,7 @@ export function grokOgHeadTags({
   return tags;
 }
 
-function stripGrokExtensionsScript(html) {
+export function stripGrokExtensions(html) {
   return String(html).replace(
     /<script\b[^>]*\bsrc\s*=\s*["'][^"']*\/grok-app-builder\/extensions\.js[^"']*["'][^>]*>\s*<\/script>/gi,
     "",
@@ -445,12 +458,15 @@ export function injectGrokPwaHead(html, ctx = {}) {
     host,
     documentTitle,
   );
+  const extensionsOn = readGrokExtensionsEnabled() && wantGrokExtensions(host);
   let next = stripShareMetaTags(html);
-  if (!readGrokExtensionsEnabled()) next = stripGrokExtensionsScript(next);
+  if (!extensionsOn) next = stripGrokExtensions(next);
 
   const missing = grokPwaHeadTags(appName)
     .filter(([key]) => {
-      if (key === "manifest") return !next.includes('href="/__grok/manifest.webmanifest"');
+      // A first-party manifest (public/manifest.webmanifest) already counts.
+      // Matching only the /__grok/ href injected a second link on bitacorabtc.org.
+      if (key === "manifest") return !/\brel\s*=\s*["']manifest["']/i.test(next);
       if (key === "apple-touch-icon") return !next.includes('href="/__grok/icon-180.png"');
       return !next.includes(`name="${key}"`);
     })
@@ -461,7 +477,7 @@ export function injectGrokPwaHead(html, ctx = {}) {
     grokOgHeadTags({ host, appName, site, documentTitle, cwd }).join(""),
   );
 
-  if (readGrokExtensionsEnabled() && !next.includes("/grok-app-builder/extensions.js")) {
+  if (extensionsOn && !next.includes("/grok-app-builder/extensions.js")) {
     missing.push(...grokExtensionsHeadTags(projectId));
   } else if (projectId && !next.includes('name="grok-project-id"')) {
     missing.push(`<meta name="grok-project-id" content="${escapeHtml(projectId)}">`);

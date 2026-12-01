@@ -201,7 +201,9 @@ export function LearnQuiz() {
           <div role="group" className="mt-3 space-y-2">
             {question.options.map((item) => {
               const on = picked.includes(item.id);
-              const show = checked && item.correct;
+              const right = checked && item.correct;
+              const wrong = checked && on && !item.correct;
+              const mark = right ? "✓" : wrong ? "✗" : "";
               return (
                 <button
                   key={item.id}
@@ -210,18 +212,21 @@ export function LearnQuiz() {
                   disabled={checked}
                   onClick={() => toggle(item.id)}
                   className={cn(
-                    "flex w-full rounded-md bg-background px-3 py-2.5 text-left text-sm text-pretty text-foreground shadow-[0_0_0_1px_#e6e6e6] disabled:cursor-default",
-                    on && !checked && "shadow-[0_0_0_1px_#f7931a]",
-                    show && "shadow-[0_0_0_1px_#f7931a]",
-                    checked && on && !item.correct && "text-muted-foreground line-through",
+                    "flex w-full items-start gap-2 rounded-md border border-[#5c6370] bg-background px-3 py-2.5 text-left text-sm text-pretty text-foreground disabled:cursor-default",
+                    on && !checked && "border-[#9a5600]",
+                    right && "border-[#9a5600]",
+                    wrong && "text-muted-foreground",
                   )}
                 >
-                  {quizText(item, lang)}
+                  {mark ? <span className="font-medium text-foreground">{mark}</span> : null}
+                  <span className={wrong ? "line-through" : undefined}>{quizText(item, lang)}</span>
                 </button>
               );
             })}
           </div>
-          {checked ? <p className="mt-3 text-sm text-foreground">{answerIsRight(question, picked) ? t.right : t.wrong}</p> : null}
+          <p className="mt-3 min-h-5 text-sm text-foreground" role="status" aria-live="polite">
+            {checked ? (answerIsRight(question, picked) ? t.right : t.wrong) : ""}
+          </p>
           <div className="mt-3 flex gap-2">
             {!checked ? (
               <button

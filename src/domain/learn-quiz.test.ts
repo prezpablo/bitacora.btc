@@ -31,6 +31,14 @@ test("retro tally pads without cutting a bigger count", () => {
   assert.equal(tallyDigits(1234567), "1234567");
 });
 
+test("the mining prize answer stays for the other branch", () => {
+  const prize = QUIZ_BANK.find((q) => q.id === "prize");
+  const today = QUIZ_BANK.find((q) => q.id === "today");
+  assert.equal(prize?.options.find((item) => item.correct)?.es, "Un poco más de 3 bitcoins, más una propina.");
+  assert.match(today?.options.find((item) => item.correct)?.es || "", /idioma original/);
+  assert.doesNotMatch(today?.options.find((item) => item.correct)?.es || "", /original queda entre paréntesis/);
+});
+
 test("a pass needs more than half", () => {
   assert.equal(quizPassed(2, 5), false);
   assert.equal(quizPassed(3, 5), true);

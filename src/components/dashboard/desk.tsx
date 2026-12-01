@@ -106,7 +106,9 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
     };
   }, []);
   useEffect(() => {
-    setDeskHash(String(hash || "").replace(/^#/, "") || "mapa");
+    const fromRoute = String(hash || "").replace(/^#/, "");
+    const fromWindow = window.location.hash.replace(/^#/, "");
+    setDeskHash(fromWindow || fromRoute || "mapa");
   }, [hash]);
   const live = useInView("280px");
   const tab = deskHash;
@@ -274,7 +276,7 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
         <section id="historia" className="scroll-mt-[4.5rem]">
           <HistoryTimeline />
         </section>
-        <section id="minado" className="scroll-mt-[4.5rem]">
+        <section id="minado" className="scroll-mt-[4.5rem] scroll-mb-[max(1rem,env(safe-area-inset-bottom))]">
           <MiningBlock />
         </section>
         <section id="pulso" className="scroll-mt-[4.5rem]">

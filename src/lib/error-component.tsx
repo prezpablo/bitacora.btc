@@ -4,9 +4,13 @@ import { TriangleAlert } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { SkipLink } from "@/components/skip-link";
 
+function errorText(error: unknown) {
+  if (error instanceof Error) return error.message;
+  return typeof error === "string" ? error : "";
+}
+
 function isChunkMiss(error: unknown) {
-  const msg = error instanceof Error ? error.message : String(error || "");
-  return /Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk/i.test(msg);
+  return /Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk/i.test(errorText(error));
 }
 
 export function AppErrorComponent({ error }: ErrorComponentProps) {
@@ -34,7 +38,7 @@ export function AppErrorComponent({ error }: ErrorComponentProps) {
       </span>
       <h1 className="text-lg font-semibold">{t("errorOops")}</h1>
       <p className="max-w-md text-sm break-words text-zinc-500 dark:text-zinc-400">
-        {isChunkMiss(error) ? t("errorReload") : (error instanceof Error && error.message) || t("errorReload")}
+        {isChunkMiss(error) ? t("errorReload") : errorText(error) || t("errorReload")}
       </p>
       <button
         type="button"

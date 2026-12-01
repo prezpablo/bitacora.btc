@@ -20,7 +20,7 @@
     "build:vps": "NITRO_PRESET=node-server node scripts/stamp-sitemap.mjs && node scripts/with-app-env.mjs vite build && npm run db:migrate",
     "typecheck": "tsc --noEmit",
     "check:auth": "node scripts/check-auth-invariant.mjs",
-    "test": "node --test --experimental-strip-types 'scripts/**/*.test.mjs' 'src/**/*.test.ts'",
+    "test": "node --test --experimental-strip-types --import ./scripts/register-ts-alias.mjs 'scripts/**/*.test.mjs' 'src/**/*.test.ts'",
     "catalog:seed": "node --experimental-strip-types --import ./scripts/register-ts-alias.mjs scripts/seed-catalog.ts",
     "catalog:sync": "node --experimental-strip-types --import ./scripts/register-ts-alias.mjs scripts/sync-catalog.ts",
     "catalog:logos": "node --experimental-strip-types --import ./scripts/register-ts-alias.mjs scripts/mirror-community-logos.ts",
