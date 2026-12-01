@@ -657,7 +657,7 @@ export const sendContact = createServerFn({ method: "POST" })
     const now = Date.now();
     const stamp = contactHits.get(email) || 0;
     if (now - stamp < 12_000) return { ok: false, error: "rate" };
-    if (contactCapped(clientKey("contact"))) return { ok: false, error: "rate" };
+    if (contactCapped(clientKey("contact"))) return { ok: false, error: "cap" };
     if (tooMany(clientKey(`mail:${email}`), 5, 60 * 60_000)) return { ok: false, error: "rate" };
     await persistContact({ name, email, message, topic, ticket, listingId });
     saveContactTicket({ id: ticket, topic, listingId, name, email, message, created: now });
