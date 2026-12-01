@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { Star } from "lucide-react";
+import Star from "lucide-react/icons/star";
 import { PrivacyAccept } from "@/components/privacy-accept";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n";

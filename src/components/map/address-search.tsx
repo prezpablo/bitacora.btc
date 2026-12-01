@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { MapPin } from "lucide-react";
+import MapPin from "lucide-react/icons/map-pin";
 import { nearbyAddress, searchAddress } from "@/infrastructure/server-fns";
 import { addressIssues, formatStreet, streetKey, streetMatchesQuery, type AddrIssue, type StreetHit } from "@/infrastructure/address";
 import { countryName } from "@/lib/display";

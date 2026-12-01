@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { Pin } from "lucide-react";
+import Pin from "lucide-react/icons/pin";
 import { CaptchaBox, type CaptchaTicket } from "@/components/map/captcha";
 import { PrivacyAccept } from "@/components/privacy-accept";
 import { SocialRow } from "@/components/map/social-row";

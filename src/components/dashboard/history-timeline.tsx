@@ -1,4 +1,4 @@
-import { FileText } from "lucide-react";
+import FileText from "lucide-react/icons/file-text";
 import { MILESTONES, WHITEPAPER, useAppLang, useT } from "@/lib/i18n";
 
 export function HistoryTimeline() {

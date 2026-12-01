@@ -1,5 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { Maximize2, ZoomIn, ZoomOut } from "lucide-react";
+import Maximize2 from "lucide-react/icons/maximize-2";
+import ZoomIn from "lucide-react/icons/zoom-in";
+import ZoomOut from "lucide-react/icons/zoom-out";
 import {
   TF_SPEC,
   axisTicks,

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ExternalLink, Radio } from "lucide-react";
+import ExternalLink from "lucide-react/icons/external-link";
+import Radio from "lucide-react/icons/radio";
 import type { NewsItem, PulsePayload } from "@/domain";
 import { onlyBtcTrends, stripFeedAds } from "@/domain/pulse-copy";
 import { formatAgo, useAppLang, useT } from "@/lib/i18n";

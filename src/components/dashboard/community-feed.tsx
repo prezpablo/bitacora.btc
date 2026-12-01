@@ -1,5 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { ExternalLink, Radio, RefreshCw, Zap } from "lucide-react";
+import ExternalLink from "lucide-react/icons/external-link";
+import Radio from "lucide-react/icons/radio";
+import RefreshCw from "lucide-react/icons/refresh-cw";
+import Zap from "lucide-react/icons/zap";
 import { getCommunityFeed } from "@/infrastructure/server-fns";
 import { formatAgo, useAppLang, useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";

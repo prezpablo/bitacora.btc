@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import type { ErrorComponentProps } from "@tanstack/react-router";
-import { TriangleAlert } from "lucide-react";
+import TriangleAlert from "lucide-react/icons/triangle-alert";
 import { useT } from "@/lib/i18n";
 import { SkipLink } from "@/components/skip-link";
 

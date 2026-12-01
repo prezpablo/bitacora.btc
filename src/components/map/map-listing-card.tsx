@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Users } from "lucide-react";
+import Users from "lucide-react/icons/users";
 import type { Community, MerchantLocal, MerchantPlace } from "@/domain";
 import type { CircularPin } from "@/domain/map-csv";
 import { GRADE_HEX, gradeOf, communityTrust, imgSrc, listingTrust, refineShopIcon, withFoundingProfile } from "@/domain";
