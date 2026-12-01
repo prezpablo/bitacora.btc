@@ -145,6 +145,7 @@ export function ContactBlock() {
         if (res.error === "email") setErr(t("contactEmailBad"));
         else if (res.error === "need") setErr(t("contactNeed"));
         else if (res.error === "captcha") setErr(t("captchaNeed"));
+        else if (res.error === "cap") setErr(t("contactCap"));
         else if (res.error === "rate") setErr(t("contactRate"));
         else setErr(t("contactFail"));
         return;
