@@ -171,6 +171,17 @@ function applyCsv(text: string) {
   return hydrateMapCsv(text);
 }
 
+/** El título del mapa, al entrar, queda bajo la barra sticky de /mapa. */
+function revealMapTitle(el: HTMLElement | null) {
+  if (!el || el.closest(".scroll-free")) return;
+  const header = document.querySelector(".site-head");
+  if (!(header instanceof HTMLElement)) return;
+  const limit = header.getBoundingClientRect().bottom + 8;
+  const top = el.getBoundingClientRect().top;
+  if (top >= limit - 1) return;
+  window.scrollTo({ top: Math.max(0, window.scrollY + top - limit), behavior: "auto" });
+}
+
 export function SpendMap({ focus, onWorld, embedded = false }: { focus?: GlobeFocus; onWorld?: () => void; embedded?: boolean }) {
   const t = useT();
   const lang = useAppLang();
@@ -200,6 +211,8 @@ export function SpendMap({ focus, onWorld, embedded = false }: { focus?: GlobeFo
   const focusRef = useRef(focus);
   focusRef.current = focus;
   const mapEl = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLElement>(null);
+  const pinTitle = useRef(true);
   const marks = useRef<import("leaflet").LayerGroup | null>(null);
   const hitMark = useRef<import("leaflet").Layer | null>(null);
   const dropMark = useRef<import("leaflet").Layer | null>(null);
@@ -716,9 +729,10 @@ export function SpendMap({ focus, onWorld, embedded = false }: { focus?: GlobeFo
         maxZoom: 19,
       }).addTo(map);
       streets.on("tileerror", addOtm);
-      void import("maplibre-gl/dist/maplibre-gl.css");
-      void import("maplibre-gl")
-        .then(async () => {
+      void import("./maplibre-worker")
+        .then(async (worker) => {
+          worker.ensureMapLibreWorker();
+          await import("maplibre-gl/dist/maplibre-gl.css");
           const plugin = await import("@maplibre/maplibre-gl-leaflet");
           if (dead || !map) return;
           const gl = plugin.default || plugin.maplibreGL;
@@ -877,6 +891,28 @@ export function SpendMap({ focus, onWorld, embedded = false }: { focus?: GlobeFo
         hitMark.current = null;
         leafletRef.current = null;
       }
+    };
+  }, []);
+
+  useEffect(() => {
+    const stop = () => {
+      pinTitle.current = false;
+    };
+    window.addEventListener("wheel", stop, { passive: true });
+    window.addEventListener("touchmove", stop, { passive: true });
+    window.addEventListener("keydown", stop);
+    const kick = () => {
+      if (pinTitle.current) revealMapTitle(titleRef.current);
+    };
+    kick();
+    const raf = requestAnimationFrame(kick);
+    const timers = [80, 200, 700].map((ms) => window.setTimeout(kick, ms));
+    return () => {
+      cancelAnimationFrame(raf);
+      timers.forEach((id) => window.clearTimeout(id));
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("touchmove", stop);
+      window.removeEventListener("keydown", stop);
     };
   }, []);
 
@@ -1739,7 +1775,7 @@ export function SpendMap({ focus, onWorld, embedded = false }: { focus?: GlobeFo
 
   const body = (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <section className="space-y-3">
+      <section ref={titleRef} className="scroll-mt-[var(--header-offset)] space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-2">
         <h2 className="font-display flex items-center gap-[0.28em] text-xl font-medium tracking-tight text-foreground sm:text-4xl">
           <span>
