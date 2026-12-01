@@ -10,6 +10,7 @@ test("S-CSP-NONCE drops unsafe-inline only from script-src", () => {
   assert.match(next, new RegExp(`script-src 'self' 'wasm-unsafe-eval' 'nonce-${NONCE}'`));
   assert.doesNotMatch(next.split(";")[1] || "", /unsafe-inline/);
   assert.match(next, /style-src 'self' 'unsafe-inline'/);
+  assert.match(next, /worker-src 'self' blob:/);
   assert.match(next, /form-action 'self' https:\/\/formsubmit\.co/);
   assert.match(next, /images\.lumacdn\.com/);
   assert.match(next, /tiles\.openfreemap\.org/);

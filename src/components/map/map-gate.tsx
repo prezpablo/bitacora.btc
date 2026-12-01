@@ -30,7 +30,7 @@ function warmMapEngine() {
   }
   void import("leaflet/dist/leaflet.css");
   void import("leaflet");
-  void import("maplibre-gl");
+  void import("./maplibre-worker").then((m) => m.ensureMapLibreWorker());
   void import("@maplibre/maplibre-gl-leaflet");
   void import("./spend-map");
   void fetch(OFM_STYLE, { mode: "cors", credentials: "omit" }).catch(() => undefined);
