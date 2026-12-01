@@ -31,9 +31,10 @@ test("pinned statues match the approved set", () => {
     if (s.img) assert.equal(existsSync(new URL(`../../public${s.img}`, import.meta.url)), true, s.id);
     else assert.equal(s.img, undefined, s.id);
   }
-  assert.equal(Boolean(STATUES.find((s) => s.id === "lugano")?.img), true);
+  const luganoImg = STATUES.find((s) => s.id === "lugano")?.img;
+  assert.equal(luganoImg, "/statues/lugano.jpg");
   for (const id of ["tokyo", "hanoi", "new-york"]) {
-    assert.equal(STATUES.find((s) => s.id === id)?.img, undefined, id);
+    assert.equal(STATUES.find((s) => s.id === id)?.img, luganoImg, id);
   }
   const globe = readFileSync(new URL("../components/map/world-globe.tsx", import.meta.url), "utf8");
   const map = readFileSync(new URL("../components/map/spend-map.tsx", import.meta.url), "utf8");
@@ -65,4 +66,16 @@ test("pinned statues match the approved set", () => {
   assert.match(i18n, /No está abierta libremente al público/);
   assert.match(i18n, /Not freely open to the public/);
   assert.match(i18n, /Não é aberta livremente ao público/);
+  assert.equal(
+    [...i18n.matchAll(/Foto de la estatua de Lugano \(mismo diseño\): StellarDancingDuck, CC BY-SA 4\.0\./g)].length,
+    3,
+  );
+  assert.equal(
+    [...i18n.matchAll(/Photo of the Lugano statue \(same design\): StellarDancingDuck, CC BY-SA 4\.0\./g)].length,
+    3,
+  );
+  assert.equal(
+    [...i18n.matchAll(/Foto da peça de Lugano \(mesmo design\): StellarDancingDuck, CC BY-SA 4\.0\./g)].length,
+    3,
+  );
 });
