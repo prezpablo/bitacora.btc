@@ -75,97 +75,6 @@ function pgliteBootstrapPlugin(): Plugin {
   };
 }
 
-/**
- * Live-preview OAuth popup — handled HERE so the agent never has to create a
- * `/auth/popup` route (and cannot break it by scaffolding a React page that
- * paints the full app shell in the popup).
- *
- * `signIn` (client.ts) opens `/auth/popup?providerId=…` in a top-level window.
- * This middleware runs before TanStack Start, calls `handleAuthPopupRequest`,
- * and returns the 302 / completion HTML. Deployed apps do not use the popup
- * (full-page OAuth redirect), so `apply: "serve"` is enough.
- */
-function authPopupPlugin(): Plugin {
-  return {
-    name: "app-builder:auth-popup",
-    apply: "serve",
-    configureServer(server) {
-      // Register immediately (not in a returned post-hook) so we run BEFORE
-      // TanStack Start / the SPA HTML fallback. A model-authored
-      // `src/routes/auth/popup.tsx` React page must never win this path.
-      server.middlewares.use(async (req, res, next) => {
-        try {
-          const rawUrl = req.url ?? "";
-          const pathOnly = rawUrl.split("?", 1)[0] ?? "";
-          if (pathOnly !== "/auth/popup") {
-            next();
-            return;
-          }
-          if ((req.method ?? "GET").toUpperCase() !== "GET") {
-            res.statusCode = 405;
-            res.setHeader("content-type", "text/plain; charset=utf-8");
-            res.end("Method Not Allowed");
-            return;
-          }
-
-          const host = String(
-            req.headers["x-forwarded-host"] ?? req.headers.host ?? "localhost:8080",
-          );
-          const proto = String(
-            req.headers["x-forwarded-proto"] ??
-              ((req.socket as { encrypted?: boolean } | undefined)?.encrypted ? "https" : "http"),
-          );
-          const requestHeaders = new Headers();
-          for (const [key, value] of Object.entries(req.headers)) {
-            if (value === undefined) continue;
-            if (Array.isArray(value)) {
-              for (const v of value) requestHeaders.append(key, v);
-            } else {
-              requestHeaders.set(key, value);
-            }
-          }
-          // Ensure Host is the public preview host so Better Auth's dynamic
-          // baseURL / redirect_uri match the popup origin.
-          if (!requestHeaders.has("host")) requestHeaders.set("host", host);
-
-          const request = new Request(`${proto}://${host}${rawUrl}`, {
-            method: "GET",
-            headers: requestHeaders,
-          });
-
-          const mod = (await server.ssrLoadModule("/src/lib/auth/popup.server.ts")) as {
-            handleAuthPopupRequest: (req: Request) => Promise<Response>;
-          };
-          const response = await mod.handleAuthPopupRequest(request);
-
-          res.statusCode = response.status;
-          // Preserve multiple Set-Cookie headers (OAuth state + session).
-          const setCookies =
-            typeof response.headers.getSetCookie === "function"
-              ? response.headers.getSetCookie()
-              : [];
-          response.headers.forEach((value, key) => {
-            if (key.toLowerCase() === "set-cookie") return;
-            res.setHeader(key, value);
-          });
-          for (const cookie of setCookies) {
-            res.appendHeader("set-cookie", cookie);
-          }
-          const body = Buffer.from(await response.arrayBuffer());
-          res.end(body);
-        } catch (err) {
-          console.error("[app-builder] /auth/popup handler failed:", err);
-          if (!res.headersSent) {
-            res.statusCode = 500;
-            res.setHeader("content-type", "text/plain; charset=utf-8");
-            res.end("auth popup failed");
-          }
-        }
-      });
-    },
-  };
-}
-
 function globeStubOnServer(): Plugin {
   const stub = join(process.cwd(), "src/infrastructure/globe-stub.ts");
   const hit = (id: string) =>
@@ -188,33 +97,6 @@ function globeStubOnServer(): Plugin {
   };
 }
 
-function authOffStubOnBuild(): Plugin {
-  const authStub = join(process.cwd(), "src/infrastructure/auth-lib-stub.ts");
-  const pgliteStub = join(process.cwd(), "src/infrastructure/pglite-stub.ts");
-  const off = process.env.VITE_AUTH_ENABLED === "false";
-  return {
-    name: "bitacora-auth-off-stub",
-    enforce: "pre",
-    apply: "build",
-    resolveId(id) {
-      if (!off) return;
-      if (id === "better-auth" || id.startsWith("better-auth/")) return authStub;
-      if (id === "@electric-sql/pglite" || id.startsWith("@electric-sql/pglite/")) return pgliteStub;
-    },
-  };
-}
-
-function firebaseAliases() {
-  const on = Boolean(process.env.VITE_FIREBASE_API_KEY && process.env.VITE_FIREBASE_PROJECT_ID);
-  if (on) return {};
-  const stub = join(process.cwd(), "src/infrastructure/firebase-stub.ts");
-  return {
-    "firebase/app": stub,
-    "firebase/auth": stub,
-    "firebase/firestore": stub,
-  };
-}
-
 // `0.0.0.0:8080` is the live-preview contract — don't change host/port.
 // The dev server starts once `src/router.tsx` and `src/routes/` exist — see
 // AGENTS.md § "First scaffold".
@@ -229,7 +111,7 @@ export default defineConfig(({ command, isPreview }) => ({
     port: 8081,
     strictPort: true,
   },
-  resolve: { tsconfigPaths: true, alias: firebaseAliases() },
+  resolve: { tsconfigPaths: true },
   optimizeDeps: {
     include: ["three", "react-globe.gl", "three-globe"],
   },
@@ -239,10 +121,7 @@ export default defineConfig(({ command, isPreview }) => ({
   plugins: [
     revPlugin(sourceRev()),
     globeStubOnServer(),
-    authOffStubOnBuild(),
     pgliteBootstrapPlugin(),
-    // Before tanstackStart so /auth/popup never falls through to the SPA.
-    authPopupPlugin(),
     // Dev-only /__app-env, read by scripts/check-auth-invariant.mjs.
     appEnvPlugin(),
     // PWA head + ?install=1 tutorial page; runs before Start/Nitro.
