@@ -117,7 +117,7 @@ export function normalizeProofUrl(raw: string): { url: string } | { error: Proof
     if (/instagram\.com/i.test(href) && !/instagram\.com\/(?:p|reel|reels|tv)\//i.test(href)) {
       return { error: "instagram" };
     }
-    return { url: href.slice(0, 300) };
+    return { url: href.slice(0, 2048) };
   } catch {
     return { error: "links" };
   }

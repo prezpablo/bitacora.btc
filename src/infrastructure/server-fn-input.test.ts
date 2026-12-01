@@ -4,6 +4,7 @@ import { MAIL_RE } from "./contact-mail.ts";
 import {
   CONTACT_MAIL_RE,
   InputError,
+  readCancelCommunityPin,
   readCancelMapListing,
   readMarket,
   readNetworkEvents,
@@ -13,7 +14,9 @@ import {
   readSubmitExperience,
   readSubmitListingPatch,
   readSubmitMapListing,
+  readVerifyCommunityPin,
   readVerifyExperience,
+  readVerifyMapListing,
 } from "./server-fn-input.ts";
 
 const ticket = {
@@ -129,7 +132,7 @@ test("oversized and malformed writes are rejected without a stack or the payload
   rejected(() => readSaveMapCsv({ csv: "a".repeat(350_001), ...ticket }), "aaaa");
   rejected(() => readSaveMapCsv({ csv: 12 as unknown as string }), "12");
   rejected(() => readSubmitMapListing({ ...ticket, kind: "admin" as "shop", name: "Café", lat: -34.4, lon: -57.8, form: "shop" }), "admin");
-  rejected(() => readSubmitMapListing({ ...ticket, kind: "shop", name: "a".repeat(81), lat: -34.4, lon: -57.8, form: "shop" }), "aaaa");
+  rejected(() => readSubmitMapListing({ ...ticket, kind: "shop", name: "a".repeat(201), lat: -34.4, lon: -57.8, form: "shop" }), "aaaa");
   rejected(() => readSubmitMapListing({ ...ticket, kind: "shop", name: "Café", lat: 120, lon: -57.8, form: "shop" }), "120");
   rejected(() => readSubmitMapListing({ ...ticket, kind: "shop", name: "Café", lat: "-34.4" as unknown as number, lon: -57.8, form: "shop" }), "-34");
   rejected(() => readSubmitMapListing({ ...ticket, kind: "community", name: "Nodo", lat: -34.4, lon: -57.8, logo: "javascript:alert(1)", form: "community" }), "javascript");
@@ -148,4 +151,41 @@ test("oversized and malformed writes are rejected without a stack or the payload
   rejected(() => readSendContact({ name: "Ana", email: "ana@example.com", message: "Hola", topic: "spam" as "general", ...ticket, transfer: true, form: "contact" }), "spam");
   rejected(() => readMarket({ range: "10y" as "1d", liq: "1d" }), "10y");
   rejected(() => readNetworkEvents({ page: 0, size: 100, continent: "atlantis" as "" }), "atlantis");
+  rejected(() => readVerifyExperience({ id: "xp:1", proof: "https://instagram.com/p/AbC/?" + "q".repeat(2048) }), "qqqq");
+});
+
+function tracked(base: string, key: string) {
+  const joiner = base.includes("?") ? "&" : "?";
+  return `${base}${joiner}${key}=${"A".repeat(900)}&carga=CARGA-K7M2NP`;
+}
+
+test("long social proofs, business names and CARGA codes are accepted", () => {
+  const ig = tracked("https://www.instagram.com/p/C8kL2mN9pQr/?img_index=2", "igsh");
+  const fb = tracked("https://www.facebook.com/consciencia.bitcoin/posts/pfbid02AbCdEfGhIjKlMnOpQrStUvWxYz0123456789", "comment_id");
+  const x = tracked("https://x.com/bitacorabtc/status/1730123456789012345?s=46", "t");
+  for (const url of [ig, fb, x]) {
+    assert.ok(url.length > 500 && url.length <= 2048, String(url.length));
+    assert.equal(new URL(url).protocol, "https:");
+  }
+  const shop = readSubmitMapListing({
+    ...ticket,
+    kind: "shop",
+    name: "Café",
+    lat: -34.47,
+    lon: -57.84,
+    form: "shop",
+  });
+  assert.equal(shop.name, "Café");
+  assert.equal(readVerifyMapListing({ id: "local:-34.47000,-57.84000", token: "CARGA-K7M2NP", proof: ig }).proof, ig);
+  assert.equal(readVerifyExperience({ id: "xp:cafe", token: "CARGA-XXXX", proof: fb }).proof, fb);
+  assert.equal(readVerifyCommunityPin({ id: "pin:1", proof: x }).proof, x);
+  assert.equal(readCancelMapListing({ id: "local:-34.47000,-57.84000", token: "CARGA-K7M2NP" }).token, "CARGA-K7M2NP");
+  assert.equal(readCancelCommunityPin({ id: "pin:1", token: "CARGA-XXXX" }).token, "CARGA-XXXX");
+
+  const name = "Sociedad de Responsabilidad Limitada Consciencia Bitcoin y Servicios de Educación Financiera para el Río de la Plata";
+  assert.ok(name.length > 80 && name.length <= 200);
+  assert.equal(readSubmitMapListing({ ...ticket, kind: "shop", name, lat: -34.47, lon: -57.84, form: "shop" }).name, name);
+  assert.equal(readSubmitMapListing({ ...ticket, kind: "community", name, slug: name, lat: -34.47, lon: -57.84, form: "community" }).slug, name);
+  assert.equal(readSubmitListingPatch({ ...ticket, listingId: "local:-34.47000,-57.84000", name, form: "patch" }).name, name);
+  assert.equal(readSubmitCommunityPin({ ...ticket, name, blurb: "Encuentro", links: [ig, fb, x], form: "pin" }).links?.[2], x);
 });

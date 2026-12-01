@@ -128,7 +128,7 @@ export function MapComposeForm({
             className="mt-1 h-10 w-full rounded-md bg-elevated px-3 text-sm shadow-[var(--shadow-border)]"
             value={shopName}
             onChange={(e) => onShopName(e.target.value)}
-            maxLength={80}
+            maxLength={200}
             placeholder={t("phName")}
             aria-required="true"
             required
@@ -197,7 +197,7 @@ export function MapComposeForm({
           placeholder={t("phCommName")}
           value={form.name}
           onChange={(e) => onForm((f) => ({ ...f, name: e.target.value }))}
-          maxLength={80}
+          maxLength={200}
           aria-required="true"
           required
           {...fieldErr(errId, nameBad)}
@@ -210,7 +210,7 @@ export function MapComposeForm({
           placeholder={t("phSlug")}
           value={form.slug}
           onChange={(e) => onForm((f) => ({ ...f, slug: e.target.value }))}
-          maxLength={80}
+          maxLength={200}
           {...fieldErr(errId, slugBad)}
         />
       </label>

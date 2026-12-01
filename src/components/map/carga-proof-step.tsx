@@ -163,7 +163,7 @@ export function CargaProofStep({
           className="mt-1 h-10 w-full rounded-md border border-border bg-background px-2"
           value={proof}
           onChange={(e) => setProof(e.target.value)}
-          maxLength={500}
+          maxLength={2048}
           placeholder={t("patchPhProof")}
           inputMode="url"
           autoComplete="url"

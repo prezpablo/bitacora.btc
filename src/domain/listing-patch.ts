@@ -54,7 +54,7 @@ function cleanHttp(raw: string) {
     if (!/^data:image\/jpeg;base64,[a-z0-9+/=\s]+$/i.test(t)) return "";
     return t.slice(0, 120_000);
   }
-  return t.slice(0, 300);
+  return t.slice(0, 2048);
 }
 
 export function sanitizePatchFields(raw: ListingPatchFields): ListingPatchFields {

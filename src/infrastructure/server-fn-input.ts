@@ -32,6 +32,11 @@ const lang = z.enum(["es", "en", "pt"]);
 const lat = z.number().finite().gte(-90).lte(90);
 const lon = z.number().finite().gte(-180).lte(180);
 const zoom = z.number().finite().gte(0).lte(22);
+/** Un post de Instagram, Facebook o X con query larga cabe. 2048 es el tope de un href. */
+const URL_MAX = 2048;
+/** Un nombre comercial largo entra. El handler sigue recortando al guardar. */
+const NAME_MAX = 200;
+
 const id = z.string().max(120);
 const token = z.string().max(32);
 const captchaId = z.string().max(64).optional();
@@ -73,7 +78,7 @@ function proofShapeOk(raw: string) {
   }
 }
 
-const proof = z.string().max(500).refine(proofShapeOk).optional();
+const proof = z.string().max(URL_MAX).refine(proofShapeOk).optional();
 
 function logoShapeOk(raw: string) {
   const t = raw.trim();
@@ -91,7 +96,7 @@ function logoShapeOk(raw: string) {
 }
 
 const logo = z.string().max(400_000).refine(logoShapeOk).optional();
-const linkList = z.array(z.string().max(500).refine(proofShapeOk)).max(24).optional();
+const linkList = z.array(z.string().max(URL_MAX).refine(proofShapeOk)).max(24).optional();
 
 export function contactEmailOk(raw: string) {
   const email = raw.trim().toLowerCase();
@@ -156,8 +161,8 @@ const saveMapCsvInput = fields({
 
 const mapListingInput = fields({
   kind: z.enum(["shop", "community"]),
-  name: z.string().max(80),
-  slug: z.string().max(80).optional(),
+  name: z.string().max(NAME_MAX),
+  slug: z.string().max(NAME_MAX).optional(),
   description: z.string().max(500).optional(),
   notes: z.string().max(280).optional(),
   address: z.string().max(800).optional(),
@@ -172,7 +177,7 @@ const mapListingInput = fields({
 
 const idTokenInput = fields({ id, token });
 const pinInput = fields({
-  name: z.string().max(80),
+  name: z.string().max(NAME_MAX),
   blurb: z.string().max(220),
   proof,
   links: linkList,
@@ -191,7 +196,7 @@ const experienceInput = fields({
 const mapVerifyInput = fields({ id, token: token.optional(), proof });
 const patchInput = fields({
   listingId: z.string().max(120),
-  name: z.string().max(80).optional(),
+  name: z.string().max(NAME_MAX).optional(),
   description: z.string().max(500).optional(),
   address: z.string().max(800).optional(),
   notes: z.string().max(280).optional(),

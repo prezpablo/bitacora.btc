@@ -303,7 +303,7 @@ export function CommunityPinsBoard() {
                 className="mt-1 h-9 w-full rounded-md border border-border bg-background px-2"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                maxLength={80}
+                maxLength={200}
                 aria-required="true"
                 required
                 {...fieldErr(errId, nameBad)}
