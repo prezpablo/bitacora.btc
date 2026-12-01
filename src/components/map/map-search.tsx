@@ -1,5 +1,9 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { Building2, MapPin, Orbit, Search, Users } from "lucide-react";
+import Building2 from "lucide-react/icons/building-2";
+import MapPin from "lucide-react/icons/map-pin";
+import Orbit from "lucide-react/icons/orbit";
+import Search from "lucide-react/icons/search";
+import Users from "lucide-react/icons/users";
 import type { Community, MerchantPlace } from "@/domain";
 import type { CircularPin } from "@/domain/map-csv";
 import { matchesQuery } from "@/domain/map-search";

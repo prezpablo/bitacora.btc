@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Locate } from "lucide-react";
+import Locate from "lucide-react/icons/locate";
 import type { Community, MerchantLocal, MerchantPlace } from "@/domain";
 import { pinAsPlace, refineShopIcon } from "@/domain";
 import { STATUES, statueGlow } from "@/domain/statues";

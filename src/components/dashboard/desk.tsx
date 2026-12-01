@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRouterState } from "@tanstack/react-router";
-import { RefreshCw } from "lucide-react";
+import RefreshCw from "lucide-react/icons/refresh-cw";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import type { EventHtmlRow } from "@/domain/event-html";
 import { applyTick, type ChartRange, type LiqRange, type MaKey } from "@/domain";

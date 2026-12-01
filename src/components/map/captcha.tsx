@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { RefreshCw, Volume2 } from "lucide-react";
+import RefreshCw from "lucide-react/icons/refresh-cw";
+import Volume2 from "lucide-react/icons/volume-2";
 import { issueCaptcha } from "@/infrastructure/server-fns";
 import { LEGAL } from "@/domain/legal-config";
 import { speakChallenge } from "@/lib/captcha-speech";

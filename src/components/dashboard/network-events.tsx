@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Calendar, ChevronDown, ChevronLeft, ChevronRight, Locate, MapPin } from "lucide-react";
+import Calendar from "lucide-react/icons/calendar";
+import ChevronDown from "lucide-react/icons/chevron-down";
+import ChevronLeft from "lucide-react/icons/chevron-left";
+import ChevronRight from "lucide-react/icons/chevron-right";
+import Locate from "lucide-react/icons/locate";
+import MapPin from "lucide-react/icons/map-pin";
 import type { ContinentId, EventBoardQuery, EventKind, NetworkEvent } from "@/domain";
 import { EVENT_PAGE, EVENT_PAGE_MOBILE, eventFlyerSrc } from "@/domain";
 import { continentOf, eventQueryFromSearch } from "@/domain";

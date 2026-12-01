@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { Pin } from "lucide-react";
+import Pin from "lucide-react/icons/pin";
 import { CaptchaBox, type CaptchaTicket } from "@/components/map/captcha";
 import { PrivacyAccept } from "@/components/privacy-accept";
 import { SocialRow } from "@/components/map/social-row";
@@ -303,7 +303,7 @@ export function CommunityPinsBoard() {
                 className="mt-1 h-9 w-full rounded-md border border-border bg-background px-2"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                maxLength={80}
+                maxLength={200}
                 aria-required="true"
                 required
                 {...fieldErr(errId, nameBad)}
