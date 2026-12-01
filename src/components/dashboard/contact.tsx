@@ -3,6 +3,7 @@ import { ContributeQr } from "@/components/contribute-qr";
 import { CaptchaBox, type CaptchaTicket } from "@/components/map/captcha";
 import { PrivacyAccept } from "@/components/privacy-accept";
 import { sendContact } from "@/infrastructure/server-fns";
+import { contactEmailOk } from "@/infrastructure/server-fn-input";
 import { LEGAL } from "@/domain/legal-config";
 import { useT, type CopyKey } from "@/lib/i18n";
 import { fieldErr } from "@/lib/field-err";
@@ -121,6 +122,10 @@ export function ContactBlock() {
       setErr(t("consentTransferNeed"));
       return;
     }
+    if (email.trim() && !contactEmailOk(email)) {
+      setErr(t("contactEmailBad"));
+      return;
+    }
     setBusy(true);
     try {
       const res = await sendContact({
@@ -145,6 +150,7 @@ export function ContactBlock() {
         if (res.error === "email") setErr(t("contactEmailBad"));
         else if (res.error === "need") setErr(t("contactNeed"));
         else if (res.error === "captcha") setErr(t("captchaNeed"));
+        else if (res.error === "cap") setErr(t("contactCap"));
         else if (res.error === "rate") setErr(t("contactRate"));
         else setErr(t("contactFail"));
         return;
@@ -216,6 +222,7 @@ export function ContactBlock() {
             className="mt-1 h-10 w-full rounded-md bg-elevated px-3 text-sm shadow-[var(--shadow-border)]"
             value={name}
             onChange={(e) => setName(e.target.value)}
+            maxLength={80}
             placeholder={t("contactPhName")}
             autoComplete="name"
             required
@@ -229,6 +236,7 @@ export function ContactBlock() {
             className="mt-1 h-10 w-full rounded-md bg-elevated px-3 text-sm shadow-[var(--shadow-border)]"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            maxLength={120}
             placeholder={t("contactPhEmail")}
             autoComplete="email"
             required
@@ -266,6 +274,7 @@ export function ContactBlock() {
             className="mt-1 min-h-28 w-full rounded-md bg-elevated px-3 py-2 text-sm shadow-[var(--shadow-border)]"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
+            maxLength={2000}
             placeholder={t("contactPhMsg")}
             minLength={2}
             required

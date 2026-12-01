@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { defineEventHandler, getQuery, setHeader, setResponseStatus } from "h3";
-import { isPublicHttp, urlResolvesPublic } from "../../src/infrastructure/safe-fetch";
+import { fetchPublicImage, isPublicHttp, urlResolvesPublic } from "../../src/infrastructure/safe-fetch";
 import { isSvgPayload } from "../../src/infrastructure/logo-bytes";
 import { jpegWithoutExif } from "../../src/infrastructure/logo-exif";
 
@@ -81,6 +81,7 @@ function unwrap(raw: string) {
   try {
     const u = new URL(raw);
     if (u.protocol !== "https:") return "";
+    if (u.port) return "";
     if (u.hostname === "btcmap.org" && u.pathname.includes("netlify/images")) {
       const inner = u.searchParams.get("url");
       if (inner) return unwrap(inner);
@@ -133,25 +134,20 @@ export default defineEventHandler(async (event) => {
   }
 
   async function pull(url: string) {
-    const res = await fetch(url, {
+    const final = await fetchPublicImage(url, {
       headers: { Accept: "image/*,*/*;q=0.8", "User-Agent": "Mozilla/5.0 Bitacora.btc" },
-      signal: AbortSignal.timeout(10_000),
-      redirect: "manual",
+      timeoutMs: 10_000,
+      prepare: unwrap,
     });
-    let final = res;
-    if (res.status >= 300 && res.status < 400) {
-      const loc = res.headers.get("location");
-      const next = loc ? unwrap(new URL(loc, url).toString()) : "";
-      if (!next) return null;
-      final = await fetch(next, {
-        headers: { Accept: "image/*,*/*;q=0.8", "User-Agent": "Mozilla/5.0 Bitacora.btc" },
-        signal: AbortSignal.timeout(10_000),
-        redirect: "manual",
-      });
+    if (!final?.ok) {
+      await final?.body?.cancel().catch(() => undefined);
+      return null;
     }
-    if (!final.ok) return null;
     const type = (final.headers.get("content-type") || "image/jpeg").split(";")[0].trim();
-    if (!/^image\//i.test(type) && type !== "application/octet-stream") return null;
+    if (!/^image\//i.test(type) && type !== "application/octet-stream") {
+      await final.body?.cancel().catch(() => undefined);
+      return null;
+    }
     const buf = await readAtMost(final, MAX);
     if (!buf?.length) return null;
     return { buf, type };

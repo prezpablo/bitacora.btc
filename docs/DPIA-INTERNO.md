@@ -31,7 +31,7 @@ El sitio es un directorio público de comercios y comunidades, más anuncios, ex
 
 ## Riesgos que siguen
 
-1. Si `BITACORA_IP_PEPPER` no está en el entorno, el código usa otra cadena del servidor o la frase fija `bitacora.btc`. En el VPS la pimienta está en `/etc/bitacora.env`. Se rotó el 14 de octubre de 2026. La clave anterior no se guardó. La próxima rotación es el 12 de enero de 2027. `/legal` (versión 2.18) nombra la fecha y no la clave.
+1. En producción el proceso no arranca si `BITACORA_IP_PEPPER` no está en el entorno del proceso: no hay frase fija de respaldo. En el VPS la pimienta está en `/etc/bitacora.env` y systemd la inyecta con `EnvironmentFile`; la app no abre ese archivo. Se rotó el 14 de octubre de 2026. La clave anterior no se guardó. La próxima rotación es el 12 de enero de 2027. `/legal` (versión 2.18) nombra la fecha y no la clave. En desarrollo y en los tests, si falta, se usa un valor local.
 2. Lo publicado en el mapa y en GitHub es público a propósito. Borrar la copia de Bitácora no borra el historial abierto.
 3. La ciudad por IP sale del navegador hacia GeoJS cuando el usuario lo habilita.
 4. Contacto sale hacia FormSubmit (Estados Unidos) y de ahí a Gmail. La casilla lo dice antes de enviar.

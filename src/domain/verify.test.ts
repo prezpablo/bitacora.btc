@@ -77,6 +77,19 @@ test("normalizeProofUrl drops javascript and data", () => {
   assert.deepEqual(normalizeProofUrl("data:text/html,x"), { error: "links" });
 });
 
+test("normalizeProofUrl keeps a long Instagram, Facebook or X post and its query", () => {
+  const tail = `${"A".repeat(900)}&carga=CARGA-K7M2NP`;
+  const rows = [
+    `https://www.instagram.com/p/C8kL2mN9pQr/?img_index=2&igsh=${tail}`,
+    `https://www.facebook.com/consciencia.bitcoin/posts/pfbid02AbCdEfGhIjKlMnOpQrStUvWxYz0123456789?comment_id=${tail}`,
+    `https://x.com/bitacorabtc/status/1730123456789012345?s=46&t=${tail}`,
+  ];
+  for (const raw of rows) {
+    const got = normalizeProofUrl(raw);
+    assert.equal("url" in got && got.url.length > 500 && got.url.endsWith("CARGA-K7M2NP"), true);
+  }
+});
+
 test("normalizeProofUrl allows Instagram post or reel, not bio", () => {
   const bio = normalizeProofUrl("https://instagram.com/nodo");
   assert.equal("error" in bio && bio.error, "instagram");
