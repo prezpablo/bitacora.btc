@@ -52,6 +52,9 @@ export type StatuePin = {
     | "statueBudapestCredit"
     | "statueLuganoCredit"
     | "statueZonteCredit"
+    | "statueTokyoCredit"
+    | "statueHanoiCredit"
+    | "statueNyCredit"
     | "statueViennaCredit"
     | "statueBairesCredit";
 };
@@ -105,27 +108,33 @@ export const STATUES: StatuePin[] = [
     lat: 35.6889169,
     lon: 139.7285756,
     year: 2025,
+    img: "/statues/lugano.jpg",
     nameKey: "statueTokyoName",
     whereKey: "statueTokyoWhere",
     aboutKey: "statueTokyoAbout",
+    creditKey: "statueTokyoCredit",
   },
   {
     id: "hanoi",
     lat: 20.9973156,
     lon: 105.8683697,
     year: 2025,
+    img: "/statues/lugano.jpg",
     nameKey: "statueHanoiName",
     whereKey: "statueHanoiWhere",
     aboutKey: "statueHanoiAbout",
+    creditKey: "statueHanoiCredit",
   },
   {
     id: "new-york",
     lat: 40.706877,
     lon: -74.0112654,
     year: 2025,
+    img: "/statues/lugano.jpg",
     nameKey: "statueNyName",
     whereKey: "statueNyWhere",
     aboutKey: "statueNyAbout",
+    creditKey: "statueNyCredit",
   },
   {
     id: "vienna",
