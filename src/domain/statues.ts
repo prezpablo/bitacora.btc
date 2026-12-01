@@ -1,18 +1,59 @@
 /**
- * Piezas instaladas, con foto.
+ * Piezas instaladas.
  * La foto entra sin el lugar: se quita el fondo y se pone naranja #F7931A,
  * cuadrada, como Budapest y El Zonte. Esa es la regla de cada monumento.
+ * Sin una foto con licencia libre no hay esa miniatura: el pin queda naranja, con el ₿.
  */
+export type StatueId =
+  | "budapest"
+  | "lugano"
+  | "el-zonte"
+  | "tokyo"
+  | "hanoi"
+  | "new-york"
+  | "vienna"
+  | "buenos-aires";
+
 export type StatuePin = {
-  id: "budapest" | "el-zonte" | "vienna" | "buenos-aires";
+  id: StatueId;
   lat: number;
   lon: number;
   year: number;
-  img: string;
-  nameKey: "statueBudapestName" | "statueZonteName" | "statueViennaName" | "statueBairesName";
-  whereKey: "statueBudapestWhere" | "statueZonteWhere" | "statueViennaWhere" | "statueBairesWhere";
-  aboutKey: "statueBudapestAbout" | "statueZonteAbout" | "statueViennaAbout" | "statueBairesAbout";
-  creditKey: "statueBudapestCredit" | "statueZonteCredit" | "statueViennaCredit" | "statueBairesCredit";
+  /** Vacío cuando no hay una foto con licencia libre. */
+  img?: string;
+  nameKey:
+    | "statueBudapestName"
+    | "statueLuganoName"
+    | "statueZonteName"
+    | "statueTokyoName"
+    | "statueHanoiName"
+    | "statueNyName"
+    | "statueViennaName"
+    | "statueBairesName";
+  whereKey:
+    | "statueBudapestWhere"
+    | "statueLuganoWhere"
+    | "statueZonteWhere"
+    | "statueTokyoWhere"
+    | "statueHanoiWhere"
+    | "statueNyWhere"
+    | "statueViennaWhere"
+    | "statueBairesWhere";
+  aboutKey:
+    | "statueBudapestAbout"
+    | "statueLuganoAbout"
+    | "statueZonteAbout"
+    | "statueTokyoAbout"
+    | "statueHanoiAbout"
+    | "statueNyAbout"
+    | "statueViennaAbout"
+    | "statueBairesAbout";
+  creditKey?:
+    | "statueBudapestCredit"
+    | "statueLuganoCredit"
+    | "statueZonteCredit"
+    | "statueViennaCredit"
+    | "statueBairesCredit";
 };
 
 /** Halo dorado. El anillo naranja de comercios y comunidades no lo usa. */
@@ -38,15 +79,53 @@ export const STATUES: StatuePin[] = [
     creditKey: "statueBudapestCredit",
   },
   {
+    id: "lugano",
+    lat: 46.0044337,
+    lon: 8.9565966,
+    year: 2024,
+    img: "/statues/lugano.jpg",
+    nameKey: "statueLuganoName",
+    whereKey: "statueLuganoWhere",
+    aboutKey: "statueLuganoAbout",
+    creditKey: "statueLuganoCredit",
+  },
+  {
     id: "el-zonte",
-    lat: 13.4942,
-    lon: -89.4405,
+    lat: 13.4954011,
+    lon: -89.4424197,
     year: 2025,
     img: "/statues/el-zonte.jpg",
     nameKey: "statueZonteName",
     whereKey: "statueZonteWhere",
     aboutKey: "statueZonteAbout",
     creditKey: "statueZonteCredit",
+  },
+  {
+    id: "tokyo",
+    lat: 35.6889169,
+    lon: 139.7285756,
+    year: 2025,
+    nameKey: "statueTokyoName",
+    whereKey: "statueTokyoWhere",
+    aboutKey: "statueTokyoAbout",
+  },
+  {
+    id: "hanoi",
+    lat: 20.9973156,
+    lon: 105.8683697,
+    year: 2025,
+    nameKey: "statueHanoiName",
+    whereKey: "statueHanoiWhere",
+    aboutKey: "statueHanoiAbout",
+  },
+  {
+    id: "new-york",
+    lat: 40.706877,
+    lon: -74.0112654,
+    year: 2025,
+    nameKey: "statueNyName",
+    whereKey: "statueNyWhere",
+    aboutKey: "statueNyAbout",
   },
   {
     id: "vienna",

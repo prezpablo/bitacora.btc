@@ -369,8 +369,8 @@ function GlobeCanvas({
         name: t(s.nameKey),
         lat: s.lat,
         lon: s.lon,
-        logo: s.img,
-        face: "logo" as const,
+        logo: s.img || "",
+        face: s.img ? ("logo" as const) : ("btc" as const),
         halo: true,
         px: pxFor(s.id) + 8,
       })),
@@ -436,6 +436,7 @@ function GlobeCanvas({
       }
       const host = face ?? el;
       const logo = d.face === "logo" ? imgSrc(d.logo || "") : "";
+      if (d.halo && !logo) el.dataset.statueFallback = "1";
       if (logo) {
         const img = document.createElement("img");
         img.src = logo;

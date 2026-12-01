@@ -160,6 +160,11 @@ function coinFaceHtml(logo: string, size: number) {
   return `<span style="display:block;width:${size}px;height:${size}px">${BITCOIN_MARK_SVG}</span>`;
 }
 
+/** Cuadrado naranja con ₿. Se usa cuando la estatua no tiene foto libre. */
+function statueFallbackHtml(shown: boolean) {
+  return `<div class="statue-fallback" style="display:${shown ? "flex" : "none"};width:160px;height:160px;border-radius:8px;background:#f7931a;box-shadow:0 0 0 2px #ffe08a;align-items:center;justify-content:center">${BITCOIN_MARK_SVG}</div>`;
+}
+
 const CSV_CACHE = "bitacora-map-csv-v1";
 
 function applyCsv(text: string) {
@@ -1034,7 +1039,7 @@ export function SpendMap({ focus, onWorld, embedded = false }: { focus?: GlobeFo
       }
       for (const s of STATUES) {
         const size = Math.min(34, coinPinSize(zoom, "community", true) + 8);
-        const face = coinFaceHtml(s.img, Math.max(8, size - 2));
+        const face = coinFaceHtml(s.img || "", Math.max(8, size - 2));
         const glow = statueGlow(size);
         const box = size + glow.pad * 2;
         const icon = L.divIcon({
@@ -1043,13 +1048,16 @@ export function SpendMap({ focus, onWorld, embedded = false }: { focus?: GlobeFo
           iconSize: [box, box],
           iconAnchor: [box / 2, box / 2],
         });
-        const photo = leafletImg(s.img);
+        const photo = s.img ? leafletImg(s.img) : "";
+        const visual = photo
+          ? `<img src="${photo}" alt="" width="160" height="160" style="width:100%;height:auto;border-radius:8px;background:#f7931a;display:block" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />${statueFallbackHtml(false)}`
+          : statueFallbackHtml(true);
+        const credit = s.creditKey ? `<br/><span style="opacity:.7">${escapeHtml(t(s.creditKey))}</span>` : "";
         const card = `<div style="max-width:180px">
-          <img src="${photo}" alt="" width="160" height="160" style="width:100%;height:auto;border-radius:8px;background:#f7931a;display:block" />
+          ${visual}
           <strong>${escapeHtml(t(s.nameKey))}</strong><br/>
           <span>${escapeHtml(t(s.whereKey))}</span><br/>
-          <span>${escapeHtml(t(s.aboutKey))}</span><br/>
-          <span style="opacity:.7">${escapeHtml(t(s.creditKey))}</span>
+          <span>${escapeHtml(t(s.aboutKey))}</span>${credit}
         </div>`;
         const sm = L.marker([s.lat, s.lon], { icon, zIndexOffset: 1000 });
         sm.on("click", (ev) => {
