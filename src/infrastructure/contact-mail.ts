@@ -1,5 +1,6 @@
 import { resolveMx } from "node:dns/promises";
 import { appendFile, mkdir } from "node:fs/promises";
+import { tooMany } from "./rate-limit.ts";
 
 const INBOX = "data/contact-inbox.jsonl";
 const SUBJECT = "Contacto Bitacora";
@@ -25,10 +26,52 @@ export type ContactPayload = {
   email: string;
   message: string;
   topic?: string;
+  /** Ignorado: el acuse no acepta texto elegido por el cliente. */
   auto?: string;
   ticket?: string;
   listingId?: string;
 };
+
+const HOUR = 60 * 60_000;
+const ACK_NAME_MAX = 80;
+
+/** Envíos de contacto por IP en una hora. */
+export const CONTACT_IP_MAX = 5;
+/** Envíos de contacto de todo el sitio en una hora. */
+export const CONTACT_GLOBAL_MAX = 40;
+
+/** true si este envío (y su acuse) supera el tope por IP o el global. */
+export function contactCapped(ipKey: string) {
+  if (tooMany(ipKey, CONTACT_IP_MAX, HOUR)) return true;
+  if (tooMany("contact:global", CONTACT_GLOBAL_MAX, HOUR)) return true;
+  return false;
+}
+
+function isAckBreak(code: number) {
+  return code <= 0x1f || code === 0x7f || code === 0x2028 || code === 0x2029;
+}
+
+/** Nombre del emisor para el acuse: largo acotado, sin saltos ni HTML. */
+export function ackName(raw: string) {
+  let flat = "";
+  for (const ch of raw || "") {
+    const code = ch.codePointAt(0) ?? 0;
+    flat += isAckBreak(code) ? " " : ch;
+  }
+  flat = flat.replace(/\s+/g, " ").trim().slice(0, ACK_NAME_MAX);
+  return flat
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+/** Plantilla fija. Lo único que varía es el nombre, ya escapado. */
+export function ackMessage(name: string) {
+  const who = ackName(name) || "—";
+  return `Hola ${who}:\n\nRecibimos tu mensaje en Bitácora.btc.\n\nIniciativa Bitácora.btc\nConsciencia Bitcoin by LATAM Cripto Mom`;
+}
 
 export async function persistContact(p: ContactPayload) {
   try {
@@ -42,10 +85,6 @@ export async function persistContact(p: ContactPayload) {
 
 export function contactRelay(): { url: string; subject: string } {
   return { url: `https://formsubmit.co/${DEST}`, subject: SUBJECT };
-}
-
-export function ackRelay(email: string): { url: string; subject: string } {
-  return { url: `https://formsubmit.co/${email}`, subject: `${FROM_NAME}` };
 }
 
 async function postSubmit(dest: string, fields: Record<string, string>): Promise<"ok" | "activate" | "fail"> {
@@ -90,13 +129,12 @@ export function forwardFormSubmit(p: ContactPayload) {
   });
 }
 
-/** Acuse al emisor: FormSubmit no dispara _autoresponse si _captcha=false. */
+/** Acuse al emisor con la plantilla fija. El campo `auto` del cliente no entra en el correo. */
 export function forwardAck(p: ContactPayload) {
-  const body = (p.auto || "").trim() || `Hola ${p.name}:\n\nRecibimos tu mensaje en Bitácora.btc.\n\nIniciativa Bitacora.btc\nConsciencia Bitcoin by Latam Cripto Mom`;
   return postSubmit(p.email, {
     name: FROM_NAME,
     email: p.email,
-    message: body,
+    message: ackMessage(p.name),
     _subject: `${FROM_NAME} · recibimos tu mensaje`,
     _replyto: p.email,
     _template: "box",
