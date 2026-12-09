@@ -106,7 +106,7 @@ export function useMapGuide(lang: AppLang, t: (k: CopyKey) => string) {
     line.addTo(map);
     routeLine.current = line;
     const dest = guideToRef.current;
-    const fitZoom = map.getBoundsZoom(line.getBounds(), false, [36, 36]);
+    const fitZoom = map.getBoundsZoom(line.getBounds(), false, L.point(36, 36));
     const motion = !prefersReducedMotion();
     if (dest && (!Number.isFinite(fitZoom) || fitZoom < 4)) {
       map.setView([dest.lat, dest.lon], 16, { animate: motion });
