@@ -1326,7 +1326,7 @@ const en: Record<keyof typeof es, string> = {
   noHits: "No matches",
   searching: "Searching…",
   grpComm: "Communities",
-  grpShop: "Merchants",
+  grpShop: "Shops",
   grpCircular: "Circular economies",
   grpCity: "Cities",
   historyTitle: "Bitcoin throughout history",

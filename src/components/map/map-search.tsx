@@ -6,7 +6,7 @@ import Search from "lucide-react/icons/search";
 import Users from "lucide-react/icons/users";
 import type { Community, MerchantPlace } from "@/domain";
 import type { CircularPin } from "@/domain/map-csv";
-import { matchesQuery } from "@/domain/map-search";
+import { dedupeCities, matchesQuery } from "@/domain/map-search";
 import { searchMap } from "@/infrastructure/server-fns";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -204,7 +204,8 @@ export function MapSearch({
       }));
     const take = (kind: SearchHit["kind"], extra: SearchHit[], n: number) =>
       [...localHits.filter((h) => h.kind === kind), ...extra].slice(0, n);
-    return [...take("community", extraComms, 5), ...take("place", extraPlaces, 6), ...take("circular", [], 5), ...take("city", extraCities, 5)];
+    const cities = dedupeCities([...localHits.filter((h) => h.kind === "city"), ...extraCities]).slice(0, 5);
+    return [...take("community", extraComms, 5), ...take("place", extraPlaces, 6), ...take("circular", [], 5), ...cities];
   }, [localHits, remote]);
 
   const groups = useMemo(() => {

@@ -270,16 +270,16 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
 
       <section id="aprender" className="relative z-10 bg-background pt-2 scroll-mt-[var(--header-offset)] space-y-6">
         <LearnIndex />
-        <section id="conciencia" className="scroll-mt-[4.5rem] space-y-4">
+        <section id="conciencia" className="scroll-mt-[var(--header-offset)] space-y-4">
           <ConcienciaBlock />
         </section>
-        <section id="historia" className="scroll-mt-[4.5rem]">
+        <section id="historia" className="scroll-mt-[var(--header-offset)]">
           <HistoryTimeline />
         </section>
-        <section id="minado" className="scroll-mt-[4.5rem] scroll-mb-[max(1rem,env(safe-area-inset-bottom))]">
+        <section id="minado" className="scroll-mt-[var(--header-offset)] scroll-mb-[max(1rem,env(safe-area-inset-bottom))]">
           <MiningBlock />
         </section>
-        <section id="pulso" className="scroll-mt-[4.5rem]">
+        <section id="pulso" className="scroll-mt-[var(--header-offset)]">
           <NewsCycle data={pulse.data ?? extras.data?.pulse ?? null} fetching={pulse.isFetching} />
         </section>
         <LearnQuiz />
@@ -303,14 +303,14 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
           parentHash="comunidad"
         />
         <FeaturedEventBanner />
-        <section id="anuncios" className="scroll-mt-[4.5rem]">
+        <section id="anuncios" className="scroll-mt-[var(--header-offset)]">
         <Suspense fallback={<Soft />}>
           <LazyMount fallback={<Soft />} minHeight="12rem">
             <CommunityPinsBoard />
           </LazyMount>
         </Suspense>
         </section>
-        <section id="eventos" className="scroll-mt-[4.5rem]">
+        <section id="eventos" className="scroll-mt-[var(--header-offset)]">
         <EventHtmlList rows={eventHtml} />
         <Suspense fallback={<Soft />}>
           <LazyMount fallback={<Soft />} minHeight="28rem">
@@ -318,14 +318,14 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
           </LazyMount>
         </Suspense>
         </section>
-        <section id="experiencias" className="scroll-mt-[4.5rem]">
+        <section id="experiencias" className="scroll-mt-[var(--header-offset)]">
         <Suspense fallback={<Soft />}>
           <LazyMount fallback={<Soft />} minHeight="12rem">
             <ExperiencesBoard />
           </LazyMount>
         </Suspense>
         </section>
-        <section id="feed" className="scroll-mt-[4.5rem]">
+        <section id="feed" className="scroll-mt-[var(--header-offset)]">
         <Suspense fallback={<Soft />}>
           <LazyMount fallback={<Soft />} minHeight="10rem">
             <CommunityFeedPanel />
@@ -463,7 +463,7 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
         <EtfFlowPanel data={etfFlows.data ?? null} />
       </Suspense>
       {showRed ? (
-      <section id="red" className="scroll-mt-[4.5rem] space-y-3">
+      <section id="red" className="scroll-mt-[var(--header-offset)] space-y-3">
         <h3 className="font-display text-xl font-medium tracking-tight text-foreground sm:text-2xl">{t("redTitle")}</h3>
         <LiquidityPanel data={liqData} />
         <div className="grid gap-3 lg:grid-cols-3">
