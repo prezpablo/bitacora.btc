@@ -6,6 +6,8 @@ export type LegalBlock = {
   title: string;
   body: string;
   clauses?: { title: string; body: string }[];
+  /** Subsección con lista. El correo del contacto se enlaza al publicarse. */
+  notes?: { title: string; items: string[]; contact: string };
   table?: { head: string[]; rows: string[][] };
 };
 
@@ -109,7 +111,7 @@ const es: { lead: string; blocks: LegalBlock[] } = {
     {
       title: "Derechos",
       id: "derechos",
-      body: "Podés ejercer acceso, rectificación, actualización, inclusión y supresión (arts. 14 y 15 de la Ley 18.331). También el derecho a no quedar sujeto a una decisión con efectos jurídicos que te afecte de manera significativa, fundada en un tratamiento de datos destinado a evaluar aspectos de tu personalidad, y a impugnar esa valoración (art. 16). Aquí no hay esa valoración ni scoring de personas. Si el RGPD resulta aplicable, también limitación, portabilidad y oposición.\n\nEl pedido se hace escribiendo a privacidad@bitacorabtc.org, sin captcha, acreditando identidad. El plazo uruguayo es de 5 días hábiles (arts. 14 y 15). Reclamo ante la URCDP (Uruguay) y, en la UE, ante la autoridad de control del art. 77 RGPD.\n\n{{URCDP}}\n\nSi una violación de seguridad afecta datos personales, en 24 horas se mitiga y en 72 horas se comunica a la URCDP. Tras el cierre, si el impacto es significativo, se avisa a las personas afectadas.",
+      body: "Podés ejercer acceso, rectificación, actualización, inclusión y supresión (arts. 14 y 15 de la Ley 18.331). También el derecho a no quedar sujeto a una decisión con efectos jurídicos que te afecte de manera significativa, fundada en un tratamiento de datos destinado a evaluar aspectos de tu personalidad, y a impugnar esa valoración (art. 16). Aquí no hay esa valoración ni scoring de personas. Si el RGPD resulta aplicable, también limitación, portabilidad y oposición.\n\nEl pedido se hace escribiendo a privacidad@bitacorabtc.org, sin captcha, acreditando identidad. El plazo uruguayo es de 5 días hábiles (arts. 14 y 15). Reclamo ante la URCDP (Uruguay) y, en la UE, ante la autoridad de control del art. 77 RGPD.\n\n{{URCDP}}\n\nSi detectamos una vulneración de seguridad que afecte datos personales, empezamos a tomar medidas para contenerla dentro de las 24 horas. Si se confirma una vulneración de seguridad que afecte tus datos, te vamos a avisar a la brevedad, apenas la confirmemos, en lenguaje claro: qué pasó, qué datos se vieron afectados, qué medidas tomamos y qué podés hacer vos. Además, en un plazo máximo de 72 horas desde que tomamos conocimiento, notificamos a la Unidad Reguladora y de Control de Datos Personales (URCDP), según el art. 38 de la Ley 19.670 y el Decreto 64/020.",
     },
     {
       title: "Almacenamiento en el terminal (cookies)",
@@ -136,6 +138,14 @@ const es: { lead: string; blocks: LegalBlock[] } = {
       title: "Accesibilidad",
       id: "accesibilidad",
       body: "La soberanía tecnológica incluye poder usar el sitio con teclado y lector de pantalla. Declaración de autoevaluación, 14 de octubre de 2026: recorrido de código y teclado. No es auditoría externa ni certificado de las pautas de accesibilidad web (WCAG) 2.2 AA ni Directiva (UE) 2019/882.\n\nHoy: enlace de salto al contenido (primer control al tabular, también en LABIF), selector de idioma con etiquetas para el lector (aria), regiones de la página (landmarks), anillo de foco al tabular, barra de almacenamiento como región (no modal), código QR con texto alternativo, navegación etiquetada, lista textual de lugares bajo el mapa, menos movimiento (prefers-reduced-motion) en el globo (sin auto-rotación) y en los vuelos del mapa, y captcha con audio y anuncio para lector (el dibujo es apoyo visual).",
+      notes: {
+        title: "Limitaciones conocidas",
+        items: [
+          "El globo 3D no se puede operar por completo con el teclado (WCAG 2.1.1) ni con lector de pantalla: tiene foco, flechas y zoom, pero los pines no se pueden recorrer uno por uno. La alternativa para ver los lugares es la lista textual bajo el mapa.",
+          "El gráfico de velas del precio no se puede operar por completo con el teclado (WCAG 2.1.1) ni con lector de pantalla: tiene foco, desplazamiento y zoom, pero las velas no se pueden recorrer una por una. No hay una tabla de esas velas: esa alternativa está en revisión.",
+        ],
+        contact: "Si necesitás esta información en otro formato, escribinos a",
+      },
     },
     {
       title: "Menores",
@@ -250,7 +260,7 @@ const en: { lead: string; blocks: LegalBlock[] } = {
     {
       title: "Rights",
       id: "derechos",
-      body: "You may exercise access, rectification, update, inclusion and erasure (arts. 14 and 15 of Act 18.331). You also have the right not to be subject to a decision with legal effects that significantly affects you, based on processing meant to evaluate aspects of your personality, and to challenge that valuation (art. 16). We do not make that valuation and we do not score people, and, where the GDPR applies, you may also exercise restriction, portability and objection.\n\nRequests are made by writing to privacidad@bitacorabtc.org, with no captcha, and with proof of identity. The Uruguayan deadline is 5 business days (arts. 14 and 15). You may complain to the URCDP (Uruguay) and, in the EU, to the supervisory authority under GDPR art. 77.\n\n{{URCDP}}\n\nIf a security breach affects personal data, it is contained within 24 hours and reported to the URCDP within 72 hours. After it is closed, if the impact is significant, the people affected are told.",
+      body: "You may exercise access, rectification, update, inclusion and erasure (arts. 14 and 15 of Act 18.331). You also have the right not to be subject to a decision with legal effects that significantly affects you, based on processing meant to evaluate aspects of your personality, and to challenge that valuation (art. 16). We do not make that valuation and we do not score people, and, where the GDPR applies, you may also exercise restriction, portability and objection.\n\nRequests are made by writing to privacidad@bitacorabtc.org, with no captcha, and with proof of identity. The Uruguayan deadline is 5 business days (arts. 14 and 15). You may complain to the URCDP (Uruguay) and, in the EU, to the supervisory authority under GDPR art. 77.\n\n{{URCDP}}\n\nIf we detect a security breach that affects personal data, we start taking measures to contain it within 24 hours. If we confirm a security breach that affects your data, we will tell you promptly, as soon as we confirm it, in plain language: what happened, which data were affected, what measures we took and what you can do. In addition, within a maximum of 72 hours of becoming aware, we notify the Unidad Reguladora y de Control de Datos Personales (URCDP), under art. 38 of Act 19.670 and Decree 64/020.",
     },
     {
       title: "Storage on the device (cookies)",
@@ -277,6 +287,14 @@ const en: { lead: string; blocks: LegalBlock[] } = {
       title: "Accessibility",
       id: "accesibilidad",
       body: "Technological sovereignty includes using the site with a keyboard and a screen reader. Self-assessment dated 14 October 2026: code and keyboard review. This is not an external audit or a WCAG 2.2 AA or Directive (EU) 2019/882 certificate.\n\nToday: skip link to main (first tab stop, including LABIF), language control with aria, landmarks, a focus ring when tabbing, the storage bar as a region (not a modal), QR alt text, labelled nav, a text list of places under the map, prefers-reduced-motion on the globe (no auto-rotate) and map flights, and a captcha with audio plus a screen-reader announcement (the drawing is visual support).",
+      notes: {
+        title: "Known limitations",
+        items: [
+          "The 3D globe cannot be fully operated with the keyboard (WCAG 2.1.1) or a screen reader: it has focus, arrow keys and zoom, but the pins cannot be stepped through one by one. The alternative for seeing the places is the text list under the map.",
+          "The candlestick price chart cannot be fully operated with the keyboard (WCAG 2.1.1) or a screen reader: it has focus, pan and zoom, but the candles cannot be stepped through one by one. There is no table of those candles: that alternative is under review.",
+        ],
+        contact: "If you need this information in another format, write to",
+      },
     },
     {
       title: "Children",
@@ -391,7 +409,7 @@ const pt: { lead: string; blocks: LegalBlock[] } = {
     {
       title: "Direitos",
       id: "derechos",
-      body: "Você pode exercer acesso, retificação, atualização, inclusão e apagamento (arts. 14 e 15 da Lei 18.331). Também o direito de não ficar sujeito a uma decisão com efeitos jurídicos que o afete de maneira significativa, baseada num tratamento de dados destinado a avaliar aspectos da sua personalidade, e de impugnar essa valoração (art. 16). Aqui não há essa valoração nem scoring de pessoas. Se o RGPD for aplicável, também limitação, portabilidade e oposição.\n\nO pedido é feito escrevendo para privacidad@bitacorabtc.org, sem captcha, com prova de identidade. O prazo uruguaio é de 5 dias úteis (arts. 14 e 15). Reclamação perante a URCDP (Uruguai) e, na UE, perante a autoridade de controle do art. 77 do RGPD.\n\n{{URCDP}}\n\nSe uma violação de segurança afetar dados pessoais, em 24 horas ela é contida e em 72 horas é comunicada à URCDP. Depois do fechamento, se o impacto for significativo, as pessoas afetadas são avisadas.",
+      body: "Você pode exercer acesso, retificação, atualização, inclusão e apagamento (arts. 14 e 15 da Lei 18.331). Também o direito de não ficar sujeito a uma decisão com efeitos jurídicos que o afete de maneira significativa, baseada num tratamento de dados destinado a avaliar aspectos da sua personalidade, e de impugnar essa valoração (art. 16). Aqui não há essa valoração nem scoring de pessoas. Se o RGPD for aplicável, também limitação, portabilidade e oposição.\n\nO pedido é feito escrevendo para privacidad@bitacorabtc.org, sem captcha, com prova de identidade. O prazo uruguaio é de 5 dias úteis (arts. 14 e 15). Reclamação perante a URCDP (Uruguai) e, na UE, perante a autoridade de controle do art. 77 do RGPD.\n\n{{URCDP}}\n\nSe detectarmos uma violação de segurança que afete dados pessoais, começamos a tomar medidas para contê-la dentro de 24 horas. Se confirmarmos uma violação de segurança que afete seus dados, avisamos você o quanto antes, assim que a confirmarmos, em linguagem clara: o que aconteceu, quais dados foram afetados, que medidas tomamos e o que você pode fazer. Além disso, num prazo máximo de 72 horas a contar de quando tomamos conhecimento, notificamos a Unidad Reguladora y de Control de Datos Personales (URCDP), conforme o art. 38 da Lei 19.670 e o Decreto 64/020.",
     },
     {
       title: "Armazenamento no aparelho (cookies)",
@@ -418,6 +436,14 @@ const pt: { lead: string; blocks: LegalBlock[] } = {
       title: "Acessibilidade",
       id: "accesibilidad",
       body: "A soberania tecnológica inclui poder usar o site com teclado e leitor de tela. Declaração de autoavaliação, 14 de outubro de 2026: revisão de código e teclado. Não é auditoria externa nem certificado WCAG 2.2 AA nem Diretiva (UE) 2019/882.\n\nHoje: link de salto para o conteúdo (primeiro controle ao usar Tab, também no LABIF), seletor de idioma com aria, landmarks, anel de foco ao usar Tab, barra de armazenamento como região (não modal), QR com texto alternativo, navegação rotulada, lista textual de lugares sob o mapa, prefers-reduced-motion no globo (sem rotação automática) e nos deslocamentos do mapa, e captcha com áudio e aviso para leitor de tela (o desenho é apoio visual).",
+      notes: {
+        title: "Limitações conhecidas",
+        items: [
+          "O globo 3D não pode ser operado por completo com o teclado (WCAG 2.1.1) nem com leitor de tela: tem foco, setas e zoom, mas os pinos não podem ser percorridos um a um. A alternativa para ver os lugares é a lista textual sob o mapa.",
+          "O gráfico de velas do preço não pode ser operado por completo com o teclado (WCAG 2.1.1) nem com leitor de tela: tem foco, deslocamento e zoom, mas as velas não podem ser percorridas uma a uma. Não há uma tabela dessas velas: essa alternativa está em revisão.",
+        ],
+        contact: "Se você precisar desta informação em outro formato, escreva para",
+      },
     },
     {
       title: "Menores",
