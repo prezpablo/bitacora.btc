@@ -105,7 +105,14 @@ export function useMapGuide(lang: AppLang, t: (k: CopyKey) => string) {
     );
     line.addTo(map);
     routeLine.current = line;
-    map.fitBounds(line.getBounds(), { padding: [36, 36], maxZoom: 16, animate: !prefersReducedMotion() });
+    const dest = guideToRef.current;
+    const fitZoom = map.getBoundsZoom(line.getBounds(), false, L.point(36, 36));
+    const motion = !prefersReducedMotion();
+    if (dest && (!Number.isFinite(fitZoom) || fitZoom < 4)) {
+      map.setView([dest.lat, dest.lon], 16, { animate: motion });
+    } else {
+      map.fitBounds(line.getBounds(), { padding: [36, 36], maxZoom: 16, animate: motion });
+    }
     setGuideWait(false);
   }
 
@@ -246,11 +253,14 @@ export function useMapGuide(lang: AppLang, t: (k: CopyKey) => string) {
 
   function startGuide(to: { lat: number; lon: number }) {
     guideToRef.current = to;
+    const map = mapRef.current;
+    if (map && Number.isFinite(to.lat) && Number.isFinite(to.lon)) {
+      map.setView([to.lat, to.lon], Math.max(map.getZoom() || 0, 15), { animate: !prefersReducedMotion() });
+    }
     pickOriginRef.current = true;
     setPickOrigin(true);
     setGuideWait(true);
     setGuideErr(t("irTap"));
-    const map = mapRef.current;
     const c = map?.getCenter();
     const guess = userFix || (c ? { lat: c.lat, lon: c.lng } : null);
     if (guess && kmBetween(guess, to) >= 0.08) void drawFrom(guess, to);

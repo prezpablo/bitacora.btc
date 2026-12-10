@@ -17,6 +17,7 @@ import { formatGuideMeters, formatGuideStep } from "@/domain/guide";
 import { localeTag } from "@/lib/display";
 import { countryFromGlobe, prefetchEventPage, useGlobeStats, useMapCommunities, useMapCsv, useMapMerchants, useMapStore, type MapBbox } from "@/lib/map-query";
 import { boxAround } from "@/domain";
+import { LATAM_OPEN_VIEW } from "@/domain/geo-frame";
 import { OFM_ATTR, OFM_STYLE, OSMFR_ATTR, OSMFR_URL, OTM_ATTR, OTM_URL } from "@/domain/map-tiles";
 import { geoBannerKey } from "@/domain/geo-fix";
 import { locateBest } from "@/infrastructure/geo";
@@ -182,7 +183,17 @@ function revealMapTitle(el: HTMLElement | null) {
   window.scrollTo({ top: Math.max(0, window.scrollY + top - limit), behavior: "auto" });
 }
 
-export function SpendMap({ focus, onWorld, embedded = false }: { focus?: GlobeFocus; onWorld?: () => void; embedded?: boolean }) {
+export function SpendMap({
+  focus,
+  onWorld,
+  embedded = false,
+  showMapTitle = true,
+}: {
+  focus?: GlobeFocus;
+  onWorld?: () => void;
+  embedded?: boolean;
+  showMapTitle?: boolean;
+}) {
   const t = useT();
   const lang = useAppLang();
   const {
@@ -207,6 +218,9 @@ export function SpendMap({ focus, onWorld, embedded = false }: { focus?: GlobeFo
   onWorldRef.current = onWorld;
   const skipWorldRef = useRef(false);
   const lockWorldRef = useRef(false);
+  const guideHoldRef = useRef(false);
+  const showTitleRef = useRef(showMapTitle);
+  showTitleRef.current = showMapTitle;
   const lastZoomRef = useRef(focus?.zoom && focus.zoom > 2 ? focus.zoom : 16);
   const focusRef = useRef(focus);
   focusRef.current = focus;
@@ -311,6 +325,12 @@ export function SpendMap({ focus, onWorld, embedded = false }: { focus?: GlobeFo
       restore();
       skipWorldRef.current = false;
     }, 500);
+  }
+
+  function focusPlace(to: { lat: number; lon: number }) {
+    guideHoldRef.current = true;
+    stayOnMap(to.lat, to.lon, 16);
+    startGuide(to);
   }
 
   useEffect(() => {
@@ -708,7 +728,7 @@ export function SpendMap({ focus, onWorld, embedded = false }: { focus?: GlobeFo
           return;
         }
         if (!opened) {
-          map.setView([20, -40], 4, { animate: false });
+          map.setView([LATAM_OPEN_VIEW.lat, LATAM_OPEN_VIEW.lon], LATAM_OPEN_VIEW.zoom, { animate: false });
           opened = true;
         }
       };
@@ -834,7 +854,12 @@ export function SpendMap({ focus, onWorld, embedded = false }: { focus?: GlobeFo
           if (!m || skipWorldRef.current) return;
           if (m.getZoom() > 2) return;
           const short = m.getContainer().clientHeight < 200;
-          if (lockWorldRef.current || short || (typeof sessionStorage !== "undefined" && sessionStorage.getItem("bitacora-carga-lock") === "1")) {
+          if (
+            guideHoldRef.current ||
+            lockWorldRef.current ||
+            short ||
+            (typeof sessionStorage !== "undefined" && sessionStorage.getItem("bitacora-carga-lock") === "1")
+          ) {
             m.setZoom(lastZoomRef.current || 16, { animate: false });
             return;
           }
@@ -902,7 +927,8 @@ export function SpendMap({ focus, onWorld, embedded = false }: { focus?: GlobeFo
     window.addEventListener("touchmove", stop, { passive: true });
     window.addEventListener("keydown", stop);
     const kick = () => {
-      if (pinTitle.current) revealMapTitle(titleRef.current);
+      if (!showTitleRef.current || !pinTitle.current) return;
+      revealMapTitle(titleRef.current);
     };
     kick();
     const raf = requestAnimationFrame(kick);
@@ -915,6 +941,17 @@ export function SpendMap({ focus, onWorld, embedded = false }: { focus?: GlobeFo
       window.removeEventListener("keydown", stop);
     };
   }, []);
+
+  useEffect(() => {
+    if (guideWait) {
+      guideHoldRef.current = true;
+      return;
+    }
+    const id = window.setTimeout(() => {
+      guideHoldRef.current = false;
+    }, 900);
+    return () => window.clearTimeout(id);
+  }, [guideWait]);
 
   useEffect(() => {
     if (!mapReady) return;
@@ -1776,14 +1813,16 @@ export function SpendMap({ focus, onWorld, embedded = false }: { focus?: GlobeFo
   const body = (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <section ref={titleRef} className="scroll-mt-[var(--header-offset)] space-y-3">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-        <h2 className="font-display flex items-center gap-[0.28em] text-xl font-medium tracking-tight text-foreground sm:text-4xl">
-          <span>
-            {t("mapTitle")} {t("mapOf")}
-          </span>
-          <BitcoinMark className="h-[0.9em] w-[0.9em] shrink-0" />
-        </h2>
-        </div>
+        {showMapTitle ? (
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <h2 className="font-display flex items-center gap-[0.28em] text-xl font-medium tracking-tight text-foreground sm:text-4xl">
+              <span>
+                {t("mapTitle")} {t("mapOf")}
+              </span>
+              <BitcoinMark className="h-[0.9em] w-[0.9em] shrink-0" />
+            </h2>
+          </div>
+        ) : null}
         {countryStat ? (
           <p className="font-mono text-sm text-foreground">
             {(() => {
@@ -2037,7 +2076,7 @@ export function SpendMap({ focus, onWorld, embedded = false }: { focus?: GlobeFo
                 onPrivacy={setPrivacyOk}
                 err={formErr}
                 onPublish={() => voteCommunity(selComm)}
-                onGo={() => startGuide({ lat: selComm.lat, lon: selComm.lon })}
+                onGo={() => focusPlace({ lat: selComm.lat, lon: selComm.lon })}
                 going={guideWait}
                 onPatch={() => {
                   setPatchOpen(true);
@@ -2125,7 +2164,7 @@ export function SpendMap({ focus, onWorld, embedded = false }: { focus?: GlobeFo
                 onPrivacy={setPrivacyOk}
                 err={formErr}
                 onPublish={() => vote(sel)}
-                onGo={() => startGuide({ lat: sel.lat, lon: sel.lon })}
+                onGo={() => focusPlace({ lat: sel.lat, lon: sel.lon })}
                 going={guideWait}
                 onPatch={() => {
                   setPatchOpen(true);

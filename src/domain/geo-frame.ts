@@ -34,6 +34,12 @@ export function boxAround(lat: number, lon: number, label = "ciudad", span = 0.1
   };
 }
 
+/**
+ * Vista inicial sin foco ni GPS. Centro en tierra (oeste de Brasil), no en el
+ * Atlántico: en el celular el recuadro muestra LatAm y Sumate clava el pin ahí.
+ */
+export const LATAM_OPEN_VIEW = { lat: -15, lon: -58, zoom: 4 } as const;
+
 /** Recuadro chico alrededor del fix GPS para no abrir un departamento entero (Colonia ≠ Montevideo). */
 export function frameFromFix(fix: GeoFix, label?: string): CityFrame {
   const km = Math.min(Math.max(fix.accuracy / 1000, 1.2), 8);

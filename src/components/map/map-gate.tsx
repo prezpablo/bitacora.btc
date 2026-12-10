@@ -62,7 +62,7 @@ function mapHasPendingCarga() {
   }
 }
 
-export function MapGate({ embedded = false }: { embedded?: boolean }) {
+export function MapGate({ embedded = false, showMapTitle = true }: { embedded?: boolean; showMapTitle?: boolean }) {
   const qc = useQueryClient();
   const [mode, setMode] = useState<"globe" | "map">(mapHasPendingCarga() ? "map" : "globe");
   const [focus, setFocus] = useState<GlobeFocus | undefined>();
@@ -135,7 +135,7 @@ export function MapGate({ embedded = false }: { embedded?: boolean }) {
         <MapCrash
           fallback={
             <Suspense fallback={<MapFallback />}>
-              <SpendMap onWorld={() => setMode("globe")} embedded={embedded} />
+              <SpendMap onWorld={() => setMode("globe")} embedded={embedded} showMapTitle={showMapTitle} />
             </Suspense>
           }
         >
@@ -156,6 +156,7 @@ export function MapGate({ embedded = false }: { embedded?: boolean }) {
           if (!mapHasPendingCarga()) setMode("globe");
         }}
         embedded={embedded}
+        showMapTitle={showMapTitle}
       />
     </Suspense>
     </MapCrash>

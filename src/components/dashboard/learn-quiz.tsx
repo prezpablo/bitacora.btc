@@ -176,7 +176,7 @@ export function LearnQuiz() {
   };
 
   return (
-    <section id="repaso" className="scroll-mt-[4.5rem] space-y-3 rounded-lg bg-card p-4 shadow-[var(--shadow-border)] sm:p-5">
+    <section id="repaso" className="scroll-mt-[var(--header-offset)] space-y-3 rounded-lg bg-card p-4 shadow-[var(--shadow-border)] sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <h2 className="font-display text-2xl font-medium tracking-tight text-foreground">{t.title}</h2>
         <RetroTally n={tally} label={t.tally} />
