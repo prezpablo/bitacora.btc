@@ -134,7 +134,7 @@ export function CaptchaBox({
       <div className="flex items-center gap-2">
         <button
           type="button"
-          className="inline-flex size-10 min-h-6 min-w-6 shrink-0 items-center justify-center rounded-md bg-card text-primary"
+          className="m-cap-icon inline-flex size-10 min-h-6 min-w-6 shrink-0 items-center justify-center rounded-md bg-card text-primary"
           onClick={listen}
           disabled={loading || !code}
           aria-label={t("captchaListen")}
@@ -144,7 +144,7 @@ export function CaptchaBox({
         </button>
         <button
           type="button"
-          className="inline-flex size-10 min-h-6 min-w-6 shrink-0 items-center justify-center rounded-md bg-card text-primary"
+          className="m-cap-icon inline-flex size-10 min-h-6 min-w-6 shrink-0 items-center justify-center rounded-md bg-card text-primary"
           onClick={() => void load()}
           aria-label={t("captchaRefresh")}
           title={t("captchaRefresh")}
@@ -154,7 +154,7 @@ export function CaptchaBox({
         <button
           type="button"
           className={cn(
-            "h-10 min-w-6 flex-1 rounded-md px-3 text-xs font-semibold",
+            "m-cap-go h-10 min-w-6 flex-1 rounded-md px-3 text-xs font-semibold",
             ok ? "bg-long text-white" : "bg-primary text-white",
           )}
           onClick={pass}

@@ -701,7 +701,7 @@ function GlobeCanvas({
         <div className="flex h-full flex-col items-center justify-center gap-3 px-4 text-center">
           <p className="text-sm text-neutral-500">{loadErr || geo.isError ? t("globeFail") : t("loading")}</p>
           {loadErr || geo.isError ? (
-            <button type="button" className="h-9 rounded-md bg-primary px-3 text-sm font-medium text-white" onClick={onSkip}>
+            <button type="button" className="m-primary h-9 rounded-md bg-primary px-3 text-sm font-medium text-white" onClick={onSkip}>
               {t("globeSkip")}
             </button>
           ) : null}
@@ -729,11 +729,11 @@ function GlobeCanvas({
       ) : null}
       </div>
       {geoNotice ? <p className="px-3 pt-2 text-center text-xs text-pretty text-muted-foreground">{t("geoPurpose")}</p> : null}
-      <div className="flex shrink-0 flex-nowrap items-center justify-center gap-2 overflow-x-auto border-t border-border px-3 py-2 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:overflow-visible">
+      <div className="m-cta flex shrink-0 flex-nowrap items-center justify-center gap-2 overflow-x-auto border-t border-border px-3 py-2 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:overflow-visible">
         <span className="hidden sm:block" />
         <button
           type="button"
-          className="h-9 shrink-0 whitespace-nowrap rounded-md bg-primary px-3 text-sm font-medium text-white disabled:opacity-60"
+          className="m-secondary h-9 shrink-0 whitespace-nowrap rounded-md bg-primary px-3 text-sm font-medium text-white disabled:opacity-60"
           onClick={() => askJoin()}
           disabled={joining}
         >
@@ -741,7 +741,7 @@ function GlobeCanvas({
         </button>
         <button
           type="button"
-          className="h-9 shrink-0 whitespace-nowrap rounded-md bg-primary px-3 text-sm font-medium text-white sm:justify-self-end"
+          className="m-enter m-primary h-9 shrink-0 whitespace-nowrap rounded-md bg-primary px-3 text-sm font-medium text-white sm:justify-self-end"
           onClick={onSkip}
         >
           {t("globeSkip")}

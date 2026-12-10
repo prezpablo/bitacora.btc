@@ -266,6 +266,31 @@ test("price chart keyboard pans and zooms when focused", () => {
   assert.match(copy, /Ajustar ao preço/);
 });
 
+test("mobile button groups stack under 640px and desktop rules stay", () => {
+  const css = read("src/styles.css");
+  assert.match(css, /@media \(width < 40rem\)/);
+  assert.match(css, /\.m-primary/);
+  assert.match(css, /min-height: 48px/);
+  assert.match(css, /#9a5600/);
+  assert.match(css, /#ece8df/);
+  assert.match(css, /#5c6370/);
+  assert.match(css, /\.chip-scroll \.chip-row \{\s*flex-wrap: nowrap/);
+  assert.match(css, /#8f8f8a/);
+  assert.match(css, /\.map-icon-btn \{\s*[^}]*width: 44px/);
+  assert.match(css, /\.site-fill \.scroll-free \{\s*overflow: visible/);
+  assert.match(css, /#mapa-buscar::placeholder \{\s*color: #5c6370/);
+  assert.match(css, /\.leaflet-bar a \{[^}]*min-height: 1\.5rem/);
+  const copy = read("src/lib/i18n.ts");
+  assert.match(copy, /Comercio, comunidad, ciudad o …/);
+  assert.match(copy, /Shop, community, city or …/);
+  assert.match(copy, /Comércio, comunidade, cidade ou …/);
+  assert.match(read("src/components/dashboard/desk.tsx"), /SiteShell fill/);
+  assert.match(read("src/components/map/captcha.tsx"), /min-h-6 min-w-6/);
+  assert.match(read("src/components/map/world-globe.tsx"), /m-enter m-primary/);
+  assert.match(read("src/components/map/spend-map.tsx"), /map-icon-col/);
+  assert.doesNotMatch(read("src/routes/legal.tsx"), /m-primary|m-stack|chip-scroll/);
+});
+
 test("event chips orange only when selected; load overlay holds height", () => {
   const ev = read("src/components/dashboard/network-events.tsx");
   assert.match(ev, /!platform \|\| platform === name/);

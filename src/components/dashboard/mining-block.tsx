@@ -115,8 +115,14 @@ export function MiningBlock() {
     if (!panel) return;
     const box = panel.getBoundingClientRect();
     const scroller = panel.closest(".scroll-free");
-    const limit = scroller ? scroller.getBoundingClientRect().bottom : window.innerHeight;
-    if (box.bottom > limit - 28 || box.top < 0) {
+    const oy = scroller instanceof HTMLElement ? getComputedStyle(scroller).overflowY : "";
+    const scrolls =
+      scroller instanceof HTMLElement &&
+      (oy === "auto" || oy === "scroll") &&
+      scroller.scrollHeight > scroller.clientHeight + 4;
+    const limit = scrolls ? scroller.getBoundingClientRect().bottom : window.innerHeight;
+    const topLimit = scrolls ? scroller.getBoundingClientRect().top : 0;
+    if (box.bottom > limit - 28 || box.top < topLimit) {
       panel.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
   };
@@ -173,6 +179,7 @@ export function MiningBlock() {
           </div>
         </div>
       ) : null}
+      <div className="chip-scroll">
       <div role="group" aria-label={t("mineThemesAria")} className="chip-row">
         {THEMES.map(([id, key]) => (
           <button
@@ -188,6 +195,7 @@ export function MiningBlock() {
             {t(key)}
           </button>
         ))}
+      </div>
       </div>
       <div ref={panelRef} className="rounded-md bg-card p-3.5 shadow-[var(--shadow-border)] sm:p-4">
         {theme === "how" ? (

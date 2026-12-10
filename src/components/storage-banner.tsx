@@ -77,10 +77,13 @@ export function StorageBanner() {
             </>
           )}
         </p>
-        <div className="flex shrink-0 flex-wrap gap-2">
+        <div className={cn("flex shrink-0 flex-wrap gap-2", compact ? "" : "m-actions w-full sm:w-auto")}>
           <button
             type="button"
-            className="h-9 rounded-md bg-elevated px-3 text-sm font-medium text-foreground shadow-[var(--shadow-border)]"
+            className={cn(
+              "h-9 rounded-md bg-elevated px-3 text-sm font-medium text-foreground shadow-[var(--shadow-border)]",
+              !compact && "m-secondary",
+            )}
             onClick={() => {
               setStorageChoice("min");
               wipeExtras();
@@ -91,7 +94,7 @@ export function StorageBanner() {
           </button>
           <button
             type="button"
-            className="h-9 rounded-md bg-primary px-3 text-sm font-medium text-white"
+            className={cn("h-9 rounded-md bg-primary px-3 text-sm font-medium text-white", !compact && "m-primary")}
             onClick={() => {
               setStorageChoice("ok");
               setShow(false);
@@ -102,7 +105,7 @@ export function StorageBanner() {
           {compact ? null : (
             <button
               type="button"
-              className="h-9 rounded-md px-3 text-sm font-medium text-muted-foreground underline-offset-2 hover:underline"
+              className="m-link h-9 rounded-md px-3 text-sm font-medium text-muted-foreground underline-offset-2 hover:underline"
               onClick={() => {
                 wipeExtras();
                 setStorageChoice("min");

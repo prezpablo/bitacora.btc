@@ -19,12 +19,30 @@ function deskPad(box: HTMLElement, node: HTMLElement) {
   return 12;
 }
 
+function roomScrolls(box: HTMLElement) {
+  const oy = getComputedStyle(box).overflowY;
+  if (oy !== "auto" && oy !== "scroll" && oy !== "overlay") return false;
+  return box.scrollHeight > box.clientHeight + 4;
+}
+
+function headerOffset() {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue("--header-offset");
+  const n = Number.parseFloat(raw);
+  return Number.isFinite(n) ? n : 12;
+}
+
+/** On a phone the desk room is in normal flow, so the window scrolls. */
+function placeOnPage(node: HTMLElement, behavior: ScrollBehavior) {
+  const top = Math.max(0, window.scrollY + node.getBoundingClientRect().top - headerOffset());
+  if (Math.abs(window.scrollY - top) > 2) window.scrollTo({ top, behavior });
+}
+
 function placeInRoom(id: string, behavior: ScrollBehavior) {
   const node = document.getElementById(id);
   if (!node) return null;
   const box = node.closest(".scroll-free");
-  if (!(box instanceof HTMLElement) || box === node) {
-    node.scrollIntoView({ behavior, block: "start" });
+  if (!(box instanceof HTMLElement) || box === node || !roomScrolls(box)) {
+    placeOnPage(node, behavior);
     return null;
   }
   const top = Math.max(0, node.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - deskPad(box, node));
