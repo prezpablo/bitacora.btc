@@ -264,8 +264,8 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
     <SiteShell fill>
       <div
         className={cn(
-          "scroll-free min-h-0 flex-col gap-3 sm:gap-[1.618rem]",
-          sector === "llegar" ? "flex flex-1" : "hidden",
+          "scroll-free flex-col gap-3 sm:min-h-0 sm:flex-1 sm:gap-[1.618rem]",
+          sector === "llegar" ? "flex" : "hidden",
         )}
         aria-hidden={sector !== "llegar" || undefined}
         {...(sector !== "llegar" ? { inert: true } : {})}
@@ -296,8 +296,8 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
 
       <div
         className={cn(
-          "scroll-free min-h-0 flex-col gap-3 sm:gap-[1.618rem]",
-          sector === "comunidad" ? "flex flex-1" : "hidden",
+          "scroll-free flex-col gap-3 sm:min-h-0 sm:flex-1 sm:gap-[1.618rem]",
+          sector === "comunidad" ? "flex" : "hidden",
         )}
         aria-hidden={sector !== "comunidad" || undefined}
         {...(sector !== "comunidad" ? { inert: true } : {})}
@@ -345,8 +345,8 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
 
       <div
         className={cn(
-          "scroll-free min-h-0 flex-col gap-3 sm:gap-[1.618rem]",
-          sector === "mercado" ? "flex flex-1" : "hidden",
+          "scroll-free flex-col gap-3 sm:min-h-0 sm:flex-1 sm:gap-[1.618rem]",
+          sector === "mercado" ? "flex" : "hidden",
         )}
         aria-hidden={sector !== "mercado" || undefined}
         {...(sector !== "mercado" ? { inert: true } : {})}
@@ -500,7 +500,7 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
       </div>
 
       <div
-        className={cn("scroll-free flex min-h-0 flex-1 flex-col gap-[1.618rem]", sector !== "pie" && "hidden")}
+        className={cn("scroll-free flex flex-col gap-3 sm:min-h-0 sm:flex-1 sm:gap-[1.618rem]", sector !== "pie" && "hidden")}
         aria-hidden={sector !== "pie" || undefined}
       >
       <Suspense fallback={<Soft />}>

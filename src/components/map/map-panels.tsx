@@ -46,15 +46,15 @@ export function MapDropPick({
   return (
     <div className="space-y-2">
       <p className="text-xs tracking-wide text-muted-foreground uppercase">{t("newPoint")}</p>
-      <div className="grid grid-cols-2 gap-2">
-        <Button type="button" size="sm" onClick={onShop}>
+      <div className="m-stack grid grid-cols-2 gap-2">
+        <Button type="button" size="sm" className="m-secondary" onClick={onShop}>
           {t("mapLoadShop")}
         </Button>
-        <Button type="button" size="sm" variant="outline" onClick={onComm}>
+        <Button type="button" size="sm" variant="outline" className="m-secondary" onClick={onComm}>
           {t("mapLoadComm")}
         </Button>
       </div>
-      <button type="button" className="w-full text-center text-xs text-muted-foreground hover:text-foreground" onClick={onCancel}>
+      <button type="button" className="m-link w-full text-center text-xs text-muted-foreground hover:text-foreground" onClick={onCancel}>
         {t("pinCancel")}
       </button>
       <VerifyIgHow />
@@ -77,12 +77,12 @@ export function MapPlaceActions({
 }) {
   const t = useT();
   return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <div className="m-stack grid grid-cols-2 gap-2 sm:grid-cols-4">
       {onGo ? (
         <Button
           type="button"
           size="sm"
-          className="min-h-11 w-full whitespace-normal px-2 text-xs sm:min-h-9"
+          className="m-primary min-h-11 w-full whitespace-normal px-2 text-xs sm:min-h-9"
           disabled={going}
           onClick={onGo}
           title={going ? t("irWait") : t("ir")}
@@ -90,13 +90,13 @@ export function MapPlaceActions({
           {going ? t("irWait") : t("ir")}
         </Button>
       ) : (
-        <span />
+        <span className="max-sm:hidden" />
       )}
       <Button
         type="button"
         size="sm"
         variant="outline"
-        className="border-border min-h-11 w-full whitespace-normal px-2 text-xs sm:min-h-9"
+        className="m-secondary border-border min-h-11 w-full whitespace-normal px-2 text-xs sm:min-h-9"
         onClick={onOpen}
         title={t("mapLoadVote")}
       >
@@ -107,19 +107,19 @@ export function MapPlaceActions({
           type="button"
           size="sm"
           variant="outline"
-          className="border-border min-h-11 w-full whitespace-normal px-2 text-xs sm:min-h-9"
+          className="m-secondary border-border min-h-11 w-full whitespace-normal px-2 text-xs sm:min-h-9"
           onClick={onPatch}
         >
           {t("patchUpdate")}
         </Button>
       ) : (
-        <span />
+        <span className="max-sm:hidden" />
       )}
       <Button
         type="button"
         size="sm"
         variant="outline"
-        className="border-border min-h-11 w-full whitespace-normal px-2 text-xs sm:min-h-9"
+        className="m-link border-border min-h-11 w-full whitespace-normal px-2 text-xs sm:min-h-9"
         onClick={onDismiss}
       >
         {t("pinCancel")}

@@ -78,6 +78,7 @@ export function HubIndex({
   return (
     <header className="sticky top-0 z-20 space-y-1 bg-background pb-1 sm:space-y-2 sm:pb-2">
       <p className="text-[10px] font-medium tracking-wide text-primary uppercase sm:text-xs">{t(kicker)}</p>
+      <div className="chip-scroll">
       <nav aria-label={t(kicker)} className="chip-row">
         {items.map((item) => {
           const on = hubChipOn(hash, item.hash, fallbackHash, parentHash);
@@ -100,6 +101,7 @@ export function HubIndex({
           );
         })}
       </nav>
+      </div>
     </header>
   );
 }

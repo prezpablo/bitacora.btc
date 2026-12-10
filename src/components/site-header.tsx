@@ -234,7 +234,7 @@ export function SiteShell({ children, fill = false }: { children: ReactNode; fil
   const search = useRouterState({ select: (s) => s.location.searchStr ?? s.location.search });
   return (
     <div
-      className={cn("flex min-h-dvh flex-col bg-background", fill && "h-dvh overflow-hidden")}
+      className={cn("site-shell flex min-h-dvh flex-col bg-background", fill && "site-fill sm:h-dvh sm:overflow-hidden")}
       style={{ paddingBottom: "var(--storage-pad, 0px)" }}
     >
       <SkipLink />
@@ -244,12 +244,12 @@ export function SiteShell({ children, fill = false }: { children: ReactNode; fil
         id="contenido"
         className={cn(
           "mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 px-3 sm:gap-[1.618rem] sm:px-[1.618rem]",
-          fill ? "min-h-0 overflow-hidden py-2" : "py-4 sm:py-[1.618rem] lg:py-[2.618rem]",
+          fill ? "py-2 sm:min-h-0 sm:overflow-hidden" : "py-4 sm:py-[1.618rem] lg:py-[2.618rem]",
         )}
       >
         {children}
       </main>
-      <footer className={cn("border-t border-border", fill ? "shrink-0" : "mt-auto")}>
+      <footer className={cn("site-foot border-t border-border pb-[env(safe-area-inset-bottom,0px)]", fill ? "shrink-0" : "mt-auto")}>
         <div className="mx-auto flex max-w-6xl flex-col gap-1.5 px-3 py-1.5 sm:px-[1.618rem] sm:py-2">
           <p className="flex max-w-full flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 px-1 text-center text-[11px] leading-tight text-muted-foreground sm:text-xs">
             <span className="font-display tracking-wide text-foreground">{t("initiative")}</span>

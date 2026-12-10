@@ -522,7 +522,8 @@ export function NetworkEvents() {
         ) : null}
       </div>
 
-      <div className="relative z-[2] chip-row mt-2">
+      <div className="chip-scroll relative z-[2] mt-2">
+      <div className="chip-row">
         {KIND_COPY.map((k) => (
           <button
             key={k.key}
@@ -540,6 +541,7 @@ export function NetworkEvents() {
         <span className="chip flex-none text-muted-foreground shadow-none">
           {total === 1 ? t("netCount1") : t("netCount", { n: total })}
         </span>
+      </div>
       </div>
 
       {geoErr ? <p className="mt-3 text-sm text-primary">{geoErr}</p> : null}

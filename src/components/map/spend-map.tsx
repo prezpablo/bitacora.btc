@@ -1809,6 +1809,16 @@ export function SpendMap({
       }));
   }, [store]);
   const listedPlaces = places.filter(isListPlace).slice(0, 80);
+  const locateLabel = geo === "timeout" || geo === "unavailable" || geo === "denied" ? t("geoRetry") : t("geoAsk");
+  function askLocate(ev: { stopPropagation: () => void }) {
+    ev.stopPropagation();
+    if (!geoNotice) {
+      setGeoNotice(true);
+      return;
+    }
+    setGeoNotice(false);
+    void goToUser(true);
+  }
 
   const body = (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
@@ -1860,20 +1870,19 @@ export function SpendMap({
             {sync === "wait" ? t("mapSyncWait") : t("mapSyncFail")}
           </p>
         ) : null}
+        <div className="chip-scroll">
         <div className="chip-row">
           {chips.map((k) => (
             <button
               key={k}
               type="button"
               onClick={() => setFilter(k)}
-              className={cn(
-                "chip font-mono",
-                filter === k ? "bg-primary text-primary-foreground" : "bg-elevated text-muted-foreground",
-              )}
+              className={cn("chip font-mono", filter === k ? "chip-on" : "chip-off bg-elevated text-muted-foreground")}
             >
               {k === "todas" ? t("all") : k === "comercios" ? t("filterShops") : k === "circulares" ? t("filterCircular") : t("communities")}
             </button>
           ))}
+        </div>
         </div>
       </section>
 
@@ -1894,29 +1903,32 @@ export function SpendMap({
               {t(geoBannerKey(geo)!)}
             </p>
           ) : null}
+          <div className="map-icon-col sm:hidden" role="group" aria-label={t("zoomNeedFocus")}>
+            <button type="button" className="map-icon-btn" aria-label={t("zoomIn")} onClick={(ev) => { ev.stopPropagation(); mapRef.current?.zoomIn(); }}>
+              +
+            </button>
+            <button type="button" className="map-icon-btn" aria-label={t("zoomOut")} onClick={(ev) => { ev.stopPropagation(); mapRef.current?.zoomOut(); }}>
+              −
+            </button>
+            <button type="button" className="map-icon-btn" aria-label={locateLabel} title={locateLabel} onClick={askLocate}>
+              <Locate strokeWidth={2.4} />
+            </button>
+          </div>
           </div>
           {geoNotice ? <p className="px-3 pt-2 text-center text-xs text-pretty text-muted-foreground">{t("geoPurpose")}</p> : null}
-          <div className="flex shrink-0 flex-nowrap items-center justify-center gap-2 overflow-x-auto border-t border-border px-3 py-2 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:overflow-visible">
+          <div className="m-cta flex shrink-0 flex-nowrap items-center justify-center gap-2 overflow-x-auto border-t border-border px-3 py-2 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:overflow-visible">
             <button
               type="button"
-              className="inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-primary text-white sm:justify-self-start"
-              aria-label={geo === "timeout" || geo === "unavailable" || geo === "denied" ? t("geoRetry") : t("geoAsk")}
-              title={geo === "timeout" || geo === "unavailable" || geo === "denied" ? t("geoRetry") : t("geoAsk")}
-              onClick={(ev) => {
-                ev.stopPropagation();
-                if (!geoNotice) {
-                  setGeoNotice(true);
-                  return;
-                }
-                setGeoNotice(false);
-                void goToUser(true);
-              }}
+              className="inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-primary text-white max-sm:hidden sm:justify-self-start"
+              aria-label={locateLabel}
+              title={locateLabel}
+              onClick={askLocate}
             >
               <Locate className="size-4 text-white" strokeWidth={2.4} />
             </button>
             <button
               type="button"
-              className="h-9 shrink-0 whitespace-nowrap rounded-md bg-primary px-3 text-sm font-medium text-white disabled:opacity-50"
+              className="m-primary h-9 shrink-0 whitespace-nowrap rounded-md bg-primary px-3 text-sm font-medium text-white disabled:opacity-50"
               onClick={(ev) => {
                 ev.stopPropagation();
                 startJoin();
@@ -1928,7 +1940,7 @@ export function SpendMap({
             {onWorld ? (
               <button
                 type="button"
-                className="h-9 shrink-0 whitespace-nowrap rounded-md bg-primary px-3 text-sm font-medium text-white disabled:opacity-50 sm:justify-self-end"
+                className="m-secondary h-9 shrink-0 whitespace-nowrap rounded-md bg-primary px-3 text-sm font-medium text-white disabled:opacity-50 sm:justify-self-end"
                 onClick={(ev) => {
                   ev.stopPropagation();
                   onWorld();

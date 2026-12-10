@@ -177,7 +177,7 @@ export function ListingPatchForm({
   return (
     <form
       id={`patch-form-${listingId}`}
-      className="space-y-2"
+      className="m-form flex flex-col gap-2"
       onSubmit={(e) => {
         e.preventDefault();
         send();
@@ -230,11 +230,13 @@ export function ListingPatchForm({
         describedBy={captchaBad ? errId : undefined}
       />
       {err ? <p id={errId} role="alert" className="text-sm text-primary">{err}</p> : null}
-      <div className="grid grid-cols-2 gap-2">
-        <Button type="submit" size="sm" disabled={busy || !nextName.trim() || !captchaOk || !privacyOk} title={nextName.trim() && captchaOk && privacyOk ? undefined : t("reqHint")}>
-          {t("patchSubmit")}
-        </Button>
-        <Button type="button" size="sm" variant="outline" onClick={() => onClose?.()}>
+      <div className="m-actions-slot grid grid-cols-2 gap-2">
+        <div className="m-sticky">
+          <Button type="submit" size="sm" className="m-primary w-full" disabled={busy || !nextName.trim() || !captchaOk || !privacyOk} title={nextName.trim() && captchaOk && privacyOk ? undefined : t("reqHint")}>
+            {t("patchSubmit")}
+          </Button>
+        </div>
+        <Button type="button" size="sm" variant="outline" className="m-link w-full" onClick={() => onClose?.()}>
           {t("pinCancel")}
         </Button>
       </div>

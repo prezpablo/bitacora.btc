@@ -113,7 +113,7 @@ export function MapComposeForm({
   const blockedTitle = !socialOk && named && captchaOk && privacyOk && (kind === "comunidad" || linkOk) ? t("needSocial") : t("reqHint");
   if (kind === "comercio") {
     return (
-      <div className="space-y-2">
+      <div className="m-form flex flex-col gap-2">
         <p className="text-sm font-medium text-foreground">{t("cargaStep1")}</p>
         <p className="text-sm text-pretty text-muted-foreground">{t("joinWho")}</p>
         <p className="text-sm text-pretty text-muted-foreground">{t("composeHow")}</p>
@@ -173,17 +173,21 @@ export function MapComposeForm({
         <PrivacyAccept id="privacy-map-shop" variant="publish" keep="listing" checked={privacyOk} onChange={onPrivacy} invalid={privacyBad} describedBy={privacyBad ? errId : undefined} />
         <CaptchaBox key="shop" ok={captchaOk} onOk={onCaptcha} onTicket={onTicket} invalid={captchaBad} describedBy={captchaBad ? errId : undefined} />
         {formErr ? <p id={errId} role="alert" className="text-sm text-short">{formErr}</p> : null}
-        <Button type="button" className="w-full" onClick={onPublish} disabled={!shopReady} title={shopReady ? undefined : blockedTitle}>
-          {t("proposeShop")}
-        </Button>
-        <Button type="button" variant="outline" className="w-full" onClick={onCancel}>
-          {t("pinCancel")}
-        </Button>
+        <div className="m-actions-slot flex flex-col gap-2">
+          <div className="m-sticky">
+            <Button type="button" className="m-primary w-full" onClick={onPublish} disabled={!shopReady} title={shopReady ? undefined : blockedTitle}>
+              {t("proposeShop")}
+            </Button>
+          </div>
+          <Button type="button" variant="outline" className="m-link w-full" onClick={onCancel}>
+            {t("pinCancel")}
+          </Button>
+        </div>
       </div>
     );
   }
   return (
-    <div className="space-y-2">
+    <div className="m-form flex flex-col gap-2">
       <p className="text-sm font-medium text-foreground">{t("cargaStep1")}</p>
       <p className="text-sm text-pretty text-muted-foreground">{t("composeHow")}</p>
       <p className="text-xs text-muted-foreground">{t("reqHint")}</p>
@@ -229,12 +233,16 @@ export function MapComposeForm({
       <PrivacyAccept id="privacy-map-comm" variant="publish" keep="listing" checked={privacyOk} onChange={onPrivacy} invalid={privacyBad} describedBy={privacyBad ? errId : undefined} />
       <CaptchaBox key="comm" ok={captchaOk} onOk={onCaptcha} onTicket={onTicket} invalid={captchaBad} describedBy={captchaBad ? errId : undefined} />
       {formErr ? <p id={errId} role="alert" className="text-sm text-short">{formErr}</p> : null}
-      <Button type="button" className="w-full" onClick={onPublish} disabled={!commReady} title={commReady ? undefined : blockedTitle}>
-        {t("publishComm")}
-      </Button>
-      <Button type="button" variant="outline" className="w-full" onClick={onCancel}>
-        {t("pinCancel")}
-      </Button>
+      <div className="m-actions-slot flex flex-col gap-2">
+        <div className="m-sticky">
+          <Button type="button" className="m-primary w-full" onClick={onPublish} disabled={!commReady} title={commReady ? undefined : blockedTitle}>
+            {t("publishComm")}
+          </Button>
+        </div>
+        <Button type="button" variant="outline" className="m-link w-full" onClick={onCancel}>
+          {t("pinCancel")}
+        </Button>
+      </div>
     </div>
   );
 }

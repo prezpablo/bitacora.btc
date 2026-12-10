@@ -95,7 +95,7 @@ function Glyph({ k }: { k: SocialKey }) {
 export function SocialRow({ links }: { links: { label: string; url: string; key?: string }[] }) {
   if (!links.length) return null;
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-2">
+    <div className="m-icon-row mt-2 flex flex-wrap items-center gap-2">
       {links.map((l) => {
         const k = (l.key as SocialKey) || keyFromUrl(l.url);
         const meta = SOCIALS.find((s) => s.key === k);
@@ -109,7 +109,7 @@ export function SocialRow({ links }: { links: { label: string; url: string; key?
             title={label}
             aria-label={label}
             className={cn(
-              "inline-flex h-9 items-center gap-1.5 rounded-md bg-elevated px-2.5 text-xs font-medium text-foreground no-underline",
+              "m-social inline-flex h-9 items-center gap-1.5 rounded-md bg-elevated px-2.5 text-xs font-medium text-foreground no-underline",
               "shadow-[var(--shadow-border)] transition-opacity hover:opacity-80",
             )}
           >
