@@ -31,7 +31,7 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
             <span className="invisible">B</span>
             <BitcoinMark className="pointer-events-none absolute left-1/2 top-[0.16em] size-[1.12em] -translate-x-1/2" />
           </span>
-          itácora<span className="text-[#F7931A]">btc</span>.org
+          itácora<span className="text-brand-ink">btc</span>.org
         </span>
       </p>
       {compact ? null : (

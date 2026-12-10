@@ -20,6 +20,8 @@
   --color-primary: #9a5600;
   --color-primary-foreground: #ffffff;
   --color-brand: #f7931a;
+  /* Texto naranja sobre claro. #f7931a sobre blanco queda en 2.29:1; #c2410c queda en 5.18:1 (AA). Logo, rellenos, bordes y naranja sobre negro siguen en --color-brand. */
+  --color-brand-ink: #c2410c;
   --color-border: #e6e6e6;
   --color-border-strong: #c8c8c8;
   --color-ring: #9a5600;
@@ -69,6 +71,7 @@
 
 html {
   --header-offset: 7.236rem;
+  --brand-ink: var(--color-brand-ink);
 }
 
 body {
@@ -322,9 +325,10 @@ body {
   outline: 2px solid #f7931a;
   outline-offset: 2px;
 }
+/* ₿ de carga sobre tarjeta clara. #f7931a queda en 2.29:1; la tinta pasa AA. */
 .bit-spin {
   display: inline-block;
-  color: #f7931a;
+  color: var(--brand-ink);
   animation: bit-spin 0.9s linear infinite;
   transform-origin: center;
 }
