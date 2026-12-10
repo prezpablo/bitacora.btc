@@ -124,6 +124,25 @@ export function LegalEu() {
                 <p className="mt-1 text-sm leading-relaxed text-pretty text-muted-foreground">{c.body}</p>
               </div>
             ))}
+            {b.notes ? (
+              <div className="mt-4">
+                <h3 className="text-sm font-medium text-foreground">{b.notes.title}</h3>
+                <ul className="mt-2 list-disc space-y-2 pl-5">
+                  {b.notes.items.map((item) => (
+                    <li key={item} className="text-sm leading-relaxed text-pretty text-muted-foreground">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-2 text-sm leading-relaxed text-pretty text-muted-foreground">
+                  {b.notes.contact}{" "}
+                  <a className="font-medium text-foreground underline underline-offset-2" href={`mailto:${LEGAL.privacyEmail}`}>
+                    {LEGAL.privacyEmail}
+                  </a>
+                  .
+                </p>
+              </div>
+            ) : null}
             {b.id === "aviso" || b.id === "derechos" ? (
               <p className="mt-2 text-sm leading-relaxed text-pretty text-muted-foreground">
                 {t("legalRightsChannel", { email: LEGAL.privacyEmail })}{" "}

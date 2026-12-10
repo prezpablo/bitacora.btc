@@ -59,9 +59,12 @@ test("open gaps and the plan are not published", () => {
 test("the breach notice does not say when it applies", () => {
   const legal = readFileSync(new URL("./legal-eu.ts", import.meta.url), "utf8");
   assert.doesNotMatch(legal, /cuando corresponda|quando for o caso|where it applies, the people/);
-  assert.match(legal, /en 24 horas se mitiga y en 72 horas se comunica a la URCDP/);
-  assert.match(legal, /contained within 24 hours and reported to the URCDP within 72 hours/);
-  assert.match(legal, /em 24 horas ela é contida e em 72 horas é comunicada à URCDP/);
+  assert.match(legal, /Si detectamos una vulneración de seguridad que afecte datos personales, empezamos a tomar medidas para contenerla dentro de las 24 horas\./);
+  assert.doesNotMatch(legal, /violación de seguridad|en 24 horas se mitiga/);
+  assert.match(legal, /If we detect a security breach that affects personal data, we start taking measures to contain it within 24 hours\./);
+  assert.doesNotMatch(legal, /it is contained within 24 hours|reported to the URCDP within 72 hours/);
+  assert.match(legal, /Se detectarmos uma violação de segurança que afete dados pessoais, começamos a tomar medidas para contê-la dentro de 24 horas\./);
+  assert.doesNotMatch(legal, /em 24 horas ela é contida/);
   assert.match(legal, /where the GDPR applies/);
 });
 
