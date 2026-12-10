@@ -801,6 +801,41 @@
       "open": true,
       "kind": "manual",
       "done": "8 dic 2026, sitio, commit 1b10d8e. /mapa muestra un segundo título Mapa de ₿. Queda uno solo."
+    },
+    {
+      "id": "D-VIVO-01",
+      "pri": "P2",
+      "open": true,
+      "kind": "manual",
+      "done": "10 dic 2026, sitio, commit aa22bd1. La búsqueda junta solo nombres iguales: Santa Fe y Santa Fe Capital, San José y Área Metropolitana de San José. Córdoba queda en una. Seguimiento de D-HOWTO-03."
+    },
+    {
+      "id": "D-VIVO-02",
+      "pri": "P2",
+      "open": true,
+      "kind": "manual",
+      "done": "10 dic 2026, sitio, commit aa22bd1. / y /#mercado tiran React #418. height=auto en src/components/dashboard/mining-block.tsx avisa que height esperaba una medida. /mapa y /legal quedan limpias. No reabre D-418."
+    },
+    {
+      "id": "D-VIVO-03",
+      "pri": "P2",
+      "open": true,
+      "kind": "manual",
+      "done": "10 dic 2026, sitio, commit aa22bd1. En 390×844, en /#minado, el pie (Una iniciativa de Consciencia Bitcoin…) tapa las fichas 3 y 4 de Minar."
+    },
+    {
+      "id": "D-VIVO-04",
+      "pri": "P3",
+      "open": true,
+      "kind": "manual",
+      "done": "10 dic 2026, sitio, commit aa22bd1. 404 en fotos de comunidades BTC Map (trigo-conecta, bit-campina, 284, satoshi-spritz-varese, cannes png/jpg y communities/ vacío). /logo 404 en Bitcoin.svg, Flag_of_Bendigo, una de Telegram y una de Facebook. También /logo?u=https://'/. Falta imagen de reserva y un corte si la URL está vacía o rota."
+    },
+    {
+      "id": "D-VIVO-05",
+      "pri": "P3",
+      "open": true,
+      "kind": "manual",
+      "done": "10 dic 2026, sitio, commit aa22bd1. En inglés la pista bajo un comercio sigue diciendo lugar. Tiene que decir lo mismo en es, pt y en."
     }
   ],
   "guards": [
