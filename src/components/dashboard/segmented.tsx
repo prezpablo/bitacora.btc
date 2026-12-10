@@ -14,9 +14,9 @@ export function Segmented<T extends string>({
 }) {
   return (
     <div
-      role="tablist"
+      role="group"
       aria-label={ariaLabel}
-      className="inline-flex h-8 w-full min-w-0 items-stretch rounded-md bg-elevated p-0.5 sm:w-auto"
+      className="inline-flex h-12 w-full min-w-0 items-stretch rounded-md bg-elevated p-0.5 sm:w-auto"
     >
       {options.map((opt) => {
         const active = opt.value === value;
@@ -24,14 +24,13 @@ export function Segmented<T extends string>({
           <button
             key={opt.value}
             type="button"
-            role="tab"
-            aria-selected={active}
+            aria-pressed={active}
             onClick={() => onChange(opt.value)}
             className={cn(
-              "h-full min-h-6 min-w-6 flex-1 rounded px-2.5 font-mono text-xs font-medium sm:flex-none sm:px-3",
+              "h-full min-h-6 min-w-6 min-w-11 flex-1 rounded px-2.5 font-mono text-sm font-semibold sm:flex-none sm:px-3",
               active
-                ? "bg-card text-foreground shadow-[var(--shadow-border)]"
-                : "text-muted-foreground hover:text-foreground",
+                ? "bg-primary text-primary-foreground shadow-[var(--shadow-border)]"
+                : "text-foreground hover:bg-card",
             )}
           >
             {opt.label}
@@ -60,7 +59,7 @@ export function MaToggles({
   return (
     <details className="relative">
       <summary
-        className="inline-flex h-8 min-h-6 min-w-6 cursor-pointer list-none items-center gap-1.5 rounded-md bg-elevated px-2.5 font-mono text-xs font-medium text-foreground marker:content-none [&::-webkit-details-marker]:hidden"
+        className="inline-flex h-11 min-h-6 min-w-6 cursor-pointer list-none items-center gap-1.5 rounded-md bg-elevated px-3 font-mono text-sm font-medium text-foreground marker:content-none [&::-webkit-details-marker]:hidden"
         aria-label={t("emaAria")}
       >
         <span className="size-2 rounded-full bg-ma-1d" />
@@ -81,7 +80,7 @@ export function MaToggles({
               aria-pressed={on}
               onClick={() => onToggle(item.key)}
               className={cn(
-                "inline-flex h-8 min-h-6 min-w-6 items-center gap-1.5 rounded-md px-2 font-mono text-xs font-medium",
+                "inline-flex h-11 min-h-6 min-w-6 items-center gap-1.5 rounded-md px-2 font-mono text-sm font-medium",
                 on ? "text-foreground" : "text-muted-foreground opacity-45 hover:opacity-80",
               )}
             >
@@ -109,7 +108,7 @@ export function HeatToggle({
       aria-pressed={on}
       onClick={onToggle}
       className={cn(
-        "inline-flex h-8 min-h-6 min-w-6 shrink-0 items-center gap-1.5 rounded-md px-2.5 font-mono text-xs font-semibold tracking-wide",
+        "inline-flex h-11 min-h-6 min-w-6 shrink-0 items-center gap-1.5 rounded-md px-3 font-mono text-sm font-semibold tracking-wide",
         on
           ? "bg-primary text-primary-foreground"
           : "bg-elevated text-muted-foreground hover:text-foreground",

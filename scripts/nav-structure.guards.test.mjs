@@ -255,8 +255,15 @@ test("price chart keyboard pans and zooms when focused", () => {
   assert.match(chart, /chartKeys/);
   const copy = read("src/lib/i18n.ts");
   assert.match(copy, /Flechas recorren/);
-  assert.match(copy, /Arrows pan/);
+  assert.match(copy, /Shift\+arrows pan/);
   assert.match(copy, /Setas percorrem/);
+  assert.match(chart, /e\.shiftKey/);
+  assert.match(copy, /Ver datos/);
+  assert.match(copy, /View data/);
+  assert.match(copy, /Ver dados/);
+  assert.match(copy, /Ajustar al precio/);
+  assert.match(copy, /Fit to price/);
+  assert.match(copy, /Ajustar ao preço/);
 });
 
 test("event chips orange only when selected; load overlay holds height", () => {

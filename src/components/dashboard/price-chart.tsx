@@ -15,7 +15,7 @@ import {
   type MarketPayload,
 } from "@/domain";
 import { cn, formatUsd } from "@/lib/utils";
-import { useT } from "@/lib/i18n";
+import { useAppLang, useT } from "@/lib/i18n";
 import { slowNet } from "@/lib/net";
 import { Button } from "@/components/ui/button";
 
@@ -66,10 +66,10 @@ function liqZoomWorker() {
   return zoomWorker;
 }
 
-function zoneShort(d: Date) {
+function zoneShort(d: Date, locale = "es-UY") {
   try {
     return (
-      new Intl.DateTimeFormat("es-UY", { timeZoneName: "short" })
+      new Intl.DateTimeFormat(locale, { timeZoneName: "short" })
         .formatToParts(d)
         .find((p) => p.type === "timeZoneName")?.value || ""
     );
@@ -78,20 +78,20 @@ function zoneShort(d: Date) {
   }
 }
 
-function tickTime(t: number, span: number) {
+function tickTime(t: number, span: number, locale = "es-UY") {
   const d = new Date(t);
   if (span <= 86_400_000 * 1.2) {
-    const clock = d.toLocaleTimeString("es-UY", { hour: "2-digit", minute: "2-digit" });
-    const zone = zoneShort(d);
+    const clock = d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+    const zone = zoneShort(d, locale);
     return zone ? `${clock} ${zone}` : clock;
   }
   if (span <= 86_400_000 * 10) {
-    return d.toLocaleDateString("es-UY", { weekday: "short", day: "numeric" });
+    return d.toLocaleDateString(locale, { weekday: "short", day: "numeric" });
   }
   if (span <= 86_400_000 * 120) {
-    return d.toLocaleDateString("es-UY", { day: "numeric", month: "short" });
+    return d.toLocaleDateString(locale, { day: "numeric", month: "short" });
   }
-  return d.toLocaleDateString("es-UY", { month: "short", year: "numeric" });
+  return d.toLocaleDateString(locale, { month: "short", year: "numeric" });
 }
 
 function pad2(n: number) {
@@ -103,11 +103,11 @@ function ddmmyyyy(t: number) {
   return `${pad2(d.getDate())}-${pad2(d.getMonth() + 1)}-${d.getFullYear()}`;
 }
 
-function cursorDate(t: number, span: number) {
+function cursorDate(t: number, span: number, locale = "es-UY") {
   const date = ddmmyyyy(t);
   if (span <= 86_400_000 * 40) {
     const d = new Date(t);
-    const zone = zoneShort(d);
+    const zone = zoneShort(d, locale);
     return `${date} ${pad2(d.getHours())}:${pad2(d.getMinutes())}${zone ? ` ${zone}` : ""}`;
   }
   return date;
@@ -213,6 +213,21 @@ function median(values: number[]) {
 
 function px(n: number) {
   return Math.round(n * 2) / 2;
+}
+
+function chartDpr(lite: boolean) {
+  if (typeof window === "undefined") return 1;
+  const raw = window.devicePixelRatio || 1;
+  return Math.min(lite ? 1.5 : 2, Math.max(1, raw));
+}
+
+/** Center a 1-device-pixel stroke on a device pixel so wicks stay crisp. */
+function snapStroke(v: number, dpr: number) {
+  return (Math.round(v * dpr - 0.5) + 0.5) / dpr;
+}
+
+function snapFill(v: number, dpr: number) {
+  return Math.round(v * dpr) / dpr;
 }
 
 type View = { t0: number; t1: number };
@@ -365,21 +380,30 @@ export function PriceChart({
   enabled,
   heatOn = true,
   summary = "",
+  pulse = null,
 }: {
   market: MarketPayload;
   enabled: Record<MaKey, boolean>;
   heatOn?: boolean;
   summary?: string;
+  pulse?: { dir: "up" | "down"; at: number; animate: boolean } | null;
 }) {
   const t = useT();
+  const lang = useAppLang();
+  const dateLocale = lang === "en" ? "en-US" : lang === "pt" ? "pt-BR" : "es-UY";
   const sumId = useId();
   const wrapRef = useRef<HTMLDivElement>(null);
   const [lite, setLite] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(false);
   const [frame, setFrame] = useState({ w: 800, h: 430 });
   const [hover, setHover] = useState<number | null>(null);
+  const [pinned, setPinned] = useState<number | null>(null);
   const [liqHover, setLiqHover] = useState<number | null>(null);
   const [cross, setCross] = useState<{ x: number; y: number } | null>(null);
   const [view, setView] = useState<View | null>(null);
+  const [showData, setShowData] = useState(false);
+  const [announce, setAnnounce] = useState("");
+  const tapRef = useRef<{ x: number; y: number } | null>(null);
   const [heatTick, setHeatTick] = useState(0);
   const home = useMemo(
     () => viewForRange(market.candles, market.lookbackMs || 7 * 86_400_000),
@@ -394,11 +418,20 @@ export function PriceChart({
 
   useEffect(() => {
     setView(null);
-  }, [market.lookbackMs]);
+    setPinned(null);
+    setHover(null);
+    setCross(null);
+    setAnnounce("");
+  }, [market.lookbackMs, market.tf]);
 
   useEffect(() => {
     const coarse = window.matchMedia("(pointer: coarse)").matches;
     setLite(coarse || slowNet());
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const apply = () => setReduceMotion(mq.matches);
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
   }, []);
 
   useEffect(() => {
@@ -720,7 +753,33 @@ export function PriceChart({
     setView(clampView(origin.t0 - shift, origin.t1 - shift, lay.minSpan, lay.data));
   };
 
+  const candleAtClient = (clientX: number, clientY: number) => {
+    const node = wrapRef.current;
+    const lay = layoutRef.current;
+    if (!node || lay.n === 0) return null;
+    const rect = node.getBoundingClientRect();
+    const pxv = ((clientX - rect.left) / rect.width) * lay.vbW;
+    const py = ((clientY - rect.top) / rect.height) * lay.vbH;
+    let index = 0;
+    let hd = Infinity;
+    for (let i = 0; i < lay.n; i++) {
+      const d = Math.abs(lay.xOf(lay.candles[i]!.t) - pxv);
+      if (d < hd) {
+        hd = d;
+        index = i;
+      }
+    }
+    const c = lay.candles[index]!;
+    return {
+      index,
+      y: py,
+      xCandle: lay.xOf(c.t),
+      inPlot: pxv >= PAD.l && pxv <= PAD.l + lay.plotW && py >= PAD.t && py <= PAD.t + lay.mainH,
+    };
+  };
+
   const onPointerDown = (ev: PointerEvent<SVGSVGElement>) => {
+    tapRef.current = { x: ev.clientX, y: ev.clientY };
     try {
       ev.currentTarget.setPointerCapture(ev.pointerId);
     } catch {
@@ -792,9 +851,20 @@ export function PriceChart({
   };
 
   const onPointerUp = (ev: PointerEvent<SVGSVGElement>) => {
+    const tap = tapRef.current;
+    tapRef.current = null;
+    const moved = tap != null && Math.hypot(ev.clientX - tap.x, ev.clientY - tap.y) > 8;
     pointersRef.current.delete(ev.pointerId);
     if (pointersRef.current.size < 2) pinchRef.current = null;
     dragRef.current = null;
+    if (!moved && (ev.pointerType === "touch" || ev.pointerType === "pen")) {
+      const hit = candleAtClient(ev.clientX, ev.clientY);
+      if (hit?.inPlot) {
+        setPinned(hit.index);
+        setHover(hit.index);
+        setCross({ x: hit.xCandle, y: hit.y });
+      }
+    }
   };
 
   const zoomBy = (factor: number) => {
@@ -806,12 +876,35 @@ export function PriceChart({
     if (!lay) return;
     const v = viewRef.current;
     const span = Math.max(v.t1 - v.t0, 1);
-    if (e.key === "ArrowLeft") {
+    const tag = (e.target as HTMLElement).tagName;
+    if (tag === "BUTTON" || tag === "A" || tag === "SUMMARY" || tag === "INPUT" || tag === "SELECT") return;
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
       e.preventDefault();
-      setView(clampView(v.t0 - 0.2 * span, v.t1 - 0.2 * span, lay.minSpan, lay.data));
-    } else if (e.key === "ArrowRight") {
-      e.preventDefault();
-      setView(clampView(v.t0 + 0.2 * span, v.t1 + 0.2 * span, lay.minSpan, lay.data));
+      const dir = e.key === "ArrowLeft" ? -1 : 1;
+      if (e.shiftKey) {
+        setView(clampView(v.t0 + dir * 0.2 * span, v.t1 + dir * 0.2 * span, lay.minSpan, lay.data));
+        return;
+      }
+      const cur = hover ?? pinned ?? Math.max(0, lay.n - 1);
+      const next = cur + dir;
+      if (next < 0 || next >= lay.n) {
+        const step = lay.n > 1 ? Math.abs(lay.candles[1]!.t - lay.candles[0]!.t) / span : 0.04;
+        setView(clampView(v.t0 + dir * Math.max(step, 0.02) * span, v.t1 + dir * Math.max(step, 0.02) * span, lay.minSpan, lay.data));
+        return;
+      }
+      const c = lay.candles[next]!;
+      setHover(next);
+      setPinned(next);
+      setCross({ x: lay.xOf(c.t), y: lay.yOf(c.close) });
+      setAnnounce(
+        t("chartLive", {
+          date: cursorDate(c.t, lay.span, dateLocale),
+          o: formatUsd(c.open, 0),
+          h: formatUsd(c.high, 0),
+          l: formatUsd(c.low, 0),
+          c: formatUsd(c.close, 0),
+        }),
+      );
     } else if (e.key === "+" || e.key === "=") {
       e.preventDefault();
       zoomBy(1 / 2);
@@ -826,7 +919,6 @@ export function PriceChart({
 
   const hi = hover;
   const hc = hi != null ? layout.candles[hi] : null;
-  const hk = hc ? candleKind(hc) : null;
   const liq = liqHover != null ? layout.clusters[liqHover] : null;
   const slim = layout.vbW < 540;
   const ticks = takeTicks(axisTicks(layout.pMin, layout.pMax, slim ? 3 : 7), slim ? 3 : 7);
@@ -859,7 +951,6 @@ export function PriceChart({
   const lastKind = lastC ? candleKind(lastC) : null;
   const liveKind =
     lastKind && !isDojiKind(lastKind) ? lastKind : market.change24h >= 0 ? "bull" : "bear";
-  const liveColor = kindColor(liveKind);
   const liveY = Math.min(PAD.t + layout.mainH - 14, Math.max(PAD.t + 14, priceY));
   const emaGuard = slim
     ? []
@@ -873,33 +964,79 @@ export function PriceChart({
     const heat = heatCv.current;
     const plot = plotCv.current;
     if (!heat || !plot) return;
+    const dpr = chartDpr(lite);
+    const bw = Math.max(1, Math.round(layout.vbW * dpr));
+    const bh = Math.max(1, Math.round(layout.vbH * dpr));
     for (const cv of [heat, plot]) {
-      if (cv.width !== layout.vbW || cv.height !== layout.vbH) {
-        cv.width = layout.vbW;
-        cv.height = layout.vbH;
+      if (cv.width !== bw || cv.height !== bh) {
+        cv.width = bw;
+        cv.height = bh;
+        paintedHeat.current = "";
       }
     }
     if (layout.heatOn) {
       if (paintedHeat.current !== layout.heatKey) {
-        paintHeat(heat, layout);
+        paintHeat(heat, layout, dpr);
         paintedHeat.current = layout.heatKey;
       }
     } else if (paintedHeat.current !== layout.heatKey) {
       const ctx = heat.getContext("2d");
       if (ctx) {
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, layout.vbW, layout.vbH);
         ctx.fillStyle = "#140826";
         ctx.fillRect(PAD.l, PAD.t, layout.plotW, layout.mainH);
       }
       paintedHeat.current = layout.heatKey;
     }
-    paintPlot(plot, layout);
-  }, [layout]);
+    paintPlot(plot, layout, dpr);
+  }, [layout, lite]);
+
+  const stripIdx = hover ?? pinned ?? (layout.n > 0 ? layout.n - 1 : null);
+  const stripC = stripIdx != null ? layout.candles[stripIdx] : null;
+  const stripKind = stripC ? candleKind(stripC) : null;
+  const priceFitted = Math.abs(activeView.t1 - layout.data.t1) <= Math.max(layout.span * 0.03, 60_000);
+  const liveStroke = liveKind === "bull" ? "#0ecb81" : "#f6465d";
+  const liveTag = liveKind === "bull" ? "#0b6b3a" : "#9e1830";
+  const fitPrice = () => {
+    const lay = layoutRef.current;
+    const v = viewRef.current;
+    const span = Math.max(v.t1 - v.t0, lay.minSpan);
+    const end = lay.data.t1;
+    const next = clampView(end - span, end, lay.minSpan, lay.data);
+    const homeSpan = Math.max(lay.home.t1 - lay.home.t0, 1);
+    if (Math.abs(next.t0 - lay.home.t0) < homeSpan * 0.04 && Math.abs(next.t1 - lay.home.t1) < homeSpan * 0.04) {
+      setView(null);
+    } else {
+      setView(next);
+    }
+  };
+  const kindKey = stripKind
+    ? ({ bull: "kindBull", bear: "kindBear", doji: "kindDoji", dragonfly: "kindDragon", gravestone: "kindGrave" } as const)[stripKind]
+    : null;
+  const rows = showData ? layout.candles.slice().reverse().slice(0, 400) : [];
 
   return (
+    <div>
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-border bg-card px-3 py-2 font-mono text-sm text-foreground">
+        {stripC ? (
+          <>
+            <span>{cursorDate(stripC.t, layout.span, dateLocale)}</span>
+            <span><abbr className="text-muted-foreground no-underline" title={t("ohlcOpen")}>O</abbr> {formatUsd(stripC.open, 0)}</span>
+            <span><abbr className="text-muted-foreground no-underline" title={t("ohlcHigh")}>H</abbr> {formatUsd(stripC.high, 0)}</span>
+            <span><abbr className="text-muted-foreground no-underline" title={t("ohlcLow")}>L</abbr> {formatUsd(stripC.low, 0)}</span>
+            <span className={cn(pulse?.animate ? (pulse.dir === "up" ? "price-flash-up" : "price-flash-down") : stripC.close >= stripC.open ? "ink-up" : "ink-down")} key={pulse?.at ?? stripC.t}>
+              <abbr className="no-underline" title={t("ohlcClose")}>C</abbr> {formatUsd(stripC.close, 0)}
+              {pulse ? (pulse.dir === "up" ? " ▲" : " ▼") : ""}
+            </span>
+            {kindKey ? <span className="text-muted-foreground">{t(kindKey)}</span> : null}
+          </>
+        ) : (
+          <span className="text-muted-foreground">—</span>
+        )}
+      </div>
     <div
-      className="bit-stage relative overflow-hidden outline-none"
+      className="bit-stage relative overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9a5600]"
       ref={wrapRef}
       tabIndex={0}
       title={t("zoomNeedFocus")}
@@ -914,7 +1051,7 @@ export function PriceChart({
           type="button"
           size="icon"
           variant="subtle"
-          className="size-8 min-h-6 min-w-6"
+          className="size-11 bg-card shadow-[var(--shadow-border)]"
           aria-label={t("zoomOut")}
           onClick={() => zoomBy(2)}
         >
@@ -924,7 +1061,7 @@ export function PriceChart({
           type="button"
           size="icon"
           variant="subtle"
-          className="size-8 min-h-6 min-w-6"
+          className="size-11 bg-card shadow-[var(--shadow-border)]"
           aria-label={t("zoomIn")}
           onClick={() => zoomBy(1 / 2)}
         >
@@ -934,7 +1071,7 @@ export function PriceChart({
           type="button"
           size="icon"
           variant="subtle"
-          className="size-8 min-h-6 min-w-6"
+          className="size-11 bg-card shadow-[var(--shadow-border)]"
           aria-label={t("zoomHome")}
           disabled={layout.atHome}
           onClick={() => {
@@ -967,9 +1104,17 @@ export function PriceChart({
           setView(null);
         }}
         onPointerLeave={() => {
-          setHover(null);
           setLiqHover(null);
-          setCross(null);
+          if (pinned == null) {
+            setHover(null);
+            setCross(null);
+            return;
+          }
+          const lay = layoutRef.current;
+          const c = lay.candles[pinned];
+          if (!c) return;
+          setHover(pinned);
+          setCross({ x: lay.xOf(c.t), y: lay.yOf(c.close) });
         }}
         preserveAspectRatio="none"
       >
@@ -1045,7 +1190,7 @@ export function PriceChart({
                 <text
                   x={layout.vbW - 8}
                   y={y}
-                  fill="var(--color-muted-foreground)"
+                  fill="#e7e5e2"
                   fontSize="12"
                   textAnchor="end"
                   dominantBaseline="middle"
@@ -1186,6 +1331,7 @@ export function PriceChart({
             price={cursor.price}
             time={cursor.t}
             span={layout.span}
+            locale={dateLocale}
             showDate={cursor.showDate}
             heatX={layout.heatX}
             heatW={layout.heatW}
@@ -1201,18 +1347,20 @@ export function PriceChart({
             key={t}
             x={Math.min(PAD.l + layout.plotW - 4, Math.max(PAD.l + 4, layout.xOf(t)))}
             y={layout.vbH - 8}
-            fill="var(--color-muted-foreground)"
+            fill="#e7e5e2"
             fontSize="12"
             textAnchor={i === 0 ? "start" : i === timeTicks.length - 1 ? "end" : "middle"}
           >
-            {tickTime(t, layout.span)}
+            {tickTime(t, layout.span, dateLocale)}
           </text>
         ))}
 
         <LivePriceMark
           price={market.price}
           y={liveY}
-          color={liveColor}
+          stroke={liveStroke}
+          tag={liveTag}
+          pulse={pulse}
           lastX={lastC ? layout.xOf(lastC.t) : PAD.l + layout.plotW}
           vbW={layout.vbW}
           labelW={layout.labelW}
@@ -1226,55 +1374,23 @@ export function PriceChart({
             mainH={layout.mainH}
             liveY={liveY}
             lite={lite}
+            reduceMotion={reduceMotion}
           />
         ) : null}
       </svg>
 
-      {hc && hk && (
-        <div className="pointer-events-none absolute top-12 left-2 max-w-[240px] rounded-md bg-elevated px-2.5 py-1.5 text-sm shadow-[var(--shadow-border)]">
-          <p className="text-muted-foreground">
-            {cursorDate(hc.t, layout.span)}
-          </p>
-          <p
-            className={cn(
-              "mt-1 font-medium",
-              isDojiKind(hk) ? "text-doji" : hk === "bull" ? "text-long" : "text-short",
-            )}
-          >
-            {t(
-              ({ bull: "kindBull", bear: "kindBear", doji: "kindDoji", dragonfly: "kindDragon", gravestone: "kindGrave" } as const)[
-                hk
-              ],
-            )}
+      {layout.heatOn && liq && (
+        <div className="pointer-events-none absolute top-12 right-2 max-w-[200px] rounded-md bg-card px-2.5 py-1.5 text-sm text-foreground shadow-[var(--shadow-border)]">
+          <p>
+            {layout.poc && Math.abs(liq.price - layout.poc.price) / layout.poc.price < 0.012
+              ? t("liqPoc")
+              : t("liqAccum")}
           </p>
           <p className="font-mono tabular-nums text-foreground">
-            O {formatUsd(hc.open, 0)} · C {formatUsd(hc.close, 0)}
-          </p>
-          <p className="font-mono tabular-nums text-muted-foreground">
-            H {formatUsd(hc.high, 0)} · L {formatUsd(hc.low, 0)}
-          </p>
-        </div>
-      )}
-
-      {layout.heatOn && liq && (
-        <div className="pointer-events-none absolute top-12 right-2 max-w-[200px] rounded-md bg-elevated px-2.5 py-1.5 text-sm shadow-[var(--shadow-border)]">
-          <p className="text-muted-foreground">
-            {layout.poc && Math.abs(liq.price - layout.poc.price) / layout.poc.price < 0.012
-              ? "POC semanal · mayor acumulación"
-              : "Acumulación on-chain"}
-          </p>
-          <p
-            className={cn(
-              "font-mono tabular-nums",
-              layout.poc && Math.abs(liq.price - layout.poc.price) / layout.poc.price < 0.012
-                ? "text-primary"
-                : "text-heat-5",
-            )}
-          >
             {formatUsd(liq.price, 0)}
           </p>
           <p className="mt-0.5 text-muted-foreground">
-            Intensidad {Math.round(heatT(liq.long + liq.short, layout.peak) * 100)}%
+            {t("liqIntensity", { n: Math.round(heatT(liq.long + liq.short, layout.peak) * 100) })}
           </p>
         </div>
       )}
@@ -1285,12 +1401,51 @@ export function PriceChart({
       </p>
       {layout.heatOn && market.liqVenues && market.liqVenues.length >= 2 ? (
         <p
-          className="pointer-events-none absolute bottom-8 left-5 max-w-[70%] truncate rounded bg-black/35 px-1.5 py-0.5 font-mono text-[10px] tracking-wide text-white/80"
+          className="pointer-events-none absolute bottom-8 left-5 max-w-[70%] truncate rounded bg-[#140826]/90 px-1.5 py-0.5 font-mono text-[11px] tracking-wide text-[#f4f1ea]"
           title={market.liqVenues.join(" · ")}
         >
           {t("liqAvg", { n: market.liqVenues.length })}
         </p>
       ) : null}
+      <p className="sr-only" aria-live="polite">{announce}</p>
+    </div>
+    <div className="flex flex-wrap items-center gap-2 border-t border-border bg-card px-2 py-2">
+      <Button type="button" variant="outline" aria-pressed={priceFitted} onClick={fitPrice}>
+        {t("fitPrice")}
+      </Button>
+      <Button type="button" variant="outline" aria-expanded={showData} onClick={() => setShowData((v) => !v)}>
+        {showData ? t("viewDataHide") : t("viewData")}
+      </Button>
+    </div>
+    {showData ? (
+      <div className="max-h-80 overflow-auto border-t border-border bg-card">
+        <table className="w-full border-collapse text-left font-mono text-sm text-foreground">
+          <caption className="sr-only">{t("viewData")}</caption>
+          <thead className="sticky top-0 bg-card">
+            <tr>
+              <th scope="col" className="px-3 py-2 font-medium">{t("ohlcDate")}</th>
+              <th scope="col" className="px-3 py-2 font-medium">{t("ohlcOpen")}</th>
+              <th scope="col" className="px-3 py-2 font-medium">{t("ohlcHigh")}</th>
+              <th scope="col" className="px-3 py-2 font-medium">{t("ohlcLow")}</th>
+              <th scope="col" className="px-3 py-2 font-medium">{t("ohlcClose")}</th>
+              <th scope="col" className="px-3 py-2 font-medium">{t("ohlcVol")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((c) => (
+              <tr key={c.t} className="border-t border-border">
+                <td className="px-3 py-1.5 whitespace-nowrap">{cursorDate(c.t, layout.span, dateLocale)}</td>
+                <td className="px-3 py-1.5 tabular-nums">{formatUsd(c.open, 0)}</td>
+                <td className="px-3 py-1.5 tabular-nums">{formatUsd(c.high, 0)}</td>
+                <td className="px-3 py-1.5 tabular-nums">{formatUsd(c.low, 0)}</td>
+                <td className={cn("px-3 py-1.5 tabular-nums", c.close >= c.open ? "ink-up" : "ink-down")}>{formatUsd(c.close, 0)}</td>
+                <td className="px-3 py-1.5 tabular-nums">{c.volume > 0 ? Math.round(c.volume).toLocaleString(dateLocale) : "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ) : null}
     </div>
   );
 }
@@ -1302,6 +1457,7 @@ function NeonPocPointer({
   mainH,
   liveY,
   lite,
+  reduceMotion,
 }: {
   cluster: { price: number; long: number; short: number };
   yOf: (p: number) => number;
@@ -1309,6 +1465,7 @@ function NeonPocPointer({
   mainH: number;
   liveY: number;
   lite: boolean;
+  reduceMotion: boolean;
 }) {
   const y = yOf(cluster.price);
   if (y < PAD.t + 4 || y > PAD.t + mainH - 4) return null;
@@ -1325,7 +1482,7 @@ function NeonPocPointer({
 
   return (
     <g pointerEvents="none">
-      {[0, 1, 2].map((i) => (
+      {reduceMotion ? null : [0, 1, 2].map((i) => (
         <ellipse
           key={`w-${i}`}
           cx={cx}
@@ -1339,7 +1496,7 @@ function NeonPocPointer({
           <animate attributeName="opacity" values="0.7;0" dur="2.4s" begin={`${i * 0.8}s`} repeatCount="indefinite" />
         </ellipse>
       ))}
-      {[0, 1, 2].map((i) => (
+      {reduceMotion ? null : [0, 1, 2].map((i) => (
         <ellipse
           key={`t-${i}`}
           cx={tip - 6}
@@ -1362,7 +1519,7 @@ function NeonPocPointer({
           stroke={neon}
           strokeWidth={1}
           opacity={0.35 - i * 0.08}
-          style={{ animation: `poc-magnet 2.6s ${i * 0.35}s ease-out infinite` }}
+          style={reduceMotion ? undefined : { animation: `poc-magnet 2.6s ${i * 0.35}s ease-out infinite` }}
         />
       ))}
       <g className="velar-neon-glow" filter={lite ? undefined : "url(#velar-neon)"}>
@@ -1372,7 +1529,7 @@ function NeonPocPointer({
           y1={y}
           y2={y}
           stroke={neon}
-          strokeWidth={1.15}
+          strokeWidth={1}
           vectorEffect="non-scaling-stroke"
         />
         <line
@@ -1409,6 +1566,7 @@ function CursorAxes({
   price,
   time,
   span,
+  locale = "es-UY",
   showDate,
   heatX,
   heatW,
@@ -1422,6 +1580,7 @@ function CursorAxes({
   price: number;
   time: number;
   span: number;
+  locale?: string;
   showDate: boolean;
   heatX: number;
   heatW: number;
@@ -1430,7 +1589,7 @@ function CursorAxes({
   vbH: number;
   labelW: number;
 }) {
-  const date = cursorDate(time, span);
+  const date = cursorDate(time, span, locale);
   const priceLabel = axisUsd(price);
   const dateW = Math.min(170, Math.max(88, date.length * 7.4 + 14));
   const dateX = Math.min(heatX - dateW, Math.max(PAD.l, x - dateW / 2));
@@ -1444,10 +1603,10 @@ function CursorAxes({
           x2={x}
           y1={PAD.t}
           y2={PAD.t + mainH}
-          stroke="var(--color-foreground)"
+          stroke="#f4f1ea"
           strokeWidth={1}
           strokeDasharray="3 4"
-          opacity={0.55}
+          opacity={0.9}
           vectorEffect="non-scaling-stroke"
         />
       )}
@@ -1456,10 +1615,10 @@ function CursorAxes({
         x2={heatX + heatW}
         y1={y}
         y2={y}
-        stroke="var(--color-foreground)"
+        stroke="#f4f1ea"
         strokeWidth={1}
         strokeDasharray="3 4"
-        opacity={0.55}
+        opacity={0.9}
         vectorEffect="non-scaling-stroke"
       />
       <rect
@@ -1515,49 +1674,67 @@ function liveUsd(v: number) {
 function LivePriceMark({
   price,
   y,
-  color,
+  stroke,
+  tag,
+  pulse,
   lastX,
   vbW,
   labelW,
 }: {
   price: number;
   y: number;
-  color: string;
+  stroke: string;
+  tag: string;
+  pulse: { dir: "up" | "down"; at: number } | null;
   lastX: number;
   vbW: number;
   labelW: number;
 }) {
   const x = vbW - labelW + 2;
   const w = labelW - 6;
+  const arrow = pulse ? (pulse.dir === "up" ? "▲" : "▼") : "";
   return (
-    <g pointerEvents="none">
+    <g className="live-price-line" pointerEvents="none" style={{ transform: `translate(0px, ${y}px)` }}>
       <line
         x1={PAD.l}
         x2={x}
-        y1={y}
-        y2={y}
-        stroke={color}
-        strokeWidth={1.4}
+        y1={0}
+        y2={0}
+        stroke={stroke}
+        strokeWidth={1}
         vectorEffect="non-scaling-stroke"
       />
       <circle
         cx={lastX}
-        cy={y}
+        cy={0}
         r={3.4}
-        fill={color}
-        stroke="var(--color-background)"
-        strokeWidth={1.4}
+        fill={stroke}
+        stroke="#ffffff"
+        strokeWidth={1}
       />
+      {arrow ? (
+        <text
+          x={x - 28}
+          y={0}
+          fill={stroke}
+          fontSize="16"
+          fontWeight="800"
+          textAnchor="middle"
+          dominantBaseline="middle"
+        >
+          {arrow}
+        </text>
+      ) : null}
       <polygon
-        points={`${x},${y} ${x - 18},${y - 12} ${x - 18},${y + 12}`}
+        points={`${x},0 ${x - 18},-12 ${x - 18},12`}
         fill="#F7931A"
         stroke="#ffffff"
         strokeWidth={0.8}
       />
       <text
         x={x - 10}
-        y={y + 0.5}
-        fill="#ffffff"
+        y={0.5}
+        fill="#1d1d1b"
         fontSize="11"
         fontWeight="800"
         fontFamily="var(--font-sans)"
@@ -1566,11 +1743,11 @@ function LivePriceMark({
       >
         ₿
       </text>
-      <rect x={x} y={y - 13} width={w} height={26} rx={3} fill={color} />
+      <rect x={x} y={-13} width={w} height={26} rx={3} fill={tag} />
       <text
         x={x + w - 5}
-        y={y}
-        fill="var(--color-background)"
+        y={0}
+        fill="#ffffff"
         fontSize="13"
         fontWeight="700"
         fontFamily="var(--font-mono)"
@@ -1635,10 +1812,12 @@ function paintHeat(
     useLog: boolean;
     yOf: (p: number) => number;
   },
+  dpr = 1,
 ) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, layout.vbW, layout.vbH);
   ctx.fillStyle = "#140826";
   ctx.fillRect(PAD.l, PAD.t, layout.plotW, layout.mainH);
@@ -1724,10 +1903,12 @@ function paintPlot(
     volTop: number;
     volH: number;
   },
+  dpr = 1,
 ) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, layout.vbW, layout.vbH);
   const { candles, xOf, yOf, bodyW, slot, maxVol, volTop, volH, plotW, mainH } = layout;
   ctx.fillStyle = "#10061e";
@@ -1736,45 +1917,50 @@ function paintPlot(
   for (const c of candles) {
     const kind = candleKind(c);
     const color = KIND_HEX[kind] ?? KIND_HEX.doji!;
-    const x = xOf(c.t);
+    const x = snapFill(xOf(c.t), dpr);
     const vh = (c.volume / Math.max(maxVol, 1)) * volH;
+    const barW = Math.max(1 / dpr, snapFill(vw, dpr));
     ctx.globalAlpha = isDojiKind(kind) ? 0.45 : 0.55;
     ctx.fillStyle = color;
-    ctx.fillRect(x - vw / 2, volTop + volH - vh, vw, Math.max(1, vh));
+    ctx.fillRect(snapFill(x - barW / 2, dpr), snapFill(volTop + volH - vh, dpr), barW, Math.max(1 / dpr, snapFill(vh, dpr)));
   }
   ctx.save();
   ctx.beginPath();
   ctx.rect(PAD.l, PAD.t, plotW, mainH);
   ctx.clip();
   ctx.globalAlpha = 1;
+  ctx.lineCap = "butt";
   for (const c of candles) {
     const kind = candleKind(c);
     const color = KIND_HEX[kind] ?? KIND_HEX.doji!;
-    const x = Math.round(xOf(c.t)) + 0.5;
-    const yH = yOf(c.high);
-    const yL = yOf(c.low);
+    const x = snapStroke(xOf(c.t), dpr);
+    const yH = snapFill(yOf(c.high), dpr);
+    const yL = snapFill(yOf(c.low), dpr);
     const yO = yOf(c.open);
     const yC = yOf(c.close);
     const doji = isDojiKind(kind);
     const w = Math.max(doji ? 3 : 2.8, bodyW);
+    const left = snapFill(x - w / 2, dpr);
+    const bodyWpx = Math.max(1 / dpr, snapFill(x + w / 2, dpr) - left);
     ctx.strokeStyle = color;
-    ctx.lineWidth = 1.15;
+    ctx.lineWidth = 1 / dpr;
     ctx.beginPath();
     ctx.moveTo(x, yH);
     ctx.lineTo(x, yL);
     ctx.stroke();
     if (doji) {
+      const mid = snapFill((yO + yC) / 2, dpr);
       ctx.fillStyle = "#0a0418";
-      ctx.fillRect(x - w / 2 - 1, (yO + yC) / 2 - 1.4, w + 2, 2.8);
+      ctx.fillRect(snapFill(left - 1, dpr), snapFill(mid - 1.4, dpr), bodyWpx + 2, 2.8);
       ctx.fillStyle = color;
-      ctx.fillRect(x - w / 2, (yO + yC) / 2 - 0.8, w, 1.6);
+      ctx.fillRect(left, snapFill(mid - 0.8, dpr), bodyWpx, 1.6);
     } else {
-      const top = Math.min(yO, yC);
+      const top = snapFill(Math.min(yO, yC), dpr);
       const h = Math.max(3, Math.abs(yC - yO));
       ctx.fillStyle = "#0a0418";
-      ctx.fillRect(x - w / 2 - 1, top - 1, w + 2, h + 2);
+      ctx.fillRect(snapFill(left - 1, dpr), snapFill(top - 1, dpr), bodyWpx + 2, h + 2);
       ctx.fillStyle = color;
-      ctx.fillRect(x - w / 2, top, w, h);
+      ctx.fillRect(left, top, bodyWpx, h);
     }
   }
   ctx.restore();
@@ -1932,8 +2118,8 @@ function MagnetMarks({
             <text
               x={heatX + (heatW - 6) / 2}
               y={y}
-              fill={color}
-              fontSize="9"
+              fill="#1d1d1b"
+              fontSize="11"
               fontFamily="var(--font-mono)"
               fontWeight="600"
               textAnchor="middle"
@@ -2030,7 +2216,7 @@ function MaEndLabels({
           <text
             x={x + w / 2}
             y={m.y}
-            fill="var(--color-background)"
+            fill="#1d1d1b"
             fontSize="11"
             fontWeight="700"
             fontFamily="var(--font-mono)"

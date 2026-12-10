@@ -215,18 +215,19 @@ async function bingx(ival: Ival, signal: AbortSignal): Promise<VenueTape> {
 
 const FETCHERS = [binance, okx, bybit, bitget, hyperliquid, gate, kucoin, htx, mexc, kraken, bingx];
 
-let cache: { key: string; at: number; tapes: VenueTape[] } | null = null;
+const TAPE_TTL = 90_000;
+const tapeCache = new Map<ChartRange, { at: number; tapes: VenueTape[] }>();
 
 export async function fetchTopExchangeTapes(range: ChartRange, signal: AbortSignal): Promise<VenueTape[]> {
-  const key = range;
-  if (cache && cache.key === key && Date.now() - cache.at < 90_000) return cache.tapes;
+  const hit = tapeCache.get(range);
+  if (hit && Date.now() - hit.at < TAPE_TTL) return hit.tapes;
   const ival = IVAL[range];
   const settled = await Promise.allSettled(FETCHERS.map((fn) => withTime((s) => fn(ival, s), signal)));
   const tapes = settled
     .flatMap((r) => (r.status === "fulfilled" ? [r.value] : []))
     .sort((a, b) => b.weight - a.weight)
     .slice(0, 10);
-  if (tapes.length) cache = { key, at: Date.now(), tapes };
+  if (tapes.length) tapeCache.set(range, { at: Date.now(), tapes });
   return tapes;
 }
 

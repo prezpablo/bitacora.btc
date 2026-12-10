@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRouterState } from "@tanstack/react-router";
 import RefreshCw from "lucide-react/icons/refresh-cw";
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { EventHtmlRow } from "@/domain/event-html";
 import { applyTick, type ChartRange, type LiqRange, type MaKey } from "@/domain";
 import { formatMarketClock } from "@/domain/market-clock";
@@ -87,6 +87,9 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
   const [range, setRange] = useState<ChartRange>("1w");
   const [ma, setMa] = useState(defaultMa);
   const [heatOn, setHeatOn] = useState(true);
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 39.99rem)").matches) setHeatOn(false);
+  }, []);
   const liq = asLiq(range);
   const uiLang = useAppLang();
   const t = useT();
@@ -147,7 +150,7 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
     refetchInterval: (q) => (q.state.status === "error" ? 8_000 : 12_000),
     refetchOnWindowFocus: false,
     retry: 2,
-    placeholderData: (prev) => prev,
+    placeholderData: (prev) => (prev && prev.tf === range ? prev : undefined),
   });
 
   const extras = useQuery({
@@ -215,10 +218,15 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
     void etfFlows.refetch();
   }, [allowFetch, hash, range, liq]);
 
+  const rangeCache = useRef(new Map<ChartRange, NonNullable<typeof query.data>>());
+  if (query.data?.tf) rangeCache.current.set(query.data.tf, query.data);
+  const ranged = query.data?.tf === range ? query.data : rangeCache.current.get(range);
+  const rangePending = !ranged && query.isFetching;
   const market = useMemo(() => {
-    const base = query.data ?? fallback;
+    const base = ranged ?? fallback;
     return tick.data ? applyTick(base, tick.data) : base;
-  }, [query.data, fallback, tick.data]);
+  }, [ranged, fallback, tick.data]);
+  const pricePulse = usePricePulse(market.price);
   const fetching = query.isFetching || extras.isFetching;
   const updatedAt = tick.dataUpdatedAt || query.dataUpdatedAt || market.asOf;
   const priceText = formatUsd(market.price, 0);
@@ -360,7 +368,7 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
           <div className="flex items-center gap-2">
             <div className="text-right">
               <Badge>
-                {query.isLoading && !query.data
+                {rangePending || (query.isLoading && !query.data)
                   ? t("loading")
                   : market.source === "hyperliquid"
                     ? t("srcHl")
@@ -372,7 +380,7 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
               </Badge>
               {updatedAt ? (
                 <p className="mt-1 font-mono text-xs tabular-nums text-muted-foreground">
-                  {query.isFetching ? t("updating") : `act. ${formatMarketClock(updatedAt)}`}
+                  {query.isFetching ? t("updating") : t("marketAct", { when: formatMarketClock(updatedAt) })}
                 </p>
               ) : null}
             </div>
@@ -394,9 +402,11 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
       <section className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
         <Stat
           label={market.source === "modelo" ? t("srcModel") : t("statPrice")}
-          value={formatUsd(market.price, 0)}
+          value={pricePulse ? `${priceText} ${pricePulse.dir === "up" ? "▲" : "▼"}` : priceText}
+          valueClass={pricePulse?.animate ? (pricePulse.dir === "up" ? "price-flash-up" : "price-flash-down") : pricePulse ? (pricePulse.dir === "up" ? "ink-up" : "ink-down") : undefined}
+          flashKey={pricePulse?.at}
           hint={market.source === "modelo" ? t("notQuote") : formatPct(market.change24h)}
-          hintClass={market.source === "modelo" ? undefined : up ? "text-long" : "text-short"}
+          hintClass={market.source === "modelo" ? undefined : up ? "ink-up" : "ink-down"}
         />
         <Stat
           label={t("statEma")}
@@ -412,7 +422,7 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
           label={t("statFg")}
           value={fg ? String(fg.value) : "—"}
           hint={fg ? fgLabel(fg.classification, t) : "Alternative.me"}
-          hintClass={fg ? (fgUp ? "text-long" : "text-short") : undefined}
+          hintClass={fg ? (fgUp ? "ink-up" : "ink-down") : undefined}
         />
         <Stat
           label={t("statLiq")}
@@ -445,11 +455,16 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
             <HeatToggle on={heatOn} onToggle={() => setHeatOn((v) => !v)} />
           </div>
         </div>
+        {rangePending ? (
+          <p role="status" className="border-b border-border bg-card px-3 py-2 text-sm font-medium text-foreground">
+            {t("rangeLoading")}
+          </p>
+        ) : null}
         <div className="bg-plot">
           <LazyMount fallback={<div className="bit-stage bg-plot" />} minHeight="14rem">
             <ClientOnly fallback={<div className="bit-stage bg-plot" />}>
               <Suspense fallback={<div className="bit-stage bg-plot" />}>
-                <PriceChart market={market} enabled={ma} heatOn={heatOn} summary={priceSum} />
+                <PriceChart market={market} enabled={ma} heatOn={heatOn} summary={priceSum} pulse={pricePulse} />
               </Suspense>
             </ClientOnly>
           </LazyMount>
@@ -556,6 +571,7 @@ function PocCallout({ poc, price }: { poc: number | null; price: number }) {
 }
 
 function LongShortBar({ longPct, shortPct }: { longPct: number; shortPct: number }) {
+  const t = useT();
   const long = Number.isFinite(longPct) ? Math.max(0, longPct) : 50;
   const short = Number.isFinite(shortPct) ? Math.max(0, shortPct) : 50;
   const sum = long + short || 1;
@@ -565,10 +581,10 @@ function LongShortBar({ longPct, shortPct }: { longPct: number; shortPct: number
     <div
       className="flex h-11 overflow-hidden rounded-xl"
       role="img"
-      aria-label={`Long ${long.toFixed(1)} por ciento, short ${short.toFixed(1)} por ciento`}
+      aria-label={t("lsAria", { long: long.toFixed(1), short: short.toFixed(1) })}
     >
       <div
-        className="flex min-w-0 items-center justify-between gap-2 bg-long px-3 text-primary-foreground"
+        className="flex min-w-0 items-center justify-between gap-2 bg-long px-3 text-[#1d1d1b]"
         style={{ width: `${lw}%` }}
       >
         {lw >= 20 ? (
@@ -593,23 +609,45 @@ function LongShortBar({ longPct, shortPct }: { longPct: number; shortPct: number
   );
 }
 
+function usePricePulse(price: number) {
+  const prev = useRef(price);
+  const [pulse, setPulse] = useState<{ dir: "up" | "down"; at: number; animate: boolean } | null>(null);
+  useEffect(() => {
+    if (!(price > 0) || price === prev.current) return;
+    const dir: "up" | "down" = price > prev.current ? "up" : "down";
+    prev.current = price;
+    const at = Date.now();
+    const animate = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setPulse({ dir, at, animate });
+    const id = window.setTimeout(() => {
+      setPulse((cur) => (cur && cur.at === at ? null : cur));
+    }, 600);
+    return () => window.clearTimeout(id);
+  }, [price]);
+  return pulse;
+}
+
 function Stat({
   label,
   value,
   hint,
   hintClass,
+  valueClass,
+  flashKey,
 }: {
   label: string;
   value: string;
   hint?: string;
   hintClass?: string;
+  valueClass?: string;
+  flashKey?: number;
 }) {
   return (
     <div className="rounded-2xl bg-card px-3 py-2 shadow-[var(--shadow-border)] sm:px-4">
       <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase whitespace-nowrap">
         {label}
       </p>
-      <p className="mt-0.5 truncate font-mono text-lg tabular-nums text-foreground sm:text-xl">
+      <p key={flashKey ?? "price"} className={cn("mt-0.5 truncate font-mono text-lg tabular-nums text-foreground sm:text-xl", valueClass)}>
         {value}
       </p>
       {hint ? (
