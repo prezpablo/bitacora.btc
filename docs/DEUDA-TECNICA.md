@@ -5,6 +5,18 @@
 **Repo:** `prezpablo/bitacora.btc` `main`  
 **Legal:** [`DEUDA-LEGAL.md`](DEUDA-LEGAL.md) · **Híbrido:** [`DEUDA-PLAN-HIBRIDO.md`](DEUDA-PLAN-HIBRIDO.md) · **Tests:** [`TEST-EXTERNO.md`](TEST-EXTERNO.md) · smoke corto [`SMOKE-DIARIO.md`](SMOKE-DIARIO.md) · largo [`TEST-COMPLETO.md`](TEST-COMPLETO.md) · **ZIP VPS:** [`COMANDOS-ZIP.md`](COMANDOS-ZIP.md)
 
+## Vivo 10 dic 2026 — entra a la cola
+
+Visto en el sitio el 10 dic 2026, con Playwright, solo lectura. Commit `aa22bd1`. Ninguna es P0. No se toca `/legal`. El #418 de esta pasada no reabre D-418: esa ya cerró el idioma guardado.
+
+| Id | Pri | Qué se vio | Pista |
+|---|---|---|---|
+| **D-VIVO-01** | P2 | La búsqueda junta solo nombres iguales. Siguen «Santa Fe — Santa Fe, Argentina» y «Santa Fe Capital — …, Santa Fe, S3000, Argentina». También «San José — Costa Rica» y «Área Metropolitana de San José … Costa Rica». Córdoba queda en una. | Seguimiento de D-HOWTO-03. Una fila por ciudad aunque el nombre no sea el mismo. |
+| **D-VIVO-02** | P2 | `/` y `/#mercado` tiran React #418 en la consola. Un svg avisa que `height` esperaba una medida y recibió `"auto"`: sale de `height="auto"` en `src/components/dashboard/mining-block.tsx`. `/mapa` y `/legal` quedan limpias. | Ese svg lleva una altura válida. `/` y `/#mercado` hidratan sin #418. |
+| **D-VIVO-03** | P2 | En el celular (390×844), en Aprender `/#minado`, el pie («Una iniciativa de Consciencia Bitcoin…») tapa las fichas 3 y 4 de Minar. | En 390×844 el pie queda debajo de las fichas 3 y 4 de Minar. |
+| **D-VIVO-04** | P3 | Imágenes rotas. Comunidades de BTC Map en 404: trigo-conecta, bit-campina, 284, satoshi-spritz-varese, cannes (png y jpg) y una URL vacía `communities/`. `/logo?u=…` da 404 en Bitcoin.svg y Flag_of_Bendigo (Wikimedia), una imagen de Telegram y una de Facebook. También entra `/logo?u=https://'/`. | Si falta el origen, una imagen de reserva. `/logo` solo con una URL bien formada. |
+| **D-VIVO-05** | P3 | En inglés, la pista bajo un comercio sigue diciendo «lugar». | Esa pista dice la misma idea en es, pt y en. |
+
 ## How-to 8 dic 2026 — entra a la cola
 
 Visto en el sitio el 8 dic 2026, al escribir el how-to del carrusel del 14/12. Escritorio 1280×800 y celular 390×844, en es, pt y en. Commit `1b10d8e`. Ninguna es P0. No se toca `/legal`.
