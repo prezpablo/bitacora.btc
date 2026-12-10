@@ -759,6 +759,48 @@
       "open": false,
       "kind": "repo",
       "done": "13 nov 2026. 27 economías circulares de bitcoinconfederation.org en public/data/map.csv (ciudad, pin y el contacto de cada ficha). Solo en el mapa. El globo las salta. No se copian las donaciones del pie. Ikorodu queda en el pin de Shagamu. Las muestras Ciudad Vieja y Punta del Este no vuelven desde SQLite. Falta el ZIP."
+    },
+    {
+      "id": "D-HOWTO-01",
+      "pri": "P1",
+      "open": true,
+      "kind": "manual",
+      "done": "8 dic 2026, sitio, commit 1b10d8e. En escritorio, Ir en la ficha vuelve al globo. Tiene que abrir la ruta o acercar el lugar."
+    },
+    {
+      "id": "D-HOWTO-02",
+      "pri": "P2",
+      "open": true,
+      "kind": "manual",
+      "done": "8 dic 2026, sitio, commit 1b10d8e. En el celular el mapa abre sobre el océano y el pin de Sumate puede caer al agua. La vista inicial centra tierra."
+    },
+    {
+      "id": "D-HOWTO-03",
+      "pri": "P2",
+      "open": true,
+      "kind": "manual",
+      "done": "8 dic 2026, sitio, commit 1b10d8e. La búsqueda repite ciudades (Montevideo x3, Río y Rio do Brasil x6). Falta deduplicar."
+    },
+    {
+      "id": "D-HOWTO-04",
+      "pri": "P3",
+      "open": true,
+      "kind": "manual",
+      "done": "8 dic 2026, sitio, commit 1b10d8e. En inglés el grupo dice MERCHANTS y el filtro dice Shops. La palabra tiene que coincidir en es, pt y en."
+    },
+    {
+      "id": "D-HOWTO-05",
+      "pri": "P3",
+      "open": true,
+      "kind": "manual",
+      "done": "8 dic 2026, sitio, commit 1b10d8e. En el celular el salto a #minado deja el título bajo el header. Falta scroll-margin-top."
+    },
+    {
+      "id": "D-HOWTO-06",
+      "pri": "P3",
+      "open": true,
+      "kind": "manual",
+      "done": "8 dic 2026, sitio, commit 1b10d8e. /mapa muestra un segundo título Mapa de ₿. Queda uno solo."
     }
   ],
   "guards": [

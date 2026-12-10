@@ -5,6 +5,19 @@
 **Repo:** `prezpablo/bitacora.btc` `main`  
 **Legal:** [`DEUDA-LEGAL.md`](DEUDA-LEGAL.md) · **Híbrido:** [`DEUDA-PLAN-HIBRIDO.md`](DEUDA-PLAN-HIBRIDO.md) · **Tests:** [`TEST-EXTERNO.md`](TEST-EXTERNO.md) · smoke corto [`SMOKE-DIARIO.md`](SMOKE-DIARIO.md) · largo [`TEST-COMPLETO.md`](TEST-COMPLETO.md) · **ZIP VPS:** [`COMANDOS-ZIP.md`](COMANDOS-ZIP.md)
 
+## How-to 8 dic 2026 — entra a la cola
+
+Visto en el sitio el 8 dic 2026, al escribir el how-to del carrusel del 14/12. Escritorio 1280×800 y celular 390×844, en es, pt y en. Commit `1b10d8e`. Ninguna es P0. No se toca `/legal`.
+
+| Id | Pri | Qué se vio | Pista |
+|---|---|---|---|
+| **D-HOWTO-01** | P1 | En escritorio, «Ir» en la ficha de un comercio vuelve al globo. | «Ir» abre la ruta o acerca el lugar. |
+| **D-HOWTO-02** | P2 | En el celular el mapa abre casi todo sobre el océano. El pin de «Sumate al mapa» puede caer al agua. | La vista inicial del celular centra tierra. El alta confirma el pin sobre tierra. |
+| **D-HOWTO-03** | P2 | La búsqueda repite ciudades: Montevideo tres veces, y Río de Janeiro con «Rio do Brasil» seis. | Una fila por ciudad. «Rio do Brasil» es Río de Janeiro. |
+| **D-HOWTO-04** | P3 | En inglés el grupo de resultados dice «MERCHANTS» y el filtro dice «Shops». | El grupo y el filtro dicen la misma palabra, en es, pt y en. |
+| **D-HOWTO-05** | P3 | En el celular, el salto a `#minado` (Minar) deja el título debajo del header fijo. | `scroll-margin-top` en `#minado`, al menos la altura del header. |
+| **D-HOWTO-06** | P3 | `/mapa` muestra otro título «Mapa de ₿», repetido. | Dejar un solo encabezado «Mapa de ₿» en `/mapa`. |
+
 ## Corte 23 nov 2026 — auditoría de arquitectura (sobre `e4b84d1`)
 
 Lectura, sin rearmar la página. Lo que el informe acertó entra acá. Lo que no, no se reabre.
