@@ -630,7 +630,8 @@ export function SpendMap({
   }, [btcComms.data, overlayComms]);
 
   const visibleComms = useMemo(() => {
-    if (filter === "comercios" || filter === "circulares" || !bbox) return [];
+    if (!bbox) return [];
+    const blocked = filter === "comercios" || filter === "circulares";
     const isoBox: Record<string, { s: number; n: number; w: number; e: number }> = {
       UY: { s: -35.15, n: -30.05, w: -58.6, e: -53.0 },
       AR: { s: -55.1, n: -21.7, w: -73.6, e: -53.5 },
@@ -640,8 +641,11 @@ export function SpendMap({
     };
     const box = focus?.iso ? isoBox[focus.iso.toUpperCase()] : null;
     const rows = allComms.filter((c) => {
-      const mine = selComm?.id === c.id || selComm?.slug === c.slug || Boolean(c.verifyToken && !c.verifiedAt);
+      const selected = Boolean(selComm && (selComm.id === c.id || (selComm.slug && selComm.slug === c.slug)));
+      const mine = selected || Boolean(c.verifyToken && !c.verifiedAt);
+      if (blocked && !selected) return false;
       if (!communityIsPublic(c) && !mine) return false;
+      if (selected) return true;
       const founding = c.id === FOUNDING_UY.id || c.slug === FOUNDING_UY.slug;
       const pad = founding ? 2.6 : 0.6;
       if (c.lon >= bbox.west - pad && c.lon <= bbox.east + pad && c.lat >= bbox.south - pad && c.lat <= bbox.north + pad) return true;
@@ -1297,10 +1301,20 @@ export function SpendMap({
   function flyTo(hit: SearchHit) {
     setHit(hit);
     const zoom = hit.kind === "city" ? 13 : hit.kind === "circular" ? 14 : 16;
-    mapRef.current?.setView([hit.lat, hit.lon], zoom, { animate: !prefersReducedMotion() });
+    const map = mapRef.current;
+    if (map && Number.isFinite(hit.lat) && Number.isFinite(hit.lon)) {
+      skipWorldRef.current = true;
+      if (prefersReducedMotion()) map.setView([hit.lat, hit.lon], zoom, { animate: false });
+      else map.flyTo([hit.lat, hit.lon], zoom, { duration: 0.85 });
+      window.setTimeout(() => {
+        skipWorldRef.current = false;
+      }, 1400);
+    }
     setDrop(null);
     setDropKind("pick");
     setVoteOpen(false);
+    setPatchOpen(false);
+    setFormErr("");
     if (hit.kind === "community") {
       setSelComm(withFoundingProfile(hit.community));
       setSel(null);
@@ -1319,6 +1333,10 @@ export function SpendMap({
       setSelComm(null);
       setSelCirc(null);
     }
+    window.setTimeout(() => {
+      if (!window.matchMedia("(max-width: 639px)").matches) return;
+      document.getElementById("mapa-ficha")?.scrollIntoView({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    }, 120);
   }
 
   function persist(nextStore: Record<string, MerchantLocal>, nextComms: Community[]) {
@@ -1957,7 +1975,8 @@ export function SpendMap({
         </div>
 
         <aside
-          className="rounded-lg bg-card p-4 shadow-[var(--shadow-border)]"
+          id="mapa-ficha"
+          className="scroll-mt-[var(--header-offset)] rounded-lg bg-card p-4 shadow-[var(--shadow-border)]"
           aria-hidden={Boolean(pendingCarga || cargaGenerating || cargaDialog) || undefined}
         >
           {pendingCarga || cargaGenerating ? (

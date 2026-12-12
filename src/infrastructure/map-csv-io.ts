@@ -1,7 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { mkdir, rename, unlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { applyPublicMapPatch, mergeMapRows, parseMapCsv, stringifyMapCsv, stringifyMapCsvPublic, socialsToCsv, type MapCsvRow } from "@/domain/map-csv";
+import type { Community } from "@/domain";
+import { applyPublicMapPatch, mergeMapRows, parseMapCsv, rowToCommunity, stringifyMapCsv, stringifyMapCsvPublic, socialsToCsv, type MapCsvRow } from "@/domain/map-csv";
 import { FOUNDING_DESCRIPTION, FOUNDING_LINKS, FOUNDING_UY } from "@/domain/globe";
 import type { SocialLink } from "@/domain/socials";
 import { openSqlite, sqlTx } from "./sqlite";
@@ -98,6 +99,22 @@ async function circularBundle(): Promise<MapCsvRow[]> {
   const text = await readFirstFile(CIRCULAR_SNAP);
   if (!text.includes("id,tipo")) return [];
   return parseMapCsv(text).filter((r) => r.tipo === "circular" && r.id.startsWith("circ:"));
+}
+
+/** Comunidades del CSV propio (SQLite), incluida la fundadora y el overlay ya aplicado. */
+export async function listStoredCommunities(): Promise<Community[]> {
+  try {
+    await ensureSeed();
+    return openSqlite()
+      .prepare("SELECT * FROM map_rows WHERE tipo = 'community'")
+      .all()
+      .map(rowFromSql)
+      .filter((r) => r.id)
+      .map(rowToCommunity);
+  } catch (err) {
+    console.error("[map-csv] communities", err);
+    return [];
+  }
 }
 
 /** Correcciones de fichas BTC Map. Vacío si el ZIP no trae el archivo. */

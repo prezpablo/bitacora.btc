@@ -274,23 +274,3 @@ export function searchCatalogShops(needle: string, limit = 8): MerchantPlace[] {
   }
 }
 
-export function searchCatalogCommunities(needle: string, limit = 6): Community[] {
-  const q = likeNeedle(needle);
-  if (!q) return [];
-  ensureCatalog();
-  const name = sqlFold("name");
-  const cat = sqlFold("category");
-  const desc = sqlFold("description");
-  try {
-    return openSqlite()
-      .prepare(
-        `SELECT id, name, lat, lon, category, logo, description, socials, created FROM catalog
-         WHERE tipo = 'community' AND (${name} LIKE ? OR ${cat} LIKE ? OR ${desc} LIKE ?) LIMIT ?`,
-      )
-      .all(q, q, q, limit)
-      .map(asComm)
-      .filter((c) => c.id);
-  } catch {
-    return [];
-  }
-}
