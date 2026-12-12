@@ -2,10 +2,10 @@ import { mkdirSync, readFileSync, writeFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Community, MerchantPlace, ShopPin } from "@/domain";
 import { placeAsPin } from "@/domain";
-import { hoursFromCsv, logoUrl, parseMapCsv, paysFromCsv, socialsFromCsv } from "@/domain/map-csv";
+import { applyCommunityProfiles, hoursFromCsv, logoUrl, parseMapCsv, paysFromCsv, socialsFromCsv } from "@/domain/map-csv";
 import { factsFromOsmTags, type ShopFacts } from "@/domain/shop-facts";
 import { keyFromUrl, type SocialKey, type SocialLink } from "@/domain/socials";
-import { loadMapCsvText } from "./map-csv-io";
+import { loadCommunityProfiles, loadMapCsvText } from "./map-csv-io";
 import { catalogAllShops, catalogCommunities, catalogShopById, catalogShopsInBox, mergeNewCatalog, searchCatalogCommunities, searchCatalogShops } from "./catalog";
 import { clusteredCatalogShops } from "./shop-cluster";
 import { metaGet, metaSet } from "./sqlite.ts";
@@ -361,7 +361,7 @@ export async function searchMerchants(q: string): Promise<MerchantPlace[]> {
 export async function searchCommunities(q: string): Promise<Community[]> {
   const needle = q.trim();
   if (needle.length < 2) return [];
-  return searchCatalogCommunities(needle, 6);
+  return applyCommunityProfiles(searchCatalogCommunities(needle, 6), await loadCommunityProfiles());
 }
 
 export async function searchCities(q: string): Promise<{ label: string; lat: number; lon: number }[]> {
@@ -535,16 +535,11 @@ export async function fetchBtcCommunities(): Promise<Community[]> {
   const now = Date.now();
   if (commCache && now - commCache.at < TTL && commCache.rows.length) return commCache.rows;
   const fromDb = catalogCommunities();
-  if (fromDb.length) {
-    commCache = { at: now, rows: fromDb };
-    return fromDb;
-  }
-  const snap = readCommSnap();
-  if (snap.length) {
-    commCache = { at: now, rows: snap };
-    return snap;
-  }
-  return [];
+  const base = fromDb.length ? fromDb : readCommSnap();
+  if (!base.length) return [];
+  const rows = applyCommunityProfiles(base, await loadCommunityProfiles());
+  commCache = { at: now, rows };
+  return rows;
 }
 
 export async function fetchRemoteCommunities(): Promise<Community[]> {

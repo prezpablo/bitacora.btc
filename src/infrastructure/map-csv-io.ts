@@ -9,8 +9,9 @@ import { oneAtATime } from "./one-at-a-time";
 import { readFirstFile } from "./data-files";
 
 const SNAP = "public/data/map.csv";
-// El deploy no pisa public/data (ahí viven votos y fichas del VPS). Esta lista sí viaja en el ZIP.
+// El deploy no pisa public/data (ahí viven votos y fichas del VPS). Estas listas sí viajan en el ZIP.
 const CIRCULAR_SNAP = "public/overlay/circular.csv";
+const COMMUNITY_SNAP = "public/overlay/communities.csv";
 
 const FOUNDING: MapCsvRow = {
   id: FOUNDING_UY.id,
@@ -99,9 +100,23 @@ async function circularBundle(): Promise<MapCsvRow[]> {
   return parseMapCsv(text).filter((r) => r.tipo === "circular" && r.id.startsWith("circ:"));
 }
 
+/** Correcciones de fichas BTC Map. Vacío si el ZIP no trae el archivo. */
+export async function loadCommunityProfiles(): Promise<MapCsvRow[]> {
+  const text = await readFirstFile(COMMUNITY_SNAP);
+  if (!text.includes("id,tipo")) return [];
+  return parseMapCsv(text).filter((r) => r.tipo === "community" && r.id.startsWith("btcmap:"));
+}
+
+function upsertBundledCommunity(row: MapCsvRow) {
+  const prev = openSqlite().prepare("SELECT notes FROM map_rows WHERE id = ?").get(row.id);
+  const notes = row.notes || (prev ? String(prev.notes || "") : "");
+  upsertMap({ ...row, notes });
+}
+
 async function seedFromCsv() {
   const text = await readFirstFile(SNAP);
   const bundled = await circularBundle();
+  const profiles = await loadCommunityProfiles();
   const rows = mergeMapRows(parseMapCsv(text), [FOUNDING, ...bundled]);
   sqlTx(() => {
     const db = openSqlite();
@@ -124,6 +139,8 @@ async function seedFromCsv() {
         if (id && !keep.has(id)) drop.run(id);
       }
     }
+    // Misma idea para una ficha BTC Map: actualiza texto y redes, no votos ni el resto.
+    for (const r of profiles) upsertBundledCommunity(r);
     upsertMap(FOUNDING);
   });
 }

@@ -410,7 +410,7 @@ export function rowToLocal(row: MapCsvRow): MerchantLocal {
 export function rowToCommunity(row: MapCsvRow): Community {
   return {
     id: row.id,
-    slug: row.id.replace(/^c:/, ""),
+    slug: row.id.replace(/^(?:c:|btcmap:)/, ""),
     name: row.name,
     lat: row.lat,
     lon: row.lon,
@@ -502,6 +502,40 @@ export function dumpMapCsv(
     .map(([id, s]) => shopToRow(id, byId.get(id) || {}, s));
   const communities = comms.map(communityToRow);
   return stringifyMapCsv([...shops, ...communities, ...circulars.map(circularToRow)]);
+}
+
+/**
+ * BTC Map card corrections from the deploy overlay. Non-empty profile fields replace
+ * the federated text and links (so a broken contact URL does not stay). Votes, score
+ * and every other community are left untouched.
+ */
+export function applyCommunityProfiles<
+  T extends {
+    id: string;
+    name?: string;
+    description?: string;
+    links?: { key?: string; label: string; url: string }[];
+    logo?: string;
+    lat?: number;
+    lon?: number;
+  },
+>(communities: T[], profiles: MapCsvRow[]): T[] {
+  const byId = new Map(profiles.filter((r) => r.tipo === "community" && r.id.startsWith("btcmap:")).map((r) => [r.id, r]));
+  if (!byId.size || !communities.length) return communities;
+  return communities.map((c) => {
+    const row = byId.get(c.id);
+    if (!row) return c;
+    const links = socialsFromCsv(row.socials);
+    return {
+      ...c,
+      name: row.name || c.name,
+      description: row.description || c.description,
+      lat: Number.isFinite(row.lat) ? row.lat : c.lat,
+      lon: Number.isFinite(row.lon) ? row.lon : c.lon,
+      logo: row.logo || c.logo,
+      ...(links.length ? { links } : {}),
+    };
+  });
 }
 
 /** Incoming wins, but empty text does not erase a field that already had data. */
