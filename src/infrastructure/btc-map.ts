@@ -1,12 +1,13 @@
 import { mkdirSync, readFileSync, writeFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Community, MerchantPlace, ShopPin } from "@/domain";
-import { placeAsPin } from "@/domain";
-import { applyCommunityProfiles, hoursFromCsv, logoUrl, parseMapCsv, paysFromCsv, socialsFromCsv } from "@/domain/map-csv";
+import { communityIsPublic, placeAsPin } from "@/domain";
+import { applyCommunityProfiles, hoursFromCsv, logoUrl, parseMapCsv, paysFromCsv, rowToCommunity, socialsFromCsv } from "@/domain/map-csv";
+import { rankCommunityMatches } from "@/domain/map-search";
 import { factsFromOsmTags, type ShopFacts } from "@/domain/shop-facts";
 import { keyFromUrl, type SocialKey, type SocialLink } from "@/domain/socials";
-import { loadCommunityProfiles, loadMapCsvText } from "./map-csv-io";
-import { catalogAllShops, catalogCommunities, catalogShopById, catalogShopsInBox, mergeNewCatalog, searchCatalogCommunities, searchCatalogShops } from "./catalog";
+import { listStoredCommunities, loadCommunityProfiles, loadMapCsvText } from "./map-csv-io";
+import { catalogAllShops, catalogCommunities, catalogShopById, catalogShopsInBox, mergeNewCatalog, searchCatalogShops } from "./catalog";
 import { clusteredCatalogShops } from "./shop-cluster";
 import { metaGet, metaSet } from "./sqlite.ts";
 
@@ -361,7 +362,37 @@ export async function searchMerchants(q: string): Promise<MerchantPlace[]> {
 export async function searchCommunities(q: string): Promise<Community[]> {
   const needle = q.trim();
   if (needle.length < 2) return [];
-  return applyCommunityProfiles(searchCatalogCommunities(needle, 6), await loadCommunityProfiles());
+  const [profiles, stored] = await Promise.all([loadCommunityProfiles().catch(() => []), listStoredCommunities()]);
+  const fromDb = catalogCommunities();
+  const base = fromDb.length ? fromDb : readCommSnap();
+  const byId = new Map<string, Community>();
+  for (const c of base) if (c?.id) byId.set(c.id, c);
+  for (const c of stored) {
+    if (!c?.id) continue;
+    const prev = byId.get(c.id);
+    if (!prev) {
+      byId.set(c.id, c);
+      continue;
+    }
+    byId.set(c.id, {
+      ...prev,
+      ...c,
+      name: c.name || prev.name,
+      slug: c.slug || prev.slug,
+      description: c.description || prev.description,
+      logo: c.logo || prev.logo,
+      links: c.links?.length ? c.links : prev.links,
+      lat: Number.isFinite(c.lat) ? c.lat : prev.lat,
+      lon: Number.isFinite(c.lon) ? c.lon : prev.lon,
+    });
+  }
+  for (const row of profiles) {
+    if (!row.id || byId.has(row.id)) continue;
+    const c = rowToCommunity(row);
+    if (c.id) byId.set(c.id, c);
+  }
+  const merged = applyCommunityProfiles([...byId.values()], profiles);
+  return rankCommunityMatches(merged, needle, 6).filter((c) => communityIsPublic(c) && Number.isFinite(c.lat) && Number.isFinite(c.lon));
 }
 
 export async function searchCities(q: string): Promise<{ label: string; lat: number; lon: number }[]> {

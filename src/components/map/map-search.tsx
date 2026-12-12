@@ -6,7 +6,7 @@ import Search from "lucide-react/icons/search";
 import Users from "lucide-react/icons/users";
 import type { Community, MerchantPlace } from "@/domain";
 import type { CircularPin } from "@/domain/map-csv";
-import { dedupeCities, matchesQuery } from "@/domain/map-search";
+import { dedupeCities, matchesQuery, mergeCommunityHits } from "@/domain/map-search";
 import { searchMap } from "@/infrastructure/server-fns";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -94,20 +94,6 @@ export function MapSearch({
 
   const localHits = useMemo(() => {
     if (needle.length < 1) return [] as SearchHit[];
-    const comms = communities
-      .filter((c) => matchesQuery(needle, c.name, c.slug, c.description || ""))
-      .slice(0, 5)
-      .map(
-        (c): SearchHit => ({
-          kind: "community",
-          id: c.id,
-          label: c.name,
-          hint: `@${c.slug}`,
-          lat: c.lat,
-          lon: c.lon,
-          community: c,
-        }),
-      );
     const shops = places
       .filter((p) => matchesQuery(needle, p.name, p.category, p.address || "", p.description || ""))
       .filter((p) => !p.id.startsWith("cluster:"))
@@ -138,8 +124,8 @@ export function MapSearch({
         }),
       );
     const cities = CITY_SEED.filter((c) => matchesQuery(needle, c.label, c.hint));
-    return [...comms, ...shops, ...circs, ...cities];
-  }, [needle, communities, places, circulars]);
+    return [...shops, ...circs, ...cities];
+  }, [needle, places, circulars]);
 
   useEffect(() => {
     if (needle.length < 1) {
@@ -164,8 +150,8 @@ export function MapSearch({
 
   const hits = useMemo(() => {
     const seen = new Set(localHits.map((h) => h.id));
-    const extraComms: SearchHit[] = (remote.communities || [])
-      .filter((c) => !seen.has(c.id))
+    const commHits: SearchHit[] = mergeCommunityHits([communities, remote.communities || []], needle, 6)
+      .filter((c) => Number.isFinite(c.lat) && Number.isFinite(c.lon))
       .map((c) => {
         seen.add(c.id);
         return {
@@ -205,8 +191,8 @@ export function MapSearch({
     const take = (kind: SearchHit["kind"], extra: SearchHit[], n: number) =>
       [...localHits.filter((h) => h.kind === kind), ...extra].slice(0, n);
     const cities = dedupeCities([...localHits.filter((h) => h.kind === "city"), ...extraCities]).slice(0, 5);
-    return [...take("community", extraComms, 5), ...take("place", extraPlaces, 6), ...take("circular", [], 5), ...cities];
-  }, [localHits, remote]);
+    return [...commHits, ...take("place", extraPlaces, 6), ...take("circular", [], 5), ...cities];
+  }, [localHits, remote, communities, needle]);
 
   const groups = useMemo(() => {
     const g: { title: string; items: SearchHit[] }[] = [
