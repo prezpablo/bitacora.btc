@@ -1,13 +1,13 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { StorageBanner } from "@/components/storage-banner";
 import { BrandMark } from "@/components/dashboard/brand-mark";
 import { SeoHead } from "@/components/seo-head";
 import { SkipLink } from "@/components/skip-link";
 import { COPY, useAppLang, useT } from "@/lib/i18n";
-import { LANGS, legalHref, useLocale } from "@/lib/locale";
+import { legalHref, useLocale, type AppLang } from "@/lib/locale";
 import { cn } from "@/lib/utils";
-import { FOOTER_COMMUNITY_LINKS, FOOTER_PROJECT_LINKS, LEARN_SECTION_IDS, LEGAL_NAV, PRIMARY_NAV, SPY_SECTION_IDS, TELEGRAM_COMMUNITY, internalHash, learnSectionInPort, navLabel, navUnderline, sectionInPort, spyOf, type FooterLink, type NavItem } from "@/domain/nav";
+import { FOOTER_COMMUNITY_LINKS, FOOTER_PROJECT_LINKS, LANGUAGES, LEARN_SECTION_IDS, LEGAL_NAV, PRIMARY_NAV, SPY_SECTION_IDS, TELEGRAM_COMMUNITY, internalHash, learnSectionInPort, navLabel, navUnderline, sectionInPort, spyOf, type FooterLink, type NavItem } from "@/domain/nav";
 import { LEGAL } from "@/domain/legal-config";
 import { BUILD_REV } from "@/build-rev";
 import { scrollDeskTo } from "@/lib/desk-scroll";
@@ -19,27 +19,130 @@ function navHref(item: NavItem, pathname: string) {
   return pathname === "/" ? `#${item.hash}` : `/#${item.hash}`;
 }
 
-function LangButtons() {
+function LangSwitch() {
   const t = useT();
   const lang = useAppLang();
   const setLang = useLocale((s) => s.setLang);
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const current = LANGUAGES.find((item) => item.id === lang) ?? LANGUAGES[0]!;
+
+  useEffect(() => {
+    if (!open) return;
+    const selected = rootRef.current?.querySelector<HTMLButtonElement>('[role="option"][aria-selected="true"]');
+    selected?.focus();
+    const onPointer = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      buttonRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  function pick(next: AppLang) {
+    setLang(next);
+    setOpen(false);
+    buttonRef.current?.focus();
+  }
+
+  function move(event: ReactKeyboardEvent<HTMLButtonElement>, dir: 1 | -1) {
+    const options = [...(rootRef.current?.querySelectorAll<HTMLButtonElement>('[role="option"]') ?? [])];
+    const index = options.indexOf(event.currentTarget);
+    const next = options[index + dir];
+    if (!next) return;
+    event.preventDefault();
+    next.focus();
+  }
+
   return (
-    <div role="group" aria-label={t("langAria")} className="inline-flex rounded-md bg-elevated p-0.5 shadow-[var(--shadow-border)]">
-      {LANGS.map((l) => (
+    <>
+      <div ref={rootRef} className="relative sm:hidden">
         <button
-          key={l.value}
+          ref={buttonRef}
           type="button"
-          onClick={() => setLang(l.value)}
-          className={cn(
-            "h-8 min-h-6 min-w-6 rounded px-2 font-mono text-xs font-medium sm:h-9 sm:min-w-11 sm:px-2.5 sm:text-sm",
-            lang === l.value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
-          )}
-          aria-pressed={lang === l.value}
+          data-lang-select=""
+          className="inline-flex h-11 min-h-11 items-center gap-1 rounded-md bg-elevated px-3 font-mono text-sm font-medium text-foreground shadow-[var(--shadow-border)]"
+          aria-label={t("langAria")}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-controls="lang-menu"
+          onClick={() => setOpen((value) => !value)}
+          onKeyDown={(event) => {
+            if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+            event.preventDefault();
+            setOpen(true);
+          }}
         >
-          {l.short}
+          {current.short}
+          <span aria-hidden="true">▾</span>
         </button>
-      ))}
-    </div>
+        <ul
+          id="lang-menu"
+          role="listbox"
+          aria-label={t("langAria")}
+          hidden={!open}
+          className="absolute right-0 z-[90] mt-1 min-w-[10.5rem] overflow-hidden rounded-md bg-card py-1 shadow-[var(--shadow-border)]"
+        >
+          {LANGUAGES.map((item) => (
+            <li key={item.id} role="none">
+              <button
+                type="button"
+                role="option"
+                lang={item.id}
+                aria-selected={item.id === lang}
+                className={cn(
+                  "flex h-11 min-h-11 w-full items-center gap-2 px-3 text-left text-sm",
+                  item.id === lang ? "bg-primary font-medium text-primary-foreground" : "text-foreground hover:bg-elevated",
+                )}
+                onClick={() => pick(item.id)}
+                onKeyDown={(event) => {
+                  if (event.key === "ArrowDown") move(event, 1);
+                  else if (event.key === "ArrowUp") move(event, -1);
+                  else if (event.key === "Escape") {
+                    event.preventDefault();
+                    setOpen(false);
+                    buttonRef.current?.focus();
+                  }
+                }}
+              >
+                <span className="w-7 font-mono">{item.short}</span>
+                <span>{item.label}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div
+        role="group"
+        aria-label={t("langAria")}
+        data-lang-buttons=""
+        className="hidden items-center rounded-md bg-elevated p-0.5 shadow-[var(--shadow-border)] sm:inline-flex"
+      >
+        {LANGUAGES.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setLang(item.id)}
+            className={cn(
+              "inline-flex h-11 min-h-11 min-w-11 items-center justify-center rounded px-2.5 font-mono text-sm font-medium",
+              lang === item.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+            )}
+            aria-pressed={lang === item.id}
+          >
+            {item.short}
+          </button>
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -166,23 +269,24 @@ export function SiteHeader() {
 
   return (
     <header ref={headRef} className="site-head sticky top-0 z-[80] isolate border-b border-border bg-background">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-[0.5rem] sm:gap-[0.618rem] sm:px-[1.618rem] sm:py-[0.618rem]">
-        <Link to="/" className="min-w-0 shrink no-underline">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3 py-1.5 sm:flex-nowrap sm:gap-[0.618rem] sm:px-[1.618rem] sm:py-[0.618rem]">
+        <Link to="/" className="inline-flex min-h-11 items-center no-underline">
           <BrandMark compact />
         </Link>
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-[0.618rem]">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-[0.618rem]">
           <a
             href={TELEGRAM_COMMUNITY}
             target="_blank"
             rel="noopener noreferrer"
+            data-cta="sumate"
             aria-label={labels.navSumate}
             title={labels.navSumate}
-            className="inline-flex h-8 items-center whitespace-nowrap rounded-md bg-primary px-2 text-[11px] font-medium text-white sm:h-9 sm:px-3 sm:text-sm"
+            className="inline-flex h-11 min-h-11 items-center whitespace-nowrap rounded-md bg-primary px-2.5 text-sm font-medium text-white sm:px-3"
           >
             <span className="sm:hidden">{labels.navSumateShort}</span>
             <span className="hidden sm:inline">{labels.navSumate}</span>
           </a>
-          <LangButtons />
+          <LangSwitch />
         </div>
       </div>
       <nav
@@ -204,7 +308,7 @@ export function SiteHeader() {
                 data-tab={item.id}
                 data-on={active ? "1" : "0"}
                 className={cn(
-                  "inline-flex items-center justify-center border-b-2 px-[0.5rem] py-[0.618rem] text-center text-[0.7rem] leading-tight no-underline sm:px-[0.618rem] sm:text-sm",
+                  "inline-flex min-h-12 items-center justify-center border-b-2 px-0.5 text-center text-sm leading-tight no-underline sm:px-[0.618rem]",
                   active
                     ? "border-primary font-medium text-foreground"
                     : "border-transparent text-muted-foreground hover:text-foreground",

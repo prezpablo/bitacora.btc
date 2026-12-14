@@ -66,11 +66,11 @@
   --space-xl: 4.236rem;
   --leading-body: 1.618;
   --leading-title: 1.236;
-  --header-offset: 7.236rem;
+  --header-offset: 8.5rem;
 }
 
 html {
-  --header-offset: 7.236rem;
+  --header-offset: 8.5rem;
   --brand-ink: var(--color-brand-ink);
 }
 
@@ -465,11 +465,16 @@ body {
     padding-block: 0.35rem;
   }
 }
-@media (max-width: 22.5rem) {
-  .site-head nav a {
-    font-size: 0.62rem;
-    padding-inline: 0.2rem;
-  }
+/* Fase 1-C: Sumate y el idioma no bajan de 44 px / 14 px. Las pestañas, de 48 px. */
+.site-head [data-cta="sumate"],
+.site-head [data-lang-select],
+.site-head [data-lang-buttons] button {
+  min-height: 44px;
+  font-size: 0.875rem;
+}
+.site-head nav a[data-tab] {
+  min-height: 48px;
+  font-size: 0.875rem;
 }
 
 .bit-section {
@@ -967,7 +972,8 @@ main#contenido h2.font-display {
   }
 }
 
+/* El texto visible se envuelve en [data-search-ph]. El nativo queda transparente para no duplicarlo. */
 #mapa-buscar::placeholder {
-  color: #5c6370;
+  color: transparent;
   opacity: 1;
 }

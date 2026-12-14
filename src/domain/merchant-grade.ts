@@ -56,7 +56,8 @@ export const GRADE_HEX: Record<GradeBand, string> = {
   baja: "#f6465d",
   media: "#e2b203",
   alta: "#0ecb81",
-  nueva: "#f7931a",
+  /** «Sin nota» sobre blanco. #f7931a queda en 2.29:1; #5c6370 (--color-muted) pasa AA. */
+  nueva: "#5c6370",
 };
 
 export const GRADE_LABEL: Record<GradeBand, string> = {

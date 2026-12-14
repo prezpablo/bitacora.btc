@@ -256,7 +256,17 @@ export function MapSearch({
       <label className="sr-only" htmlFor="mapa-buscar">
         {t("searchAria")}
       </label>
-      <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+      <Search className="pointer-events-none absolute top-1/2 left-3 z-[1] size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+      <div
+        aria-hidden="true"
+        data-search-ph=""
+        className={cn(
+          "flex min-h-11 items-center rounded-md bg-card pr-3 pl-10 text-base leading-snug shadow-[var(--shadow-border)]",
+          q ? "h-11 overflow-hidden text-transparent" : "text-muted-foreground",
+        )}
+      >
+        <span className="min-w-0">{q ? "\u00a0" : t("searchPh")}</span>
+      </div>
       <input
         id="mapa-buscar"
         role="combobox"
@@ -264,7 +274,7 @@ export function MapSearch({
         aria-expanded={show}
         aria-controls={listId}
         aria-activedescendant={show && flat[active] ? `${listId}-${flat[active]!.id}` : undefined}
-        className="h-11 w-full rounded-md bg-card pr-3 pl-10 text-base shadow-[var(--shadow-border)] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="absolute inset-0 h-full w-full rounded-md bg-transparent pr-3 pl-10 text-base outline-none placeholder:text-transparent focus-visible:ring-2 focus-visible:ring-ring"
         placeholder={t("searchPh")}
         value={q}
         autoComplete="off"
@@ -281,7 +291,7 @@ export function MapSearch({
         <ul
           id={listId}
           role="listbox"
-          className="absolute z-50 mt-1 max-h-80 w-full overflow-auto rounded-md bg-card py-1 shadow-[var(--shadow-border)]"
+          className="absolute top-full z-50 mt-1 max-h-80 w-full overflow-auto rounded-md bg-card py-1 shadow-[var(--shadow-border)]"
         >
           {flat.length === 0 ? (
             <li className="px-3 py-2 text-sm text-muted-foreground">{loading ? t("searching") : t("noHits")}</li>
