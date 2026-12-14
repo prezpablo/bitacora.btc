@@ -663,6 +663,33 @@ main#contenido h2.font-display {
   min-height: 1.5rem;
 }
 
+/* El pie baja con la página en todos los anchos. La sala solo hace scroll
+   si de verdad se desborda: si no, roomScrolls() mueve la ventana. */
+.site-fill {
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+.site-fill > main {
+  flex: 1 0 auto;
+  min-height: auto;
+  overflow: visible;
+}
+.site-fill .scroll-free {
+  overflow: visible;
+  min-height: auto;
+  height: auto;
+  flex: 1 0 auto;
+}
+.site-foot {
+  position: static;
+}
+@media (width >= 64rem) {
+  .site-foot {
+    position: static;
+  }
+}
+
 /* Botones móvil (<640 px). Escritorio no entra en esta query. */
 @media (width < 40rem) {
   .site-fill {

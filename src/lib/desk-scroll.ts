@@ -21,6 +21,7 @@ function deskPad(box: HTMLElement, node: HTMLElement) {
   return 12;
 }
 
+/** True when this room is the scroller. A room in normal flow (the footer scrolls with the page) returns false and the window moves. */
 function roomScrolls(box: HTMLElement) {
   const oy = getComputedStyle(box).overflowY;
   if (oy !== "auto" && oy !== "scroll" && oy !== "overlay") return false;
@@ -31,6 +32,13 @@ function headerOffset() {
   const raw = getComputedStyle(document.documentElement).getPropertyValue("--header-offset");
   const n = Number.parseFloat(raw);
   return Number.isFinite(n) ? n : 12;
+}
+
+/** Reading line for the underline. A room in normal flow uses the header; a scrolling room uses its own top. */
+export function roomPortTop(fallback = headerOffset()) {
+  const box = visibleDeskRoom();
+  if (!box || !roomScrolls(box)) return fallback;
+  return box.getBoundingClientRect().top;
 }
 
 /** On a phone the desk room is in normal flow, so the window scrolls. */
@@ -78,10 +86,15 @@ export function pinDeskScroll() {
   const box = visibleDeskRoom();
   if (!box) return () => {};
   const token = ++pinToken;
-  const y = box.scrollTop;
+  const roomY = box.scrollTop;
+  const pageY = window.scrollY;
   const stick = () => {
     if (token !== pinToken) return;
-    box.scrollTop = y;
+    if (roomScrolls(box)) {
+      box.scrollTop = roomY;
+      return;
+    }
+    if (Math.abs(window.scrollY - pageY) > 1) window.scrollTo({ top: pageY, behavior: "auto" });
   };
   stick();
   const a = requestAnimationFrame(() => {

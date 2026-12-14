@@ -179,7 +179,7 @@ function CopyRow({
   );
 }
 
-export function ContributeQr({ compact = false }: { compact?: boolean }) {
+export function ContributeQr({ compact = false, footer = false }: { compact?: boolean; footer?: boolean }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
@@ -207,8 +207,8 @@ export function ContributeQr({ compact = false }: { compact?: boolean }) {
       type="button"
       onClick={() => setOpen(true)}
       className={cn(
-        "inline-flex min-h-6 items-center rounded-md bg-primary font-medium text-white",
-        compact ? "h-7 px-2.5 text-xs" : "h-9 px-3 text-sm",
+        "inline-flex items-center justify-center rounded-md bg-primary font-medium text-white",
+        footer ? "h-12 min-h-12 px-4 text-sm" : cn("min-h-6", compact ? "h-7 px-2.5 text-xs" : "h-9 px-3 text-sm"),
       )}
       aria-expanded={open}
       aria-controls={titleId}
@@ -259,7 +259,7 @@ export function ContributeQr({ compact = false }: { compact?: boolean }) {
 
   return (
     <>
-      {compact ? (
+      {compact || footer ? (
         trigger
       ) : (
         <section className="flex flex-wrap items-center gap-4 rounded-lg bg-card p-4 shadow-[var(--shadow-border)] sm:gap-6 sm:p-5">

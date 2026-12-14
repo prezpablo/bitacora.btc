@@ -438,3 +438,47 @@ test("event chips orange only when selected; load overlay holds height", () => {
   assert.match(read("src/styles.css"), /\.chip-idle/);
   assert.match(read("src/components/dashboard/hub-index.tsx"), /chip-on/);
 });
+
+test("phase 2 footer scrolls on desktop, legal stays open, donate is 48px, mapa is a Link", () => {
+  const css = read("src/styles.css");
+  const feet = siteFootRules(css);
+  assert.ok(feet.length >= 1);
+  for (const rule of feet) {
+    assert.equal(rule.position, "static", rule.query || "(base)");
+    assert.notEqual(rule.position, "fixed");
+  }
+  const desktop = feet.filter((rule) => rule.query === "" || /width\s*>=\s*64rem/.test(rule.query));
+  assert.ok(desktop.length >= 1, "desktop footer position is set");
+  for (const rule of desktop) assert.equal(rule.position, "static");
+
+  const head = read("src/components/site-header.tsx");
+  const footer = head.slice(head.indexOf("data-site-footer"), head.indexOf("</footer>"));
+  assert.doesNotMatch(footer, /(?:^|[\s"'])fixed(?:[\s"']|$)/);
+  assert.doesNotMatch(head, /sm:h-dvh|sm:overflow-hidden/);
+  assert.doesNotMatch(head, /matchMedia/);
+  const shell = head.indexOf('className={cn("site-shell');
+  const foot = head.indexOf("<SiteFooter");
+  assert.ok(shell > 0 && foot > shell);
+  assert.doesNotMatch(head.slice(shell, foot), /<footer/);
+
+  const legalAt = footer.indexOf('data-footer-group="legal"');
+  const aportesAt = footer.indexOf('id="aportes"');
+  assert.ok(legalAt > 0 && aportesAt > legalAt);
+  const legal = footer.slice(legalAt, aportesAt);
+  assert.match(legal, /data-expanded="always"/);
+  assert.match(legal, /data-footer-legal/);
+  assert.doesNotMatch(legal, /aria-expanded/);
+  assert.doesNotMatch(legal, /FooterDisclosure/);
+  assert.doesNotMatch(legal, /\bhidden\b/);
+  assert.match(head, /aria-expanded=\{open\}/);
+  assert.match(head, /data-footer-disclosure/);
+  assert.match(head, /<Link to=\{item\.href as "\/mapa"\} data-footer-mapa=""/);
+  assert.match(footer, /<ContributeQr footer/);
+  assert.match(read("src/components/contribute-qr.tsx"), /min-h-12/);
+  assert.match(read("src/components/ui/button-group.tsx"), /role="group"/);
+  assert.match(footer, /ButtonGroup/);
+  assert.match(read("src/lib/desk-scroll.ts"), /function roomScrolls/);
+  assert.equal(FOOTER_PROJECT_LINKS.find((link) => link.id === "mapa")?.href, "/mapa");
+  assert.equal(FOOTER_PROJECT_LINKS.find((link) => link.id === "hacia")?.href, "#roadmap");
+  assert.equal(FOOTER_COMMUNITY_LINKS.find((link) => link.id === "aportes")?.href, "/#aportes");
+});
