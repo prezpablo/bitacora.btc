@@ -56,8 +56,20 @@ export { boxAround, frameFromFix } from "./geo-frame";
 export { slugifyName, localShopId, draftShop, draftCommunity, rateLocal, rateCommunity } from "./map-compose";
 export { addressIssues } from "./street-addr";
 export type { AddrIssue, StreetHit } from "./street-addr";
-export { LEARN_HUB, LEGAL_NAV, MARKET_HUB, PRIMARY_NAV, UTILITY_NAV, sectorOf, spyOf } from "./nav";
-export type { DeskSector, NavItem } from "./nav";
+export {
+  LANGUAGES,
+  LEARN_HUB,
+  LEGAL_NAV,
+  MARKET_HUB,
+  OLD_HASH_MAP,
+  PRIMARY_NAV,
+  ROOMS,
+  UTILITY_NAV,
+  hashLocation,
+  sectorOf,
+  spyOf,
+} from "./nav";
+export type { DeskSector, HashLocation, LangId, NavItem, Room, RoomId } from "./nav";
 export { syntheticCandles, syntheticDailyHistory } from "./synthetic";
 
 export {

@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   COMMUNITY_HUB,
+  FOOTER_COMMUNITY_LINKS,
+  FOOTER_PROJECT_LINKS,
   LEARN_HUB,
   MARKET_HUB,
   PRIMARY_NAV,
@@ -132,7 +134,8 @@ test("D-NAV-04 header Sumate is a CTA, not a fifth destination", () => {
 test("home and contact point crawlers at /mapa", () => {
   assert.match(read("src/components/dashboard/conciencia.tsx"), /href="\/mapa"/);
   assert.match(read("src/components/dashboard/contact.tsx"), /href="\/mapa"/);
-  assert.match(read("src/components/site-header.tsx"), /href="\/mapa"/);
+  assert.equal(FOOTER_PROJECT_LINKS.find((link) => link.id === "mapa")?.href, "/mapa");
+  assert.match(read("src/components/site-header.tsx"), /FOOTER_PROJECT_LINKS/);
   assert.match(read("src/lib/seo.ts"), /export const ORG_ORIGIN = "https:\/\/bitacorabtc\.org"/);
 });
 
@@ -142,8 +145,13 @@ test("footer does not list Privacidad twice", () => {
   assert.match(head, /footerProject/);
   assert.match(head, /footerCommunity/);
   assert.match(head, /sm:grid-cols-3|grid-cols-3/);
-  assert.match(head, /footerJoinShort/);
-  assert.match(head, /footerHaciaShort/);
+  assert.equal(FOOTER_PROJECT_LINKS.find((link) => link.id === "hacia")?.short, "footerHaciaShort");
+  assert.equal(
+    FOOTER_COMMUNITY_LINKS.find((link) => link.id === "telegram")?.short,
+    "footerJoinShort",
+  );
+  assert.match(head, /item\.short/);
+  assert.match(head, /FOOTER_COMMUNITY_LINKS/);
   assert.match(read("src/components/contribute-qr.tsx"), /compact \? "h-7 px-2\.5 text-xs"/);
   assert.match(head, /min-h-6/);
   assert.match(head, /size-5/);
@@ -267,7 +275,11 @@ test("i18n nav labels exist in es en pt", () => {
 test("footer links Telegram Consciencia Bitcoin once", () => {
   const head = read("src/components/site-header.tsx");
   assert.match(head, /TELEGRAM_COMMUNITY/);
-  assert.match(head, /joinTelegram/);
+  assert.equal(
+    FOOTER_COMMUNITY_LINKS.find((link) => link.id === "telegram")?.label,
+    "joinTelegram",
+  );
+  assert.match(head, /FOOTER_COMMUNITY_LINKS/);
   assert.match(read("src/domain/nav.ts"), /t\.me\/\+hdBuy78MUuZiYjhh/);
   const copy = read("src/lib/i18n.ts");
   assert.match(copy, /Unite a Consciencia Bitcoin/);

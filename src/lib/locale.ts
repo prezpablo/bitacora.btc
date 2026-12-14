@@ -1,12 +1,13 @@
 import { create } from "zustand";
+import { LANGUAGES, type LangId } from "@/domain/nav";
 
-export const LANGS = [
-  { value: "es" as const, label: "Español", short: "ES" },
-  { value: "pt" as const, label: "Português", short: "PT" },
-  { value: "en" as const, label: "English", short: "EN" },
-];
+export const LANGS: readonly { value: LangId; label: string; short: string }[] = LANGUAGES.map((lang) => ({
+  value: lang.id,
+  label: lang.label,
+  short: lang.short,
+}));
 
-export type AppLang = (typeof LANGS)[number]["value"];
+export type AppLang = LangId;
 
 export function langFromQuery(raw?: unknown): AppLang | null {
   let q: string | null = null;

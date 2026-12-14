@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { FOOTER_PROJECT_LINKS } from "../src/domain/nav.ts";
 import { LEGAL_EU } from "../src/domain/legal-eu.ts";
 import { legalHref } from "../src/lib/locale.ts";
 
@@ -184,7 +185,8 @@ test("footer and banner link the four legal texts", () => {
   assert.match(read("src/components/skip-link.tsx"), /skipToContent/);
   assert.match(header, /id="contenido"/);
   assert.match(header, /SkipLink/);
-  assert.match(header, /href="\/#datos"[^>]*min-w-6/);
+  assert.equal(FOOTER_PROJECT_LINKS.find((link) => link.id === "datos")?.href, "/#datos");
+  assert.match(header, /href=\{item\.href\}[^>]*min-h-6 min-w-6/);
   assert.match(labif, /SkipLink/);
   assert.match(labif, /id="contenido"/);
   assert.match(labif, /\.kicker \{ color: #9a5600/);
@@ -280,7 +282,10 @@ test("forms gate on privacy checkbox", () => {
   }
   assert.match(read("src/components/map/spend-map.tsx"), /if \(!privacyOk\)/);
   assert.match(read("src/components/map/map-compose-form.tsx"), /PrivacyAccept/);
-  assert.match(read("src/components/map/map-compose-form.tsx"), /disabled=\{[^}]*!privacyOk|&& privacyOk/);
+  assert.match(
+    read("src/components/map/map-compose-form.tsx"),
+    /disabled=\{[^}]*!privacyOk|&& privacyOk/,
+  );
   const patch = read("src/components/map/map-patch-form.tsx");
   const patchForm = patch.slice(patch.indexOf("<form"), patch.indexOf("</form>"));
   assert.ok(patchForm.includes("<form"), "edit form markup");
@@ -304,7 +309,13 @@ test("forms gate on privacy checkbox", () => {
 
 test("edit-proof copy has the same keys in es, en and pt", () => {
   const copy = read("src/lib/i18n.ts");
-  for (const key of ["patchProofPublic", "patchWriteUs", "patchProofReject", "patchProofWhere", "patchNoLinks"]) {
+  for (const key of [
+    "patchProofPublic",
+    "patchWriteUs",
+    "patchProofReject",
+    "patchProofWhere",
+    "patchNoLinks",
+  ]) {
     assert.equal([...copy.matchAll(new RegExp(`\\b${key}:`, "g"))].length, 3, key);
   }
   assert.match(copy, /La URL de la prueba queda guardada en el servidor/);
