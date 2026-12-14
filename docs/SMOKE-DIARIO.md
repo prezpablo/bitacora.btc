@@ -22,7 +22,7 @@ A11Y HTTP: skip, h1, lang, font-src self, 404 skip. Resto N/D-sin-browser.
 
 P2: CSP/XFO/nosniff/no-referrer; object-src none; form-action self+formsubmit.co; connect-src geojs/nominatim/OFM/OTM/OSM-FR/btcmap (arcgisonline=regresión); sin gtag/wallet/CARGA- en CSV; 1 bc1q=addr; /logo?u=127.0.0.1 →404; img-src sin https: comodín; sin Google Fonts.
 
-P3 1 GET: btcmap /v2/elements + /areas; OFM liberty; OTM 4/5/6.png; geojs; Vision+OKX (1-de-4 precio_ok; BN 451=D-BN; HL 405=N/D no POST); mempool.space fee+tip + ninja (timeout=D-MP). LUNES: emzy+blockstream.
+P3 1 GET: api.btcmap.org /v4/places?fields=id,lat,lon + /v4/areas?fields=id,name,type,bbox; OFM liberty; OTM 4/5/6.png; geojs; Vision+OKX (1-de-4 precio_ok; BN 451=D-BN; HL 405=N/D no POST); mempool.space fee+tip + ninja (timeout=D-MP). LUNES: emzy+blockstream.
 
 Semáforo: CAÍDA=5xx/healthz/TLS/addr cambiada/legal 404/404=home/wallet. DEGRADA mapa=btcmap-* 404 (no alias). DEGRADA SEO=sitemap con labif/LICENSE. Feed≠CAÍDA.
 
