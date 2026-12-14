@@ -155,6 +155,16 @@ body {
   touch-action: pan-y;
   cursor: grab;
 }
+/* El lienzo no empuja el hueco: el alto lo fija .globe-fit antes de que llegue WebGL. */
+.globe-fit .globe-slot canvas {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+}
+.globe-runway {
+  display: none;
+}
 .globe-fit .bit-globe.is-armed,
 .globe-fit .bit-globe.is-armed canvas {
   touch-action: none;
@@ -712,12 +722,13 @@ main#contenido h2.font-display {
   }
 
   .globe-fit {
-    height: calc(
-      100dvh - var(--header-offset) - var(--storage-pad, 0px) - max(0.75rem, 6.5rem - var(--storage-pad, 0px))
-    );
-    max-height: calc(
-      100dvh - var(--header-offset) - var(--storage-pad, 0px) - max(0.75rem, 6.5rem - var(--storage-pad, 0px))
-    );
+    height: calc(100dvh - var(--header-offset) - var(--storage-pad, 0px) + 5rem);
+    max-height: calc(100dvh - var(--header-offset) - var(--storage-pad, 0px) + 5rem);
+  }
+  .globe-runway {
+    display: block;
+    flex: 0 0 auto;
+    height: 5rem;
   }
   .map-fit {
     height: auto;
@@ -744,6 +755,33 @@ main#contenido h2.font-display {
   }
   .m-cta .m-enter {
     order: -1;
+  }
+  /* Caso 2: 48 + 8 + 48, 16 px a los lados. 120 px; el área segura suma abajo. */
+  .m-cta.globe-cta {
+    gap: 8px;
+    padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: #fff;
+    border-top: 0;
+  }
+  .globe-head {
+    min-height: 6.35rem;
+  }
+  .globe-cta.is-pinned {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 40;
+    margin: 0;
+  }
+  .globe-fit:has(> .globe-cta.is-pinned)::after {
+    content: "";
+    display: block;
+    flex: 0 0 auto;
+    height: calc(120px + env(safe-area-inset-bottom, 0px));
+  }
+  #mapa-seo {
+    padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px));
   }
   .m-actions {
     display: grid;
@@ -991,6 +1029,9 @@ main#contenido h2.font-display {
   .globe-fit {
     height: auto;
     max-height: none;
+  }
+  .globe-runway {
+    display: none;
   }
   .globe-fit .bit-globe {
     flex: 0 0 auto;

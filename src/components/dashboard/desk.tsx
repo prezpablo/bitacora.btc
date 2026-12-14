@@ -26,6 +26,7 @@ import { LearnIndex } from "./learn-index";
 import { MiningBlock } from "./mining-block";
 import { LearnQuiz } from "./learn-quiz";
 import { MapGate } from "@/components/map/map-gate";
+import { GlobeFallback } from "@/components/map/globe-frame";
 import { SiteShell } from "@/components/site-header";
 import { LazyMount } from "@/components/lazy-mount";
 import { useInView } from "@/lib/in-view";
@@ -271,7 +272,7 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
         {...(sector !== "llegar" ? { inert: true } : {})}
       >
       <section id="mapa" data-room="mapa" className="relative shrink-0 scroll-mt-[var(--header-offset)]">
-        <ClientOnly fallback={<div className="bit-globe rounded-lg bg-white shadow-[var(--shadow-border)]" />}>
+        <ClientOnly fallback={<GlobeFallback />}>
           <MapGate embedded />
         </ClientOnly>
       </section>

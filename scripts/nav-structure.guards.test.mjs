@@ -426,6 +426,54 @@ test("phase 1-C header targets, language menu and sin nota contrast", () => {
   assert.ok(contrastOnWhite(nueva[1]) >= 4.5, `contrast ${contrastOnWhite(nueva[1])}`);
 });
 
+test("globe CTA stays with the globe section and leaves the map attribution free", () => {
+  const globe = read("src/components/map/world-globe.tsx");
+  const cta = read("src/components/map/globe-cta.tsx");
+  const frame = read("src/components/map/globe-frame.tsx");
+  const map = read("src/components/map/spend-map.tsx");
+  const css = read("src/styles.css");
+  const tiles = read("src/domain/map-tiles.ts");
+
+  assert.match(globe, /data-globe-cta|<GlobeCta/);
+  assert.match(globe, /t\("globeSkip"\)/);
+  assert.match(globe, /t\("globeJoin"\)/);
+  assert.match(cta, /m-enter/);
+  assert.match(cta, /m-primary/);
+  assert.match(cta, /m-secondary/);
+  assert.match(cta, /IntersectionObserver/);
+  assert.equal((cta.match(/<button/g) || []).length, 2);
+  assert.doesNotMatch(cta.slice(0, cta.indexOf("useEffect")), /matchMedia|\bwindow\.|\bdocument\./);
+
+  assert.match(frame, /data-globe-slot/);
+  assert.match(frame, /globe-fit/);
+  assert.match(frame, /t\("globeSkip"\)/);
+  assert.match(frame, /t\("globeJoin"\)/);
+  assert.match(css, /\.globe-fit \.globe-slot canvas/);
+  assert.match(css, /position:\s*absolute/);
+
+  assert.doesNotMatch(map, /data-globe-cta|globe-cta|is-pinned/);
+  assert.match(map, /attributionControl:\s*true/);
+  assert.match(tiles, /OpenFreeMap/);
+  assert.match(tiles, /OSM/);
+  assert.match(tiles, /BTC Map/);
+  assert.doesNotMatch(css, /leaflet-control-attribution[\s\S]{0,120}display:\s*none/);
+
+  const mobileAt = css.indexOf("@media (width < 40rem)");
+  assert.ok(mobileAt > 0);
+  assert.doesNotMatch(css.slice(0, mobileAt), /\.globe-cta\.is-pinned/);
+  const mobile = css.slice(mobileAt);
+  const pin = /\.globe-cta\.is-pinned\s*\{([^}]*)\}/.exec(mobile);
+  assert.ok(pin, "mobile pins .globe-cta.is-pinned");
+  assert.match(pin[1], /position:\s*fixed/);
+  assert.match(pin[1], /bottom:\s*0/);
+  const pinZ = /z-index:\s*(\d+)/.exec(pin[1]);
+  const attrZ = /\.leaflet-bottom\.leaflet-right\s*\{[^}]*z-index:\s*(\d+)/.exec(mobile);
+  assert.ok(pinZ && attrZ, "pin and attribution z-index");
+  assert.ok(Number(pinZ[1]) < Number(attrZ[1]), "globe CTA stays under the map attribution");
+  assert.match(mobile, /\.m-primary,\s*\n\s*\.m-secondary,[\s\S]{0,240}min-height:\s*48px/);
+  assert.match(mobile, /\.m-cta\.globe-cta\s*\{[^}]*padding:\s*8px 16px/);
+});
+
 test("event chips orange only when selected; load overlay holds height", () => {
   const ev = read("src/components/dashboard/network-events.tsx");
   assert.match(ev, /!platform \|\| platform === name/);

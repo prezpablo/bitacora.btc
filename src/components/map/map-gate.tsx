@@ -9,6 +9,7 @@ import { getCityFrame } from "@/infrastructure/server-fns";
 import { locateBest } from "@/infrastructure/geo";
 import { OFM_ORIGIN, OFM_STYLE } from "@/domain/map-tiles";
 import { MapCrash } from "./map-crash";
+import { GlobeFallback } from "./globe-frame";
 
 const WorldGlobe = lazy(() => import("./world-globe").then((m) => ({ default: m.WorldGlobe })));
 const SpendMap = lazy(() => import("./spend-map").then((m) => ({ default: m.SpendMap })));
@@ -139,7 +140,7 @@ export function MapGate({ embedded = false, showMapTitle = true }: { embedded?: 
             </Suspense>
           }
         >
-          <Suspense fallback={<MapFallback />}>
+          <Suspense fallback={<GlobeFallback />}>
             <WorldGlobe onEnter={(f) => goMap(f)} onSkip={() => goMap()} />
           </Suspense>
         </MapCrash>
