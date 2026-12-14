@@ -12,6 +12,8 @@ import { imgSrc } from "@/domain/map-csv";
 import { dedupeCommunities, layoutCityLogos } from "@/domain/community-dedupe";
 import { globeCoinSize } from "@/domain/map-pin-size";
 import { ClientOnly } from "@/components/dashboard/client-only";
+import { GlobeCta } from "@/components/map/globe-cta";
+import { GlobeFallback } from "@/components/map/globe-frame";
 import { boxAround } from "@/domain";
 import { getCityFrame } from "@/infrastructure/server-fns";
 import { locateBest } from "@/infrastructure/geo";
@@ -462,7 +464,7 @@ function GlobeCanvas({
   return (
     <div className="globe-fit overflow-hidden rounded-lg bg-white shadow-[var(--shadow-border)]">
       <header className="shrink-0 px-1 py-1.5 sm:px-4 sm:py-3">
-        <div className="mx-auto w-full max-w-3xl rounded-lg bg-white/75 px-1 py-1.5 text-center shadow-[0_0_0_1px_rgba(29,29,27,0.12)] backdrop-blur-[2px] sm:px-5 sm:py-2.5">
+        <div className="globe-head mx-auto w-full max-w-3xl rounded-lg bg-white/75 px-1 py-1.5 text-center shadow-[0_0_0_1px_rgba(29,29,27,0.12)] backdrop-blur-[2px] sm:px-5 sm:py-2.5">
         <p className="font-display text-sm text-neutral-900 sm:text-2xl">{t("globeKicker")}</p>
         <p className="hidden text-[11px] text-neutral-600 sm:mt-0.5 sm:block sm:text-sm">{t("globeTitle")}</p>
         {world ? (
@@ -628,7 +630,7 @@ function GlobeCanvas({
             if (room instanceof HTMLElement) room.focus({ preventScroll: true });
           }
         }}
-        className="bit-globe relative z-0 overflow-hidden bg-white outline-none focus-visible:shadow-[var(--shadow-border-hover)]"
+        className="bit-globe globe-slot relative z-0 overflow-hidden bg-white outline-none focus-visible:shadow-[var(--shadow-border-hover)]"
       >
       {Globe ? (
         <Globe
@@ -729,31 +731,21 @@ function GlobeCanvas({
       ) : null}
       </div>
       {geoNotice ? <p className="px-3 pt-2 text-center text-xs text-pretty text-muted-foreground">{t("geoPurpose")}</p> : null}
-      <div className="m-cta flex shrink-0 flex-nowrap items-center justify-center gap-2 overflow-x-auto border-t border-border px-3 py-2 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:overflow-visible">
-        <span className="hidden sm:block" />
-        <button
-          type="button"
-          className="m-secondary h-9 shrink-0 whitespace-nowrap rounded-md bg-primary px-3 text-sm font-medium text-white disabled:opacity-60"
-          onClick={() => askJoin()}
-          disabled={joining}
-        >
-          {joining ? t("geoWait") : t("globeJoin")}
-        </button>
-        <button
-          type="button"
-          className="m-enter m-primary h-9 shrink-0 whitespace-nowrap rounded-md bg-primary px-3 text-sm font-medium text-white sm:justify-self-end"
-          onClick={onSkip}
-        >
-          {t("globeSkip")}
-        </button>
-      </div>
+      <div className="globe-runway" aria-hidden="true" />
+      <GlobeCta
+        joinLabel={joining ? t("geoWait") : t("globeJoin")}
+        enterLabel={t("globeSkip")}
+        joining={joining}
+        onJoin={() => askJoin()}
+        onEnter={onSkip}
+      />
     </div>
   );
 }
 
 export function WorldGlobe({ onEnter, onSkip }: { onEnter: (focus: GlobeFocus) => void; onSkip: () => void }) {
   return (
-    <ClientOnly fallback={<div className="bit-globe rounded-lg bg-white shadow-[var(--shadow-border)]" />}>
+    <ClientOnly fallback={<GlobeFallback />}>
       <GlobeCanvas onEnter={onEnter} onSkip={onSkip} />
     </ClientOnly>
   );
