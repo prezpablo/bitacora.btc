@@ -102,7 +102,7 @@ export function ListingPatchForm({
     else if (code === "nolinks") setErr(t("patchNoLinks"));
     else if (code === "links" || code === "need") setErr(t("verifyNeedLink"));
     else if (code === "instagram") setErr(t("pinNoIg"));
-    else if (code === "medium") setErr(t("patchProofReject"));
+    else if (code === "medium") setErr(t("patchProofReject", { list: priorList }));
     else if (code === "proof") setErr(t("pinProofFail"));
     else setErr(t("patchFail"));
   }
@@ -165,6 +165,7 @@ export function ListingPatchForm({
           busy={busy}
           err={err}
           note={priorList ? t("patchStep2", { list: priorList }) : t("patchNoLinks")}
+          publicNote={t("patchProofPublic")}
           onCheck={(url) => {
             setBusy(true);
             setErr("");
@@ -184,6 +185,11 @@ export function ListingPatchForm({
             onClose?.();
           }}
         />
+        <p className="text-center text-xs text-pretty">
+          <a className="text-primary underline underline-offset-2" href={`mailto:${LEGAL.privacyEmail}`}>
+            {t("patchWriteUs")}
+          </a>
+        </p>
       </div>
     );
   }
@@ -246,6 +252,7 @@ export function ListingPatchForm({
         onToggle={(k) => setPicked((cur) => (cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k]))}
         onHandle={(k, v) => setHandles((h) => ({ ...h, [k]: v }))}
       />
+      <p className="text-xs text-pretty text-muted-foreground">{t("patchProofPublic")}</p>
       <PrivacyAccept id={`privacy-patch-${listingId}`} variant="publish" keep="listing" checked={privacyOk} onChange={setPrivacyOk} invalid={privacyBad} describedBy={privacyBad ? errId : undefined} />
       <CaptchaBox
         ok={captchaOk}
@@ -265,6 +272,11 @@ export function ListingPatchForm({
           {t("pinCancel")}
         </Button>
       </div>
+      <p className="text-center text-xs text-pretty">
+        <a className="font-medium text-primary underline underline-offset-2" href={`mailto:${LEGAL.privacyEmail}`}>
+          {t("patchWriteUs")}
+        </a>
+      </p>
       <a href={disputeHref} className="block text-center text-xs text-primary no-underline hover:underline">
         {t("patchDispute")}
       </a>

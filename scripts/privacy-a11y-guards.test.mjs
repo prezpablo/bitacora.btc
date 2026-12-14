@@ -209,6 +209,12 @@ test("consent sits in the same form as submit on upload and patch", () => {
     assert.ok(consent > 0, "consent block");
     assert.ok(submit > consent, "submit follows consent inside the same form");
   }
+  const edit = patch[0].body;
+  assert.match(edit, /patchProofPublic/);
+  assert.ok(edit.indexOf("patchProofPublic") < edit.indexOf("<PrivacyAccept"));
+  assert.match(edit, /mailto:\$\{LEGAL\.privacyEmail\}/);
+  assert.match(edit, /patchWriteUs/);
+  assert.ok(edit.indexOf("patchWriteUs") > edit.indexOf('type="submit"'));
 });
 
 test("every referenced /legal anchor resolves", () => {
@@ -266,6 +272,7 @@ test("forms gate on privacy checkbox", () => {
     "src/components/dashboard/community-pins.tsx",
     "src/components/map/spend-map.tsx",
     "src/components/map/map-compose-form.tsx",
+    "src/components/map/map-patch-form.tsx",
   ]) {
     const src = read(file);
     assert.match(src, /privacyOk/);
@@ -273,13 +280,42 @@ test("forms gate on privacy checkbox", () => {
   }
   assert.match(read("src/components/map/spend-map.tsx"), /if \(!privacyOk\)/);
   assert.match(read("src/components/map/map-compose-form.tsx"), /PrivacyAccept/);
-  assert.match(
-    read("src/components/map/map-compose-form.tsx"),
-    /disabled=\{[^}]*!privacyOk|&& privacyOk/,
-  );
+  assert.match(read("src/components/map/map-compose-form.tsx"), /disabled=\{[^}]*!privacyOk|&& privacyOk/);
+  const patch = read("src/components/map/map-patch-form.tsx");
+  const patchForm = patch.slice(patch.indexOf("<form"), patch.indexOf("</form>"));
+  assert.ok(patchForm.includes("<form"), "edit form markup");
+  assert.match(patchForm, /<PrivacyAccept/);
+  assert.match(patchForm, /type="submit"/);
+  assert.match(patchForm, /patchProofPublic/);
+  assert.match(patchForm, /mailto:\$\{LEGAL\.privacyEmail\}/);
+  assert.match(patchForm, /patchWriteUs/);
+  assert.match(patch, /const \[privacyOk, setPrivacyOk\] = useState\(false\)/);
+  assert.match(patch, /textVersion: LEGAL\.consentVersion/);
+  assert.match(patch, /form: "patch"/);
+  const proof = read("src/components/map/carga-proof-step.tsx");
+  assert.match(proof, /fieldErr\(errId, Boolean\(err\)\)/);
+  assert.match(proof, /role="alert"/);
+  assert.match(proof, /publicNote/);
   const accept = read("src/components/privacy-accept.tsx");
   assert.match(accept, /aria-required/);
   assert.match(accept, /legalHref\("privacidad"/);
+  assert.match(accept, /GitHub|consentPublishInfo/);
+});
+
+test("edit-proof copy has the same keys in es, en and pt", () => {
+  const copy = read("src/lib/i18n.ts");
+  for (const key of ["patchProofPublic", "patchWriteUs", "patchProofReject", "patchProofWhere", "patchNoLinks"]) {
+    assert.equal([...copy.matchAll(new RegExp(`\\b${key}:`, "g"))].length, 3, key);
+  }
+  assert.match(copy, /La URL de la prueba queda guardada en el servidor/);
+  assert.match(copy, /The proof URL is stored on the server/);
+  assert.match(copy, /A URL da prova fica guardada no servidor/);
+  assert.match(copy, /¿No podés probarlo\? Escribinos/);
+  assert.match(copy, /Can't prove it\? Write to us/);
+  assert.match(copy, /Não consegue provar\? Escreva para nós/);
+  assert.match(copy, /Publicá el código en una de estas y pegá esa URL: \{list\}\./);
+  assert.match(copy, /Publish the code on one of these and paste that URL: \{list\}\./);
+  assert.match(copy, /Publique o código numa destas e cole essa URL: \{list\}\./);
 });
 
 test("Geo-IP on the map waits for extras or a locate gesture", () => {
