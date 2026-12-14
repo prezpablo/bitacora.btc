@@ -63,7 +63,9 @@ import { makeContactTicket, PATCH_TTL_MS, patchAlive } from "@/domain/listing-pa
 import { parseMapCsv, socialsFromCsv, stringifyMapCsv, stringifyMapCsvPublic } from "@/domain/map-csv";
 import { mergeLiveFees } from "@/domain/fees";
 import { localeOf, translateFeed, translateNews } from "./translate";
+import { editProofCanStart, editProofGate } from "@/domain/edit-proof";
 import { normalizeProofUrl, cargaVerifyGate, proofOnDeclaredMedium } from "@/domain/verify";
+import { linksAlreadyOnListing } from "./listing-links";
 import { rewriteDataLogo } from "./logo-exif";
 import { addRepasoCount, readRepasoCount } from "./repaso-count";
 
@@ -558,6 +560,12 @@ export const submitListingPatch = createServerFn({ method: "POST" })
       verifiedAt: 0,
     };
     if (!row.id || !Number.isFinite(row.lat) || !Number.isFinite(row.lon)) return { ok: false, error: "need" };
+    const prior = await linksAlreadyOnListing(row.id);
+    if (!editProofCanStart(prior)) return { ok: false, error: "nolinks" };
+    if (proof) {
+      const gate = editProofGate(proof, prior);
+      if (gate !== "ok") return { ok: false, error: gate };
+    }
     const at = Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon } : undefined;
     const made = proposeListingPatch(
       row,
@@ -601,9 +609,9 @@ export const verifyListingPatch = createServerFn({ method: "POST" })
       patch.proof = proof;
     }
     if (!patch.proof) return { ok: false, error: "links" };
-    const listing = parseMapCsv(await loadMapCsvText()).find((r) => r.id === patch.listingId);
-    const declared = socialsFromCsv(patch.fields.socials !== undefined ? patch.fields.socials : listing?.socials || "");
-    if (!proofOnDeclaredMedium(patch.proof, declared)) return { ok: false, error: "medium" };
+    const prior = await linksAlreadyOnListing(patch.listingId);
+    const gate = editProofGate(patch.proof, prior, socialsFromCsv(patch.fields.socials || ""));
+    if (gate !== "ok") return { ok: false, error: gate };
     const hit = await scrapeShowsToken(patch.proof, patch.token);
     if (!hit) return { ok: false, error: "proof" };
     patch.verified = true;

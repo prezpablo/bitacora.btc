@@ -12,10 +12,11 @@ import { LogoPicker } from "./logo-picker";
 import { PayPicker } from "./pay-row";
 import { SocialPicker } from "./social-row";
 import { daySlots, DAYS, type WeekHours } from "@/domain/hours";
+import { editProofCanStart, editProofList } from "@/domain/edit-proof";
 import { hoursFromCsv, hoursToCsv, paysToCsv, socialsToCsv } from "@/domain/map-csv";
 import { listingIsOurs } from "@/domain/listing-patch";
 import type { PayKey } from "@/domain/pays";
-import { linksFromPicked, type SocialKey, type SocialLink } from "@/domain/socials";
+import { SOCIAL_KEYS, linksFromPicked, type SocialKey } from "@/domain/socials";
 
 function openHoursCsv(h: WeekHours) {
   return DAYS.some((d) => daySlots(h[d.key]).length) ? hoursToCsv(h) : "";
@@ -45,7 +46,7 @@ export function ListingPatchForm({
   logo?: string;
   hours?: WeekHours;
   pays?: PayKey[];
-  links?: SocialLink[];
+  links?: { key?: string; url: string }[];
   lat: number;
   lon: number;
   isCommunity?: boolean;
@@ -63,10 +64,14 @@ export function ListingPatchForm({
   const [nextLogo, setNextLogo] = useState(logo || "");
   const [nextHours, setNextHours] = useState<WeekHours>(hours || hoursFromCsv(""));
   const [nextPays, setNextPays] = useState<PayKey[]>(pays || []);
-  const [picked, setPicked] = useState<SocialKey[]>(() => (links || []).map((l) => l.key).filter((k): k is SocialKey => Boolean(k)));
+  const [picked, setPicked] = useState<SocialKey[]>(() =>
+    (links || []).map((l) => l.key).filter((k): k is SocialKey => Boolean(k && (SOCIAL_KEYS as readonly string[]).includes(k))),
+  );
   const [handles, setHandles] = useState<Partial<Record<SocialKey, string>>>(() => {
     const h: Partial<Record<SocialKey, string>> = {};
-    for (const l of links || []) if (l.key) h[l.key] = l.url;
+    for (const l of links || []) {
+      if (l.key && (SOCIAL_KEYS as readonly string[]).includes(l.key)) h[l.key as SocialKey] = l.url;
+    }
     return h;
   });
   const [captchaOk, setCaptchaOk] = useState(false);
@@ -82,6 +87,9 @@ export function ListingPatchForm({
   const captchaBad = err === t("captchaNeed") || err === t("captchaSlow");
   const privacyBad = err === t("privacyAcceptNeed");
   const [pending, setPending] = useState<{ id: string; token: string } | null>(null);
+  const priorLinks = links || [];
+  const canProve = editProofCanStart(priorLinks);
+  const priorList = editProofList(priorLinks);
 
   function fail(code?: string) {
     if (code === "captcha") {
@@ -91,9 +99,10 @@ export function ListingPatchForm({
     else if (code === "nochange") setErr(t("patchNochange"));
     else if (code === "move") setErr(t("patchMove"));
     else if (code === "notours") setErr(t("patchNotOurs"));
+    else if (code === "nolinks") setErr(t("patchNoLinks"));
     else if (code === "links" || code === "need") setErr(t("verifyNeedLink"));
     else if (code === "instagram") setErr(t("pinNoIg"));
-    else if (code === "medium") setErr(t("pinProofMedium"));
+    else if (code === "medium") setErr(t("patchProofReject"));
     else if (code === "proof") setErr(t("pinProofFail"));
     else setErr(t("patchFail"));
   }
@@ -101,6 +110,10 @@ export function ListingPatchForm({
   function send() {
     if (!nextName.trim()) {
       setErr(t("pinNeed"));
+      return;
+    }
+    if (!canProve) {
+      setErr(t("patchNoLinks"));
       return;
     }
     if (!privacyOk) {
@@ -124,7 +137,7 @@ export function ListingPatchForm({
         logo: nextLogo,
         hours: isCommunity ? undefined : openHoursCsv(nextHours),
         pays: isCommunity ? undefined : paysToCsv(nextPays),
-        socials: isCommunity ? undefined : socialsToCsv(linksFromPicked(picked, handles)),
+        socials: socialsToCsv(linksFromPicked(picked, handles)),
         lat,
         lon,
         community: Boolean(isCommunity),
@@ -151,6 +164,7 @@ export function ListingPatchForm({
           token={pending.token}
           busy={busy}
           err={err}
+          note={priorList ? t("patchStep2", { list: priorList }) : t("patchNoLinks")}
           onCheck={(url) => {
             setBusy(true);
             setErr("");
@@ -184,6 +198,13 @@ export function ListingPatchForm({
       }}
     >
       <p className="text-xs text-pretty text-muted-foreground">{t("patchLead")}</p>
+      {canProve ? (
+        <p className="text-sm text-pretty text-foreground">{t("patchProofWhere", { list: priorList })}</p>
+      ) : (
+        <p className="text-sm text-pretty text-primary" role="alert">
+          {t("patchNoLinks")}
+        </p>
+      )}
       {!ours ? <p className="text-xs text-pretty text-muted-foreground">{t("patchKept")}</p> : null}
       {!isCommunity ? <p className="text-xs text-pretty text-muted-foreground">{t("shopKeeper")}</p> : null}
       <p className="text-xs text-muted-foreground">{t("reqHint")}</p>
@@ -208,19 +229,22 @@ export function ListingPatchForm({
             {t("fldNotes")}
             <textarea className="mt-1 min-h-16 w-full rounded-md bg-elevated px-3 py-2 text-sm shadow-[var(--shadow-border)]" value={nextNotes} onChange={(e) => setNextNotes(e.target.value)} maxLength={280} />
           </label>
-          <LogoPicker value={nextLogo} onChange={setNextLogo} />
+        </>
+      ) : null}
+      <LogoPicker value={nextLogo} onChange={setNextLogo} />
+      {!isCommunity ? (
+        <>
           <HoursEditor value={nextHours} onChange={setNextHours} />
           <PayPicker value={nextPays} onChange={setNextPays} />
-          <SocialPicker
-            picked={picked}
-            handles={handles}
-            onToggle={(k) => setPicked((cur) => (cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k]))}
-            onHandle={(k, v) => setHandles((h) => ({ ...h, [k]: v }))}
-          />
         </>
-      ) : (
-        <LogoPicker value={nextLogo} onChange={setNextLogo} />
-      )}
+      ) : null}
+      <SocialPicker
+        picked={picked}
+        handles={handles}
+        hint={t("patchSocialHint")}
+        onToggle={(k) => setPicked((cur) => (cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k]))}
+        onHandle={(k, v) => setHandles((h) => ({ ...h, [k]: v }))}
+      />
       <PrivacyAccept id={`privacy-patch-${listingId}`} variant="publish" keep="listing" checked={privacyOk} onChange={setPrivacyOk} invalid={privacyBad} describedBy={privacyBad ? errId : undefined} />
       <CaptchaBox
         ok={captchaOk}
@@ -232,7 +256,7 @@ export function ListingPatchForm({
       {err ? <p id={errId} role="alert" className="text-sm text-primary">{err}</p> : null}
       <div className="m-actions-slot grid grid-cols-2 gap-2">
         <div className="m-sticky">
-          <Button type="submit" size="sm" className="m-primary w-full" disabled={busy || !nextName.trim() || !captchaOk || !privacyOk} title={nextName.trim() && captchaOk && privacyOk ? undefined : t("reqHint")}>
+          <Button type="submit" size="sm" className="m-primary w-full" disabled={busy || !canProve || !nextName.trim() || !captchaOk || !privacyOk} title={canProve && nextName.trim() && captchaOk && privacyOk ? undefined : canProve ? t("reqHint") : t("patchNoLinks")}>
             {t("patchSubmit")}
           </Button>
         </div>
