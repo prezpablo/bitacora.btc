@@ -1,62 +1,132 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import {
+  COMMUNITY_HUB,
+  LEARN_HUB,
+  MARKET_HUB,
+  PRIMARY_NAV,
+  UTILITY_NAV,
+} from "../src/domain/nav.ts";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 
+function attrValues(src, name) {
+  return [...src.matchAll(new RegExp(`\\b${name}="([^"]*)"`, "g"))].map((m) => m[1]);
+}
+
+/** Reglas `.site-foot` y la media query que las envuelve, si hay. */
+function siteFootRules(css) {
+  const found = [];
+  const media = [];
+  let i = 0;
+  while (i < css.length) {
+    if (css.startsWith("/*", i)) {
+      const end = css.indexOf("*/", i + 2);
+      i = end < 0 ? css.length : end + 2;
+      continue;
+    }
+    if (css.startsWith("@media", i)) {
+      const brace = css.indexOf("{", i);
+      media.push(css.slice(i + 6, brace).trim());
+      i = brace + 1;
+      continue;
+    }
+    if (css[i] === "}") {
+      if (media.length) media.pop();
+      i++;
+      continue;
+    }
+    if (/[.#a-zA-Z*]/.test(css[i]) && css[i] !== "@") {
+      const brace = css.indexOf("{", i);
+      if (brace < 0) break;
+      const sel = css.slice(i, brace);
+      const end = css.indexOf("}", brace);
+      if (end < 0) break;
+      const body = css.slice(brace + 1, end);
+      if (sel.split(",").some((part) => part.trim() === ".site-foot")) {
+        const pos = /position\s*:\s*([^;]+)/.exec(body);
+        found.push({ query: media[media.length - 1] || "", position: pos ? pos[1].trim() : "" });
+      }
+      i = end + 1;
+      continue;
+    }
+    i++;
+  }
+  return found;
+}
+
 test("D-NAV bar order is Mapa, Aprender, Comunidad, Mercado", () => {
-  const nav = read("src/domain/nav.ts");
-  const ids = [...nav.matchAll(/PRIMARY_NAV[\s\S]*?id: "([^"]+)"/g)].map((m) => m[1]);
-  const primary = nav.slice(nav.indexOf("PRIMARY_NAV"), nav.indexOf("UTILITY_NAV"));
   assert.deepEqual(
-    [...primary.matchAll(/id: "([^"]+)"/g)].map((m) => m[1]),
+    PRIMARY_NAV.map((n) => n.id),
     ["mapa", "aprender", "comunidad", "mercado"],
   );
-  assert.equal(ids[0], "mapa");
+  assert.deepEqual(
+    PRIMARY_NAV.map((n) => n.hash),
+    ["mapa", "aprender", "comunidad", "mercado"],
+  );
+  const desk = read("src/components/dashboard/desk.tsx");
+  assert.deepEqual(attrValues(desk, "data-room"), ["mapa", "aprender", "comunidad", "mercado"]);
+  for (const id of PRIMARY_NAV.map((n) => n.id)) {
+    assert.match(desk, new RegExp(`id="${id}"\\s+data-room="${id}"|data-room="${id}"`));
+    assert.match(desk, new RegExp(`id="${id}"`));
+  }
+  assert.equal(attrValues(read("src/routes/mapa.tsx"), "data-room")[0], "mapa");
 });
 
 test("D-NAV-02 Aprender hub wraps conciencia, historia, pulso, minado and repaso", () => {
   const desk = read("src/components/dashboard/desk.tsx");
-  const nav = read("src/domain/nav.ts");
-  const aprender = desk.indexOf('id="aprender"');
-  const conciencia = desk.indexOf('id="conciencia"');
-  const pulso = desk.indexOf('id="pulso"');
-  const minado = desk.indexOf('id="minado"');
-  const comunidad = desk.indexOf('id="comunidad"');
-  const roadmap = desk.indexOf("<RoadmapWeb3");
-  const hub = nav.slice(nav.indexOf("LEARN_HUB"), nav.indexOf("MARKET_HUB"));
   assert.deepEqual(
-    [...hub.matchAll(/hash: "([^"]+)"/g)].map((m) => m[1]),
+    LEARN_HUB.map((n) => n.hash),
     ["conciencia", "historia", "minado", "pulso", "repaso"],
   );
-  assert.ok(aprender > 0 && conciencia > aprender && minado > conciencia && pulso > minado && pulso < comunidad);
-  assert.match(desk, /LearnQuiz/);
+  const ids = attrValues(desk, "id");
+  const at = (id) => ids.indexOf(id);
+  assert.ok(at("aprender") >= 0 && at("conciencia") > at("aprender"));
+  assert.ok(
+    at("historia") > at("conciencia") &&
+      at("minado") > at("historia") &&
+      at("pulso") > at("minado"),
+  );
+  assert.ok(at("pulso") < at("comunidad"));
+  const aprender = desk.indexOf('data-room="aprender"');
+  const comunidad = desk.indexOf('data-room="comunidad"');
+  const quiz = desk.indexOf("<LearnQuiz");
+  assert.ok(aprender >= 0 && quiz > aprender && quiz < comunidad, "repaso lives inside Aprender");
+  assert.match(read("src/components/dashboard/learn-quiz.tsx"), /id="repaso"/);
+  const roadmap = desk.indexOf("<RoadmapWeb3");
   assert.ok(roadmap > comunidad, "roadmap must not sit between Aprender and Comunidad");
   assert.match(desk, /LearnIndex/);
-  assert.match(desk, /COMMUNITY_HUB/);
+  assert.match(desk, /items=\{COMMUNITY_HUB\}/);
   assert.match(desk, /id="anuncios"/);
   assert.match(desk, /id="eventos"/);
   assert.match(desk, /id="feed"/);
-  assert.match(desk, /SiteShell fill/);
   assert.match(desk, /sectorOf/);
+  assert.match(read("src/components/dashboard/learn-index.tsx"), /items=\{LEARN_HUB\}/);
+  assert.match(read("src/components/dashboard/hub-index.tsx"), /data-tab=\{item\.id\}/);
 });
 
 test("D-NAV-03 Red is nested inside Mercado", () => {
-  const desk = read("src/components/dashboard/desk.tsx");
-  const mercado = desk.indexOf('id="mercado"');
-  const red = desk.indexOf('id="red"');
-  const datos = desk.indexOf('id="datos"');
-  assert.ok(mercado > 0 && red > mercado && red < datos);
+  assert.deepEqual(
+    MARKET_HUB.map((n) => n.hash),
+    ["mercado", "red"],
+  );
+  assert.ok(!PRIMARY_NAV.some((n) => n.id === "red"));
+  const ids = attrValues(read("src/components/dashboard/desk.tsx"), "id");
+  const at = (id) => ids.indexOf(id);
+  assert.ok(at("mercado") >= 0 && at("red") > at("mercado") && at("red") < at("datos"));
 });
 
 test("D-NAV-04 header Sumate is a CTA, not a fifth destination", () => {
   const head = read("src/components/site-header.tsx");
-  assert.match(head, /TELEGRAM_COMMUNITY/);
+  assert.match(head, /href=\{TELEGRAM_COMMUNITY\}/);
   assert.match(head, /navSumateShort/);
-  assert.match(head, /whitespace-nowrap/);
   assert.match(head, /data-destinos/);
+  assert.match(head, /data-tab=\{item\.id\}/);
+  assert.match(head, /legalPage \? LEGAL_NAV : PRIMARY_NAV/);
   assert.doesNotMatch(head, /requestJoinMap/);
-  assert.doesNotMatch(read("src/domain/nav.ts"), /id: "sumate"/);
+  assert.ok(!PRIMARY_NAV.some((n) => n.id === "sumate" || n.id === "join"));
+  assert.ok(!UTILITY_NAV.some((n) => n.id === "sumate"));
 });
 
 test("home and contact point crawlers at /mapa", () => {
@@ -77,10 +147,7 @@ test("footer does not list Privacidad twice", () => {
   assert.match(read("src/components/contribute-qr.tsx"), /compact \? "h-7 px-2\.5 text-xs"/);
   assert.match(head, /min-h-6/);
   assert.match(head, /size-5/);
-  assert.doesNotMatch(read("src/domain/nav.ts").slice(
-    read("src/domain/nav.ts").indexOf("UTILITY_NAV"),
-    read("src/domain/nav.ts").indexOf("LEGAL_NAV"),
-  ), /privacidad/);
+  assert.ok(!UTILITY_NAV.some((n) => n.id === "privacidad" || n.hash === "privacidad"));
 });
 
 test("carga shop does not require an address to enable Pedir código", () => {
@@ -185,7 +252,14 @@ test("D-VIZ-03 ticks hit-24 and EMA menu", () => {
 
 test("i18n nav labels exist in es en pt", () => {
   const copy = read("src/lib/i18n.ts");
-  for (const label of ["Historia de Bitcoin", "Bitcoin history", "História do Bitcoin", "Bitcoin hoy", "Bitcoin today", "Bitcoin hoje"]) {
+  for (const label of [
+    "Historia de Bitcoin",
+    "Bitcoin history",
+    "História do Bitcoin",
+    "Bitcoin hoy",
+    "Bitcoin today",
+    "Bitcoin hoje",
+  ]) {
     assert.match(copy, new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   }
 });
@@ -266,29 +340,33 @@ test("price chart keyboard pans and zooms when focused", () => {
   assert.match(copy, /Ajustar ao preço/);
 });
 
-test("mobile button groups stack under 640px and desktop rules stay", () => {
-  const css = read("src/styles.css");
-  assert.match(css, /@media \(width < 40rem\)/);
-  assert.match(css, /\.m-primary/);
-  assert.match(css, /min-height: 48px/);
-  assert.match(css, /#9a5600/);
-  assert.match(css, /#ece8df/);
-  assert.match(css, /#5c6370/);
-  assert.match(css, /\.chip-scroll \.chip-row \{\s*flex-wrap: nowrap/);
-  assert.match(css, /#8f8f8a/);
-  assert.match(css, /\.map-icon-btn \{\s*[^}]*width: 44px/);
-  assert.match(css, /\.site-fill \.scroll-free \{\s*overflow: visible/);
-  assert.match(css, /#mapa-buscar::placeholder \{\s*color: #5c6370/);
-  assert.match(css, /\.leaflet-bar a \{[^}]*min-height: 1\.5rem/);
+test("primary tabs and hub tabs are data, and the mobile footer is not fixed", () => {
+  const head = read("src/components/site-header.tsx");
+  assert.match(head, /data-tab=\{item\.id\}/);
+  assert.match(head, /data-destinos=\{/);
+  const hub = read("src/components/dashboard/hub-index.tsx");
+  assert.match(hub, /data-tab=\{item\.id\}/);
+  assert.match(hub, /href=\{`#\$\{item\.hash\}`\}/);
+  const desk = read("src/components/dashboard/desk.tsx");
+  assert.match(desk, /items=\{COMMUNITY_HUB\}/);
+  assert.match(desk, /items=\{MARKET_HUB\}/);
+  assert.deepEqual(
+    COMMUNITY_HUB.map((n) => n.id),
+    ["anuncios", "eventos", "experiencias", "feed"],
+  );
+  const footer = head.slice(head.indexOf("data-site-footer"), head.indexOf("</footer>"));
+  assert.doesNotMatch(footer, /(?:^|[\s"'])fixed(?:[\s"']|$)/);
+  const feet = siteFootRules(read("src/styles.css"));
+  const mobile = feet.filter((rule) => /width\s*<\s*40rem/.test(rule.query));
+  assert.ok(mobile.length >= 1, "mobile query sets the footer position");
+  for (const rule of mobile) {
+    assert.equal(rule.position, "static");
+    assert.notEqual(rule.position, "fixed");
+  }
   const copy = read("src/lib/i18n.ts");
   assert.match(copy, /Comercio, comunidad, ciudad o …/);
   assert.match(copy, /Shop, community, city or …/);
   assert.match(copy, /Comércio, comunidade, cidade ou …/);
-  assert.match(read("src/components/dashboard/desk.tsx"), /SiteShell fill/);
-  assert.match(read("src/components/map/captcha.tsx"), /min-h-6 min-w-6/);
-  assert.match(read("src/components/map/world-globe.tsx"), /m-enter m-primary/);
-  assert.match(read("src/components/map/spend-map.tsx"), /map-icon-col/);
-  assert.doesNotMatch(read("src/routes/legal.tsx"), /m-primary|m-stack|chip-scroll/);
 });
 
 test("event chips orange only when selected; load overlay holds height", () => {

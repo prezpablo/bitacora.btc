@@ -211,6 +211,7 @@ export function SiteHeader() {
               <a
                 key={`${lang}-${item.id}`}
                 href={href}
+                data-tab={item.id}
                 data-on={active ? "1" : "0"}
                 className={cn(
                   "inline-flex items-center justify-center border-b-2 px-[0.5rem] py-[0.618rem] text-center text-[0.7rem] leading-tight no-underline sm:px-[0.618rem] sm:text-sm",
@@ -249,7 +250,7 @@ export function SiteShell({ children, fill = false }: { children: ReactNode; fil
       >
         {children}
       </main>
-      <footer className={cn("site-foot border-t border-border pb-[env(safe-area-inset-bottom,0px)]", fill ? "shrink-0" : "mt-auto")}>
+      <footer data-site-footer className={cn("site-foot border-t border-border pb-[env(safe-area-inset-bottom,0px)]", fill ? "shrink-0" : "mt-auto")}>
         <div className="mx-auto flex max-w-6xl flex-col gap-1.5 px-3 py-1.5 sm:px-[1.618rem] sm:py-2">
           <p className="flex max-w-full flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 px-1 text-center text-[11px] leading-tight text-muted-foreground sm:text-xs">
             <span className="font-display tracking-wide text-foreground">{t("initiative")}</span>
@@ -329,23 +330,23 @@ export function SiteShell({ children, fill = false }: { children: ReactNode; fil
               </div>
               <div className="flex flex-col items-center gap-0.5 text-center">
                 <span className="text-[9px] font-medium tracking-wider text-muted-foreground uppercase sm:text-[10px]">{t("footerLegal")}</span>
-                <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 sm:gap-x-2">
-                  <a href={legalHref("aviso", String(search || ""))} className="inline-flex min-h-6 min-w-6 items-center text-foreground">
+                <div data-footer-legal className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 sm:gap-x-2">
+                  <a data-legal="aviso" href={legalHref("aviso", String(search || ""))} className="inline-flex min-h-6 min-w-6 items-center text-foreground">
                     {t("legalAviso")}
                   </a>
-                  <a href={legalHref("privacidad", String(search || ""))} className="inline-flex min-h-6 min-w-6 items-center text-foreground">
+                  <a data-legal="privacidad" href={legalHref("privacidad", String(search || ""))} className="inline-flex min-h-6 min-w-6 items-center text-foreground">
                     {t("legalPrivacy")}
                   </a>
-                  <a href={legalHref("cookies", String(search || ""))} className="inline-flex min-h-6 min-w-6 items-center text-foreground">
+                  <a data-legal="cookies" href={legalHref("cookies", String(search || ""))} className="inline-flex min-h-6 min-w-6 items-center text-foreground">
                     {t("legalCookies")}
                   </a>
-                  <a href={legalHref("accesibilidad", String(search || ""))} className="inline-flex min-h-6 min-w-6 items-center text-foreground">
+                  <a data-legal="accesibilidad" href={legalHref("accesibilidad", String(search || ""))} className="inline-flex min-h-6 min-w-6 items-center text-foreground">
                     {t("legalA11y")}
                   </a>
-                  <a href={legalHref("terminos", String(search || ""))} className="inline-flex min-h-6 min-w-6 items-center text-foreground">
+                  <a data-legal="terminos" href={legalHref("terminos", String(search || ""))} className="inline-flex min-h-6 min-w-6 items-center text-foreground">
                     {t("legalTerms")}
                   </a>
-                  <a href={`mailto:${LEGAL.privacyEmail}`} className="inline-flex min-h-6 min-w-6 items-center text-foreground">
+                  <a data-legal="rights" href={`mailto:${LEGAL.privacyEmail}`} className="inline-flex min-h-6 min-w-6 items-center text-foreground">
                     {t("footerRights")}
                   </a>
                 </div>

@@ -17,7 +17,7 @@ function MapaPage() {
   const copy = MAPA_COPY[lang];
   return (
     <SiteShell>
-      <section id="mapa" className="scroll-mt-[var(--header-offset)]">
+      <section id="mapa" data-room="mapa" className="scroll-mt-[var(--header-offset)]">
         <h1 className="font-display mb-3 text-xl font-medium tracking-tight text-foreground sm:text-2xl">{heading}</h1>
         <p className="mb-4 max-w-3xl text-sm leading-relaxed text-muted-foreground">{copy.lead}</p>
         <ClientOnly fallback={<div className="bit-globe rounded-lg bg-white shadow-[var(--shadow-border)]" />}>

@@ -270,13 +270,13 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
         aria-hidden={sector !== "llegar" || undefined}
         {...(sector !== "llegar" ? { inert: true } : {})}
       >
-      <section id="mapa" className="relative shrink-0 scroll-mt-[var(--header-offset)]">
+      <section id="mapa" data-room="mapa" className="relative shrink-0 scroll-mt-[var(--header-offset)]">
         <ClientOnly fallback={<div className="bit-globe rounded-lg bg-white shadow-[var(--shadow-border)]" />}>
           <MapGate embedded />
         </ClientOnly>
       </section>
 
-      <section id="aprender" className="relative z-10 bg-background pt-2 scroll-mt-[var(--header-offset)] space-y-6">
+      <section id="aprender" data-room="aprender" className="relative z-10 bg-background pt-2 scroll-mt-[var(--header-offset)] space-y-6">
         <LearnIndex />
         <section id="conciencia" className="scroll-mt-[var(--header-offset)] space-y-4">
           <ConcienciaBlock />
@@ -302,7 +302,7 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
         aria-hidden={sector !== "comunidad" || undefined}
         {...(sector !== "comunidad" ? { inert: true } : {})}
       >
-      <section id="comunidad" className="scroll-mt-[var(--header-offset)] space-y-6">
+      <section id="comunidad" data-room="comunidad" className="scroll-mt-[var(--header-offset)] space-y-6">
         <HubIndex
           kicker="navComunidad"
           items={COMMUNITY_HUB}
@@ -351,7 +351,7 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
         aria-hidden={sector !== "mercado" || undefined}
         {...(sector !== "mercado" ? { inert: true } : {})}
       >
-      <section id="mercado" ref={live.ref} className="scroll-mt-[var(--header-offset)] space-y-3">
+      <section id="mercado" data-room="mercado" ref={live.ref} className="scroll-mt-[var(--header-offset)] space-y-3">
         <HubIndex
           kicker="navMercado"
           items={MARKET_HUB}

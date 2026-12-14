@@ -408,23 +408,23 @@ export function LabifDossier() {
             <br />
             Colonia del Sacramento, Uruguay · Octubre 2026
           </p>
-          <nav aria-label="Textos legales" className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm">
-            <a href="/legal#aviso" className="text-[#1d1d1b] underline-offset-2 hover:underline">
+          <nav data-footer-legal aria-label="Textos legales" className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm">
+            <a data-legal="aviso" href="/legal#aviso" className="text-[#1d1d1b] underline-offset-2 hover:underline">
               Aviso legal
             </a>
-            <a href="/legal#privacidad" className="text-[#1d1d1b] underline-offset-2 hover:underline">
+            <a data-legal="privacidad" href="/legal#privacidad" className="text-[#1d1d1b] underline-offset-2 hover:underline">
               Privacidad
             </a>
-            <a href="/legal#cookies" className="text-[#1d1d1b] underline-offset-2 hover:underline">
+            <a data-legal="cookies" href="/legal#cookies" className="text-[#1d1d1b] underline-offset-2 hover:underline">
               Cookies
             </a>
-            <a href="/legal#accesibilidad" className="text-[#1d1d1b] underline-offset-2 hover:underline">
+            <a data-legal="accesibilidad" href="/legal#accesibilidad" className="text-[#1d1d1b] underline-offset-2 hover:underline">
               Accesibilidad
             </a>
-            <a href="/legal#terminos" className="text-[#1d1d1b] underline-offset-2 hover:underline">
+            <a data-legal="terminos" href="/legal#terminos" className="text-[#1d1d1b] underline-offset-2 hover:underline">
               Términos
             </a>
-            <a href={`mailto:${LEGAL.privacyEmail}`} className="text-[#1d1d1b] underline-offset-2 hover:underline">
+            <a data-legal="rights" href={`mailto:${LEGAL.privacyEmail}`} className="text-[#1d1d1b] underline-offset-2 hover:underline">
               Ejercer mis derechos
             </a>
           </nav>
