@@ -1,11 +1,109 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { LEGAL_EU } from "../src/domain/legal-eu.ts";
+import { legalHref } from "../src/lib/locale.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(root, p), "utf8");
+
+const FOOTER_LEGAL = [
+  { id: "aviso", key: "legalAviso" },
+  { id: "privacidad", key: "legalPrivacy" },
+  { id: "cookies", key: "legalCookies" },
+  { id: "accesibilidad", key: "legalA11y" },
+  { id: "terminos", key: "legalTerms" },
+  { id: "rights", key: "footerRights" },
+];
+
+function esCopy(key) {
+  const src = read("src/lib/i18n.ts");
+  const es = src.slice(src.indexOf("const es = {"), src.indexOf("\nconst en:"));
+  const m = es.match(new RegExp(`\\n\\s*${key}: "([^"]*)"`));
+  assert.ok(m, key);
+  return m[1];
+}
+
+function stripComments(src) {
+  return src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'])\/\/.*$/gm, "$1");
+}
+
+function elementFromMarker(src, marker) {
+  const at = src.indexOf(marker);
+  assert.ok(at > 0, marker);
+  const open = src.lastIndexOf("<", at);
+  const tag = /^<([A-Za-z0-9]+)/.exec(src.slice(open))[1];
+  const re = new RegExp(`<${tag}\\b|</${tag}>`, "g");
+  re.lastIndex = open;
+  let depth = 0;
+  let m;
+  while ((m = re.exec(src))) {
+    if (m[0].startsWith("</")) {
+      depth--;
+      if (depth === 0) return src.slice(open, m.index + m[0].length);
+    } else depth++;
+  }
+  throw new Error(`unclosed ${tag} for ${marker}`);
+}
+
+function anchors(chunk) {
+  const out = [];
+  const re = /<a\b([^>]*)>([\s\S]*?)<\/a>/g;
+  let m;
+  while ((m = re.exec(chunk))) {
+    const attrs = m[1];
+    const id = /data-legal="([^"]+)"/.exec(attrs)?.[1] || "";
+    const literal = /href="([^"]*)"/.exec(attrs)?.[1] || "";
+    const hash = /legalHref\(\s*"([^"]+)"/.exec(attrs)?.[1] || "";
+    const key = /\{t\("([^"]+)"\)\}/.exec(m[2])?.[1] || "";
+    const text = m[2]
+      .replace(/\{[\s\S]*?\}/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    out.push({ id, literal, hash, key, text, attrs });
+  }
+  return out;
+}
+
+function formsOf(src) {
+  const out = [];
+  const re = /<form\b([^>]*)>/g;
+  let m;
+  while ((m = re.exec(src))) {
+    const open = m.index + m[0].length;
+    let depth = 1;
+    let i = open;
+    while (i < src.length && depth) {
+      const next = src.slice(i).search(/<\/?form\b/i);
+      if (next < 0) break;
+      const at = i + next;
+      if (src.startsWith("</form", at)) depth--;
+      else depth++;
+      if (depth === 0) {
+        out.push({ attrs: m[1], body: src.slice(open, at) });
+        i = at;
+        break;
+      }
+      i = at + 5;
+    }
+  }
+  return out;
+}
+
+function walkSrc(dir, acc = []) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (name === "node_modules") continue;
+    try {
+      if (readdirSync(p)) walkSrc(p, acc);
+    } catch {
+      if (/\.(ts|tsx|mjs|js)$/.test(name)) acc.push(p);
+    }
+  }
+  return acc;
+}
 
 test("no Google Fonts in app source or Caddy", () => {
   const src = [
@@ -13,7 +111,9 @@ test("no Google Fonts in app source or Caddy", () => {
     "src/routes/__root.tsx",
     "src/components/seo-head.tsx",
     "deploy/Caddyfile",
-  ].map(read).join("\n");
+  ]
+    .map(read)
+    .join("\n");
   assert.doesNotMatch(src, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
   assert.match(read("src/styles.css"), /@fontsource\/ubuntu/);
   // The page CSP lives in the app (nonce). Caddy must not repeat it or it overwrites that nonce.
@@ -26,8 +126,12 @@ test("no Google Fonts in app source or Caddy", () => {
 
 test("legal anchors exist in LEGAL_EU", () => {
   const src = read("src/domain/legal-eu.ts");
-  for (const id of ["aviso", "privacidad", "cookies", "accesibilidad", "terminos", "codigo"]) {
-    assert.match(src, new RegExp(`id: "${id}"`));
+  for (const lang of ["es", "en", "pt"]) {
+    const ids = LEGAL_EU[lang].blocks.map((b) => b.id).filter(Boolean);
+    for (const id of ["aviso", "privacidad", "cookies", "accesibilidad", "terminos", "codigo"]) {
+      assert.ok(ids.includes(id), `${lang} ${id}`);
+    }
+    assert.deepEqual(ids, LEGAL_EU.es.blocks.map((b) => b.id).filter(Boolean));
   }
   assert.match(src, /Ley n\.º 18\.331/);
   assert.doesNotMatch(src, /Pablo Daniel Perez Correa/);
@@ -38,12 +142,42 @@ test("footer and banner link the four legal texts", () => {
   const header = read("src/components/site-header.tsx");
   const banner = read("src/components/storage-banner.tsx");
   const labif = read("src/components/labif-dossier.tsx");
-  for (const id of ["aviso", "privacidad", "cookies", "accesibilidad", "terminos"]) {
-    assert.match(header, new RegExp(`legalHref\\("${id}"`));
-    assert.match(labif, new RegExp(`/legal#${id}`));
+  const shellLinks = anchors(elementFromMarker(header, "data-footer-legal"));
+  const labifLinks = anchors(elementFromMarker(labif, "data-footer-legal"));
+  assert.deepEqual(
+    shellLinks.map((a) => a.id),
+    FOOTER_LEGAL.map((l) => l.id),
+  );
+  assert.deepEqual(
+    labifLinks.map((a) => a.id),
+    FOOTER_LEGAL.map((l) => l.id),
+  );
+  for (let i = 0; i < FOOTER_LEGAL.length; i++) {
+    const spec = FOOTER_LEGAL[i];
+    assert.equal(shellLinks[i].key, spec.key);
+    assert.equal(labifLinks[i].text, esCopy(spec.key));
+    if (spec.id === "rights") {
+      assert.match(shellLinks[i].attrs, /mailto:/);
+      assert.match(labifLinks[i].attrs, /mailto:/);
+    } else {
+      assert.equal(shellLinks[i].hash, spec.id);
+      assert.equal(labifLinks[i].literal, legalHref(spec.id, ""));
+      assert.equal(legalHref(spec.id, ""), `/legal#${spec.id}`);
+    }
   }
-  assert.match(banner, /legalHref\("cookies"/);
-  assert.match(banner, /legalHref\("privacidad"/);
+  const bannerLinks = anchors(banner).filter((a) => a.id);
+  assert.deepEqual(
+    bannerLinks.map((a) => a.id),
+    ["cookies", "privacidad"],
+  );
+  assert.deepEqual(
+    bannerLinks.map((a) => a.hash),
+    ["cookies", "privacidad"],
+  );
+  assert.deepEqual(
+    bannerLinks.map((a) => a.key),
+    ["legalCookies", "legalPrivacy"],
+  );
   assert.match(banner, /id="storage-banner"/);
   assert.match(banner, /role="region"/);
   assert.doesNotMatch(banner, /role="dialog"/);
@@ -60,6 +194,72 @@ test("footer and banner link the four legal texts", () => {
   assert.match(read("src/styles.css"), /:focus-visible/);
 });
 
+test("consent sits in the same form as submit on upload and patch", () => {
+  const upload = formsOf(read("src/components/map/map-compose-form.tsx")).filter((f) =>
+    /data-form="upload"/.test(f.attrs),
+  );
+  const patch = formsOf(read("src/components/map/map-patch-form.tsx")).filter((f) =>
+    /data-form="patch"/.test(f.attrs),
+  );
+  assert.equal(upload.length, 2);
+  assert.equal(patch.length, 1);
+  for (const form of [...upload, ...patch]) {
+    const consent = form.body.indexOf("<PrivacyAccept");
+    const submit = form.body.indexOf('type="submit"');
+    assert.ok(consent > 0, "consent block");
+    assert.ok(submit > consent, "submit follows consent inside the same form");
+  }
+});
+
+test("every referenced /legal anchor resolves", () => {
+  const blockIds = LEGAL_EU.es.blocks.map((b) => b.id).filter(Boolean);
+  for (const lang of ["en", "pt"]) {
+    assert.deepEqual(LEGAL_EU[lang].blocks.map((b) => b.id).filter(Boolean), blockIds);
+  }
+  const pageIds = new Set([...blockIds, "legal", "contacto"]);
+  assert.match(read("src/components/dashboard/legal-eu.tsx"), /id="legal"/);
+  assert.match(read("src/components/dashboard/legal-eu.tsx"), /id=\{b\.id\}/);
+  assert.match(read("src/routes/legal.tsx"), /id="contacto"/);
+  const refs = new Set();
+  for (const file of walkSrc(join(root, "src"))) {
+    if (file.endsWith(".test.ts")) continue;
+    const src = stripComments(readFileSync(file, "utf8"));
+    for (const m of src.matchAll(/\/legal#([a-z0-9-]+)/g)) refs.add(m[1]);
+    for (const m of src.matchAll(/legalHref\(\s*"([^"]+)"/g)) {
+      if (m[1] && m[1] !== "legal") refs.add(m[1]);
+    }
+  }
+  const desk = stripComments(read("src/components/dashboard/desk.tsx"));
+  const redirect = desk.slice(desk.indexOf('h === "legal"'), desk.indexOf("legalHref("));
+  for (const m of redirect.matchAll(/"([a-z0-9-]+)"/g)) {
+    if (m[1] !== "legal") refs.add(m[1]);
+  }
+  assert.ok(
+    refs.has("aviso") &&
+      refs.has("privacidad") &&
+      refs.has("cookies") &&
+      refs.has("terminos") &&
+      refs.has("accesibilidad"),
+  );
+  for (const id of refs) assert.ok(pageIds.has(id), id);
+});
+
+test("footer legal links are the same on every route", () => {
+  const routes = readdirSync(join(root, "src/routes"))
+    .filter((name) => name.endsWith(".tsx"))
+    .sort();
+  assert.deepEqual(routes, ["__root.tsx", "index.tsx", "labif.tsx", "legal.tsx", "mapa.tsx"]);
+  assert.match(read("src/routes/index.tsx"), /from "@\/components\/dashboard\/desk"/);
+  assert.match(read("src/components/dashboard/desk.tsx"), /<SiteShell/);
+  assert.match(read("src/routes/mapa.tsx"), /<SiteShell/);
+  assert.match(read("src/routes/legal.tsx"), /<SiteShell/);
+  assert.match(read("src/routes/labif.tsx"), /LabifDossier/);
+  assert.match(read("src/components/labif-dossier.tsx"), /data-footer-legal/);
+  assert.match(read("src/components/site-header.tsx"), /data-footer-legal/);
+  // 404 y el error no pintan el pie del sitio. Sumar los enlaces ahí se vería.
+  assert.doesNotMatch(read("src/lib/error-component.tsx"), /data-footer-legal|legalHref\(/);
+});
+
 test("forms gate on privacy checkbox", () => {
   for (const file of [
     "src/components/dashboard/contact.tsx",
@@ -73,7 +273,10 @@ test("forms gate on privacy checkbox", () => {
   }
   assert.match(read("src/components/map/spend-map.tsx"), /if \(!privacyOk\)/);
   assert.match(read("src/components/map/map-compose-form.tsx"), /PrivacyAccept/);
-  assert.match(read("src/components/map/map-compose-form.tsx"), /disabled=\{[^}]*!privacyOk|&& privacyOk/);
+  assert.match(
+    read("src/components/map/map-compose-form.tsx"),
+    /disabled=\{[^}]*!privacyOk|&& privacyOk/,
+  );
   const accept = read("src/components/privacy-accept.tsx");
   assert.match(accept, /aria-required/);
   assert.match(accept, /legalHref\("privacidad"/);

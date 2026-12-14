@@ -86,6 +86,7 @@ export function HubIndex({
             <a
               key={item.id}
               href={`#${item.hash}`}
+              data-tab={item.id}
               title={t(labels[item.id] || kicker)}
               aria-current={on ? "location" : undefined}
               onClick={() => {

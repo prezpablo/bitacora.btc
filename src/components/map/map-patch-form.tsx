@@ -191,6 +191,7 @@ export function ListingPatchForm({
   return (
     <form
       id={`patch-form-${listingId}`}
+      data-form="patch"
       className="m-form flex flex-col gap-2"
       onSubmit={(e) => {
         e.preventDefault();

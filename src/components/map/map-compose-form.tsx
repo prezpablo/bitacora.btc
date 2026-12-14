@@ -113,7 +113,15 @@ export function MapComposeForm({
   const blockedTitle = !socialOk && named && captchaOk && privacyOk && (kind === "comunidad" || linkOk) ? t("needSocial") : t("reqHint");
   if (kind === "comercio") {
     return (
-      <div className="m-form flex flex-col gap-2">
+      <form
+        data-form="upload"
+        className="m-form flex flex-col gap-2"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (shopReady) onPublish();
+        }}
+      >
         <p className="text-sm font-medium text-foreground">{t("cargaStep1")}</p>
         <p className="text-sm text-pretty text-muted-foreground">{t("joinWho")}</p>
         <p className="text-sm text-pretty text-muted-foreground">{t("composeHow")}</p>
@@ -175,7 +183,7 @@ export function MapComposeForm({
         {formErr ? <p id={errId} role="alert" className="text-sm text-short">{formErr}</p> : null}
         <div className="m-actions-slot flex flex-col gap-2">
           <div className="m-sticky">
-            <Button type="button" className="m-primary w-full" onClick={onPublish} disabled={!shopReady} title={shopReady ? undefined : blockedTitle}>
+            <Button type="submit" className="m-primary w-full" disabled={!shopReady} title={shopReady ? undefined : blockedTitle}>
               {t("proposeShop")}
             </Button>
           </div>
@@ -183,11 +191,19 @@ export function MapComposeForm({
             {t("pinCancel")}
           </Button>
         </div>
-      </div>
+      </form>
     );
   }
   return (
-    <div className="m-form flex flex-col gap-2">
+    <form
+      data-form="upload"
+      className="m-form flex flex-col gap-2"
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (commReady) onPublish();
+      }}
+    >
       <p className="text-sm font-medium text-foreground">{t("cargaStep1")}</p>
       <p className="text-sm text-pretty text-muted-foreground">{t("composeHow")}</p>
       <p className="text-xs text-muted-foreground">{t("reqHint")}</p>
@@ -235,7 +251,7 @@ export function MapComposeForm({
       {formErr ? <p id={errId} role="alert" className="text-sm text-short">{formErr}</p> : null}
       <div className="m-actions-slot flex flex-col gap-2">
         <div className="m-sticky">
-          <Button type="button" className="m-primary w-full" onClick={onPublish} disabled={!commReady} title={commReady ? undefined : blockedTitle}>
+          <Button type="submit" className="m-primary w-full" disabled={!commReady} title={commReady ? undefined : blockedTitle}>
             {t("publishComm")}
           </Button>
         </div>
@@ -243,6 +259,6 @@ export function MapComposeForm({
           {t("pinCancel")}
         </Button>
       </div>
-    </div>
+    </form>
   );
 }

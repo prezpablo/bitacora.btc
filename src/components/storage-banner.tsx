@@ -66,11 +66,11 @@ export function StorageBanner() {
           {compact ? null : (
             <>
               {" "}
-              <a href={legalHref("cookies", String(search || ""))} className="font-medium text-foreground underline underline-offset-2">
+              <a data-legal="cookies" href={legalHref("cookies", String(search || ""))} className="font-medium text-foreground underline underline-offset-2">
                 {t("legalCookies")}
               </a>
               {" · "}
-              <a href={legalHref("privacidad", String(search || ""))} className="font-medium text-foreground underline underline-offset-2">
+              <a data-legal="privacidad" href={legalHref("privacidad", String(search || ""))} className="font-medium text-foreground underline underline-offset-2">
                 {t("legalPrivacy")}
               </a>
               .
