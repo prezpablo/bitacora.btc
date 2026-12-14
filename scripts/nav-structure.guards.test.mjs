@@ -376,9 +376,54 @@ test("primary tabs and hub tabs are data, and the mobile footer is not fixed", (
     assert.notEqual(rule.position, "fixed");
   }
   const copy = read("src/lib/i18n.ts");
-  assert.match(copy, /Comercio, comunidad, ciudad o …/);
-  assert.match(copy, /Shop, community, city or …/);
-  assert.match(copy, /Comércio, comunidade, cidade ou …/);
+  assert.match(copy, /Comercio, comunidad, ciudad o economía circular/);
+  assert.match(copy, /Shop, community, city or circular economy/);
+  assert.match(copy, /Comércio, comunidade, cidade ou economia circular/);
+  assert.match(read("src/components/map/map-search.tsx"), /data-search-ph/);
+});
+
+function channel(hex, start) {
+  const c = Number.parseInt(hex.slice(start, start + 2), 16) / 255;
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+}
+
+function contrastOnWhite(hex) {
+  const L = 0.2126 * channel(hex, 1) + 0.7152 * channel(hex, 3) + 0.0722 * channel(hex, 5);
+  return 1.05 / (L + 0.05);
+}
+
+test("phase 1-C header targets, language menu and sin nota contrast", () => {
+  const head = read("src/components/site-header.tsx");
+  assert.match(head, /LANGUAGES\.map/);
+  assert.match(head, /data-cta="sumate"/);
+  assert.match(head, /data-lang-select/);
+  assert.match(head, /data-lang-buttons/);
+  assert.match(head, /aria-haspopup="listbox"/);
+  assert.match(head, /aria-expanded=\{open\}/);
+  assert.match(head, /aria-label=\{t\("langAria"\)\}/);
+  assert.match(head, /setLang\(/);
+  assert.match(head, /sm:hidden/);
+  assert.match(head, /sm:inline-flex/);
+  assert.match(head, /min-h-11/);
+  assert.match(head, /min-h-12/);
+  assert.match(head, /text-sm/);
+  assert.doesNotMatch(head, /matchMedia/);
+  const controls = head.slice(head.indexOf("function LangSwitch"), head.indexOf("function FooterAnchor"));
+  assert.doesNotMatch(controls, /text-\[11px\]/);
+  assert.doesNotMatch(controls, /text-\[0\.7rem\]/);
+  assert.match(controls, /data-cta="sumate"[\s\S]{0,280}min-h-11/);
+  assert.match(controls, /data-tab=\{item\.id\}[\s\S]{0,500}min-h-12/);
+  const css = read("src/styles.css");
+  assert.match(css, /data-cta="sumate"/);
+  assert.match(css, /min-height:\s*44px/);
+  assert.match(css, /min-height:\s*48px/);
+  assert.match(css, /font-size:\s*0\.875rem/);
+  assert.doesNotMatch(css, /font-size:\s*0\.62rem/);
+  const grade = read("src/domain/merchant-grade.ts");
+  const nueva = /nueva:\s*"(#[0-9a-fA-F]{6})"/.exec(grade);
+  assert.ok(nueva, "GRADE_HEX.nueva");
+  assert.equal(nueva[1].toLowerCase(), "#5c6370");
+  assert.ok(contrastOnWhite(nueva[1]) >= 4.5, `contrast ${contrastOnWhite(nueva[1])}`);
 });
 
 test("event chips orange only when selected; load overlay holds height", () => {
