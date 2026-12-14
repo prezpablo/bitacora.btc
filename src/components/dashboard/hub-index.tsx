@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { LEARN_SECTION_IDS, hubChipOn, learnChipId, learnSectionInPort, sectionLabel, type NavItem } from "@/domain/nav";
 import { useT, type CopyKey } from "@/lib/i18n";
-import { scrollDeskTo } from "@/lib/desk-scroll";
+import { roomPortTop, scrollDeskTo } from "@/lib/desk-scroll";
 import { cn } from "@/lib/utils";
 
 /** El clic de la barra escribe el hash con replaceState. El router no siempre se entera. */
@@ -45,8 +45,7 @@ export function HubIndex({
   const [visible, setVisible] = useState("");
   useEffect(() => {
     const tick = () => {
-      const room = document.querySelector(".scroll-free:not([inert])");
-      const portTop = room instanceof HTMLElement ? room.getBoundingClientRect().top : 0;
+      const portTop = roomPortTop();
       const rows: { id: string; top: number; bottom: number }[] = [];
       for (const id of LEARN_SECTION_IDS) {
         const node = document.getElementById(id);
@@ -59,6 +58,7 @@ export function HubIndex({
     tick();
     const rooms = document.querySelectorAll(".scroll-free");
     rooms.forEach((room) => room.addEventListener("scroll", tick, { passive: true }));
+    window.addEventListener("scroll", tick, { passive: true });
     window.addEventListener("hashchange", tick);
     window.addEventListener("bitacora-desk", tick);
     const ro = new ResizeObserver(tick);
@@ -68,6 +68,7 @@ export function HubIndex({
       kicks.forEach((id) => window.clearTimeout(id));
       ro.disconnect();
       rooms.forEach((room) => room.removeEventListener("scroll", tick));
+      window.removeEventListener("scroll", tick);
       window.removeEventListener("hashchange", tick);
       window.removeEventListener("bitacora-desk", tick);
     };

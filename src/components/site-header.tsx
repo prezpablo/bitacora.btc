@@ -1,16 +1,17 @@
-import { lazy, Suspense, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { StorageBanner } from "@/components/storage-banner";
 import { BrandMark } from "@/components/dashboard/brand-mark";
 import { SeoHead } from "@/components/seo-head";
 import { SkipLink } from "@/components/skip-link";
+import { ButtonGroup } from "@/components/ui/button-group";
 import { COPY, useAppLang, useT } from "@/lib/i18n";
 import { legalHref, useLocale, type AppLang } from "@/lib/locale";
 import { cn } from "@/lib/utils";
 import { FOOTER_COMMUNITY_LINKS, FOOTER_PROJECT_LINKS, LANGUAGES, LEARN_SECTION_IDS, LEGAL_NAV, PRIMARY_NAV, SPY_SECTION_IDS, TELEGRAM_COMMUNITY, internalHash, learnSectionInPort, navLabel, navUnderline, sectionInPort, spyOf, type FooterLink, type NavItem } from "@/domain/nav";
 import { LEGAL } from "@/domain/legal-config";
 import { BUILD_REV } from "@/build-rev";
-import { scrollDeskTo } from "@/lib/desk-scroll";
+import { roomPortTop, scrollDeskTo } from "@/lib/desk-scroll";
 
 const ContributeQr = lazy(() => import("@/components/contribute-qr").then((m) => ({ default: m.ContributeQr })));
 
@@ -188,8 +189,7 @@ export function SiteHeader() {
     const onScroll = () => {
       if (lockRef.current) return;
       const hashId = window.location.hash.replace(/^#/, "");
-      const room = document.querySelector(".scroll-free:not([inert])");
-      const portTop = room instanceof HTMLElement ? room.getBoundingClientRect().top : offsetRef.current;
+      const portTop = roomPortTop(offsetRef.current);
       const learnRows: { id: string; top: number; bottom: number }[] = [];
       for (const id of LEARN_SECTION_IDS) {
         const node = document.getElementById(id);
@@ -324,6 +324,9 @@ export function SiteHeader() {
   );
 }
 
+const footerLinkClass =
+  "inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-center text-sm text-foreground no-underline";
+
 function FooterAnchor({ item }: { item: FooterLink }) {
   const t = useT();
   const body = item.short ? (
@@ -334,44 +337,65 @@ function FooterAnchor({ item }: { item: FooterLink }) {
   ) : (
     t(item.label)
   );
+  if (!item.external && item.href.startsWith("/") && !item.href.includes("#")) {
+    return (
+      <Link to={item.href as "/mapa"} data-footer-mapa="" className={footerLinkClass}>
+        {body}
+      </Link>
+    );
+  }
   if (item.external) {
     return (
-      <a href={item.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-6 min-w-6 items-center text-foreground">
+      <a href={item.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-6 min-w-6 items-center justify-center px-2 text-center text-sm text-foreground no-underline" style={{ minHeight: "2.75rem", minWidth: "2.75rem" }}>
         {body}
       </a>
     );
   }
   return (
-    <a href={item.href} className="inline-flex min-h-6 min-w-6 items-center text-foreground">
+    <a href={item.href} className="inline-flex min-h-6 min-w-6 items-center justify-center px-2 text-center text-sm text-foreground no-underline" style={{ minHeight: "2.75rem", minWidth: "2.75rem" }}>
       {body}
     </a>
   );
 }
 
-export function SiteShell({ children, fill = false }: { children: ReactNode; fill?: boolean }) {
+function FooterDisclosure({ label, children }: { label: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  return (
+    <div data-footer-disclosure="">
+      <button
+        type="button"
+        className="inline-flex min-h-11 w-full items-center justify-center gap-2 text-sm font-medium text-foreground lg:hidden"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((value) => !value)}
+        onKeyDown={(event) => {
+          if (event.key !== "Escape" || !open) return;
+          event.preventDefault();
+          setOpen(false);
+        }}
+      >
+        {label}
+        <span aria-hidden="true">{open ? "▴" : "▾"}</span>
+      </button>
+      <p className="hidden text-center text-sm font-medium tracking-wide text-foreground uppercase lg:block">{label}</p>
+      <ButtonGroup id={panelId} label={label} className={cn("justify-center", open ? "mt-1" : "mt-1 max-lg:hidden")}>
+        {children}
+      </ButtonGroup>
+    </div>
+  );
+}
+
+function SiteFooter() {
   const t = useT();
   const search = useRouterState({ select: (s) => s.location.searchStr ?? s.location.search });
+  const rev = /^[0-9a-f]{7,40}$/i.test(BUILD_REV) ? BUILD_REV.slice(0, 7).toLowerCase() : "";
   return (
-    <div
-      className={cn("site-shell flex min-h-dvh flex-col bg-background", fill && "site-fill sm:h-dvh sm:overflow-hidden")}
-      style={{ paddingBottom: "var(--storage-pad, 0px)" }}
-    >
-      <SkipLink />
-      <SeoHead />
-      <SiteHeader />
-      <main
-        id="contenido"
-        className={cn(
-          "mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 px-3 sm:gap-[1.618rem] sm:px-[1.618rem]",
-          fill ? "py-2 sm:min-h-0 sm:overflow-hidden" : "py-4 sm:py-[1.618rem] lg:py-[2.618rem]",
-        )}
-      >
-        {children}
-      </main>
-      <footer data-site-footer className={cn("site-foot border-t border-border pb-[env(safe-area-inset-bottom,0px)]", fill ? "shrink-0" : "mt-auto")}>
-        <div className="mx-auto flex max-w-6xl flex-col gap-1.5 px-3 py-1.5 sm:px-[1.618rem] sm:py-2">
-          <p className="flex max-w-full flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 px-1 text-center text-[11px] leading-tight text-muted-foreground sm:text-xs">
-            <span className="font-display tracking-wide text-foreground">{t("initiative")}</span>
+    <footer data-site-footer className="site-foot border-t border-border bg-background pb-[env(safe-area-inset-bottom,0px)]">
+      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-3 py-4 sm:px-[1.618rem]">
+        <p className="flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 px-1 text-center text-sm leading-snug text-muted-foreground">
+          <span className="font-display tracking-wide text-foreground">{t("initiative")}</span>
+          <span className="inline-flex min-h-6 min-w-6 items-center justify-center">
             <img
               src="/latam-cripto-mom.jpg"
               alt="Latam Cripto Mom"
@@ -381,81 +405,95 @@ export function SiteShell({ children, fill = false }: { children: ReactNode; fil
               decoding="async"
               className="size-5 rounded-full object-cover sm:size-6"
             />
-            <span className="hidden sm:inline">
-              <a href="https://bitacorabtc.org" className="font-medium text-foreground underline underline-offset-2">
-                Bitácora<span className="text-brand-ink">btc</span>.org
+          </span>
+          <span className="hidden sm:inline">
+            <a href="https://bitacorabtc.org" className="inline-flex min-h-11 items-center font-medium text-foreground underline underline-offset-2">
+              Bitácora<span className="text-brand-ink">btc</span>.org
+            </a>
+            {" · "}
+            {t("taglineShort")}
+          </span>
+        </p>
+        <nav aria-label={t("footerNavAria")} className="grid grid-cols-1 items-start gap-3 lg:grid-cols-3 lg:gap-6">
+          <FooterDisclosure label={t("footerProject")}>
+            {FOOTER_PROJECT_LINKS.map((item) => (
+              <FooterAnchor key={item.id} item={item} />
+            ))}
+          </FooterDisclosure>
+          <FooterDisclosure label={t("footerCommunity")}>
+            {FOOTER_COMMUNITY_LINKS.map((item) => (
+              <FooterAnchor key={item.id} item={item} />
+            ))}
+          </FooterDisclosure>
+          <div data-footer-group="legal" data-expanded="always" className="flex flex-col items-center gap-1 text-center">
+            <p id="footer-legal-label" className="text-sm font-medium tracking-wide text-foreground uppercase">
+              {t("footerLegal")}
+            </p>
+            <ButtonGroup data-footer-legal="" aria-labelledby="footer-legal-label" className="justify-center">
+              <a data-legal="aviso" href={legalHref("aviso", String(search || ""))} className={footerLinkClass}>
+                {t("legalAviso")}
               </a>
-              {" · "}
-              {t("taglineShort")}
-            </span>
-          </p>
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-2 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
-            <span className="hidden h-7 min-h-6 select-none items-center rounded-md px-2.5 text-xs font-medium opacity-0 sm:inline-flex" aria-hidden="true">
-              {t("donate")}
-            </span>
-            <nav
-              aria-label={t("footerNavAria")}
-              className="grid w-full grid-cols-3 items-start justify-items-center gap-x-2 gap-y-1 text-[10px] leading-tight sm:gap-x-4 sm:text-xs sm:leading-none"
-            >
-              <div className="flex flex-col items-center gap-0.5 text-center">
-                <span className="text-[9px] font-medium tracking-wider text-muted-foreground uppercase sm:text-[10px]">{t("footerProject")}</span>
-                <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 sm:gap-x-2">
-                  {FOOTER_PROJECT_LINKS.map((item) => (
-                    <FooterAnchor key={item.id} item={item} />
-                  ))}
-                  {/^[0-9a-f]{7,40}$/i.test(BUILD_REV) ? (
-                    <a
-                      href={`https://github.com/prezpablo/bitacora.btc/commit/${BUILD_REV.slice(0, 7).toLowerCase()}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={t("footerCode")}
-                      className="inline-flex min-h-6 min-w-6 items-center font-mono text-foreground"
-                    >
-                      {BUILD_REV.slice(0, 7).toLowerCase()}
-                    </a>
-                  ) : null}
-                </div>
-              </div>
-              <div className="flex flex-col items-center gap-0.5 text-center">
-                <span className="text-[9px] font-medium tracking-wider text-muted-foreground uppercase sm:text-[10px]">{t("footerCommunity")}</span>
-                <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 sm:gap-x-2">
-                  {FOOTER_COMMUNITY_LINKS.map((item) => (
-                    <FooterAnchor key={item.id} item={item} />
-                  ))}
-                </div>
-              </div>
-              <div className="flex flex-col items-center gap-0.5 text-center">
-                <span className="text-[9px] font-medium tracking-wider text-muted-foreground uppercase sm:text-[10px]">{t("footerLegal")}</span>
-                <div data-footer-legal className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 sm:gap-x-2">
-                  <a data-legal="aviso" href={legalHref("aviso", String(search || ""))} className="inline-flex min-h-6 min-w-6 items-center text-foreground">
-                    {t("legalAviso")}
-                  </a>
-                  <a data-legal="privacidad" href={legalHref("privacidad", String(search || ""))} className="inline-flex min-h-6 min-w-6 items-center text-foreground">
-                    {t("legalPrivacy")}
-                  </a>
-                  <a data-legal="cookies" href={legalHref("cookies", String(search || ""))} className="inline-flex min-h-6 min-w-6 items-center text-foreground">
-                    {t("legalCookies")}
-                  </a>
-                  <a data-legal="accesibilidad" href={legalHref("accesibilidad", String(search || ""))} className="inline-flex min-h-6 min-w-6 items-center text-foreground">
-                    {t("legalA11y")}
-                  </a>
-                  <a data-legal="terminos" href={legalHref("terminos", String(search || ""))} className="inline-flex min-h-6 min-w-6 items-center text-foreground">
-                    {t("legalTerms")}
-                  </a>
-                  <a data-legal="rights" href={`mailto:${LEGAL.privacyEmail}`} className="inline-flex min-h-6 min-w-6 items-center text-foreground">
-                    {t("footerRights")}
-                  </a>
-                </div>
-              </div>
-            </nav>
-            <span id="aportes" className="flex shrink-0 items-end justify-end scroll-mt-[var(--header-offset)]">
-              <Suspense fallback={null}>
-                <ContributeQr compact />
-              </Suspense>
-            </span>
+              <a data-legal="privacidad" href={legalHref("privacidad", String(search || ""))} className={footerLinkClass}>
+                {t("legalPrivacy")}
+              </a>
+              <a data-legal="cookies" href={legalHref("cookies", String(search || ""))} className={footerLinkClass}>
+                {t("legalCookies")}
+              </a>
+              <a data-legal="accesibilidad" href={legalHref("accesibilidad", String(search || ""))} className={footerLinkClass}>
+                {t("legalA11y")}
+              </a>
+              <a data-legal="terminos" href={legalHref("terminos", String(search || ""))} className={footerLinkClass}>
+                {t("legalTerms")}
+              </a>
+              <a data-legal="rights" href={`mailto:${LEGAL.privacyEmail}`} className={footerLinkClass}>
+                {t("footerRights")}
+              </a>
+            </ButtonGroup>
           </div>
+        </nav>
+        <div className="flex justify-center">
+          <span id="aportes" className="scroll-mt-[var(--header-offset)]">
+            <Suspense fallback={null}>
+              <ContributeQr footer />
+            </Suspense>
+          </span>
         </div>
-      </footer>
+        {rev ? (
+          <p className="text-center">
+            <a
+              href={`https://github.com/prezpablo/bitacora.btc/commit/${rev}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t("footerCode")}
+              className="inline-flex min-h-11 items-center font-mono text-sm text-foreground"
+            >
+              {rev}
+            </a>
+          </p>
+        ) : null}
+      </div>
+    </footer>
+  );
+}
+
+export function SiteShell({ children, fill = false }: { children: ReactNode; fill?: boolean }) {
+  return (
+    <div className="flex min-h-dvh flex-col bg-background" style={{ paddingBottom: "var(--storage-pad, 0px)" }}>
+      <div className={cn("site-shell flex flex-1 flex-col", fill && "site-fill")}>
+        <SkipLink />
+        <SeoHead />
+        <SiteHeader />
+        <main
+          id="contenido"
+          className={cn(
+            "mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 px-3 sm:gap-[1.618rem] sm:px-[1.618rem]",
+            fill ? "py-2" : "py-4 sm:py-[1.618rem] lg:py-[2.618rem]",
+          )}
+        >
+          {children}
+        </main>
+      </div>
+      <SiteFooter />
       <StorageBanner />
     </div>
   );
