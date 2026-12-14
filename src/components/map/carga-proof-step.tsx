@@ -63,6 +63,7 @@ export function CargaProofStep({
   busy,
   err,
   note,
+  publicNote,
   onCheck,
   onCancel,
 }: {
@@ -72,6 +73,8 @@ export function CargaProofStep({
   err?: string;
   /** Replaces the generic step-2 line. Edits name the networks already on the listing. */
   note?: string;
+  /** Edit flow: the proof URL is stored and the post is public. */
+  publicNote?: string;
   onCheck: (proof: string) => void;
   onCancel?: () => void;
 }) {
@@ -160,6 +163,7 @@ export function CargaProofStep({
         />
       ) : null}
       <VerifyIgHow />
+      {publicNote ? <p className="text-xs text-pretty text-muted-foreground">{publicNote}</p> : null}
       <label className="block text-sm">
         <span className="text-muted-foreground">{t("pinProof")}</span>
         <input
