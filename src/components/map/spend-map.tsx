@@ -2085,6 +2085,7 @@ export function SpendMap({
                   name={selComm.name}
                   description={selComm.description}
                   logo={selComm.logo}
+                  links={selComm.links}
                   lat={selComm.lat}
                   lon={selComm.lon}
                   isCommunity
@@ -2171,7 +2172,7 @@ export function SpendMap({
                   logo={local?.logo || sel.logo}
                   hours={local?.hours}
                   pays={local?.pays}
-                  links={local?.links}
+                  links={local?.links?.length ? local.links : sel.links}
                   lat={sel.lat}
                   lon={sel.lon}
                   onApplied={() => void invalidate()}

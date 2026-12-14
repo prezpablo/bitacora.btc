@@ -127,11 +127,13 @@ export function SocialPicker({
   handles,
   onToggle,
   onHandle,
+  hint,
 }: {
   picked: SocialKey[];
   handles: Partial<Record<SocialKey, string>>;
   onToggle: (k: SocialKey) => void;
   onHandle: (k: SocialKey, v: string) => void;
+  hint?: string;
 }) {
   const t = useT();
   const hints: Record<SocialKey, CopyKey> = {
@@ -158,7 +160,7 @@ export function SocialPicker({
           *
         </span>
       </p>
-      <p className="text-xs text-pretty text-muted-foreground">{t("socialProofHint")}</p>
+      <p className="text-xs text-pretty text-muted-foreground">{hint || t("socialProofHint")}</p>
       <div className="flex flex-wrap gap-1">
         {SOCIALS.map((s) => {
           const on = picked.includes(s.key);

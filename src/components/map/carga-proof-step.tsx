@@ -62,6 +62,7 @@ export function CargaProofStep({
   name,
   busy,
   err,
+  note,
   onCheck,
   onCancel,
 }: {
@@ -69,6 +70,8 @@ export function CargaProofStep({
   name?: string;
   busy?: boolean;
   err?: string;
+  /** Replaces the generic step-2 line. Edits name the networks already on the listing. */
+  note?: string;
   onCheck: (proof: string) => void;
   onCancel?: () => void;
 }) {
@@ -114,7 +117,7 @@ export function CargaProofStep({
 
   return (
     <div className="space-y-3">
-      <p className="text-sm font-medium text-foreground">{t("cargaStep2")}</p>
+      <p className="text-sm font-medium text-foreground">{note || t("cargaStep2")}</p>
       <p className="text-sm text-foreground">{t("pinPostCode")}</p>
       <button
         type="button"

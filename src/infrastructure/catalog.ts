@@ -210,6 +210,23 @@ export function catalogShopPins(): ShopPin[] {
   }
 }
 
+export function catalogCommunityById(id: string): Community | null {
+  if (!id) return null;
+  ensureCatalog();
+  try {
+    const row = openSqlite()
+      .prepare(
+        `SELECT id, name, lat, lon, category, logo, description, socials, created FROM catalog WHERE id = ? AND tipo = 'community' LIMIT 1`,
+      )
+      .get(id);
+    if (!row) return null;
+    const community = asComm(row);
+    return community.id ? community : null;
+  } catch {
+    return null;
+  }
+}
+
 export function catalogShopById(id: string): MerchantPlace | null {
   if (!id || id.startsWith("cluster:")) return null;
   ensureCatalog();
