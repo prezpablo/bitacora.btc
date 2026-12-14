@@ -1,7 +1,39 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
-import { COMMUNITY_HUB, FOOTER_COMMUNITY, FOOTER_LEGAL, FOOTER_PROJECT, LEARN_HUB, LEARN_SECTION_IDS, LEGAL_NAV, MARKET_HUB, PRIMARY_NAV, TELEGRAM_COMMUNITY, UTILITY_NAV, hubChipOn, internalHash, learnChipId, learnSectionInPort, navUnderline, sectionInPort, sectorOf, spyOf } from "./nav.ts";
+import {
+  COMMUNITY_HUB,
+  FOOTER_COMMUNITY,
+  FOOTER_COMMUNITY_LINKS,
+  FOOTER_LEGAL,
+  FOOTER_PROJECT,
+  FOOTER_PROJECT_LINKS,
+  HUB_ROOM_SELECTOR,
+  LANGUAGES,
+  LEARN_HUB,
+  LEARN_SECTION_IDS,
+  LEGAL_NAV,
+  MARKET_HUB,
+  OLD_HASH_MAP,
+  PRIMARY_NAV,
+  ROOMS,
+  SPY_SECTION_IDS,
+  TELEGRAM_COMMUNITY,
+  UTILITY_NAV,
+  hashLocation,
+  hashesOfSector,
+  hubChipOn,
+  internalHash,
+  learnChipId,
+  learnSectionInPort,
+  navLabel,
+  navUnderline,
+  roomHub,
+  sectionInPort,
+  sectionLabel,
+  sectorOf,
+  spyOf,
+} from "./nav.ts";
 
 test("D-NAV-01 primary bar is four destinations", () => {
   assert.deepEqual(
@@ -90,7 +122,10 @@ test("footer Telegram joins Consciencia Bitcoin", () => {
 test("footer groups project, community and legal", () => {
   assert.deepEqual([...FOOTER_PROJECT], ["mapa", "hacia", "datos", "soberania"]);
   assert.deepEqual([...FOOTER_COMMUNITY], ["contacto", "telegram", "aportes"]);
-  assert.deepEqual([...FOOTER_LEGAL], ["aviso", "privacidad", "cookies", "accesibilidad", "terminos"]);
+  assert.deepEqual(
+    [...FOOTER_LEGAL],
+    ["aviso", "privacidad", "cookies", "accesibilidad", "terminos"],
+  );
 });
 
 test("Aprender chip: un solo foco, y la sala sigue siendo llegar", () => {
@@ -113,11 +148,33 @@ test("Aprender chip: un solo foco, y la sala sigue siendo llegar", () => {
   assert.equal(spyOf("repaso"), "aprender");
   assert.deepEqual(lit("repaso"), ["repaso"]);
 
-  for (const outside of ["mapa", "comunidad", "anuncios", "eventos", "experiencias", "feed", "mercado", "red", "roadmap", "contacto"]) {
+  for (const outside of [
+    "mapa",
+    "comunidad",
+    "anuncios",
+    "eventos",
+    "experiencias",
+    "feed",
+    "mercado",
+    "red",
+    "roadmap",
+    "contacto",
+  ]) {
     assert.deepEqual(lit(outside), [], outside);
   }
 
-  for (const hash of ["", "aprender", "conciencia", "historia", "minado", "pulso", "mapa", "comunidad", "mercado", "repaso"]) {
+  for (const hash of [
+    "",
+    "aprender",
+    "conciencia",
+    "historia",
+    "minado",
+    "pulso",
+    "mapa",
+    "comunidad",
+    "mercado",
+    "repaso",
+  ]) {
     assert.ok(lit(hash).length <= 1, hash);
   }
 });
@@ -166,7 +223,10 @@ test("every Aprender tab underlines Aprender and lights its own chip", () => {
   );
   assert.equal(learnSectionInPort([{ id: "conciencia", top: 900, bottom: 2000 }], port), "");
   assert.ok(LEARN_SECTION_IDS.includes("repaso"));
-  const hub = readFileSync(new URL("../components/dashboard/hub-index.tsx", import.meta.url), "utf8");
+  const hub = readFileSync(
+    new URL("../components/dashboard/hub-index.tsx", import.meta.url),
+    "utf8",
+  );
   const header = readFileSync(new URL("../components/site-header.tsx", import.meta.url), "utf8");
   assert.match(hub, /learnSectionInPort/);
   assert.match(header, /learnSectionInPort/);
@@ -206,9 +266,213 @@ test("#historia underlines Aprender, not Mapa", () => {
   assert.match(header, /navUnderline\(/);
   assert.match(header, /scroll-free/);
   assert.match(header, /data-on=/);
-  const chips = readFileSync(new URL("../components/dashboard/hub-index.tsx", import.meta.url), "utf8");
+  const chips = readFileSync(
+    new URL("../components/dashboard/hub-index.tsx", import.meta.url),
+    "utf8",
+  );
   assert.match(chips, /sticky top-0/);
   assert.doesNotMatch(chips, /sm:sticky/);
+});
+
+test("derived rooms match the lists they replace", () => {
+  assert.deepEqual(PRIMARY_NAV, [
+    { id: "mapa", hash: "mapa" },
+    { id: "aprender", hash: "aprender" },
+    { id: "comunidad", hash: "comunidad" },
+    { id: "mercado", hash: "mercado" },
+  ]);
+  assert.deepEqual(LEARN_HUB, [
+    { id: "conciencia", hash: "conciencia" },
+    { id: "historia", hash: "historia" },
+    { id: "minado", hash: "minado" },
+    { id: "pulso", hash: "pulso" },
+    { id: "repaso", hash: "repaso" },
+  ]);
+  assert.deepEqual(COMMUNITY_HUB, [
+    { id: "anuncios", hash: "anuncios" },
+    { id: "eventos", hash: "eventos" },
+    { id: "experiencias", hash: "experiencias" },
+    { id: "feed", hash: "feed" },
+  ]);
+  assert.deepEqual(MARKET_HUB, [
+    { id: "mercado", hash: "mercado" },
+    { id: "red", hash: "red" },
+  ]);
+  assert.deepEqual(
+    [...LEARN_SECTION_IDS],
+    ["conciencia", "faq-seo", "historia", "minado", "pulso", "repaso"],
+  );
+  assert.deepEqual(
+    [...SPY_SECTION_IDS],
+    [
+      "mapa",
+      "conciencia",
+      "faq-seo",
+      "historia",
+      "minado",
+      "pulso",
+      "repaso",
+      "comunidad",
+      "anuncios",
+      "eventos",
+      "experiencias",
+      "feed",
+      "mercado",
+      "red",
+    ],
+  );
+  assert.deepEqual(
+    UTILITY_NAV.map((item) => ({ id: item.id, hash: item.hash })),
+    [
+      { id: "hacia", hash: "roadmap" },
+      { id: "contacto", hash: "contacto" },
+    ],
+  );
+  assert.deepEqual(
+    LEGAL_NAV.map((item) => ({ id: item.id, hash: item.hash })),
+    [
+      { id: "privacidad", hash: "privacidad" },
+      { id: "contacto", hash: "contacto" },
+    ],
+  );
+  assert.deepEqual([...FOOTER_PROJECT], ["mapa", "hacia", "datos", "soberania"]);
+  assert.deepEqual([...FOOTER_COMMUNITY], ["contacto", "telegram", "aportes"]);
+  assert.deepEqual(
+    [...FOOTER_LEGAL],
+    ["aviso", "privacidad", "cookies", "accesibilidad", "terminos"],
+  );
+  assert.equal(HUB_ROOM_SELECTOR, "#aprender, #comunidad, #mercado");
+
+  const prevSectors = {
+    llegar: [
+      "",
+      "mapa",
+      "aprender",
+      "conciencia",
+      "historia",
+      "pulso",
+      "minado",
+      "repaso",
+      "faq-seo",
+    ],
+    comunidad: ["comunidad", "anuncios", "eventos", "experiencias", "feed"],
+    mercado: ["mercado", "red"],
+  };
+  for (const sector of ["llegar", "comunidad", "mercado"] as const) {
+    assert.deepEqual([...hashesOfSector(sector)].sort(), [...prevSectors[sector]].sort(), sector);
+  }
+
+  const prevNav: Record<string, string> = {
+    mapa: "navMapa",
+    aprender: "navAprender",
+    comunidad: "navComunidad",
+    mercado: "navMercado",
+    hacia: "navHacia",
+    contacto: "navContacto",
+    privacidad: "navShortLegal",
+  };
+  const prevChips: Record<string, string> = {
+    conciencia: "learnWhat",
+    historia: "navHistoria",
+    minado: "learnMine",
+    pulso: "learnToday",
+    repaso: "learnReview",
+    anuncios: "hubAds",
+    eventos: "hubEvents",
+    experiencias: "hubExperiences",
+    feed: "hubFeed",
+    mercado: "mercadoTitle",
+    red: "redTitle",
+  };
+  for (const [id, key] of Object.entries(prevNav)) assert.equal(navLabel(id), key, id);
+  for (const [id, key] of Object.entries(prevChips)) assert.equal(sectionLabel(id), key, id);
+
+  assert.deepEqual(roomHub("aprender"), {
+    kicker: "navAprender",
+    fallbackHash: "conciencia",
+    parentHash: "aprender",
+  });
+  assert.deepEqual(roomHub("comunidad"), {
+    kicker: "navComunidad",
+    fallbackHash: "anuncios",
+    parentHash: "comunidad",
+  });
+  assert.deepEqual(roomHub("mercado"), { kicker: "navMercado", fallbackHash: "mercado" });
+
+  assert.deepEqual(
+    LANGUAGES.map((lang) => ({ id: lang.id, label: lang.label, short: lang.short })),
+    [
+      { id: "es", label: "Español", short: "ES" },
+      { id: "pt", label: "Português", short: "PT" },
+      { id: "en", label: "English", short: "EN" },
+    ],
+  );
+  for (const room of ROOMS) assert.equal(room.route, null, room.id);
+
+  assert.deepEqual(OLD_HASH_MAP, {
+    mapa: { room: "mapa", section: null },
+    aprender: { room: "aprender", section: null },
+    conciencia: { room: "aprender", section: "conciencia" },
+    "faq-seo": { room: "aprender", section: "faq-seo" },
+    historia: { room: "aprender", section: "historia" },
+    minado: { room: "aprender", section: "minado" },
+    pulso: { room: "aprender", section: "pulso" },
+    repaso: { room: "aprender", section: "repaso" },
+    comunidad: { room: "comunidad", section: null },
+    anuncios: { room: "comunidad", section: "anuncios" },
+    eventos: { room: "comunidad", section: "eventos" },
+    experiencias: { room: "comunidad", section: "experiencias" },
+    feed: { room: "comunidad", section: "feed" },
+    mercado: { room: "mercado", section: null },
+    red: { room: "mercado", section: "red" },
+    roadmap: { room: null, section: "roadmap" },
+    datos: { room: null, section: "datos" },
+    soberania: { room: null, section: "soberania" },
+    contacto: { room: null, section: "contacto" },
+    aportes: { room: null, section: "aportes" },
+  });
+  assert.equal(hashLocation("#hacia-donde-vamos"), null);
+  assert.equal(hashLocation("#contribui"), null);
+  assert.deepEqual(hashLocation("#roadmap"), { room: null, section: "roadmap" });
+  assert.deepEqual(hashLocation("#aportes"), { room: null, section: "aportes" });
+  assert.deepEqual(hashLocation("#datos"), { room: null, section: "datos" });
+  assert.deepEqual(hashLocation("#soberania"), { room: null, section: "soberania" });
+  assert.deepEqual(hashLocation("#red"), { room: "mercado", section: "red" });
+
+  assert.deepEqual(
+    FOOTER_PROJECT_LINKS.map((link) => ({
+      id: link.id,
+      href: link.href,
+      label: link.label,
+      short: link.short ?? null,
+    })),
+    [
+      { id: "mapa", href: "/mapa", label: "navMapa", short: null },
+      { id: "hacia", href: "#roadmap", label: "navHacia", short: "footerHaciaShort" },
+      { id: "datos", href: "/#datos", label: "footerDatos", short: null },
+      { id: "soberania", href: "/#soberania", label: "sovTitle", short: null },
+    ],
+  );
+  assert.deepEqual(
+    FOOTER_COMMUNITY_LINKS.map((link) => ({
+      id: link.id,
+      href: link.href,
+      label: link.label,
+      short: link.short ?? null,
+      external: link.external ?? false,
+    })),
+    [
+      { id: "contacto", href: "#contacto", label: "navContacto", short: null, external: false },
+      {
+        id: "telegram",
+        href: "https://t.me/+hdBuy78MUuZiYjhh",
+        label: "joinTelegram",
+        short: "footerJoinShort",
+        external: true,
+      },
+      { id: "aportes", href: "/#aportes", label: "navAportes", short: null, external: false },
+    ],
+  );
 });
 
 test("an external # link is not an internal anchor", () => {

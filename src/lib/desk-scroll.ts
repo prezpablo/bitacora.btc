@@ -1,3 +1,5 @@
+import { HUB_ROOM_SELECTOR } from "@/domain/nav";
+
 /** Scroll inside the active desk room (.scroll-free), not the window. */
 let pinToken = 0;
 
@@ -11,7 +13,7 @@ export function visibleDeskRoom(): HTMLElement | null {
 }
 
 function deskPad(box: HTMLElement, node: HTMLElement) {
-  const room = node.closest("#aprender, #comunidad, #mercado");
+  const room = node.closest(HUB_ROOM_SELECTOR);
   const hub = room?.querySelector(":scope > header") ?? box.querySelector("header");
   if (hub instanceof HTMLElement && getComputedStyle(hub).position === "sticky") {
     return hub.getBoundingClientRect().height + 8;

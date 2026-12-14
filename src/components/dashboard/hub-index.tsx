@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
-import { LEARN_SECTION_IDS, hubChipOn, learnChipId, learnSectionInPort, type NavItem } from "@/domain/nav";
+import { LEARN_SECTION_IDS, hubChipOn, learnChipId, learnSectionInPort, sectionLabel, type NavItem } from "@/domain/nav";
 import { useT, type CopyKey } from "@/lib/i18n";
 import { scrollDeskTo } from "@/lib/desk-scroll";
 import { cn } from "@/lib/utils";
@@ -32,13 +32,11 @@ function useDeskHash() {
 export function HubIndex({
   kicker,
   items,
-  labels,
   fallbackHash,
   parentHash,
 }: {
   kicker: CopyKey;
   items: readonly NavItem[];
-  labels: Record<string, CopyKey>;
   fallbackHash: string;
   parentHash?: string;
 }) {
@@ -87,7 +85,7 @@ export function HubIndex({
               key={item.id}
               href={`#${item.hash}`}
               data-tab={item.id}
-              title={t(labels[item.id] || kicker)}
+              title={t(sectionLabel(item.id) || kicker)}
               aria-current={on ? "location" : undefined}
               onClick={() => {
                 window.setTimeout(() => scrollDeskTo(item.hash), 50);
@@ -97,7 +95,7 @@ export function HubIndex({
                 on ? "chip-on" : "chip-idle hover:text-foreground",
               )}
             >
-              {t(labels[item.id] || kicker)}
+              {t(sectionLabel(item.id) || kicker)}
             </a>
           );
         })}

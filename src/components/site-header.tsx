@@ -4,25 +4,15 @@ import { StorageBanner } from "@/components/storage-banner";
 import { BrandMark } from "@/components/dashboard/brand-mark";
 import { SeoHead } from "@/components/seo-head";
 import { SkipLink } from "@/components/skip-link";
-import { COPY, useAppLang, useT, type CopyKey } from "@/lib/i18n";
+import { COPY, useAppLang, useT } from "@/lib/i18n";
 import { LANGS, legalHref, useLocale } from "@/lib/locale";
 import { cn } from "@/lib/utils";
-import { LEARN_SECTION_IDS, LEGAL_NAV, PRIMARY_NAV, SPY_SECTION_IDS, TELEGRAM_COMMUNITY, UTILITY_NAV, internalHash, learnSectionInPort, navUnderline, sectionInPort, spyOf, type NavItem } from "@/domain/nav";
+import { FOOTER_COMMUNITY_LINKS, FOOTER_PROJECT_LINKS, LEARN_SECTION_IDS, LEGAL_NAV, PRIMARY_NAV, SPY_SECTION_IDS, TELEGRAM_COMMUNITY, internalHash, learnSectionInPort, navLabel, navUnderline, sectionInPort, spyOf, type FooterLink, type NavItem } from "@/domain/nav";
 import { LEGAL } from "@/domain/legal-config";
 import { BUILD_REV } from "@/build-rev";
 import { scrollDeskTo } from "@/lib/desk-scroll";
 
 const ContributeQr = lazy(() => import("@/components/contribute-qr").then((m) => ({ default: m.ContributeQr })));
-
-const NAV_COPY: Record<string, CopyKey> = {
-  mapa: "navMapa",
-  comunidad: "navComunidad",
-  aprender: "navAprender",
-  mercado: "navMercado",
-  hacia: "navHacia",
-  contacto: "navContacto",
-  privacidad: "navShortLegal",
-};
 
 function navHref(item: NavItem, pathname: string) {
   if (item.href) return item.href;
@@ -206,7 +196,7 @@ export function SiteHeader() {
           {items.map((item) => {
             const active = activeHash === item.hash;
             const href = legalPage ? `#${item.hash}` : navHref(item, pathname);
-            const key = NAV_COPY[item.id] || "navMapa";
+            const key = navLabel(item.id);
             return (
               <a
                 key={`${lang}-${item.id}`}
@@ -227,6 +217,30 @@ export function SiteHeader() {
         </div>
       </nav>
     </header>
+  );
+}
+
+function FooterAnchor({ item }: { item: FooterLink }) {
+  const t = useT();
+  const body = item.short ? (
+    <>
+      <span className="sm:hidden">{t(item.short)}</span>
+      <span className="hidden sm:inline">{t(item.label)}</span>
+    </>
+  ) : (
+    t(item.label)
+  );
+  if (item.external) {
+    return (
+      <a href={item.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-6 min-w-6 items-center text-foreground">
+        {body}
+      </a>
+    );
+  }
+  return (
+    <a href={item.href} className="inline-flex min-h-6 min-w-6 items-center text-foreground">
+      {body}
+    </a>
   );
 }
 
@@ -282,19 +296,9 @@ export function SiteShell({ children, fill = false }: { children: ReactNode; fil
               <div className="flex flex-col items-center gap-0.5 text-center">
                 <span className="text-[9px] font-medium tracking-wider text-muted-foreground uppercase sm:text-[10px]">{t("footerProject")}</span>
                 <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 sm:gap-x-2">
-                  <a href="/mapa" className="inline-flex min-h-6 min-w-6 items-center text-foreground">
-                    {t("navMapa")}
-                  </a>
-                  <a href={navHref(UTILITY_NAV[0], "/")} className="inline-flex min-h-6 min-w-6 items-center text-foreground">
-                    <span className="sm:hidden">{t("footerHaciaShort")}</span>
-                    <span className="hidden sm:inline">{t("navHacia")}</span>
-                  </a>
-                  <a href="/#datos" className="inline-flex min-h-6 min-w-6 items-center text-foreground">
-                    {t("footerDatos")}
-                  </a>
-                  <a href="/#soberania" className="inline-flex min-h-6 min-w-6 items-center text-foreground">
-                    {t("sovTitle")}
-                  </a>
+                  {FOOTER_PROJECT_LINKS.map((item) => (
+                    <FooterAnchor key={item.id} item={item} />
+                  ))}
                   {/^[0-9a-f]{7,40}$/i.test(BUILD_REV) ? (
                     <a
                       href={`https://github.com/prezpablo/bitacora.btc/commit/${BUILD_REV.slice(0, 7).toLowerCase()}`}
@@ -311,21 +315,9 @@ export function SiteShell({ children, fill = false }: { children: ReactNode; fil
               <div className="flex flex-col items-center gap-0.5 text-center">
                 <span className="text-[9px] font-medium tracking-wider text-muted-foreground uppercase sm:text-[10px]">{t("footerCommunity")}</span>
                 <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 sm:gap-x-2">
-                  <a href={navHref(UTILITY_NAV[1], "/")} className="inline-flex min-h-6 min-w-6 items-center text-foreground">
-                    {t("navContacto")}
-                  </a>
-                  <a
-                    href={TELEGRAM_COMMUNITY}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-6 min-w-6 items-center text-foreground"
-                  >
-                    <span className="sm:hidden">{t("footerJoinShort")}</span>
-                    <span className="hidden sm:inline">{t("joinTelegram")}</span>
-                  </a>
-                  <a href="/#aportes" className="inline-flex min-h-6 min-w-6 items-center text-foreground">
-                    {t("navAportes")}
-                  </a>
+                  {FOOTER_COMMUNITY_LINKS.map((item) => (
+                    <FooterAnchor key={item.id} item={item} />
+                  ))}
                 </div>
               </div>
               <div className="flex flex-col items-center gap-0.5 text-center">

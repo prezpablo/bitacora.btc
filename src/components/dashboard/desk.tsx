@@ -5,7 +5,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { EventHtmlRow } from "@/domain/event-html";
 import { applyTick, type ChartRange, type LiqRange, type MaKey } from "@/domain";
 import { formatMarketClock } from "@/domain/market-clock";
-import { COMMUNITY_HUB, MARKET_HUB, sectorOf } from "@/domain/nav";
+import { COMMUNITY_HUB, MARKET_HUB, roomHub, sectorOf } from "@/domain/nav";
 import { EventHtmlList } from "./event-html-list";
 import { HubIndex } from "./hub-index";
 import { FeaturedEventBanner } from "./featured-event-banner";
@@ -303,13 +303,7 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
         {...(sector !== "comunidad" ? { inert: true } : {})}
       >
       <section id="comunidad" data-room="comunidad" className="scroll-mt-[var(--header-offset)] space-y-6">
-        <HubIndex
-          kicker="navComunidad"
-          items={COMMUNITY_HUB}
-          labels={{ anuncios: "hubAds", eventos: "hubEvents", experiencias: "hubExperiences", feed: "hubFeed" }}
-          fallbackHash="anuncios"
-          parentHash="comunidad"
-        />
+        <HubIndex {...roomHub("comunidad")} items={COMMUNITY_HUB} />
         <FeaturedEventBanner />
         <section id="anuncios" className="scroll-mt-[var(--header-offset)]">
         <Suspense fallback={<Soft />}>
@@ -352,12 +346,7 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
         {...(sector !== "mercado" ? { inert: true } : {})}
       >
       <section id="mercado" data-room="mercado" ref={live.ref} className="scroll-mt-[var(--header-offset)] space-y-3">
-        <HubIndex
-          kicker="navMercado"
-          items={MARKET_HUB}
-          labels={{ mercado: "mercadoTitle", red: "redTitle" }}
-          fallbackHash="mercado"
-        />
+        <HubIndex {...roomHub("mercado")} items={MARKET_HUB} />
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-base text-pretty text-muted-foreground">

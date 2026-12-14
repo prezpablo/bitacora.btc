@@ -3,8 +3,9 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import ts from "typescript";
+import { LANGUAGES } from "./nav.ts";
 
-const LANGS = ["es", "en", "pt"] as const;
+const LANGS = LANGUAGES.map((lang) => lang.id);
 
 /**
  * Vacío a propósito: el país de Njalla no vive en la ficha.
