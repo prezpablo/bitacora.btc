@@ -9,7 +9,7 @@
 
 Visto en el sitio el 14 dic 2026, commit `057beed`. Fede (eng lead), Jere (fullstack) y Dani (UX), más una pasada de legal y accesibilidad. Ninguna es P0. No se toca `/legal` salvo el ítem que pide el ok del dueño. **D-REV14-01** a **D-REV14-04** están en curso: PR de arreglos 1. Ese PR también cubre los `#roadmap` y `#contacto` relativos del pie y los deep links de salas que cargan tarde.
 
-**Ya estaba (no se reabre):** el svg `height="auto"` sigue en **D-VIVO-02**. Los 404 de imágenes y de `/logo?u=` siguen en **D-VIVO-04**. «Bircoiner» (pie, tagline, desk, labif) sigue en **A-12**: no se cambia el texto; esta pasada lo deja a la espera de que el dueño confirme si es a propósito. `bitacora-storage-seen` ya está en la tabla de cookies de `/legal`, en es, pt y en (`src/domain/legal-eu.ts:131`, `:280`, `:429`). No falta. No hay cambio de `/legal` por esa clave.
+**Ya estaba (no se reabre):** el svg `height="auto"` sigue en **D-VIVO-02**. Los 404 de imágenes y de `/logo?u=` siguen en **D-VIVO-04**. «Bircoiner» (pie, tagline, desk, labif) queda cerrado en **A-12**: intencional, confirmado por el dueño el 14/12/2026: no corregir. `bitacora-storage-seen` ya está en la tabla de cookies de `/legal`, en es, pt y en (`src/domain/legal-eu.ts:131`, `:280`, `:429`). No falta. No hay cambio de `/legal` por esa clave.
 
 | Id | Pri | Qué se vio | Pista |
 |---|---|---|---|
@@ -301,7 +301,7 @@ Lista de 32 pedidos de código (Parte A) y 9 de Pablo (Parte B). No es dictamen.
 
 | Id | Por qué |
 |---|---|
-| **A-12** «Bircoiner» | Marca pedida. No es una errata. No se cambia a «bitcoiner». |
+| **A-12** «Bircoiner» | Cerrado. Intencional, confirmado por el dueño el 14/12/2026: no corregir. |
 | **A-06** titular del copyright | Lo define Pablo (B-06). No se asume que es él. `/COPYRIGHT` sigue como está. |
 | **A-16** sacar FormSubmit | Hasta un sí (B-08) no hay fase. |
 | **A-20** voseo de todo el sitio | Pase de copy aparte. No se mezcla con un ZIP legal. |
