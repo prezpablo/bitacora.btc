@@ -691,6 +691,9 @@ main#contenido h2.font-display {
   height: auto;
   flex: 1 0 auto;
 }
+html:has(#storage-banner):not(:has(.m-form)) {
+  scroll-padding-bottom: var(--storage-pad, 0px);
+}
 .site-foot {
   position: static;
 }
@@ -774,6 +777,10 @@ main#contenido h2.font-display {
     z-index: 40;
     margin: 0;
   }
+  html:has(#storage-banner) .globe-cta.is-pinned {
+    visibility: hidden;
+    pointer-events: none;
+  }
   .globe-fit:has(> .globe-cta.is-pinned)::after {
     content: "";
     display: block;
@@ -795,8 +802,19 @@ main#contenido h2.font-display {
   .m-actions-slot {
     display: contents;
   }
+  html:has(.m-form),
+  body:has(.m-form) {
+    scroll-padding-bottom: calc(10rem + var(--storage-pad, 0px) + env(safe-area-inset-bottom, 0px));
+  }
   .m-form {
-    padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(4.75rem + 10rem + var(--storage-pad, 0px) + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: calc(10rem + var(--storage-pad, 0px) + env(safe-area-inset-bottom, 0px));
+  }
+  .m-form :focus {
+    scroll-margin-bottom: calc(10rem + var(--storage-pad, 0px) + env(safe-area-inset-bottom, 0px));
+  }
+  .m-form .m-sticky :focus {
+    scroll-margin-bottom: 0;
   }
   .m-form .m-link {
     order: 1;

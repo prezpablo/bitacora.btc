@@ -1,6 +1,8 @@
 import { useId, useRef, useState } from "react";
 import { submitListingPatch, verifyListingPatch, cancelListingPatch } from "@/infrastructure/server-fns";
 import { LEGAL } from "@/domain/legal-config";
+import { asciiDomId } from "@/lib/dom-id";
+import { liftAboveBar } from "@/lib/focus-clear";
 import { useT } from "@/lib/i18n";
 import { fieldErr } from "@/lib/field-err";
 import { Button } from "@/components/ui/button";
@@ -83,6 +85,7 @@ export function ListingPatchForm({
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const errId = useId();
+  const hintId = useId();
   const nameBad = err === t("pinNeed");
   const captchaBad = err === t("captchaNeed") || err === t("captchaSlow");
   const privacyBad = err === t("privacyAcceptNeed");
@@ -90,6 +93,7 @@ export function ListingPatchForm({
   const priorLinks = links || [];
   const canProve = editProofCanStart(priorLinks);
   const priorList = editProofList(priorLinks);
+  const submitWhy = !canProve ? t("patchNoLinks") : !nextName.trim() || !captchaOk || !privacyOk ? t("reqHint") : "";
 
   function fail(code?: string) {
     if (code === "captcha") {
@@ -199,6 +203,7 @@ export function ListingPatchForm({
       id={`patch-form-${listingId}`}
       data-form="patch"
       className="m-form flex flex-col gap-2"
+      onFocus={liftAboveBar}
       onSubmit={(e) => {
         e.preventDefault();
         send();
@@ -253,7 +258,7 @@ export function ListingPatchForm({
         onHandle={(k, v) => setHandles((h) => ({ ...h, [k]: v }))}
       />
       <p className="text-xs text-pretty text-muted-foreground">{t("patchProofPublic")}</p>
-      <PrivacyAccept id={`privacy-patch-${listingId}`} variant="publish" keep="listing" checked={privacyOk} onChange={setPrivacyOk} invalid={privacyBad} describedBy={privacyBad ? errId : undefined} />
+      <PrivacyAccept id={asciiDomId("privacy-patch", listingId)} variant="publish" keep="listing" checked={privacyOk} onChange={setPrivacyOk} invalid={privacyBad} describedBy={privacyBad ? errId : undefined} />
       <CaptchaBox
         ok={captchaOk}
         onOk={setCaptchaOk}
@@ -264,7 +269,12 @@ export function ListingPatchForm({
       {err ? <p id={errId} role="alert" className="text-sm text-primary">{err}</p> : null}
       <div className="m-actions-slot grid grid-cols-2 gap-2">
         <div className="m-sticky">
-          <Button type="submit" size="sm" className="m-primary w-full" disabled={busy || !canProve || !nextName.trim() || !captchaOk || !privacyOk} title={canProve && nextName.trim() && captchaOk && privacyOk ? undefined : canProve ? t("reqHint") : t("patchNoLinks")}>
+          {submitWhy ? (
+            <p id={hintId} className="mb-2 text-center text-xs text-pretty text-muted-foreground">
+              {submitWhy}
+            </p>
+          ) : null}
+          <Button type="submit" size="sm" className="m-primary w-full" disabled={busy || Boolean(submitWhy)} aria-describedby={submitWhy ? hintId : undefined}>
             {t("patchSubmit")}
           </Button>
         </div>

@@ -5,6 +5,7 @@ import type { WeekHours } from "@/domain/hours";
 import type { PayKey } from "@/domain/pays";
 import { linksFromPicked, type SocialKey } from "@/domain/socials";
 import { formatStreet, type StreetHit } from "@/infrastructure/address";
+import { liftAboveBar } from "@/lib/focus-clear";
 import type { AppLang } from "@/lib/locale";
 import { useT } from "@/lib/i18n";
 import { fieldErr } from "@/lib/field-err";
@@ -101,6 +102,7 @@ export function MapComposeForm({
 }) {
   const t = useT();
   const errId = useId();
+  const hintId = useId();
   const nameBad = formErr === t("pinNeed") || formErr === t("fldName");
   const slugBad = formErr === t("needSlug") || formErr === t("slugTaken");
   const captchaBad = formErr === t("captchaNeed") || formErr === t("captchaSlow");
@@ -110,13 +112,16 @@ export function MapComposeForm({
   const shopReady = Boolean(shopName.trim()) && captchaOk && privacyOk && linkOk && socialOk;
   const commReady = Boolean(form.name.trim()) && captchaOk && privacyOk && socialOk;
   const named = kind === "comunidad" ? Boolean(form.name.trim()) : Boolean(shopName.trim());
+  const ready = kind === "comunidad" ? commReady : shopReady;
   const blockedTitle = !socialOk && named && captchaOk && privacyOk && (kind === "comunidad" || linkOk) ? t("needSocial") : t("reqHint");
+  const submitWhy = ready ? "" : blockedTitle;
   if (kind === "comercio") {
     return (
       <form
         data-form="upload"
         className="m-form flex flex-col gap-2"
         noValidate
+        onFocus={liftAboveBar}
         onSubmit={(e) => {
           e.preventDefault();
           if (shopReady) onPublish();
@@ -181,9 +186,11 @@ export function MapComposeForm({
         <PrivacyAccept id="privacy-map-shop" variant="publish" keep="listing" checked={privacyOk} onChange={onPrivacy} invalid={privacyBad} describedBy={privacyBad ? errId : undefined} />
         <CaptchaBox key="shop" ok={captchaOk} onOk={onCaptcha} onTicket={onTicket} invalid={captchaBad} describedBy={captchaBad ? errId : undefined} />
         {formErr ? <p id={errId} role="alert" className="text-sm text-short">{formErr}</p> : null}
+        <p data-proof-public="" className="text-xs text-pretty text-muted-foreground">{t("patchProofPublic")}</p>
         <div className="m-actions-slot flex flex-col gap-2">
           <div className="m-sticky">
-            <Button type="submit" className="m-primary w-full" disabled={!shopReady} title={shopReady ? undefined : blockedTitle}>
+            {submitWhy ? <p id={hintId} className="mb-2 text-center text-xs text-pretty text-muted-foreground">{submitWhy}</p> : null}
+            <Button type="submit" className="m-primary w-full" disabled={!shopReady} aria-describedby={submitWhy ? hintId : undefined}>
               {t("proposeShop")}
             </Button>
           </div>
@@ -199,6 +206,7 @@ export function MapComposeForm({
       data-form="upload"
       className="m-form flex flex-col gap-2"
       noValidate
+      onFocus={liftAboveBar}
       onSubmit={(e) => {
         e.preventDefault();
         if (commReady) onPublish();
@@ -249,9 +257,11 @@ export function MapComposeForm({
       <PrivacyAccept id="privacy-map-comm" variant="publish" keep="listing" checked={privacyOk} onChange={onPrivacy} invalid={privacyBad} describedBy={privacyBad ? errId : undefined} />
       <CaptchaBox key="comm" ok={captchaOk} onOk={onCaptcha} onTicket={onTicket} invalid={captchaBad} describedBy={captchaBad ? errId : undefined} />
       {formErr ? <p id={errId} role="alert" className="text-sm text-short">{formErr}</p> : null}
+      <p data-proof-public="" className="text-xs text-pretty text-muted-foreground">{t("patchProofPublic")}</p>
       <div className="m-actions-slot flex flex-col gap-2">
         <div className="m-sticky">
-          <Button type="submit" className="m-primary w-full" disabled={!commReady} title={commReady ? undefined : blockedTitle}>
+          {submitWhy ? <p id={hintId} className="mb-2 text-center text-xs text-pretty text-muted-foreground">{submitWhy}</p> : null}
+          <Button type="submit" className="m-primary w-full" disabled={!commReady} aria-describedby={submitWhy ? hintId : undefined}>
             {t("publishComm")}
           </Button>
         </div>

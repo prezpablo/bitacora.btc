@@ -730,7 +730,14 @@ function GlobeCanvas({
         </div>
       ) : null}
       </div>
-      {geoNotice ? <p className="px-3 pt-2 text-center text-xs text-pretty text-muted-foreground">{t("geoPurpose")}</p> : null}
+      {geoNotice ? (
+        <div className="space-y-1 px-3 pt-2 text-center">
+          <p className="text-xs text-pretty text-muted-foreground">{t("geoPurpose")}</p>
+          <p data-geo-ip-notice="" className="text-xs text-pretty text-muted-foreground">
+            {t("geoIpNotice")}
+          </p>
+        </div>
+      ) : null}
       <div className="globe-runway" aria-hidden="true" />
       <GlobeCta
         joinLabel={joining ? t("geoWait") : t("globeJoin")}
