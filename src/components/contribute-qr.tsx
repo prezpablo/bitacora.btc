@@ -185,6 +185,7 @@ export function ContributeQr({ compact = false, footer = false }: { compact?: bo
   const [ready, setReady] = useState(false);
   const [rail, setRail] = useState<Rail>("onchain");
   const titleId = useId();
+  const dialogId = useId();
 
   useEffect(() => setReady(true), []);
 
@@ -211,7 +212,7 @@ export function ContributeQr({ compact = false, footer = false }: { compact?: bo
         footer ? "h-12 min-h-12 px-4 text-sm" : cn("min-h-6", compact ? "h-7 px-2.5 text-xs" : "h-9 px-3 text-sm"),
       )}
       aria-expanded={open}
-      aria-controls={titleId}
+      aria-controls={open ? dialogId : undefined}
     >
       {t("donate")}
     </button>
@@ -221,6 +222,7 @@ export function ContributeQr({ compact = false, footer = false }: { compact?: bo
     open && ready
       ? createPortal(
           <div
+            id={dialogId}
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}

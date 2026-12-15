@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -86,12 +86,14 @@ export function GlobeCta({
   joining = false,
   onJoin,
   onEnter,
+  notice,
 }: {
   joinLabel: string;
   enterLabel: string;
   joining?: boolean;
   onJoin?: () => void;
   onEnter?: () => void;
+  notice?: ReactNode;
 }) {
   const { ref, pinned } = useGlobeCtaPin();
   return (
@@ -104,6 +106,7 @@ export function GlobeCta({
         pinned && "is-pinned",
       )}
     >
+      {notice ? <div className="geo-ip-notice w-full px-1 pb-1 text-center text-xs text-pretty text-muted-foreground">{notice}</div> : null}
       <span className="hidden sm:block" />
       <button
         type="button"

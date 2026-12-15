@@ -72,7 +72,7 @@ function LangSwitch() {
           type="button"
           data-lang-select=""
           className="inline-flex h-11 min-h-11 items-center gap-1 rounded-md bg-elevated px-3 font-mono text-sm font-medium text-foreground shadow-[var(--shadow-border)]"
-          aria-label={t("langAria")}
+          aria-label={`${current.short} – ${t("langAria")}`}
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-controls="lang-menu"
@@ -465,7 +465,7 @@ function SiteFooter() {
               href={`https://github.com/prezpablo/bitacora.btc/commit/${rev}`}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={t("footerCode")}
+              aria-label={`${rev} – ${t("footerCode")}`}
               className="inline-flex min-h-11 items-center font-mono text-sm text-foreground"
             >
               {rev}

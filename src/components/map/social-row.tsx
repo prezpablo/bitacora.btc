@@ -183,14 +183,16 @@ export function SocialPicker({
         const s = SOCIALS.find((x) => x.key === k);
         if (!s) return null;
         return (
-          <input
-            key={k}
-            className="h-10 w-full rounded-md bg-elevated px-3 text-sm shadow-[var(--shadow-border)]"
-            placeholder={`${s.label}: ${t(hints[k])}`}
-            value={handles[k] || ""}
-            onChange={(e) => onHandle(k, e.target.value)}
-            maxLength={180}
-          />
+          <label key={k} className="block text-sm">
+            {s.label}
+            <input
+              className="mt-1 h-10 w-full rounded-md bg-elevated px-3 text-sm shadow-[var(--shadow-border)]"
+              placeholder={t(hints[k])}
+              value={handles[k] || ""}
+              onChange={(e) => onHandle(k, e.target.value)}
+              maxLength={180}
+            />
+          </label>
         );
       })}
     </div>

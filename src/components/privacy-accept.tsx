@@ -72,8 +72,9 @@ export function PrivacyAccept({
           </a>
           .
         </p>
+        {who ? <p className="mt-1 text-xs leading-snug text-pretty text-muted-foreground">{who}</p> : null}
         <p className="mt-1 text-xs leading-snug text-pretty text-muted-foreground">
-          {info} {who ? `${who} ` : null}
+          {info}{" "}
           <a className="underline underline-offset-2" href={`mailto:${LEGAL.privacyEmail}`}>
             {LEGAL.privacyEmail}
           </a>
