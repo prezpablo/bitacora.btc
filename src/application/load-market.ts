@@ -41,6 +41,7 @@ export async function loadMarket(
           spec.lookback,
           liqBlend,
           range,
+          Date.now(),
         );
       } catch (err) {
         lastErr = err;

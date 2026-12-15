@@ -448,7 +448,7 @@ test("derived rooms match the lists they replace", () => {
     })),
     [
       { id: "mapa", href: "/mapa", label: "navMapa", short: null },
-      { id: "hacia", href: "#roadmap", label: "navHacia", short: "footerHaciaShort" },
+      { id: "hacia", href: "/#roadmap", label: "navHacia", short: "footerHaciaShort" },
       { id: "datos", href: "/#datos", label: "footerDatos", short: null },
       { id: "soberania", href: "/#soberania", label: "sovTitle", short: null },
     ],
@@ -462,7 +462,7 @@ test("derived rooms match the lists they replace", () => {
       external: link.external ?? false,
     })),
     [
-      { id: "contacto", href: "#contacto", label: "navContacto", short: null, external: false },
+      { id: "contacto", href: "/#contacto", label: "navContacto", short: null, external: false },
       {
         id: "telegram",
         href: "https://t.me/+hdBuy78MUuZiYjhh",
@@ -478,6 +478,10 @@ test("derived rooms match the lists they replace", () => {
 test("an external # link is not an internal anchor", () => {
   const here = { origin: "https://bitacorabtc.org", pathname: "/" };
   assert.equal(internalHash("#comunidad", here), "comunidad");
+  assert.equal(internalHash("/?lang=pt#soberania", here), "soberania");
+  assert.equal(internalHash("/#contacto", here), "contacto");
+  assert.equal(internalHash("/#contacto", { origin: here.origin, pathname: "/mapa" }), "");
+  assert.equal(internalHash("/#roadmap", { origin: here.origin, pathname: "/legal" }), "");
   assert.equal(internalHash("https://bitacorabtc.org/#aprender", here), "aprender");
   assert.equal(internalHash("https://sovereign-conference.com/#program", here), "");
   assert.equal(internalHash("https://sovereign-conference.com/es/#program", here), "");

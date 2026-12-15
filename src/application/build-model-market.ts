@@ -33,5 +33,6 @@ export function buildModelMarket(range: ChartRange, _liq: LiqRange): MarketPaylo
     lookbackMs,
     null,
     range,
+    0,
   );
 }
