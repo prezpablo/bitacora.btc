@@ -95,6 +95,7 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
   const uiLang = useAppLang();
   const t = useT();
   const [allowFetch, setAllowFetch] = useState(false);
+  const [clockReady, setClockReady] = useState(false);
   const [liveOk, setLiveOk] = useState(false);
   const hash = useRouterState({ select: (s) => s.location.hash });
   const search = useRouterState({ select: (s) => s.location.searchStr ?? s.location.search });
@@ -118,6 +119,9 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
   const tab = deskHash;
   const sector = sectorOf(tab);
   const wantLive = live.shown || sector === "mercado" || tab === "red" || tab === "datos";
+  useEffect(() => {
+    setClockReady(true);
+  }, []);
   useEffect(() => {
     setAllowFetch(true);
     const n = window.setTimeout(() => setLiveOk(true), slowNet() ? 10_000 : 400);
@@ -229,7 +233,8 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
   }, [ranged, fallback, tick.data]);
   const pricePulse = usePricePulse(market.price);
   const fetching = query.isFetching || extras.isFetching;
-  const updatedAt = tick.dataUpdatedAt || query.dataUpdatedAt || market.asOf;
+  const payloadAsOf = market.asOf > 0 ? market.asOf : 0;
+  const updatedAt = clockReady ? tick.dataUpdatedAt || query.dataUpdatedAt || payloadAsOf : payloadAsOf;
   const priceText = formatUsd(market.price, 0);
   const priceSum = market.source === "modelo"
     ? t(updatedAt ? "priceSumModel" : "priceSumModelZone", { price: priceText, when: updatedAt ? formatMarketClock(updatedAt) : "" })
@@ -513,14 +518,14 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
       </section>
 
       <Suspense fallback={<Soft />}>
-        <LazyMount fallback={<Soft />} minHeight="8rem">
+        <LazyMount eager={deskHash === "soberania"} fallback={<Soft />} minHeight="8rem">
           <SoberaniaBlock />
         </LazyMount>
       </Suspense>
 
       <section id="contacto" className="scroll-mt-[var(--header-offset)]">
         <Suspense fallback={<Soft />}>
-          <LazyMount fallback={<Soft />} minHeight="12rem">
+          <LazyMount eager={deskHash === "contacto"} fallback={<Soft />} minHeight="12rem">
             <ContactBlock />
           </LazyMount>
         </Suspense>

@@ -21,6 +21,7 @@ export function assembleMarket(
   lookbackMs: number,
   liqBlend?: { heatmap: HeatBucket[]; clusters: LiqCluster[]; venues: string[] } | null,
   tf: ChartRange = "1w",
+  asOf = 0,
 ): MarketPayload {
   const emaSeries = candles.map((c) => ({ t: c.t, close: c.close }));
   const times = candles.map((c) => c.t);
@@ -66,7 +67,7 @@ export function assembleMarket(
 
   return {
     source: quote.source,
-    asOf: Date.now(),
+    asOf,
     symbol: "BTC",
     price: quote.price,
     change24h: quote.change24h,

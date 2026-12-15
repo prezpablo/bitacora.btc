@@ -277,7 +277,7 @@ export const LEGAL_NAV: readonly NavItem[] = [
 
 export type FooterLink = {
   id: string;
-  /** Href tal como lo pinta el pie hoy (`#id` o `/#id` o una URL). */
+  /** Ruta de inicio (`/mapa`, `/#id`) o URL externa. `?lang=` se agrega al pintar. */
   href: string;
   label: CopyKey;
   short?: CopyKey;
@@ -287,13 +287,13 @@ export type FooterLink = {
 /** Mismos destinos y el mismo href que el pie pintaba a mano. */
 export const FOOTER_PROJECT_LINKS: readonly FooterLink[] = [
   { id: "mapa", href: "/mapa", label: "navMapa" },
-  { id: "hacia", href: "#roadmap", label: "navHacia", short: "footerHaciaShort" },
+  { id: "hacia", href: "/#roadmap", label: "navHacia", short: "footerHaciaShort" },
   { id: "datos", href: "/#datos", label: "footerDatos" },
   { id: "soberania", href: "/#soberania", label: "sovTitle" },
 ];
 
 export const FOOTER_COMMUNITY_LINKS: readonly FooterLink[] = [
-  { id: "contacto", href: "#contacto", label: "navContacto" },
+  { id: "contacto", href: "/#contacto", label: "navContacto" },
   {
     id: "telegram",
     href: TELEGRAM_COMMUNITY,

@@ -59,7 +59,7 @@ export function applyTick(market: MarketPayload, tick: MarketTick): MarketPayloa
     change24h: tick.change24h,
     high24h: tick.high24h || market.high24h,
     low24h: tick.low24h || market.low24h,
-    asOf: tick.asOf || Date.now(),
+    asOf: tick.asOf || market.asOf,
     candles,
   };
 }

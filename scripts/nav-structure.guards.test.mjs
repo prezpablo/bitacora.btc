@@ -408,7 +408,10 @@ test("phase 1-C header targets, language menu and sin nota contrast", () => {
   assert.match(head, /min-h-12/);
   assert.match(head, /text-sm/);
   assert.doesNotMatch(head, /matchMedia/);
-  const controls = head.slice(head.indexOf("function LangSwitch"), head.indexOf("function FooterAnchor"));
+  const controls = head.slice(
+    head.indexOf("function LangSwitch"),
+    head.indexOf("function FooterAnchor"),
+  );
   assert.doesNotMatch(controls, /text-\[11px\]/);
   assert.doesNotMatch(controls, /text-\[0\.7rem\]/);
   assert.match(controls, /data-cta="sumate"[\s\S]{0,280}min-h-11/);
@@ -520,13 +523,19 @@ test("phase 2 footer scrolls on desktop, legal stays open, donate is 48px, mapa 
   assert.doesNotMatch(legal, /\bhidden\b/);
   assert.match(head, /aria-expanded=\{open\}/);
   assert.match(head, /data-footer-disclosure/);
-  assert.match(head, /<Link to=\{item\.href as "\/mapa"\} data-footer-mapa=""/);
+  assert.match(
+    head,
+    /<Link[\s\S]{0,280}to=\{item\.href as "\/mapa"\}[\s\S]{0,280}data-footer-mapa=""/,
+  );
+  assert.match(head, /withLangHref\(item\.href, search\)/);
+  assert.match(head, /search=\{lang \? \{ lang \} : \{\}\}/);
   assert.match(footer, /<ContributeQr footer/);
   assert.match(read("src/components/contribute-qr.tsx"), /min-h-12/);
   assert.match(read("src/components/ui/button-group.tsx"), /role="group"/);
   assert.match(footer, /ButtonGroup/);
   assert.match(read("src/lib/desk-scroll.ts"), /function roomScrolls/);
   assert.equal(FOOTER_PROJECT_LINKS.find((link) => link.id === "mapa")?.href, "/mapa");
-  assert.equal(FOOTER_PROJECT_LINKS.find((link) => link.id === "hacia")?.href, "#roadmap");
+  assert.equal(FOOTER_PROJECT_LINKS.find((link) => link.id === "hacia")?.href, "/#roadmap");
+  assert.equal(FOOTER_COMMUNITY_LINKS.find((link) => link.id === "contacto")?.href, "/#contacto");
   assert.equal(FOOTER_COMMUNITY_LINKS.find((link) => link.id === "aportes")?.href, "/#aportes");
 });

@@ -60,25 +60,59 @@ function placeInRoom(id: string, behavior: ScrollBehavior) {
   return { box, node };
 }
 
+function targetReady(node: HTMLElement | null): node is HTMLElement {
+  if (!(node instanceof HTMLElement)) return false;
+  const rect = node.getBoundingClientRect();
+  return rect.width > 0 || rect.height > 0;
+}
+
+/** Document Y of the anchor. Layout shifts above the block change this; user scroll does not. */
+function anchorDocY(node: HTMLElement) {
+  const box = node.closest(".scroll-free");
+  if (box instanceof HTMLElement && box !== node && roomScrolls(box)) {
+    return node.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+  }
+  return window.scrollY + node.getBoundingClientRect().top;
+}
+
+function aimLine(node: HTMLElement) {
+  const box = node.closest(".scroll-free");
+  if (box instanceof HTMLElement && box !== node && roomScrolls(box)) {
+    return box.getBoundingClientRect().top + deskPad(box, node);
+  }
+  return headerOffset();
+}
+
+/**
+ * Scroll until the anchor sits under the header.
+ * Pie blocks mount after the room opens, and lazy content above them moves the anchor.
+ * Keep correcting for a few seconds. A later nav call cancels this via pinToken.
+ */
 export function scrollDeskTo(id: string) {
   const token = ++pinToken;
-  if (!document.getElementById(id)) return false;
-  const placed = placeInRoom(id, "smooth");
-  if (!placed) return true;
-  let seen = placed.node.getBoundingClientRect().top - placed.box.getBoundingClientRect().top + placed.box.scrollTop;
-  const settle = () => {
+  let placed = false;
+  let seen = Number.NaN;
+  let tries = 0;
+  const step = () => {
     if (token !== pinToken) return;
+    tries += 1;
     const node = document.getElementById(id);
-    const box = node?.closest(".scroll-free");
-    if (!(node instanceof HTMLElement) || !(box instanceof HTMLElement)) return;
-    const docTop = node.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
-    if (docTop - seen > 48) placeInRoom(id, "auto");
-    seen = docTop;
+    if (targetReady(node)) {
+      const y = anchorDocY(node);
+      const shifted = Number.isFinite(seen) && Math.abs(y - seen) > 48;
+      if (!placed || shifted) {
+        const top = node.getBoundingClientRect().top;
+        const far = Math.abs(top - aimLine(node)) > window.innerHeight * 0.75;
+        placeInRoom(id, !placed && !far ? "smooth" : "auto");
+        placed = true;
+        const next = document.getElementById(id);
+        seen = next instanceof HTMLElement ? anchorDocY(next) : y;
+      }
+    }
+    if (tries < 62) window.setTimeout(step, 80);
   };
-  requestAnimationFrame(settle);
-  window.setTimeout(settle, 120);
-  window.setTimeout(settle, 480);
-  return true;
+  step();
+  return targetReady(document.getElementById(id));
 }
 
 /** Keep the visible room still across a filter click. Nav cancels this. */

@@ -50,6 +50,22 @@ export function langFromLocation(location: {
   );
 }
 
+/**
+ * In-site href that keeps an explicit `?lang=`. Search stays before the hash.
+ * External, mailto and tel links are returned unchanged.
+ */
+export function withLangHref(href: string, search: unknown): string {
+  if (!href || /^(https?:|mailto:|tel:)/i.test(href)) return href;
+  const lang = langFromQuery(search);
+  const cut = href.indexOf("#");
+  const hash = cut >= 0 ? href.slice(cut) : "";
+  let path = (cut >= 0 ? href.slice(0, cut) : href).trim();
+  if (!path || path === "/") path = "/";
+  else if (!path.startsWith("/")) path = `/${path}`;
+  if (!lang) return path === "/" ? `/${hash}` : `${path}${hash}`;
+  return path === "/" ? `/?lang=${lang}${hash}` : `${path}?lang=${lang}${hash}`;
+}
+
 /** `/legal#ancla` keeps `?lang=` when the current URL already has it. */
 export function legalHref(hash: string, search = ""): string {
   const lang = langFromQuery(search);

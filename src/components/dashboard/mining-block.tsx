@@ -208,7 +208,8 @@ export function MiningBlock() {
                 <SubsidyChart lang={lang} />
               </div>
               <p className="text-sm text-pretty text-muted-foreground">{t("mineChartNote")}</p>
-              <table className="sr-only">
+              <div className="sr-only">
+              <table>
                 <caption>{t("mineChartTable")}</caption>
                 <thead>
                   <tr>
@@ -230,6 +231,7 @@ export function MiningBlock() {
                   ))}
                 </tbody>
               </table>
+              </div>
             </figure>
           </div>
         ) : null}

@@ -6,7 +6,7 @@ import { SeoHead } from "@/components/seo-head";
 import { SkipLink } from "@/components/skip-link";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { COPY, useAppLang, useT } from "@/lib/i18n";
-import { legalHref, useLocale, type AppLang } from "@/lib/locale";
+import { langFromQuery, legalHref, useLocale, withLangHref, type AppLang } from "@/lib/locale";
 import { cn } from "@/lib/utils";
 import { FOOTER_COMMUNITY_LINKS, FOOTER_PROJECT_LINKS, LANGUAGES, LEARN_SECTION_IDS, LEGAL_NAV, PRIMARY_NAV, SPY_SECTION_IDS, TELEGRAM_COMMUNITY, internalHash, learnSectionInPort, navLabel, navUnderline, sectionInPort, spyOf, type FooterLink, type NavItem } from "@/domain/nav";
 import { LEGAL } from "@/domain/legal-config";
@@ -327,8 +327,9 @@ export function SiteHeader() {
 const footerLinkClass =
   "inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-center text-sm text-foreground no-underline";
 
-function FooterAnchor({ item }: { item: FooterLink }) {
+function FooterAnchor({ item, search }: { item: FooterLink; search: unknown }) {
   const t = useT();
+  const lang = langFromQuery(search);
   const body = item.short ? (
     <>
       <span className="sm:hidden">{t(item.short)}</span>
@@ -339,7 +340,7 @@ function FooterAnchor({ item }: { item: FooterLink }) {
   );
   if (!item.external && item.href.startsWith("/") && !item.href.includes("#")) {
     return (
-      <Link to={item.href as "/mapa"} data-footer-mapa="" className={footerLinkClass}>
+      <Link to={item.href as "/mapa"} search={lang ? { lang } : {}} data-footer-mapa="" className={footerLinkClass}>
         {body}
       </Link>
     );
@@ -352,7 +353,7 @@ function FooterAnchor({ item }: { item: FooterLink }) {
     );
   }
   return (
-    <a href={item.href} className="inline-flex min-h-6 min-w-6 items-center justify-center px-2 text-center text-sm text-foreground no-underline" style={{ minHeight: "2.75rem", minWidth: "2.75rem" }}>
+    <a href={withLangHref(item.href, search)} className="inline-flex min-h-6 min-w-6 items-center justify-center px-2 text-center text-sm text-foreground no-underline" style={{ minHeight: "2.75rem", minWidth: "2.75rem" }}>
       {body}
     </a>
   );
@@ -417,12 +418,12 @@ function SiteFooter() {
         <nav aria-label={t("footerNavAria")} className="grid grid-cols-1 items-start gap-3 lg:grid-cols-3 lg:gap-6">
           <FooterDisclosure label={t("footerProject")}>
             {FOOTER_PROJECT_LINKS.map((item) => (
-              <FooterAnchor key={item.id} item={item} />
+              <FooterAnchor key={item.id} item={item} search={search} />
             ))}
           </FooterDisclosure>
           <FooterDisclosure label={t("footerCommunity")}>
             {FOOTER_COMMUNITY_LINKS.map((item) => (
-              <FooterAnchor key={item.id} item={item} />
+              <FooterAnchor key={item.id} item={item} search={search} />
             ))}
           </FooterDisclosure>
           <div data-footer-group="legal" data-expanded="always" className="flex flex-col items-center gap-1 text-center">
