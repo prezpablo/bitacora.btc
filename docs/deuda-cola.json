@@ -544,6 +544,13 @@
       "done": "/legal no publica Brechas en curso ni Plan:"
     },
     {
+      "id": "A-12",
+      "pri": "P3",
+      "open": false,
+      "kind": "manual",
+      "done": "Intencional, confirmado por el dueño el 14/12/2026: no corregir."
+    },
+    {
       "id": "A-13",
       "pri": "P1",
       "open": false,
