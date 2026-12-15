@@ -10,7 +10,7 @@ Ningún id se borra ni se renumeró. Lo cerrado está al final, en una tabla.
 
 ## Resumen
 
-Abiertos: **1** en P1, **14** en P2, **12** en P3. Son **27**.
+Abiertos: **1** en P1, **15** en P2, **14** en P3. Son **30**.
 
 Los cinco de ahora:
 
@@ -114,6 +114,9 @@ Siguen abiertos y diferidos, sin id nuevo. No se mergean en este corte. No es `n
 | **D-VIVO-04** | P3 | Fotos de comunidades en 404 y `/logo` con una URL vacía o mal formada. Falta una imagen de reserva y rechazar la URL rota. El `onerror` que bloquea la CSP es D-REV14-05, aparte. |
 | **D-TILE-LATAM** | P3 | Recorte PMTiles de Latam solo si OpenFreeMap se calla. No ahora. |
 | **D-SQL-ONE** | P3 | Un solo proceso escribe `bitacora.sqlite`. No se parte la base mientras `node:sqlite` sea experimental. |
+| **D-REV15-01** | P2 | La lista de terceros de /legal sale de THIRD_PARTIES (src/domain/third-parties.ts), la misma en es, pt y en. Nombra «Cotizaciones» (Binance, OKX, Coinbase y otros exchanges, más Yahoo Finance) y «Datos on-chain» (mempool.space, blockstream.info, blockchain.info). No nombra alternative.me (miedo y codicia), bitbo.io (flujos ETF), Polymarket (Ley CLARITY), CoinGecko (tendencia de Pulso), bitcoiner.live (respaldo de comisiones), CryptoCompare y los RSS de noticias (Bitcoin Magazine, Optech, CoinDesk, Cointelegraph, CryptoSlate), ni Stacker News (feed de Comunidad). Visto el 15 dic 2026 en el sitio en vivo, en es, pt y en. L-THIRD, cerrado, solo cubre los hosts de la CSP que llama el navegador; estas fuentes las pide el servidor. Revisar con Valeria. /legal no se toca sin la dirección acordada. |
+| **D-REV15-02** | P3 | Los flujos ETF salen del HTML de bitbo.io (fetchEtfFlows, src/infrastructure/extra-feeds.ts): se leen la tabla y los arreglos const historyUsd / historyBtc de la página. Si bitbo cambia el HTML, se rompe. Si falla y hay copia anterior, withLastKnown la devuelve; si no hay copia, getEtfFlows da null y el panel no aparece. Eso es lo que cerró D-MKT: no reabrirlo. Falta evaluar una fuente de respaldo. Mostrar «sin datos» en vez de esconder el panel sería otro cambio y lo decide el dueño. |
+| **D-REV15-03** | P3 | Pedido del dueño (15 dic 2026): nombrar las páginas de donde sacamos la información, con crédito. Hoy varias lo dicen en pantalla: el precio nombra Hyperliquid, Binance u OKX; miedo y codicia enlaza Alternative.me; ETF dice «Bitbo · EE.UU.» sin enlace; CLARITY enlaza «Ver en Polymarket»; Red Bitcoin dice mempool.space; liquidez dice OKX; cada titular de Pulso muestra su medio; Comunidad dice Stacker News; los eventos listan sus fuentes. No nombran la fuente la ficha «Tendencias» de Pulso (cambio de 24 h de CoinGecko) y el mapa de calor de liquidaciones (velas de varios exchanges). Revisar cada dato de Mercado, Pulso y Comunidad, y dejar al lado el nombre de la página de origen, con enlace cuando haya página pública. Es el crédito visible, aparte de la lista de terceros de /legal (D-REV15-01). Si algún texto toca /legal, lo revisa Valeria. |
 
 ## Cerrado
 

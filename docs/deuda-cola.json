@@ -1101,6 +1101,30 @@
       "open": false,
       "kind": "manual",
       "done": "Cerrado por #62 el 15 dic 2026. El id de la casilla del edit traía «:» y letras que no son ASCII."
+    },
+    {
+      "id": "D-REV15-01",
+      "pri": "P2",
+      "open": true,
+      "kind": "manual",
+      "phase": "otros",
+      "done": "15 dic 2026, revisión BitDude/Mercado, main 3e45e48. La lista de terceros de /legal (THIRD_PARTIES, igual en es/pt/en) no nombra alternative.me, bitbo.io, Polymarket, CoinGecko, bitcoiner.live, CryptoCompare, los RSS de noticias ni Stacker News, que el servidor consulta. L-THIRD cerrado cubre solo hosts de la CSP. Revisar con Valeria; /legal no se toca sin la dirección acordada."
+    },
+    {
+      "id": "D-REV15-02",
+      "pri": "P3",
+      "open": true,
+      "kind": "manual",
+      "phase": "otros",
+      "done": "15 dic 2026, revisión BitDude/Mercado, main 3e45e48. ETF se scrapea del HTML de bitbo.io (tabla + historyUsd/historyBtc). Con copia previa, withLastKnown la sirve; sin copia, null y el panel desaparece (D-MKT, cerrado). Evaluar una fuente de respaldo. Relacionado con D-REV15-01 y D-REV15-03."
+    },
+    {
+      "id": "D-REV15-03",
+      "pri": "P3",
+      "open": true,
+      "kind": "manual",
+      "phase": "otros",
+      "done": "15 dic 2026, pedido del dueño: nombrar las páginas de donde sale la información. Con crédito visible: precio (Hyperliquid/Binance/OKX), miedo y codicia (Alternative.me, enlace), ETF (Bitbo, sin enlace), CLARITY (Polymarket, enlace), red (mempool.space), liquidez (OKX), titulares (su medio), Comunidad (Stacker News), eventos (fuentes). Sin crédito: «Tendencias» de Pulso (CoinGecko) y el mapa de calor de liquidaciones. Poner el nombre de la página de origen junto a cada dato. Si toca /legal, lo revisa Valeria."
     }
   ],
   "guards": [
