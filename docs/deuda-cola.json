@@ -836,6 +836,237 @@
       "open": true,
       "kind": "manual",
       "done": "10 dic 2026, sitio, commit aa22bd1. En inglés la pista bajo un comercio sigue diciendo lugar. Tiene que decir lo mismo en es, pt y en."
+    },
+    {
+      "id": "D-REV14-01",
+      "pri": "P1",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. En curso: PR de arreglos 1. El home a 360/390 px se va de ancho (scrollWidth 494-525): la tabla sr-only de mining-block.tsx:211 no recorta. Envolverla en un div.sr-only."
+    },
+    {
+      "id": "D-REV14-02",
+      "pri": "P1",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. En curso: PR de arreglos 1. El pie pierde el idioma: Link a /mapa sin búsqueda (site-header.tsx:342); #roadmap y #contacto relativos (nav.ts:290 y 296); /#datos, /#soberania y /#aportes recargan sin ?lang (nav.ts:291-304); useAppLang prefiere el idioma del servidor (i18n.ts:2351-2360). Pasar la búsqueda y armar los href con ?lang."
+    },
+    {
+      "id": "D-REV14-03",
+      "pri": "P1",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. En curso: PR de arreglos 1. Deep link de sala que carga tarde: Soberanía cae miles de px fuera (h2 a 3827 px arriba a 360, 1915 a 1280). La sala del pie arranca oculta y Soberanía monta tarde (desk.tsx:492-518). Esperar la sala y después hacer scroll."
+    },
+    {
+      "id": "D-REV14-04",
+      "pri": "P1",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. En curso: PR de arreglos 1. Cada home tira React #418: asOf es Date.now() (assemble-market.ts:69) y el reloj se pinta en desk.tsx:231-236 y 371-373. No reabre D-418 ni D-VIVO-02. La hora del HTML tiene que ser la del cliente."
+    },
+    {
+      "id": "D-REV14-05",
+      "pri": "P1",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. El onerror= de logos y fotos (spend-map.tsx:159, 1111, 1130) lo bloquea la CSP con nonce. El guard los deja pasar (csp-lugar.guards.test.mjs:143-154). El 404 sigue en D-VIVO-04. Pasar el fallo a onError de React y sacar esas tres líneas de CSP_ALLOW en el mismo cambio."
+    },
+    {
+      "id": "D-REV14-06",
+      "pri": "P2",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. CLS al saltar un ancla: a 390 px /#aprender 0,23, /#comunidad 0,32, /#minado 0,33; a 1280 /#comunidad 0,44. Hay montajes perezosos arriba de las secciones con scroll-mt (desk.tsx:280 y 311-335). Reservar la altura antes de montar."
+    },
+    {
+      "id": "D-REV14-07",
+      "pri": "P2",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. Fase 2 dejó overflow visible (styles.css:678-693). roomScrolls() (desk-scroll.ts:25-29) da siempre falso. El scroll interno y pinDeskScroll (desk-scroll.ts:85) no corren. Borrar ese código."
+    },
+    {
+      "id": "D-REV14-08",
+      "pri": "P2",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. Al editar, el captcha se gasta antes del tope de 6/h (server-fns.ts:526-529): una URL mala quema el cupo. atLimit (rate-limit.ts:62) mira sin anotar y el parche no lo usa. Faltan missing, token y consent (map-patch-form.tsx:94-107): caen en No se pudo guardar el parche. Mirar el tope antes y un texto por error."
+    },
+    {
+      "id": "D-REV14-09",
+      "pri": "P2",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. El pt trae portugués de Portugal en i18n.ts:2115-2116 (A gerar PIN…, Não encontrámos… Confirma…). El regex PT_PT de copy-pt.test.ts:5 no los agarra. Pasar las frases a pt-BR y sumar esas formas al regex."
+    },
+    {
+      "id": "D-REV14-10",
+      "pri": "P2",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. Baja #F6465D 3,53:1, Media #E2B203 1,98:1 y Alta #0ECB81 2,13:1 no pasan AA sobre blanco a 14 px (merchant-grade.ts:55-58). Oscurecer las tres hasta 4,5:1. Sin nota ya está en #5c6370."
+    },
+    {
+      "id": "D-REV14-11",
+      "pri": "P2",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. A 360 px el placeholder de la búsqueda se corta: pide 356 px y el campo deja unos 208 (map-search.tsx:260-278). Que quepa, o acortarlo en el celular."
+    },
+    {
+      "id": "D-REV14-12",
+      "pri": "P2",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. En escritorio Pedir código mide 140x36 px con texto de 12 px (map-patch-form.tsx:267, button.tsx:19). Las fichas miden 40 px en el celular y 36 en escritorio (styles.css:911 y 459), bajo 44. Subir esos controles a 44 px."
+    },
+    {
+      "id": "D-REV14-13",
+      "pri": "P2",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. En el celular el texto del consentimiento queda unos 770 px debajo de la barra fija Pedir código (.m-sticky, styles.css:862). La revisión legal de ese texto sigue pendiente. Acercar el texto. No se redacta /legal."
+    },
+    {
+      "id": "D-REV14-14",
+      "pri": "P2",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. La primera visita, el aviso de almacenamiento tapa cerca de media pantalla a 360x640 y esconde Entrar al mapa (storage-banner.tsx:10-25). D-BANNER ya cerró las visitas siguientes. Achicar el aviso de la primera visita."
+    },
+    {
+      "id": "D-REV14-15",
+      "pri": "P2",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. El subrayado se queda en Aprender al bajar de esa sala. Comunidad y Mercado no se activan (fase 5). Si el hash es de Aprender, el spy vuelve ahí (site-header.tsx:201-203). El subrayado tiene que seguir la sala en pantalla."
+    },
+    {
+      "id": "D-REV14-16",
+      "pri": "P2",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. Los guards clavan cadenas de CSS y un hex (nav-structure.guards.test.mjs:418-473, hex en 422-426). Afirmar el comportamiento, no el texto del CSS."
+    },
+    {
+      "id": "D-REV14-17",
+      "pri": "P3",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. En la primera pantalla Sumate son dos cosas: el del header es Telegram (i18n.ts:13, nav.ts:298-302) y Sumate al mapa agrega un lugar (i18n.ts:464). Dos rótulos que no se confundan."
+    },
+    {
+      "id": "D-REV14-18",
+      "pri": "P3",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. El Mapa del pie va a /mapa (nav.ts:289) y la pestaña usa #mapa (desk.tsx:274). Un solo destino para Mapa."
+    },
+    {
+      "id": "D-REV14-19",
+      "pri": "P3",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. El HTML no trae Cache-Control (Caddyfile:8-17 no lo pone). /assets/* manda immutable (Caddyfile:27) y en el sitio ese header sale duplicado. Una sola cabecera immutable y una corta para el HTML."
+    },
+    {
+      "id": "D-REV14-20",
+      "pri": "P3",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. El viewport no tiene viewport-fit=cover (__root.tsx:20), así que env(safe-area-inset-*) en styles.css:762, 781 y 784 no hace nada. Sumar viewport-fit=cover al meta."
+    },
+    {
+      "id": "D-REV14-21",
+      "pri": "P3",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. La CSP reporta un eval benigno de zod, Function(\"\"). script-src no trae unsafe-eval (csp.ts:3). No abrir unsafe-eval. El 404 de /logo?u= sigue en D-VIVO-04."
+    },
+    {
+      "id": "D-REV14-22",
+      "pri": "P1",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. En /mapa a 360/390 la barra fija Pedir código (.m-sticky, 73 px, styles.css:862) tapa el foco: casilla y Cancelar del edit, y en el alta Verificar, Escuchar el código, Otro código, Accesibilidad del código y el mailto de privacidad (captcha.tsx:130-172, map-patch-form.tsx:256 y 271). WCAG 2.4.7 y 2.4.11. scroll-padding-bottom de al menos 73 px, o soltar la barra con el formulario abierto."
+    },
+    {
+      "id": "D-REV14-23",
+      "pri": "P2",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. El paso 1 del alta no dice que la URL de la prueba se guarda y que el post es público (map-compose-form.tsx:207-208). El edit sí (map-patch-form.tsx:255, i18n.ts:256). La misma línea, cerca del envío. El texto ya existe."
+    },
+    {
+      "id": "D-REV14-24",
+      "pri": "P2",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. En el edit, Telegram y YouTube son un input con placeholder y sin etiqueta (social-row.tsx:145-146 y 186-189). El mismo input vale para el resto de redes. Una etiqueta visible."
+    },
+    {
+      "id": "D-REV14-25",
+      "pri": "P2",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. El nombre accesible no empieza por el texto visible: Idioma contra ES (site-header.tsx:75-87) y Código de esta versión contra el hash (site-header.tsx:467-470). Que el nombre empiece por lo que se ve."
+    },
+    {
+      "id": "D-REV14-26",
+      "pri": "P2",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. En /legal las tablas de #privacidad y #cookies se desplazan y no son región con nombre ni tabindex=0 (legal-eu.tsx:55-58). El texto no cambia. Hace falta el ok del dueño. Si dice que sí: tabindex=0 y role=region con nombre."
+    },
+    {
+      "id": "D-REV14-27",
+      "pri": "P2",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. El aviso de almacenamiento mide 201 px a 390 y tapa el botón fijo del globo y los enlaces Legal del pie hasta que se elige (storage-banner.tsx:16-35). Es el mismo aviso que D-REV14-14. Que Legal se pueda alcanzar sin cerrar el aviso."
+    },
+    {
+      "id": "D-REV14-28",
+      "pri": "P2",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. El segundo toque de Sumate al mapa pide el GPS y, si falla, llama a get.geojs.io con la IP (world-globe.tsx:301-320, geo.ts:122-123). El botón solo habla de GPS (i18n.ts:464 y 473). Una línea al lado del botón, solo ese texto, que diga que ese toque puede usar la IP."
+    },
+    {
+      "id": "D-REV14-29",
+      "pri": "P3",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. Donar apunta aria-controls al título (contribute-qr.tsx:214) y el diálogo no está hasta abrirlo (221). Apuntar el control al diálogo cuando está abierto."
+    },
+    {
+      "id": "D-REV14-30",
+      "pri": "P3",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. El consentimiento junta Correo: y Responsable: (privacy-accept.tsx:75-76, i18n.ts:155 y 160). Separar las dos frases. El sentido queda igual. No se toca /legal."
+    },
+    {
+      "id": "D-REV14-31",
+      "pri": "P3",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. El envío deshabilitado solo se explica con title (map-compose-form.tsx:186, map-patch-form.tsx:267). Un texto visible o aria-describedby."
+    },
+    {
+      "id": "D-REV14-32",
+      "pri": "P3",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. El mismo enlace del pie dice una cosa en el celular y otra en escritorio (site-header.tsx:332-336). Un nombre accesible que incluya el texto completo."
+    },
+    {
+      "id": "D-REV14-33",
+      "pri": "P3",
+      "open": true,
+      "kind": "manual",
+      "done": "14 dic 2026, sitio, commit 057beed. El id de la casilla del edit es privacy-patch- más el id de la ficha (map-patch-form.tsx:256). Trae dos puntos y caracteres que no son ASCII. Un id seguro (useId o un slug)."
     }
   ],
   "guards": [
