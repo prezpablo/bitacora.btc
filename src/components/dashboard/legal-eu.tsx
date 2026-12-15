@@ -52,9 +52,14 @@ function PartyList({ title, side, lang }: { title: string; side: ThirdParty["sid
   );
 }
 
-function LegalTable({ table }: { table: NonNullable<LegalBlock["table"]> }) {
+function LegalTable({ table, labelId }: { table: NonNullable<LegalBlock["table"]>; labelId: string }) {
   return (
-    <div className="mt-3 overflow-x-auto">
+    <div
+      className="mt-3 overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9a5600]"
+      tabIndex={0}
+      role="region"
+      aria-labelledby={labelId}
+    >
       <table className="w-full min-w-[40rem] border-collapse text-left text-sm">
         <thead>
           <tr className="border-b border-border text-foreground">
@@ -116,7 +121,12 @@ export function LegalEu() {
             id={b.id}
             className={cn("rounded-lg bg-card p-4 shadow-[var(--shadow-border)] sm:p-5", b.id && "scroll-mt-[var(--header-offset)]")}
           >
-            <h2 className="font-display text-lg font-medium text-foreground">{b.title}</h2>
+            <h2
+              id={b.id && b.table ? `${b.id}-heading` : undefined}
+              className="font-display text-lg font-medium text-foreground"
+            >
+              {b.title}
+            </h2>
             <Paragraphs text={legalBody(b.body, lang)} />
             {b.clauses?.map((c) => (
               <div key={c.title} className="mt-3">
@@ -171,7 +181,7 @@ export function LegalEu() {
                 <PartyList title={t("thirdServer")} side="server" lang={lang} />
               </>
             ) : null}
-            {b.table ? <LegalTable table={b.table} /> : null}
+            {b.table && b.id ? <LegalTable table={b.table} labelId={`${b.id}-heading`} /> : null}
           </article>
         ))}
       </div>
