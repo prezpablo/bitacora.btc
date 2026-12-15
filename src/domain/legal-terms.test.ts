@@ -91,6 +91,40 @@ test("the opening stays on Uruguayan law and points at the annex", () => {
   assert.match(legal, /25\.326/);
 });
 
+test("scrollable legal tables are named keyboard regions", () => {
+  const page = readFileSync(new URL("../components/dashboard/legal-eu.tsx", import.meta.url), "utf8");
+  const fnStart = page.indexOf("function LegalTable");
+  const fnEnd = page.indexOf("export function LegalEu");
+  assert.ok(fnStart >= 0 && fnEnd > fnStart);
+  const fn = page.slice(fnStart, fnEnd);
+  const tableAt = fn.indexOf("<table");
+  assert.ok(tableAt > 0);
+  const wrapper = fn.slice(0, tableAt);
+  assert.match(wrapper, /overflow-x-auto/);
+  assert.match(wrapper, /tabIndex=\{0\}/);
+  assert.match(wrapper, /role="region"/);
+  assert.match(wrapper, /aria-labelledby=\{labelId\}/);
+  assert.match(wrapper, /focus-visible:outline-2/);
+  assert.match(wrapper, /focus-visible:outline-offset-2/);
+  assert.match(wrapper, /focus-visible:outline-\[#9a5600\]/);
+  assert.doesNotMatch(fn.slice(tableAt), /tabIndex=\{0\}|role="region"|aria-labelledby/);
+  assert.match(page, /id=\{b\.id && b\.table \? `\$\{b\.id\}-heading` : undefined\}/);
+  assert.match(page, /\{b\.title\}/);
+  assert.match(page, /b\.table && b\.id \? <LegalTable table=\{b\.table\} labelId=\{`\$\{b\.id\}-heading`\} \/> : null/);
+  assert.doesNotMatch(wrapper, /<caption|aria-label=/);
+  assert.doesNotMatch(fn, /<caption/);
+  for (const lang of ["es", "en", "pt"] as const) {
+    const withTable = LEGAL_EU[lang].blocks.filter((b) => b.table);
+    assert.deepEqual(
+      withTable.map((b) => b.id),
+      ["privacidad", "cookies"],
+    );
+    for (const block of withTable) {
+      assert.ok(block.title.trim().length > 0, `${lang} ${block.id}`);
+    }
+  }
+});
+
 test("Spanish legal terms are said in Spanish the first time", () => {
   const legal = readFileSync(new URL("./legal-eu.ts", import.meta.url), "utf8");
   const es = legal.slice(0, legal.indexOf("const en"));
