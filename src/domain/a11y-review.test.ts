@@ -14,12 +14,17 @@ function langBlock(src: string, name: "es" | "en" | "pt") {
 
 test("create form reuses the public-proof line next to submit", () => {
   const form = read("components/map/map-compose-form.tsx");
+  const edit = read("components/map/map-patch-form.tsx");
   assert.equal((form.match(/data-proof-public/g) || []).length, 2);
   assert.equal((form.match(/patchProofPublic/g) || []).length, 2);
+  const editForm = edit.slice(edit.indexOf('data-form="patch"'), edit.indexOf("</form>"));
+  assert.ok(editForm.indexOf("patchProofPublic") < editForm.indexOf("<PrivacyAccept"));
+  assert.ok(editForm.indexOf("<PrivacyAccept") < editForm.indexOf('type="submit"'));
   for (const chunk of form.split('data-form="upload"').slice(1)) {
     const notice = chunk.indexOf("patchProofPublic");
+    const consent = chunk.indexOf("<PrivacyAccept");
     const submit = chunk.indexOf('type="submit"');
-    assert.ok(notice > 0 && submit > notice);
+    assert.ok(notice > 0 && consent > notice && submit > consent);
   }
 });
 
@@ -31,16 +36,19 @@ test("geojs notice is the same idea in es, pt and en", () => {
   const pt = langBlock(copy, "pt");
   assert.match(
     es,
-    /geoIpNotice: "Si no permitís el GPS, estimamos tu ubicación por tu IP con GeoJS \(EE\. UU\.\)\."/,
+    /geoIpNotice: "Si no permitís el GPS, estimamos tu ubicación por tu IP con GeoJS \(EE\. UU\.\), que recibe tu IP\."/,
   );
   assert.match(
     pt,
-    /geoIpNotice: "Se você não permitir o GPS, estimamos sua localização pelo seu IP com o GeoJS \(EUA\)\."/,
+    /geoIpNotice: "Se você não permitir o GPS, estimamos sua localização pelo seu IP com o GeoJS \(EUA\), que recebe seu IP\."/,
   );
   assert.match(
     en,
-    /geoIpNotice: "If you don't allow GPS, we estimate your location from your IP with GeoJS \(US\)\."/,
+    /geoIpNotice: "If you don't allow GPS, we estimate your location from your IP with GeoJS \(US\), which receives your IP\."/,
   );
+  assert.match(es, /geoIpMore: "Más info"/);
+  assert.match(pt, /geoIpMore: "Mais info"/);
+  assert.match(en, /geoIpMore: "More info"/);
   const globe = read("components/map/world-globe.tsx");
   const ask = globe.slice(
     globe.indexOf("function askJoin"),
@@ -48,9 +56,20 @@ test("geojs notice is the same idea in es, pt and en", () => {
   );
   assert.match(ask, /if \(!geoNotice\)/);
   assert.ok(ask.indexOf("setGeoNotice") < ask.indexOf("joinHere"));
+  const join = globe.slice(globe.indexOf("async function joinHere"), globe.indexOf("const world"));
+  const gps = join.indexOf("locateBest(true");
+  const ip = join.indexOf("locateBest(false");
+  assert.ok(gps > 0 && ip > gps);
+  assert.ok(join.slice(gps, ip).includes("catch"));
+  assert.match(join, /if \(!ipLine\.current\) return/);
+  assert.ok(join.indexOf("if (!ipLine.current) return") < ip);
   assert.match(globe, /data-geo-ip-notice/);
-  assert.match(globe, /geoIpNotice/);
-  assert.ok(globe.indexOf("geoIpNotice") < globe.indexOf("joinLabel"));
+  assert.match(globe, /legalHref\("terceros"/);
+  const gated = globe.split("\n").find((line) => line.includes("{geoNotice ?"));
+  assert.ok(gated && !gated.includes("geoIpNotice"));
+  const cta = read("components/map/globe-cta.tsx");
+  const ctaBody = cta.slice(cta.indexOf("return ("));
+  assert.ok(ctaBody.indexOf("geo-ip-notice") < ctaBody.indexOf("onClick={onJoin}"));
 });
 
 test("language and version names start with the visible text", () => {

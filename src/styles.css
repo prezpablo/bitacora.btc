@@ -165,6 +165,9 @@ body {
 .globe-runway {
   display: none;
 }
+.globe-cta > .geo-ip-notice {
+  grid-column: 1 / -1;
+}
 .globe-fit .bit-globe.is-armed,
 .globe-fit .bit-globe.is-armed canvas {
   touch-action: none;

@@ -183,10 +183,10 @@ export function MapComposeForm({
         <PayPicker value={shopPays} onChange={onShopPays} />
         <SocialPicker picked={picked} handles={handles} onToggle={onToggleSocial} onHandle={onHandle} />
         {shopGate}
+        <p data-proof-public="" className="text-xs text-pretty text-muted-foreground">{t("patchProofPublic")}</p>
         <PrivacyAccept id="privacy-map-shop" variant="publish" keep="listing" checked={privacyOk} onChange={onPrivacy} invalid={privacyBad} describedBy={privacyBad ? errId : undefined} />
         <CaptchaBox key="shop" ok={captchaOk} onOk={onCaptcha} onTicket={onTicket} invalid={captchaBad} describedBy={captchaBad ? errId : undefined} />
         {formErr ? <p id={errId} role="alert" className="text-sm text-short">{formErr}</p> : null}
-        <p data-proof-public="" className="text-xs text-pretty text-muted-foreground">{t("patchProofPublic")}</p>
         <div className="m-actions-slot flex flex-col gap-2">
           <div className="m-sticky">
             {submitWhy ? <p id={hintId} className="mb-2 text-center text-xs text-pretty text-muted-foreground">{submitWhy}</p> : null}
@@ -254,10 +254,10 @@ export function MapComposeForm({
       </label>
       <LogoPicker value={form.logo} onChange={(logo) => onForm((f) => ({ ...f, logo }))} />
       <SocialPicker picked={picked} handles={handles} onToggle={onToggleSocial} onHandle={onHandle} />
+      <p data-proof-public="" className="text-xs text-pretty text-muted-foreground">{t("patchProofPublic")}</p>
       <PrivacyAccept id="privacy-map-comm" variant="publish" keep="listing" checked={privacyOk} onChange={onPrivacy} invalid={privacyBad} describedBy={privacyBad ? errId : undefined} />
       <CaptchaBox key="comm" ok={captchaOk} onOk={onCaptcha} onTicket={onTicket} invalid={captchaBad} describedBy={captchaBad ? errId : undefined} />
       {formErr ? <p id={errId} role="alert" className="text-sm text-short">{formErr}</p> : null}
-      <p data-proof-public="" className="text-xs text-pretty text-muted-foreground">{t("patchProofPublic")}</p>
       <div className="m-actions-slot flex flex-col gap-2">
         <div className="m-sticky">
           {submitWhy ? <p id={hintId} className="mb-2 text-center text-xs text-pretty text-muted-foreground">{submitWhy}</p> : null}

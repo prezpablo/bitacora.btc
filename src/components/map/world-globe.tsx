@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useRouterState } from "@tanstack/react-router";
 import { STATUES, statueGlow } from "@/domain/statues";
 import { FOUNDING_UY, type GlobeFocus } from "@/domain/globe";
 import { capitalOf } from "@/domain/capitals";
 import { mapKeys, useGlobeStats } from "@/lib/map-query";
 import { localeTag } from "@/lib/display";
 import { useAppLang, useT } from "@/lib/i18n";
+import { legalHref } from "@/lib/locale";
 import { usePrefersReducedMotion } from "@/lib/motion";
 import { BITCOIN_MARK_SVG } from "@/components/dashboard/brand-mark";
 import { imgSrc } from "@/domain/map-csv";
@@ -146,6 +148,11 @@ function GlobeCanvas({
   const [loadErr, setLoadErr] = useState("");
   const [joining, setJoining] = useState(false);
   const [geoNotice, setGeoNotice] = useState(false);
+  const ipLine = useRef(false);
+  const search = useRouterState({ select: (s) => s.location.searchStr ?? s.location.search });
+  useEffect(() => {
+    ipLine.current = true;
+  }, []);
   const [size, setSize] = useState({ w: 360, h: 360 });
   const [hover, setHover] = useState<Feat | null>(null);
   const [alt, setAlt] = useState(2.05);
@@ -317,6 +324,8 @@ function GlobeCanvas({
       try {
         city = (await locateBest(true, cityOf)).city;
       } catch {
+        // IP only after the GeoJS line is already on screen, and only if GPS failed.
+        if (!ipLine.current) return;
         city = (await locateBest(false, cityOf)).city;
       }
       enter(city.lat, city.lon, 16, city.countryCode, undefined, true);
@@ -730,14 +739,7 @@ function GlobeCanvas({
         </div>
       ) : null}
       </div>
-      {geoNotice ? (
-        <div className="space-y-1 px-3 pt-2 text-center">
-          <p className="text-xs text-pretty text-muted-foreground">{t("geoPurpose")}</p>
-          <p data-geo-ip-notice="" className="text-xs text-pretty text-muted-foreground">
-            {t("geoIpNotice")}
-          </p>
-        </div>
-      ) : null}
+      {geoNotice ? <p className="px-3 pt-2 text-center text-xs text-pretty text-muted-foreground">{t("geoPurpose")}</p> : null}
       <div className="globe-runway" aria-hidden="true" />
       <GlobeCta
         joinLabel={joining ? t("geoWait") : t("globeJoin")}
@@ -745,6 +747,14 @@ function GlobeCanvas({
         joining={joining}
         onJoin={() => askJoin()}
         onEnter={onSkip}
+        notice={
+          <p data-geo-ip-notice="">
+            {t("geoIpNotice")}{" "}
+            <a href={legalHref("terceros", String(search || ""))} className="font-medium text-foreground underline underline-offset-2">
+              {t("geoIpMore")}
+            </a>
+          </p>
+        }
       />
     </div>
   );
