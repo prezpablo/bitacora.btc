@@ -21,6 +21,7 @@ import { getCityFrame } from "@/infrastructure/server-fns";
 import { locateBest } from "@/infrastructure/geo";
 import { hasWebGL } from "@/lib/webgl";
 import { globeAntialias, slowNet } from "@/lib/net";
+import { isChunkMiss, reloadOnceForChunk } from "@/lib/chunk-reload";
 
 const GEO_URL = "/data/ne-110m-countries.json";
 
@@ -226,8 +227,11 @@ function GlobeCanvas({
         const Cmp = (g as { default?: unknown }).default ?? g;
         if (!stop) setGlobe(() => Cmp as ComponentType<Record<string, unknown>>);
       })
-      .catch((err: Error) => {
-        if (!stop) setLoadErr(err.message || "globe");
+      .catch((err: unknown) => {
+        if (stop) return;
+        if (isChunkMiss(err) && reloadOnceForChunk()) return;
+        const message = err instanceof Error ? err.message : typeof err === "string" ? err : "";
+        setLoadErr(message || "globe");
       });
     return () => {
       stop = true;
@@ -712,9 +716,18 @@ function GlobeCanvas({
         <div className="flex h-full flex-col items-center justify-center gap-3 px-4 text-center">
           <p className="text-sm text-neutral-500">{loadErr || geo.isError ? t("globeFail") : t("loading")}</p>
           {loadErr || geo.isError ? (
-            <button type="button" className="m-primary h-9 rounded-md bg-primary px-3 text-sm font-medium text-white" onClick={onSkip}>
-              {t("globeSkip")}
-            </button>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <button type="button" className="m-primary h-9 rounded-md bg-primary px-3 text-sm font-medium text-white" onClick={onSkip}>
+                {t("globeSkip")}
+              </button>
+              <button
+                type="button"
+                className="m-primary h-9 rounded-md bg-primary px-3 text-sm font-medium text-white"
+                onClick={() => window.location.reload()}
+              >
+                {t("errorRetry")}
+              </button>
+            </div>
           ) : null}
         </div>
       )}
