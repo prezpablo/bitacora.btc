@@ -731,6 +731,16 @@ html:has(#storage-banner):not(:has(.m-form)) {
     height: calc(100dvh - var(--header-offset) - var(--storage-pad, 0px) + 5rem);
     max-height: calc(100dvh - var(--header-offset) - var(--storage-pad, 0px) + 5rem);
   }
+  /* El banner come el alto fijo y el lienzo (flex, min-height:0) se aplasta.
+     Con el aviso visible el hueco crece y la página scrollea; el lienzo no baja de 220.
+     Sin banner el alto fijo ya deja el globo holgado, así que no se toca. */
+  html:has(#storage-banner) .globe-fit .globe-slot {
+    min-height: 220px;
+  }
+  html:has(#storage-banner) .globe-fit {
+    max-height: none;
+    height: auto;
+  }
   .globe-runway {
     display: block;
     flex: 0 0 auto;
