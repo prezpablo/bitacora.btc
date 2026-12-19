@@ -53,14 +53,16 @@ function rowFromSql(r: Record<string, unknown>): MapCsvRow {
     created: Number(r.created) || Date.now(),
     token: String(r.token || ""),
     verifiedAt: Number(r.verified_at) || 0,
+    vouchCommunityId: String(r.vouch_community_id || ""),
+    vouchedBy: String(r.vouched_by || ""),
   };
 }
 
 function upsertMap(row: MapCsvRow) {
   openSqlite()
     .prepare(
-      `INSERT INTO map_rows(id, tipo, name, lat, lon, address, description, notes, score, votes, logo, socials, hours, pays, created, token, verified_at)
-       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+      `INSERT INTO map_rows(id, tipo, name, lat, lon, address, description, notes, score, votes, logo, socials, hours, pays, created, token, verified_at, vouch_community_id, vouched_by)
+       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
        ON CONFLICT(id) DO UPDATE SET
          tipo=excluded.tipo, name=excluded.name, lat=excluded.lat, lon=excluded.lon,
          address=CASE WHEN excluded.address != '' THEN excluded.address ELSE map_rows.address END,
@@ -72,7 +74,9 @@ function upsertMap(row: MapCsvRow) {
          hours=CASE WHEN excluded.hours != '' THEN excluded.hours ELSE map_rows.hours END,
          pays=CASE WHEN excluded.pays != '' THEN excluded.pays ELSE map_rows.pays END,
          token=CASE WHEN excluded.token != '' THEN excluded.token ELSE map_rows.token END,
-         verified_at=MAX(map_rows.verified_at, excluded.verified_at)`,
+         verified_at=MAX(map_rows.verified_at, excluded.verified_at),
+         vouch_community_id=CASE WHEN excluded.vouch_community_id != '' THEN excluded.vouch_community_id ELSE map_rows.vouch_community_id END,
+         vouched_by=CASE WHEN excluded.vouched_by != '' THEN excluded.vouched_by ELSE map_rows.vouched_by END`,
     )
     .run(
       row.id,
@@ -92,6 +96,8 @@ function upsertMap(row: MapCsvRow) {
       row.created,
       row.token,
       row.verifiedAt,
+      row.vouchCommunityId || "",
+      row.vouchedBy || "",
     );
 }
 

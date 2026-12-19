@@ -19,6 +19,7 @@ import {
   readSaveMapCsv,
   readSearchAddress,
   readSearchMap,
+  readSearchVouchCommunities,
   readSendContact,
   readSubmitCommunityPin,
   readSubmitExperience,
@@ -64,8 +65,10 @@ import { parseMapCsv, socialsFromCsv, stringifyMapCsv, stringifyMapCsvPublic } f
 import { mergeLiveFees } from "@/domain/fees";
 import { localeOf, translateFeed, translateNews } from "./translate";
 import { editProofCanStart, editProofGate } from "@/domain/edit-proof";
+import { communityVouchProofGate, communityVouchStartGate, listingIsMerchant } from "@/domain/community-vouch";
 import { normalizeProofUrl, cargaVerifyGate, proofOnDeclaredMedium } from "@/domain/verify";
 import { linksAlreadyOnListing } from "./listing-links";
+import { resolveVouchCommunity, searchVouchCommunityRows } from "./vouch-communities";
 import { rewriteDataLogo } from "./logo-exif";
 import { addRepasoCount, readRepasoCount } from "./repaso-count";
 
@@ -184,6 +187,17 @@ export const searchMap = createServerFn({ method: "POST" })
     const q = data.q.trim();
     const [places, communities, cities] = await Promise.all([searchMerchants(q), searchCommunities(q), searchCities(q)]);
     return { places, communities, cities };
+  });
+
+export const searchVouchCommunities = createServerFn({ method: "POST" })
+  .validator(readSearchVouchCommunities)
+  .handler(async ({ data }): Promise<{ id: string; name: string; list: string }[]> => {
+    if (tooMany(clientKey("vouch-q"), 80, 60 * 60_000) || tooMany("vouch-q:global", 800, 60 * 60_000)) return [];
+    try {
+      return await searchVouchCommunityRows(data?.q || "");
+    } catch {
+      return [];
+    }
   });
 
 export const getCommunityFeed = createServerFn({ method: "POST" })
@@ -561,10 +575,34 @@ export const submitListingPatch = createServerFn({ method: "POST" })
     };
     if (!row.id || !Number.isFinite(row.lat) || !Number.isFinite(row.lon)) return { ok: false, error: "need" };
     const prior = await linksAlreadyOnListing(row.id);
-    if (!editProofCanStart(prior)) return { ok: false, error: "nolinks" };
-    if (proof) {
-      const gate = editProofGate(proof, prior);
-      if (gate !== "ok") return { ok: false, error: gate };
+    const vouchId = (data.vouchCommunityId || "").trim();
+    let vouchCommunityId = "";
+    let vouchedBy = "";
+    if (editProofCanStart(prior)) {
+      if (vouchId) return { ok: false, error: "haslinks" };
+      if (proof) {
+        const gate = editProofGate(proof, prior);
+        if (gate !== "ok") return { ok: false, error: gate };
+      }
+    } else if (vouchId) {
+      const vouch = await resolveVouchCommunity(vouchId);
+      const start = communityVouchStartGate({
+        listingId: row.id,
+        tipo: row.tipo,
+        community: data.community,
+        merchantLinks: prior,
+        vouchCommunityId: vouchId,
+        communityLinks: vouch?.links,
+      });
+      if (start !== "ok" || !vouch) return { ok: false, error: start === "ok" ? "vouch" : start };
+      vouchCommunityId = vouch.id;
+      vouchedBy = vouch.name;
+      if (proof) {
+        const gate = communityVouchProofGate(proof, vouch.links);
+        if (gate !== "ok") return { ok: false, error: gate };
+      }
+    } else {
+      return { ok: false, error: "nolinks" };
     }
     const at = Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon } : undefined;
     const made = proposeListingPatch(
@@ -583,6 +621,10 @@ export const submitListingPatch = createServerFn({ method: "POST" })
       at,
     );
     if (!made.ok) return { ok: false, error: made.error };
+    if (vouchCommunityId) {
+      made.patch.vouchCommunityId = vouchCommunityId;
+      made.patch.vouchedBy = vouchedBy;
+    }
     await savePatch(made.patch);
     try {
       recordConsent(data.form || "", made.patch.id, data.textVersion || "");
@@ -610,8 +652,18 @@ export const verifyListingPatch = createServerFn({ method: "POST" })
     }
     if (!patch.proof) return { ok: false, error: "links" };
     const prior = await linksAlreadyOnListing(patch.listingId);
-    const gate = editProofGate(patch.proof, prior, socialsFromCsv(patch.fields.socials || ""));
-    if (gate !== "ok") return { ok: false, error: gate };
+    const proposed = socialsFromCsv(patch.fields.socials || "");
+    if (patch.vouchCommunityId) {
+      if (editProofCanStart(prior) || !listingIsMerchant(patch.listingId, patch.tipo)) {
+        return { ok: false, error: editProofCanStart(prior) ? "haslinks" : "notmerchant" };
+      }
+      const vouch = await resolveVouchCommunity(patch.vouchCommunityId);
+      const gate = communityVouchProofGate(patch.proof, vouch?.links, proposed);
+      if (gate !== "ok") return { ok: false, error: gate };
+    } else {
+      const gate = editProofGate(patch.proof, prior, proposed);
+      if (gate !== "ok") return { ok: false, error: gate };
+    }
     const hit = await scrapeShowsToken(patch.proof, patch.token);
     if (!hit) return { ok: false, error: "proof" };
     patch.verified = true;

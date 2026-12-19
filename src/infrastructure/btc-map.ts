@@ -359,9 +359,8 @@ export async function searchMerchants(q: string): Promise<MerchantPlace[]> {
   return FALLBACK.filter((p) => p.name.toLowerCase().includes(needle.toLowerCase()));
 }
 
-export async function searchCommunities(q: string): Promise<Community[]> {
-  const needle = q.trim();
-  if (needle.length < 2) return [];
+/** Same community sources as map search: catalog, stored CSV rows, then bundled profiles. */
+export async function listBitacoraCommunities(): Promise<Community[]> {
   const [profiles, stored] = await Promise.all([loadCommunityProfiles().catch(() => []), listStoredCommunities()]);
   const fromDb = catalogCommunities();
   const base = fromDb.length ? fromDb : readCommSnap();
@@ -391,7 +390,13 @@ export async function searchCommunities(q: string): Promise<Community[]> {
     const c = rowToCommunity(row);
     if (c.id) byId.set(c.id, c);
   }
-  const merged = applyCommunityProfiles([...byId.values()], profiles);
+  return applyCommunityProfiles([...byId.values()], profiles);
+}
+
+export async function searchCommunities(q: string): Promise<Community[]> {
+  const needle = q.trim();
+  if (needle.length < 2) return [];
+  const merged = await listBitacoraCommunities();
   return rankCommunityMatches(merged, needle, 6).filter((c) => communityIsPublic(c) && Number.isFinite(c.lat) && Number.isFinite(c.lon));
 }
 

@@ -117,10 +117,14 @@ test("a real place, vote, experience and contact still parse, and unknown keys a
     lat: -34.4701,
     lon: -57.8401,
     community: false,
+    vouchCommunityId: "btcmap:bitcoin-dominicana",
+    communityLinks: [{ url: "https://x.com/unrelated-account" }],
     ...ticket,
     form: "patch",
   });
   assert.equal(patch.listingId.startsWith("local:"), true);
+  assert.equal(patch.vouchCommunityId, "btcmap:bitcoin-dominicana");
+  assert.equal("communityLinks" in patch, false);
 
   assert.equal(readNetworkEvents(undefined).page, undefined);
   assert.equal(readMarket({ range: "1w", liq: "1d" }).range, "1w");

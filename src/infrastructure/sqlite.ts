@@ -45,7 +45,9 @@ CREATE TABLE IF NOT EXISTS map_rows (
   pays TEXT NOT NULL DEFAULT '',
   created INTEGER NOT NULL DEFAULT 0,
   token TEXT NOT NULL DEFAULT '',
-  verified_at INTEGER NOT NULL DEFAULT 0
+  verified_at INTEGER NOT NULL DEFAULT 0,
+  vouch_community_id TEXT NOT NULL DEFAULT '',
+  vouched_by TEXT NOT NULL DEFAULT ''
 );
 CREATE TABLE IF NOT EXISTS meta (
   key TEXT PRIMARY KEY,
@@ -162,6 +164,16 @@ export function openSqlite(): SqliteDb {
   const sqlite = req("node:sqlite") as { DatabaseSync: new (p: string) => SqliteDb };
   const opened = new sqlite.DatabaseSync(path);
   opened.exec(SCHEMA);
+  try {
+    opened.exec("ALTER TABLE map_rows ADD COLUMN vouch_community_id TEXT NOT NULL DEFAULT ''");
+  } catch {
+    /* exists */
+  }
+  try {
+    opened.exec("ALTER TABLE map_rows ADD COLUMN vouched_by TEXT NOT NULL DEFAULT ''");
+  } catch {
+    /* exists */
+  }
   db = opened;
   return opened;
 }

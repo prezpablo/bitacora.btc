@@ -286,6 +286,8 @@ export type MerchantLocal = {
   voteCount?: number;
   verifyToken?: string;
   verifiedAt?: number;
+  vouchCommunityId?: string;
+  vouchedBy?: string;
 };
 
 export type CommunityLink = { key?: string; label: string; url: string };

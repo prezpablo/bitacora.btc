@@ -121,6 +121,8 @@ export function applyListingPatch(rows: MapCsvRow[], patch: ListingPatch, now = 
       created: now,
       token: patch.token,
       verifiedAt: now,
+      vouchCommunityId: patch.vouchCommunityId || "",
+      vouchedBy: patch.vouchedBy || "",
     };
     return [...rows, applyPatchToRow(seed, patch, now)];
   }

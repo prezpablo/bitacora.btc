@@ -128,6 +128,7 @@ const merchantsInput = fields({
 
 const merchantInput = fields({ id: z.string().min(1).max(120) });
 const searchInput = fields({ q: z.string().max(200) });
+const vouchSearchInput = fields({ q: z.string().max(200).optional() });
 const feedInput = fields({ lang: lang.optional() });
 
 const eventInput = fields({
@@ -208,6 +209,7 @@ const patchInput = fields({
   lat: lat.optional(),
   lon: lon.optional(),
   community: z.boolean().optional(),
+  vouchCommunityId: z.string().max(120).optional(),
   ...captchaFields,
 });
 const contactInput = fields({
@@ -233,6 +235,7 @@ export const readPulse = (input: z.input<typeof pulseInput> | undefined) => pars
 export const readMerchants = (input: z.input<typeof merchantsInput>) => parseInput(merchantsInput, input);
 export const readMerchant = (input: z.input<typeof merchantInput>) => parseInput(merchantInput, input);
 export const readSearchMap = (input: z.input<typeof searchInput>) => parseInput(searchInput, input);
+export const readSearchVouchCommunities = (input: z.input<typeof vouchSearchInput> | undefined) => parseOptional(vouchSearchInput, input);
 export const readCommunityFeed = (input: z.input<typeof feedInput> | undefined) => parseOptional(feedInput, input);
 export const readNetworkEvents = (input: z.input<typeof eventInput> | undefined) => parseOptional(eventInput, input);
 export const readCityFrame = (input: z.input<typeof cityInput>) => parseInput(cityInput, input);

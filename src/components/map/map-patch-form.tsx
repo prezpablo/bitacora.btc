@@ -13,8 +13,10 @@ import { HoursEditor } from "./hours-editor";
 import { LogoPicker } from "./logo-picker";
 import { PayPicker } from "./pay-row";
 import { SocialPicker } from "./social-row";
+import { VouchCommunityPicker, type VouchPick } from "./vouch-community-picker";
 import { daySlots, DAYS, type WeekHours } from "@/domain/hours";
 import { editProofCanStart, editProofList } from "@/domain/edit-proof";
+import { merchantMayUseCommunityVouch } from "@/domain/community-vouch";
 import { hoursFromCsv, hoursToCsv, paysToCsv, socialsToCsv } from "@/domain/map-csv";
 import { listingIsOurs } from "@/domain/listing-patch";
 import type { PayKey } from "@/domain/pays";
@@ -89,11 +91,24 @@ export function ListingPatchForm({
   const nameBad = err === t("pinNeed");
   const captchaBad = err === t("captchaNeed") || err === t("captchaSlow");
   const privacyBad = err === t("privacyAcceptNeed");
-  const [pending, setPending] = useState<{ id: string; token: string } | null>(null);
+  const [pending, setPending] = useState<{ id: string; token: string; vouch?: VouchPick } | null>(null);
+  const [vouch, setVouch] = useState<VouchPick | null>(null);
   const priorLinks = links || [];
   const canProve = editProofCanStart(priorLinks);
-  const priorList = editProofList(priorLinks);
-  const submitWhy = !canProve ? t("patchNoLinks") : !nextName.trim() || !captchaOk || !privacyOk ? t("reqHint") : "";
+  const mayVouch = merchantMayUseCommunityVouch({
+    listingId,
+    community: Boolean(isCommunity),
+    merchantLinks: priorLinks,
+  });
+  const priorList = canProve ? editProofList(priorLinks) : vouch?.list || "";
+  const proofReady = canProve || Boolean(mayVouch && vouch);
+  const submitWhy = !proofReady
+    ? mayVouch
+      ? t("patchVouchNeed")
+      : t("patchNoLinks")
+    : !nextName.trim() || !captchaOk || !privacyOk
+      ? t("reqHint")
+      : "";
 
   function fail(code?: string) {
     if (code === "captcha") {
@@ -103,10 +118,12 @@ export function ListingPatchForm({
     else if (code === "nochange") setErr(t("patchNochange"));
     else if (code === "move") setErr(t("patchMove"));
     else if (code === "notours") setErr(t("patchNotOurs"));
-    else if (code === "nolinks") setErr(t("patchNoLinks"));
+    else if (code === "nolinks") setErr(mayVouch ? t("patchVouchNeed") : t("patchNoLinks"));
+    else if (code === "vouch" || code === "haslinks" || code === "notmerchant") setErr(t("patchVouchReject"));
     else if (code === "links" || code === "need") setErr(t("verifyNeedLink"));
     else if (code === "instagram") setErr(t("pinNoIg"));
-    else if (code === "medium") setErr(t("patchProofReject", { list: priorList }));
+    else if (code === "medium")
+      setErr(vouch || pending?.vouch ? t("patchVouchProofReject", { name: (pending?.vouch || vouch)?.name || "", list: priorList }) : t("patchProofReject", { list: priorList }));
     else if (code === "proof") setErr(t("pinProofFail"));
     else setErr(t("patchFail"));
   }
@@ -116,8 +133,8 @@ export function ListingPatchForm({
       setErr(t("pinNeed"));
       return;
     }
-    if (!canProve) {
-      setErr(t("patchNoLinks"));
+    if (!proofReady) {
+      setErr(mayVouch ? t("patchVouchNeed") : t("patchNoLinks"));
       return;
     }
     if (!privacyOk) {
@@ -145,6 +162,7 @@ export function ListingPatchForm({
         lat,
         lon,
         community: Boolean(isCommunity),
+        vouchCommunityId: mayVouch ? vouch?.id : undefined,
         captchaId: cap.id,
         captcha: cap.answer,
         captchaNonce: cap.nonce,
@@ -154,7 +172,7 @@ export function ListingPatchForm({
       },
     })
       .then((res) => {
-        if (res.ok && res.id && res.token) setPending({ id: res.id, token: res.token });
+        if (res.ok && res.id && res.token) setPending({ id: res.id, token: res.token, vouch: mayVouch ? vouch || undefined : undefined });
         else fail(res.error);
       })
       .finally(() => setBusy(false));
@@ -168,7 +186,13 @@ export function ListingPatchForm({
           token={pending.token}
           busy={busy}
           err={err}
-          note={priorList ? t("patchStep2", { list: priorList }) : t("patchNoLinks")}
+          note={
+            pending.vouch
+              ? t("patchVouchStep2", { name: pending.vouch.name, list: pending.vouch.list })
+              : priorList
+                ? t("patchStep2", { list: priorList })
+                : t("patchNoLinks")
+          }
           publicNote={t("patchProofPublic")}
           onCheck={(url) => {
             setBusy(true);
@@ -212,6 +236,11 @@ export function ListingPatchForm({
       <p className="text-xs text-pretty text-muted-foreground">{t("patchLead")}</p>
       {canProve ? (
         <p className="text-sm text-pretty text-foreground">{t("patchProofWhere", { list: priorList })}</p>
+      ) : mayVouch ? (
+        <div className="space-y-2">
+          <p className="text-sm text-pretty text-foreground">{t("patchVouchLead")}</p>
+          <VouchCommunityPicker value={vouch} onChange={setVouch} />
+        </div>
       ) : (
         <p className="text-sm text-pretty text-primary" role="alert">
           {t("patchNoLinks")}
