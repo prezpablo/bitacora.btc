@@ -203,6 +203,7 @@ export function PlaceCard({
           </p>
         </div>
       ) : null}
+      {local?.vouchedBy ? <p className="text-sm text-pretty text-foreground">{t("patchVouchedBy", { name: local.vouchedBy })}</p> : null}
       {description ? <p className="text-sm text-pretty text-foreground">{description}</p> : null}
       {local?.notes ? (
         <p className="text-sm text-pretty text-muted-foreground">

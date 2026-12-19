@@ -27,6 +27,9 @@ export type ListingPatch = {
   created: number;
   verified: boolean;
   verifiedAt: number;
+  /** Community that vouched for a linkless merchant. Absent on older patches. */
+  vouchCommunityId?: string;
+  vouchedBy?: string;
 };
 
 export type PatchErr = "need" | "links" | "move" | "nochange" | "notours" | "name";
@@ -142,6 +145,8 @@ export function applyPatchToRow(row: MapCsvRow, patch: ListingPatch, now = Date.
     pays: f.pays !== undefined ? f.pays : row.pays,
     socials: f.socials !== undefined ? f.socials : row.socials,
     verifiedAt: now,
+    vouchCommunityId: patch.vouchCommunityId || row.vouchCommunityId,
+    vouchedBy: patch.vouchedBy || row.vouchedBy,
   };
 }
 

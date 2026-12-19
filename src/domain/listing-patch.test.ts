@@ -67,6 +67,20 @@ test("applyPatchToRow keeps id and refreshes verifiedAt", () => {
   assert.equal(next.address, "18 de Julio 100");
   assert.equal(next.verifiedAt, 99);
   assert.equal(next.token, "CARGA-OLD");
+  assert.equal(next.vouchCommunityId, undefined);
+});
+
+test("a vouched patch writes the community onto the listing and older rows stay valid", () => {
+  const made = proposePatch(row({ id: "node:13424595224", socials: "" }), { name: "Roderich Casa" }, "");
+  assert.equal("patch" in made, true);
+  if (!("patch" in made)) return;
+  made.patch.vouchCommunityId = "btcmap:bitcoin-dominicana";
+  made.patch.vouchedBy = "Bitcoin Dominicana";
+  const next = applyPatchToRow(row({ id: "node:13424595224", socials: "" }), made.patch, 11);
+  assert.equal(next.vouchCommunityId, "btcmap:bitcoin-dominicana");
+  assert.equal(next.vouchedBy, "Bitcoin Dominicana");
+  const later = applyPatchToRow(next, { ...made.patch, vouchCommunityId: undefined, vouchedBy: undefined }, 12);
+  assert.equal(later.vouchedBy, "Bitcoin Dominicana");
 });
 
 test("a BTC Map pin is saved as a Bitácora overlay, not rejected", () => {

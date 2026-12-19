@@ -315,6 +315,9 @@ test("edit-proof copy has the same keys in es, en and pt", () => {
     "patchProofReject",
     "patchProofWhere",
     "patchNoLinks",
+    "patchVouchLead",
+    "patchVouchStep2",
+    "patchVouchedBy",
   ]) {
     assert.equal([...copy.matchAll(new RegExp(`\\b${key}:`, "g"))].length, 3, key);
   }

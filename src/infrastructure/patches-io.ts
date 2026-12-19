@@ -5,11 +5,20 @@ function rowToPatch(r: Record<string, unknown>): ListingPatch {
   let fields: ListingPatch["fields"] = {};
   let lat = 0;
   let lon = 0;
+  let vouchCommunityId = "";
+  let vouchedBy = "";
   try {
-    const parsed = JSON.parse(String(r.fields || "{}")) as ListingPatch["fields"] & { lat?: number; lon?: number };
+    const parsed = JSON.parse(String(r.fields || "{}")) as ListingPatch["fields"] & {
+      lat?: number;
+      lon?: number;
+      vouchCommunityId?: string;
+      vouchedBy?: string;
+    };
     lat = Number(parsed.lat) || 0;
     lon = Number(parsed.lon) || 0;
-    const { lat: _a, lon: _b, ...rest } = parsed;
+    vouchCommunityId = String(parsed.vouchCommunityId || "").trim();
+    vouchedBy = String(parsed.vouchedBy || "").trim();
+    const { lat: _a, lon: _b, vouchCommunityId: _c, vouchedBy: _d, ...rest } = parsed;
     fields = rest;
   } catch {
     fields = {};
@@ -26,6 +35,8 @@ function rowToPatch(r: Record<string, unknown>): ListingPatch {
     created: Number(r.created) || Date.now(),
     verified: Number(r.verified) === 1,
     verifiedAt: Number(r.verified_at) || 0,
+    vouchCommunityId: vouchCommunityId || undefined,
+    vouchedBy: vouchedBy || undefined,
   };
 }
 
@@ -45,7 +56,12 @@ function upsertPatch(p: ListingPatch) {
       p.tipo,
       p.token,
       p.proof,
-      JSON.stringify({ ...p.fields, lat: p.lat, lon: p.lon }),
+      JSON.stringify({
+        ...p.fields,
+        lat: p.lat,
+        lon: p.lon,
+        ...(p.vouchCommunityId ? { vouchCommunityId: p.vouchCommunityId, vouchedBy: p.vouchedBy || "" } : {}),
+      }),
       p.created,
       p.verified ? 1 : 0,
       p.verifiedAt,
