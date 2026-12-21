@@ -28,6 +28,13 @@ test("steps advance every 8s and stop when motion is reduced or another tab is o
   assert.doesNotMatch(ui, /setInterval\([\s\S]{0,80}5000/);
 });
 
+test("the subsidy chart keeps its aspect ratio without an invalid height attribute", () => {
+  assert.match(ui, /viewBox=\{`0 0 360 \$\{h\}`\}/);
+  assert.match(ui, /className="block h-auto w-full max-w-\[28rem\]"/);
+  assert.doesNotMatch(ui, /height="auto"/);
+  assert.doesNotMatch(ui, /\bheight=\{["']auto["']\}/);
+});
+
 test("active step border is 2px #9a5600 and the checkbox uses the 3:1 border", () => {
   assert.match(css, /\.mine-step\[aria-pressed="true"\]\s*\{\s*box-shadow:\s*0 0 0 2px #9a5600;/);
   assert.match(ui, /MINE_CHECK_BORDER/);

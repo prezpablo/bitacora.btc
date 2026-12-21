@@ -125,6 +125,9 @@ export function ListingPatchForm({
     else if (code === "medium")
       setErr(vouch || pending?.vouch ? t("patchVouchProofReject", { name: (pending?.vouch || vouch)?.name || "", list: priorList }) : t("patchProofReject", { list: priorList }));
     else if (code === "proof") setErr(t("pinProofFail"));
+    else if (code === "missing") setErr(t("patchMissing"));
+    else if (code === "token") setErr(t("patchToken"));
+    else if (code === "consent") setErr(t("patchConsent"));
     else setErr(t("patchFail"));
   }
 

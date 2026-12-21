@@ -40,9 +40,10 @@
   --color-heat-5: #ffff8a;
   --color-plot: #140826;
   --color-plot-rail: #1a0a32;
-  --color-grade-low: #f6465d;
-  --color-grade-mid: #e2b203;
-  --color-grade-high: #0ecb81;
+  /* Texto de nota sobre blanco. Los hex viejos (#f6465d, #e2b203, #0ecb81) no llegan a 4,5:1. */
+  --color-grade-low: #c23b4e;
+  --color-grade-mid: #8a6200;
+  --color-grade-high: #0b6e3a;
 
   --radius-sm: 4px;
   --radius-md: 6px;
@@ -1072,6 +1073,9 @@ html:has(#storage-banner):not(:has(.m-form)) {
 }
 
 /* El texto visible se envuelve en [data-search-ph]. El nativo queda transparente para no duplicarlo. */
+[data-search-ph] {
+  overflow-wrap: break-word;
+}
 #mapa-buscar::placeholder {
   color: transparent;
   opacity: 1;

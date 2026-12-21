@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-const PT_PT = /\b(teu|tua|teus|tuas|junta-te|damos-te|estás|quiseres|sítio|ecrã|secção|morada|caduca|libelinha)\b/i;
+const PT_PT = /\b(teu|tua|teus|tuas|junta-te|damos-te|estás|quiseres|sítio|ecrã|secção|morada|caduca|libelinha|encontrámos)\b|\ba gerar\b/i;
 
 test("pt copy is Brazilian, not European", () => {
   const src = readFileSync(new URL("../lib/i18n.ts", import.meta.url), "utf8");
@@ -17,6 +17,9 @@ test("pt copy is Brazilian, not European", () => {
   const sov = readFileSync(new URL("./soberania.ts", import.meta.url), "utf8");
   const sovPt = sov.slice(sov.lastIndexOf("const pt:"));
   for (const block of [dict, ptBlock, legalPt, seo, roadPt, sovPt]) assert.doesNotMatch(block, PT_PT);
+  assert.doesNotMatch(dict, /A gerar PIN|Não encontrámos|Confirma que é público e tenta de novo/);
+  assert.match(dict, /Gerando PIN/);
+  assert.match(dict, /Não encontramos o código nessa URL\. Confirme que está público e tente de novo\./);
   assert.match(dict, /você/i);
   assert.match(legalPt, /você/);
   assert.doesNotMatch(legalPt, /sítio|ecrã|utilizador|morada|controlo da/);

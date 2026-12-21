@@ -30,4 +30,10 @@ test("el mapa enseña el código y el pin nuevo no lo tapa una comunidad", () =>
   const pinAt = accept.indexOf('atLimit(clientKey("pin")');
   const pinCap = accept.lastIndexOf("consumeCaptchaTicket");
   assert.ok(pinAt > 0 && pinCap > pinAt);
+  const fns = readFileSync(new URL("./server-fns.ts", import.meta.url), "utf8");
+  const patch = fns.slice(fns.indexOf("export const submitListingPatch"), fns.indexOf("export const verifyListingPatch"));
+  const patchAt = patch.indexOf('atLimit(clientKey("patch"), 6');
+  const patchCap = patch.indexOf("consumeCaptchaTicket");
+  const patchToo = patch.indexOf('tooMany(clientKey("patch"), 6');
+  assert.ok(patchAt > 0 && patchCap > patchAt && patchToo > patchCap);
 });

@@ -1,6 +1,6 @@
 # Deuda técnica vigente — Bitácora.btc
 
-**Al 15 de diciembre de 2026**, sobre `main` (incluye #62).
+**Al 21 de diciembre de 2026** (Uruguay, UTC−3), sobre `main` (incluye #66, #67, #68 y #70).
 **Canónica:** `https://bitacorabtc.org` · VPS Njalla (Caddy → Node :8080)
 **Repo:** `prezpablo/bitacora.btc`
 **Cola:** [`deuda-cola.json`](deuda-cola.json). Los abiertos llevan `phase` con el grupo de acá. Mismos ids, mismas prioridades, mismo `open`.
@@ -10,15 +10,22 @@ Ningún id se borra ni se renumeró. Lo cerrado está al final, en una tabla.
 
 ## Resumen
 
-Abiertos: **1** en P1, **15** en P2, **14** en P3. Son **30**.
+Abiertos: **0** en P1, **10** en P2, **14** en P3. Son **24**.
 
-Los cinco de ahora:
+En `main` desde la lectura del 15 dic:
 
-1. **D-REV14-05** (P1). El `onerror=` de logos y fotos lo bloquea la CSP. Pasarlo a `onError` de React y sacar esas tres líneas de `CSP_ALLOW` en el mismo cambio.
-2. **D-REV14-08** (P2). En el edit, mirar el tope de 6 por hora antes de gastar el captcha, y un texto para `missing`, `token` y `consent`.
-3. **D-REV14-10** (P2). Oscurecer Baja, Media y Alta hasta 4,5:1 sobre blanco. «Sin nota» ya pasa.
-4. **D-REV14-06** (P2). Reservar la altura antes de montar, para que el salto a un ancla no mueva la página.
-5. **D-VIVO-02** (P2). El svg del minado sigue con `height="auto"`. El #418 del reloj ya cerró en #61.
+- **#66** (18 dic 2026). El aviso ya no aplasta el globo y un chunk viejo recarga una vez. D-REV14-14 sigue abierto: el aviso de la primera visita sigue grande.
+- **#67** (19 dic 2026). Un comercio sin web ni redes se edita con el aval de una comunidad de Bitácora.
+- **#68** (21 dic 2026). Bump del grupo npm minor/patch, 32 paquetes.
+- **#70** (21 dic 2026). `react-day-picker` pasó de 9.14.0 a 10.0.3. Este corte lo saca del árbol: nadie lo importa.
+
+Los cinco que siguen:
+
+1. **D-REV14-06** (P2). Reservar la altura antes de montar, para que el salto a un ancla no mueva la página.
+2. **D-REV14-13** (P2). En el celular, acercar el texto del consentimiento a la barra «Pedir código». No se redacta `/legal`.
+3. **D-HOWTO-02** (P2). El alta tiene que confirmar que el pin no cae al agua.
+4. **D-HOWTO-03** (P2). Nombres iguales y cercanos, mismo país. Absorbe D-VIVO-01.
+5. **D-REV14-12** (P2). Subir «Pedir código» y las fichas a 44 px.
 
 **A-12** («Bircoiner») sigue cerrado. Es la marca. El dueño lo confirmó el 14 dic 2026: no corregir. Quedó anotado en #59.
 
@@ -30,13 +37,7 @@ PRs cortos, cada uno por su lado. **D-REV14-19** lo ve el dueño en el servidor:
 
 | Id | Pri | Qué falta |
 |---|---|---|
-| **D-REV14-05** | P1 | Logos y fotos usan `onerror=` y la CSP con nonce lo bloquea, así que no hay imagen de reserva. Pasar el fallo a `onError` de React y sacar esas tres líneas de `CSP_ALLOW` juntas. El 404 de la foto sigue en D-VIVO-04. |
-| **D-REV14-08** | P2 | Al editar, el captcha se gasta antes del tope de 6 por hora. Una URL de prueba mala quema el cupo. Faltan textos para `missing`, `token` y `consent`: hoy caen en «No se pudo guardar el parche». |
-| **D-REV14-10** | P2 | Baja `#F6465D`, Media `#E2B203` y Alta `#0ECB81` no llegan a 4,5:1 sobre blanco a 14 px. Oscurecer las tres. «Sin nota» ya está en `#5c6370`. |
 | **D-REV14-06** | P2 | El salto a un ancla mueve el layout (en `/#aprender`, `/#comunidad`, `/#minado`). Hay montajes perezosos arriba. Reservar la altura antes de montar. |
-| **D-VIVO-02** | P2 | El svg del bloque de minado sigue con `height="auto"` y React avisa que esperaba una medida. El #418 del reloj (D-REV14-04) cerró en #61. Este no. |
-| **D-REV14-09** | P2 | El pt trae portugués de Portugal: «A gerar PIN…» y «Não encontrámos… Confirma…». Pasarlas a pt-BR y sumar esas formas al regex. |
-| **D-REV14-11** | P2 | A 360 px el placeholder de la búsqueda se corta. Que quepa, o acortarlo en el celular. |
 | **D-REV14-13** | P2 | En el celular el texto del consentimiento queda lejos, debajo de la barra «Pedir código». Acercarlo. No se redacta `/legal`. |
 | **D-HOWTO-02** | P2 | La vista inicial ya centra tierra (oeste de Brasil, #33, 10 dic 2026). Falta que el alta confirme que el pin no cae al agua. |
 | **D-HOWTO-03** | P2 | Los nombres iguales y cercanos, mismo país, ya quedan en una fila (#33). Sigue abierto y absorbe **D-VIVO-01**: Santa Fe y Santa Fe Capital, San José y su área metropolitana, y «Rio do Brasil» como Río de Janeiro. |
@@ -93,11 +94,14 @@ Sin eso no se parte `/` en `/aprender`, `/comunidad` y `/mercado`.
 
 Siguen abiertos y diferidos, sin id nuevo. No se mergean en este corte. No es `npm audit fix`.
 
+Este corte sacó dependencias que no se importan en `src/`, `server/`, `scripts/` ni la config: `react-day-picker` (el bump de #70), `date-fns`, `cmdk`, `vaul`, `sonner`, `@tanstack/react-table`, `react-resizable-panels`, `react-hook-form`, `@hookform/resolvers`, `tw-animate-css`, los `@radix-ui/*` salvo `@radix-ui/react-slot`, y `eslint-plugin-prettier`. Queda `eslint-config-prettier`, que sí usa `eslint.config.mjs`.
+
 | PR | Qué pide | Estado |
 |---|---|---|
-| [#30](https://github.com/prezpablo/bitacora.btc/pull/30) | `eslint-plugin-react-hooks` 5.2.0 → 7.1.1 | abierto, diferido |
+| [#69](https://github.com/prezpablo/bitacora.btc/pull/69) | `@eslint/js` 9.39.5 → 10.0.1 | abierto, diferido |
 | [#46](https://github.com/prezpablo/bitacora.btc/pull/46) | `eslint` 9.39.5 → 10.17.0 | abierto, diferido |
-| [#48](https://github.com/prezpablo/bitacora.btc/pull/48) | `react-day-picker` 9.14.0 → 10.0.2 | abierto, diferido |
+| [#30](https://github.com/prezpablo/bitacora.btc/pull/30) | `eslint-plugin-react-hooks` 5.2.0 → 7.1.1 | abierto, diferido |
+| [#71](https://github.com/prezpablo/bitacora.btc/pull/71) | `semver` 6.3.1 → 6.3.2 | abierto, diferido |
 
 ## En pausa
 
@@ -111,7 +115,7 @@ Siguen abiertos y diferidos, sin id nuevo. No se mergean en este corte. No es `n
 | Id | Pri | Qué falta |
 |---|---|---|
 | **D-REV14-21** | P3 | La CSP reporta un `eval` de zod. Es benigno: `script-src` no trae `unsafe-eval`. Dejar el reporte. No abrir `unsafe-eval`. El 404 de `/logo` sigue en D-VIVO-04. |
-| **D-VIVO-04** | P3 | Fotos de comunidades en 404 y `/logo` con una URL vacía o mal formada. Falta una imagen de reserva y rechazar la URL rota. El `onerror` que bloquea la CSP es D-REV14-05, aparte. |
+| **D-VIVO-04** | P3 | Fotos de comunidades en 404 y `/logo` con una URL vacía o mal formada. Falta rechazar la URL rota. La reserva cuando la imagen falla cerró en D-REV14-05. |
 | **D-TILE-LATAM** | P3 | Recorte PMTiles de Latam solo si OpenFreeMap se calla. No ahora. |
 | **D-SQL-ONE** | P3 | Un solo proceso escribe `bitacora.sqlite`. No se parte la base mientras `node:sqlite` sea experimental. |
 | **D-REV15-01** | P2 | La lista de terceros de /legal sale de THIRD_PARTIES (src/domain/third-parties.ts), la misma en es, pt y en. Nombra «Cotizaciones» (Binance, OKX, Coinbase y otros exchanges, más Yahoo Finance) y «Datos on-chain» (mempool.space, blockstream.info, blockchain.info). No nombra alternative.me (miedo y codicia), bitbo.io (flujos ETF), Polymarket (Ley CLARITY), CoinGecko (tendencia de Pulso), bitcoiner.live (respaldo de comisiones), CryptoCompare y los RSS de noticias (Bitcoin Magazine, Optech, CoinDesk, Cointelegraph, CryptoSlate), ni Stacker News (feed de Comunidad). Visto el 15 dic 2026 en el sitio en vivo, en es, pt y en. L-THIRD, cerrado, solo cubre los hosts de la CSP que llama el navegador; estas fuentes las pide el servidor. Revisar con Valeria. /legal no se toca sin la dirección acordada. |
@@ -120,7 +124,7 @@ Siguen abiertos y diferidos, sin id nuevo. No se mergean en este corte. No es `n
 
 ## Cerrado
 
-126 ids. Si la columna del PR dice «—», el cierre es anterior a este índice: la fecha es la que ya tenía la nota, o no había una. **D-VIVO-01** no lo cerró un PR: se unió a D-HOWTO-03, que sigue abierto.
+132 ids. Si la columna del PR dice «—», el cierre es anterior a este índice: la fecha es la que ya tenía la nota, o no había una. **D-VIVO-01** no lo cerró un PR: se unió a D-HOWTO-03, que sigue abierto.
 
 | Id | Qué era | Cerrado por | Fecha |
 |---|---|---|---|
@@ -250,3 +254,9 @@ Siguen abiertos y diferidos, sin id nuevo. No se mergean en este corte. No es `n
 | D-REV14-30 | El consentimiento juntaba «Correo:» y «Responsable:». | #62 | 15 dic 2026 |
 | D-REV14-31 | El envío deshabilitado solo se explicaba con title. | #62 | 15 dic 2026 |
 | D-REV14-33 | El id de la casilla del edit traía «:» y letras que no son ASCII. | #62 | 15 dic 2026 |
+| D-REV14-05 | Logos y fotos del mapa usaban `onerror=` y la CSP con nonce no mostraba la reserva. | este corte | 21 dic 2026 |
+| D-REV14-08 | El edit gastaba el captcha antes del tope de 6 por hora, y `missing`, `token` y `consent` no tenían texto. | este corte | 21 dic 2026 |
+| D-REV14-09 | El pt decía «A gerar PIN…» y «Não encontrámos… Confirma…». | este corte | 21 dic 2026 |
+| D-REV14-10 | Baja, Media y Alta no llegaban a 4,5:1 sobre blanco. | este corte | 21 dic 2026 |
+| D-REV14-11 | A 360 px el placeholder de la búsqueda se cortaba. | este corte | 21 dic 2026 |
+| D-VIVO-02 | El svg del subsidio llevaba `height="auto"`. | este corte | 21 dic 2026 |

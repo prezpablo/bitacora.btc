@@ -48,7 +48,7 @@ function SubsidyChart({ lang }: { lang: string }) {
   const barMax = 112;
   const labelX = 238;
   return (
-    <svg viewBox={`0 0 360 ${h}`} width="100%" height="auto" role="presentation" aria-hidden="true" className="block max-w-[28rem]">
+    <svg viewBox={`0 0 360 ${h}`} role="presentation" aria-hidden="true" className="block h-auto w-full max-w-[28rem]">
       {SUBSIDY_ERAS.map((era, i) => {
         const y = 6 + i * rowH;
         const barW = Math.max(8, (era.btc / 50) * barMax);

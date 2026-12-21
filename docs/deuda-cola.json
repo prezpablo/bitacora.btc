@@ -825,10 +825,9 @@
     {
       "id": "D-VIVO-02",
       "pri": "P2",
-      "open": true,
+      "open": false,
       "kind": "manual",
-      "phase": "arreglos",
-      "done": "El svg del minado sigue con height=\"auto\" y React avisa que height esperaba una medida. El #418 del reloj (D-REV14-04) cerró en #61. Este no."
+      "done": "Cerrado el 21 dic 2026. El svg del subsidio ya no lleva height=\"auto\". El alto sale del viewBox con h-auto."
     },
     {
       "id": "D-VIVO-03",
@@ -843,7 +842,7 @@
       "open": true,
       "kind": "manual",
       "phase": "otros",
-      "done": "10 dic 2026, sitio, commit aa22bd1. 404 en fotos de comunidades BTC Map (trigo-conecta, bit-campina, 284, satoshi-spritz-varese, cannes png/jpg y communities/ vacío). /logo 404 en Bitcoin.svg, Flag_of_Bendigo, una de Telegram y una de Facebook. También /logo?u=https://'/. Falta imagen de reserva y un corte si la URL está vacía o rota."
+      "done": "10 dic 2026, sitio, commit aa22bd1. 404 en fotos de comunidades BTC Map (trigo-conecta, bit-campina, 284, satoshi-spritz-varese, cannes png/jpg y communities/ vacío). /logo 404 en Bitcoin.svg, Flag_of_Bendigo, una de Telegram y una de Facebook. También /logo?u=https://'/. La reserva cuando la imagen falla cerró en D-REV14-05. Sigue rechazar la URL vacía o rota."
     },
     {
       "id": "D-VIVO-05",
@@ -884,10 +883,9 @@
     {
       "id": "D-REV14-05",
       "pri": "P1",
-      "open": true,
+      "open": false,
       "kind": "manual",
-      "phase": "arreglos",
-      "done": "14 dic 2026, sitio, commit 057beed. El onerror= de logos y fotos (spend-map.tsx:159, 1111, 1130) lo bloquea la CSP con nonce. El guard los deja pasar (csp-lugar.guards.test.mjs:143-154). El 404 sigue en D-VIVO-04. Pasar el fallo a onError de React y sacar esas tres líneas de CSP_ALLOW en el mismo cambio."
+      "done": "Cerrado el 21 dic 2026. Los logos y las fotos del mapa ya no usan onerror=. Un listener en captura muestra la reserva y esas tres líneas salieron de CSP_ALLOW. El 404 de la foto sigue en D-VIVO-04."
     },
     {
       "id": "D-REV14-06",
@@ -908,34 +906,30 @@
     {
       "id": "D-REV14-08",
       "pri": "P2",
-      "open": true,
+      "open": false,
       "kind": "manual",
-      "phase": "arreglos",
-      "done": "14 dic 2026, sitio, commit 057beed. Al editar, el captcha se gasta antes del tope de 6/h (server-fns.ts:526-529): una URL mala quema el cupo. atLimit (rate-limit.ts:62) mira sin anotar y el parche no lo usa. Faltan missing, token y consent (map-patch-form.tsx:94-107): caen en No se pudo guardar el parche. Mirar el tope antes y un texto por error."
+      "done": "Cerrado el 21 dic 2026. El edit mira el tope de 6 por hora con atLimit antes de gastar el captcha. Hay texto propio para missing, token y consent en es, pt y en."
     },
     {
       "id": "D-REV14-09",
       "pri": "P2",
-      "open": true,
+      "open": false,
       "kind": "manual",
-      "phase": "arreglos",
-      "done": "14 dic 2026, sitio, commit 057beed. El pt trae portugués de Portugal en i18n.ts:2115-2116 (A gerar PIN…, Não encontrámos… Confirma…). El regex PT_PT de copy-pt.test.ts:5 no los agarra. Pasar las frases a pt-BR y sumar esas formas al regex."
+      "done": "Cerrado el 21 dic 2026. «Gerando PIN…» y «Não encontramos… Confirme… tente…» reemplazan el pt-PT. El regex PT_PT ahora agarra encontrámos y «a gerar»."
     },
     {
       "id": "D-REV14-10",
       "pri": "P2",
-      "open": true,
+      "open": false,
       "kind": "manual",
-      "phase": "arreglos",
-      "done": "14 dic 2026, sitio, commit 057beed. Baja #F6465D 3,53:1, Media #E2B203 1,98:1 y Alta #0ECB81 2,13:1 no pasan AA sobre blanco a 14 px (merchant-grade.ts:55-58). Oscurecer las tres hasta 4,5:1. Sin nota ya está en #5c6370."
+      "done": "Cerrado el 21 dic 2026. Baja #c23b4e, Media #8a6200 y Alta #0b6e3a pasan 4,5:1 sobre blanco. Sin nota sigue en #5c6370."
     },
     {
       "id": "D-REV14-11",
       "pri": "P2",
-      "open": true,
+      "open": false,
       "kind": "manual",
-      "phase": "arreglos",
-      "done": "14 dic 2026, sitio, commit 057beed. A 360 px el placeholder de la búsqueda se corta: pide 356 px y el campo deja unos 208 (map-search.tsx:260-278). Que quepa, o acortarlo en el celular."
+      "done": "Cerrado el 21 dic 2026. El placeholder de la búsqueda se envuelve dentro del campo a 360 px, en es, pt y en, sin cortarse."
     },
     {
       "id": "D-REV14-12",
