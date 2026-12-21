@@ -827,7 +827,7 @@
       "pri": "P2",
       "open": false,
       "kind": "manual",
-      "done": "Cerrado el 21 dic 2026. El svg del subsidio ya no lleva height=\"auto\". El alto sale del viewBox con h-auto."
+      "done": "Cerrado por #72 el 21 dic 2026. El svg del subsidio ya no lleva height=\"auto\". El alto sale del viewBox con h-auto."
     },
     {
       "id": "D-VIVO-03",
@@ -885,7 +885,7 @@
       "pri": "P1",
       "open": false,
       "kind": "manual",
-      "done": "Cerrado el 21 dic 2026. Los logos y las fotos del mapa ya no usan onerror=. Un listener en captura muestra la reserva y esas tres líneas salieron de CSP_ALLOW. El 404 de la foto sigue en D-VIVO-04."
+      "done": "Cerrado por #72 el 21 dic 2026. Los logos y las fotos del mapa ya no usan onerror=. Un listener en captura muestra la reserva y esas tres líneas salieron de CSP_ALLOW. El 404 de la foto sigue en D-VIVO-04."
     },
     {
       "id": "D-REV14-06",
@@ -908,28 +908,28 @@
       "pri": "P2",
       "open": false,
       "kind": "manual",
-      "done": "Cerrado el 21 dic 2026. El edit mira el tope de 6 por hora con atLimit antes de gastar el captcha. Hay texto propio para missing, token y consent en es, pt y en."
+      "done": "Cerrado por #72 el 21 dic 2026. El edit mira el tope de 6 por hora con atLimit antes de gastar el captcha. Hay texto propio para missing, token y consent en es, pt y en."
     },
     {
       "id": "D-REV14-09",
       "pri": "P2",
       "open": false,
       "kind": "manual",
-      "done": "Cerrado el 21 dic 2026. «Gerando PIN…» y «Não encontramos… Confirme… tente…» reemplazan el pt-PT. El regex PT_PT ahora agarra encontrámos y «a gerar»."
+      "done": "Cerrado por #72 el 21 dic 2026. «Gerando PIN…» y «Não encontramos… Confirme… tente…» reemplazan el pt-PT. El regex PT_PT ahora agarra encontrámos y «a gerar»."
     },
     {
       "id": "D-REV14-10",
       "pri": "P2",
       "open": false,
       "kind": "manual",
-      "done": "Cerrado el 21 dic 2026. Baja #c23b4e, Media #8a6200 y Alta #0b6e3a pasan 4,5:1 sobre blanco. Sin nota sigue en #5c6370."
+      "done": "Cerrado por #72 el 21 dic 2026. Baja #c23b4e, Media #8a6200 y Alta #0b6e3a pasan 4,5:1 sobre blanco. Sin nota sigue en #5c6370."
     },
     {
       "id": "D-REV14-11",
       "pri": "P2",
       "open": false,
       "kind": "manual",
-      "done": "Cerrado el 21 dic 2026. El placeholder de la búsqueda se envuelve dentro del campo a 360 px, en es, pt y en, sin cortarse."
+      "done": "Cerrado por #72 el 21 dic 2026. El placeholder de la búsqueda se envuelve dentro del campo a 360 px, en es, pt y en, sin cortarse."
     },
     {
       "id": "D-REV14-12",

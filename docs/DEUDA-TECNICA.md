@@ -254,9 +254,9 @@ Este corte sacó dependencias que no se importan en `src/`, `server/`, `scripts/
 | D-REV14-30 | El consentimiento juntaba «Correo:» y «Responsable:». | #62 | 15 dic 2026 |
 | D-REV14-31 | El envío deshabilitado solo se explicaba con title. | #62 | 15 dic 2026 |
 | D-REV14-33 | El id de la casilla del edit traía «:» y letras que no son ASCII. | #62 | 15 dic 2026 |
-| D-REV14-05 | Logos y fotos del mapa usaban `onerror=` y la CSP con nonce no mostraba la reserva. | este corte | 21 dic 2026 |
-| D-REV14-08 | El edit gastaba el captcha antes del tope de 6 por hora, y `missing`, `token` y `consent` no tenían texto. | este corte | 21 dic 2026 |
-| D-REV14-09 | El pt decía «A gerar PIN…» y «Não encontrámos… Confirma…». | este corte | 21 dic 2026 |
-| D-REV14-10 | Baja, Media y Alta no llegaban a 4,5:1 sobre blanco. | este corte | 21 dic 2026 |
-| D-REV14-11 | A 360 px el placeholder de la búsqueda se cortaba. | este corte | 21 dic 2026 |
-| D-VIVO-02 | El svg del subsidio llevaba `height="auto"`. | este corte | 21 dic 2026 |
+| D-REV14-05 | Logos y fotos del mapa usaban `onerror=` y la CSP con nonce no mostraba la reserva. | #72 | 21 dic 2026 |
+| D-REV14-08 | El edit gastaba el captcha antes del tope de 6 por hora, y `missing`, `token` y `consent` no tenían texto. | #72 | 21 dic 2026 |
+| D-REV14-09 | El pt decía «A gerar PIN…» y «Não encontrámos… Confirma…». | #72 | 21 dic 2026 |
+| D-REV14-10 | Baja, Media y Alta no llegaban a 4,5:1 sobre blanco. | #72 | 21 dic 2026 |
+| D-REV14-11 | A 360 px el placeholder de la búsqueda se cortaba. | #72 | 21 dic 2026 |
+| D-VIVO-02 | El svg del subsidio llevaba `height="auto"`. | #72 | 21 dic 2026 |
