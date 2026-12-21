@@ -427,6 +427,18 @@ test("phase 1-C header targets, language menu and sin nota contrast", () => {
   assert.ok(nueva, "GRADE_HEX.nueva");
   assert.equal(nueva[1].toLowerCase(), "#5c6370");
   assert.ok(contrastOnWhite(nueva[1]) >= 4.5, `contrast ${contrastOnWhite(nueva[1])}`);
+  const cssGrade = {
+    baja: /--color-grade-low:\s*(#[0-9a-fA-F]{6})/.exec(css),
+    media: /--color-grade-mid:\s*(#[0-9a-fA-F]{6})/.exec(css),
+    alta: /--color-grade-high:\s*(#[0-9a-fA-F]{6})/.exec(css),
+  };
+  for (const band of ["baja", "media", "alta"]) {
+    const hex = new RegExp(`${band}:\\s*"(#[0-9a-fA-F]{6})"`).exec(grade);
+    assert.ok(hex, `GRADE_HEX.${band}`);
+    assert.ok(contrastOnWhite(hex[1]) >= 4.5, `${band} ${contrastOnWhite(hex[1])}`);
+    assert.ok(cssGrade[band], `--color-grade for ${band}`);
+    assert.equal(cssGrade[band][1].toLowerCase(), hex[1].toLowerCase());
+  }
 });
 
 test("globe CTA stays with the globe section and leaves the map attribution free", () => {

@@ -53,9 +53,12 @@ export function canRemove(local: MerchantLocal | undefined, now = Date.now()) {
 }
 
 export const GRADE_HEX: Record<GradeBand, string> = {
-  baja: "#f6465d",
-  media: "#e2b203",
-  alta: "#0ecb81",
+  /** Sobre blanco: #f6465d queda en 3,53:1; #c23b4e pasa AA (5,21:1). */
+  baja: "#c23b4e",
+  /** Sobre blanco: #e2b203 queda en 1,98:1; #8a6200 pasa AA (5,49:1). */
+  media: "#8a6200",
+  /** Sobre blanco: #0ecb81 queda en 2,13:1; #0b6e3a pasa AA (6,35:1). */
+  alta: "#0b6e3a",
   /** «Sin nota» sobre blanco. #f7931a queda en 2.29:1; #5c6370 (--color-muted) pasa AA. */
   nueva: "#5c6370",
 };

@@ -138,22 +138,8 @@ function rel(p) {
   return p.slice(root.length + 1);
 }
 
-// TODO(csp): handlers inline en HTML de Leaflet. No arreglarlos acá (cambia el
-// mapa). La allowlist es exacta: un on* nuevo en un template de src/ hace fallar el guard.
-const CSP_ALLOW = [
-  {
-    file: "src/components/map/spend-map.tsx",
-    attr: `onerror="this.style.display='none';this.nextElementSibling.style.display='block'"`,
-  },
-  {
-    file: "src/components/map/spend-map.tsx",
-    attr: `onerror="this.remove()"`,
-  },
-  {
-    file: "src/components/map/spend-map.tsx",
-    attr: `onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"`,
-  },
-];
+// Allowlist exacta y vacía. Un on* nuevo en un template de src/ hace fallar el guard.
+const CSP_ALLOW = [];
 
 test("template strings under src have no new inline on* handlers", () => {
   const found = [];
@@ -165,6 +151,15 @@ test("template strings under src have no new inline on* handlers", () => {
   }
   const key = (row) => `${row.file}\n${row.attr}`;
   assert.deepEqual(found.map(key).sort(), CSP_ALLOW.map(key).sort());
+});
+
+test("leaflet image fallbacks listen for errors instead of inline handlers", () => {
+  const src = readFileSync(join(root, "src/components/map/spend-map.tsx"), "utf8");
+  assert.match(src, /data-fallback="hide-next"/);
+  assert.match(src, /data-fallback="remove"/);
+  assert.match(src, /data-fallback="hide-next-flex"/);
+  assert.match(src, /addEventListener\(\s*"error"/);
+  assert.doesNotMatch(src, /\bonerror\s*=/);
 });
 
 // TODO(i18n): "lugar" es la categoría cruda (entities.ts ~229-258). Traducirla

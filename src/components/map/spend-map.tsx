@@ -156,9 +156,41 @@ function isListPlace(p: { id: string; name?: string; category?: string }) {
 function coinFaceHtml(logo: string, size: number) {
   const src = leafletImg(imgSrc(logo));
   if (src) {
-    return `<img src="${src}" alt="" width="${size}" height="${size}" referrerpolicy="no-referrer" decoding="async" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;display:block;background:#f7931a" onerror="this.style.display='none';this.nextElementSibling.style.display='block'" /><span style="display:none;width:${size}px;height:${size}px">${BITCOIN_MARK_SVG}</span>`;
+    return `<img src="${src}" alt="" width="${size}" height="${size}" referrerpolicy="no-referrer" decoding="async" data-fallback="hide-next" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;display:block;background:#f7931a" /><span style="display:none;width:${size}px;height:${size}px">${BITCOIN_MARK_SVG}</span>`;
   }
   return `<span style="display:block;width:${size}px;height:${size}px">${BITCOIN_MARK_SVG}</span>`;
+}
+
+/** La CSP con nonce bloquea un handler de imagen escrito en el HTML. El fallo se escucha en captura. */
+function applyLeafletImgFallback(img: HTMLImageElement) {
+  const mode = img.getAttribute("data-fallback");
+  if (!mode || img.getAttribute("data-fallback-done") === "1") return;
+  img.setAttribute("data-fallback-done", "1");
+  if (mode === "remove") {
+    img.remove();
+    return;
+  }
+  img.style.display = "none";
+  const next = img.nextElementSibling;
+  if (!(next instanceof HTMLElement)) return;
+  next.style.display = mode === "hide-next-flex" ? "flex" : "block";
+}
+
+function bindLeafletImgFallback(root: HTMLElement) {
+  const onErr = (ev: Event) => {
+    const img = ev.target;
+    if (!(img instanceof HTMLImageElement) || !img.hasAttribute("data-fallback")) return;
+    applyLeafletImgFallback(img);
+  };
+  root.addEventListener("error", onErr, true);
+  return () => root.removeEventListener("error", onErr, true);
+}
+
+function sweepLeafletImgFallback(root: ParentNode) {
+  for (const node of root.querySelectorAll("img[data-fallback]")) {
+    if (!(node instanceof HTMLImageElement)) continue;
+    if (node.complete && node.naturalWidth === 0) applyLeafletImgFallback(node);
+  }
 }
 
 /** Cuadrado naranja con ₿. Se usa cuando la estatua no tiene foto libre. */
@@ -698,6 +730,7 @@ export function SpendMap({
     let dead = false;
     let map: import("leaflet").Map | null = null;
     let ro: ResizeObserver | null = null;
+    let unbindImgFallback = () => {};
     void import("leaflet/dist/leaflet.css");
     void import("leaflet").then((L) => {
       if (dead || !mapEl.current || mapRef.current) return;
@@ -790,6 +823,15 @@ export function SpendMap({
       mapRef.current = map;
       marks.current = group;
       const box = map.getContainer();
+      unbindImgFallback = bindLeafletImgFallback(box);
+      map.on("tooltipopen", (ev: { tooltip?: { getElement?: () => HTMLElement | undefined } }) => {
+        const el = ev.tooltip?.getElement?.();
+        if (el) sweepLeafletImgFallback(el);
+      });
+      map.on("popupopen", (ev: { popup?: { getElement?: () => HTMLElement | undefined } }) => {
+        const el = ev.popup?.getElement?.();
+        if (el) sweepLeafletImgFallback(el);
+      });
       box.tabIndex = 0;
       box.title = t("zoomNeedFocus");
       map.dragging.disable();
@@ -909,6 +951,7 @@ export function SpendMap({
     });
     return () => {
       dead = true;
+      unbindImgFallback();
       ro?.disconnect();
       setMapReady(false);
       if (mapRef.current) {
@@ -1108,7 +1151,7 @@ export function SpendMap({
                 ? escapeHtml(kind)
                 : "";
         const tip = `<div style="display:flex;gap:8px;align-items:center;min-width:140px">
-          ${logo ? `<img src="${logo}" alt="" width="32" height="32" referrerpolicy="no-referrer" style="border-radius:50%;object-fit:cover" onerror="this.remove()" />` : ""}
+          ${logo ? `<img src="${logo}" alt="" width="32" height="32" referrerpolicy="no-referrer" data-fallback="remove" style="border-radius:50%;object-fit:cover" />` : ""}
           <div><strong>${title}</strong>${sub ? `<br/><span style="opacity:.7">${sub}</span>` : ""}</div>
         </div>`;
         m.bindTooltip(tip, { direction: "top", sticky: true, opacity: 1 });
@@ -1127,7 +1170,7 @@ export function SpendMap({
         });
         const photo = s.img ? leafletImg(s.img) : "";
         const visual = photo
-          ? `<img src="${photo}" alt="" width="160" height="160" style="width:100%;height:auto;border-radius:8px;background:#f7931a;display:block" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />${statueFallbackHtml(false)}`
+          ? `<img src="${photo}" alt="" width="160" height="160" data-fallback="hide-next-flex" style="width:100%;height:auto;border-radius:8px;background:#f7931a;display:block" />${statueFallbackHtml(false)}`
           : statueFallbackHtml(true);
         const credit = s.creditKey ? `<br/><span style="opacity:.7">${escapeHtml(t(s.creditKey))}</span>` : "";
         const card = `<div style="max-width:180px">
@@ -1171,7 +1214,9 @@ export function SpendMap({
         };
         sm.on("popupopen", () => {
           centerOnIcon();
-          sm.getPopup()?.getElement()?.querySelector("img")?.addEventListener("load", centerOnIcon, { once: true });
+          const el = sm.getPopup()?.getElement();
+          if (el) sweepLeafletImgFallback(el);
+          el?.querySelector("img")?.addEventListener("load", centerOnIcon, { once: true });
         });
         sm.on("popupclose", () => {
           if (statueHold.current) return;
@@ -1212,6 +1257,7 @@ export function SpendMap({
     } catch {
       /* un pin malo no deja el mapa en blanco */
     }
+    sweepLeafletImgFallback(map.getContainer());
     statueHold.current = false;
   }, [places, store, visibleComms, visibleCirculars, selCirc?.id, hit, mapReady, zoom, t, focus?.id]);
 

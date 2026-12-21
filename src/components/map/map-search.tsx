@@ -252,7 +252,7 @@ export function MapSearch({
   let running = 0;
 
   return (
-    <div ref={box} className="relative w-full">
+    <div ref={box} className="relative w-full min-w-0 max-w-full">
       <label className="sr-only" htmlFor="mapa-buscar">
         {t("searchAria")}
       </label>
@@ -261,11 +261,11 @@ export function MapSearch({
         aria-hidden="true"
         data-search-ph=""
         className={cn(
-          "flex min-h-11 items-center rounded-md bg-card pr-3 pl-10 text-base leading-snug shadow-[var(--shadow-border)]",
-          q ? "h-11 overflow-hidden text-transparent" : "text-muted-foreground",
+          "w-full min-w-0 max-w-full overflow-hidden rounded-md bg-card pr-3 pl-10 text-base leading-snug shadow-[var(--shadow-border)]",
+          q ? "flex h-11 items-center text-transparent" : "block min-h-11 py-2.5 text-muted-foreground",
         )}
       >
-        <span className="min-w-0">{q ? "\u00a0" : t("searchPh")}</span>
+        <span className="block min-w-0 max-w-full whitespace-normal text-pretty">{q ? "\u00a0" : t("searchPh")}</span>
       </div>
       <input
         id="mapa-buscar"

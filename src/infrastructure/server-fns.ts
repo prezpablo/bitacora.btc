@@ -52,7 +52,7 @@ import { loadPatches, savePatch, replacePatches, countPendingPatches, saveContac
 import { scrapeShowsToken } from "./pin-verify";
 import { enqueuePendingMap, enqueuePendingPins } from "./pin-queue";
 import { persistContact, MAIL_RE, mailboxDomainOk, contactRelay, forwardFormSubmit, forwardAck, contactCapped } from "./contact-mail";
-import { clientKey, hashClientIp, peerFromHeaders, tooMany } from "./rate-limit";
+import { atLimit, clientKey, hashClientIp, peerFromHeaders, tooMany } from "./rate-limit";
 import { acceptCommunityPin, acceptMapListing } from "./carga-accept";
 import { recordConsent } from "./consent-log";
 import { isPublicHttp } from "./safe-fetch";
@@ -537,12 +537,17 @@ export const submitListingPatch = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<{ ok: boolean; token?: string; id?: string; error?: string }> => {
     if ((data.hp || "").trim()) return { ok: true };
     if (data.consent !== true) return { ok: false, error: "consent" };
+    const hour = 60 * 60_000;
+    if (atLimit(clientKey("patch"), 6, hour) || atLimit("patch:global", 24, hour)) {
+      return { ok: false, error: "rate" };
+    }
+    if ((await countPendingPatches()) >= 80) return { ok: false, error: "rate" };
     if (!consumeCaptchaTicket(data.captchaId || "", data.captcha || "", data.hp || "", data.captchaNonce || "")) {
       return { ok: false, error: "captcha" };
     }
-    if (tooMany(clientKey("patch"), 6, 60 * 60_000)) return { ok: false, error: "rate" };
-    if (tooMany("patch:global", 24, 60 * 60_000)) return { ok: false, error: "rate" };
-    if ((await countPendingPatches()) >= 80) return { ok: false, error: "rate" };
+    if (tooMany(clientKey("patch"), 6, hour) || tooMany("patch:global", 24, hour)) {
+      return { ok: false, error: "rate" };
+    }
     let proof = "";
     if ((data.proof || "").trim()) {
       const n = normalizeProofUrl(data.proof || "");
