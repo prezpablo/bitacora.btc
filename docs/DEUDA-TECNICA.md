@@ -1,6 +1,6 @@
 # Deuda técnica vigente — Bitácora.btc
 
-**Al 21 de diciembre de 2026** (Uruguay, UTC−3), sobre `main` (incluye #66, #67, #68 y #70).
+**Al 21 de diciembre de 2026** (Uruguay, UTC−3), sobre `main` (incluye #72).
 **Canónica:** `https://bitacorabtc.org` · VPS Njalla (Caddy → Node :8080)
 **Repo:** `prezpablo/bitacora.btc`
 **Cola:** [`deuda-cola.json`](deuda-cola.json). Los abiertos llevan `phase` con el grupo de acá. Mismos ids, mismas prioridades, mismo `open`.
@@ -10,22 +10,24 @@ Ningún id se borra ni se renumeró. Lo cerrado está al final, en una tabla.
 
 ## Resumen
 
-Abiertos: **0** en P1, **10** en P2, **14** en P3. Son **24**.
+Abiertos: **0** en P1, **8** en P2, **11** en P3. Son **19**.
 
 En `main` desde la lectura del 15 dic:
 
 - **#66** (18 dic 2026). El aviso ya no aplasta el globo y un chunk viejo recarga una vez. D-REV14-14 sigue abierto: el aviso de la primera visita sigue grande.
 - **#67** (19 dic 2026). Un comercio sin web ni redes se edita con el aval de una comunidad de Bitácora.
 - **#68** (21 dic 2026). Bump del grupo npm minor/patch, 32 paquetes.
-- **#70** (21 dic 2026). `react-day-picker` pasó de 9.14.0 a 10.0.3. Este corte lo saca del árbol: nadie lo importa.
+- **#70** (21 dic 2026). `react-day-picker` pasó de 9.14.0 a 10.0.3. El corte 1 lo sacó del árbol: nadie lo importa.
+- **#71** (21 dic 2026). `semver` 6.3.1 → 6.3.2.
+- **#72** (21 dic 2026). Corte 1: reserva de logos, tope del edit, contraste de notas, placeholder, svg del subsidio y pt-BR.
 
 Los cinco que siguen:
 
-1. **D-REV14-06** (P2). Reservar la altura antes de montar, para que el salto a un ancla no mueva la página.
-2. **D-REV14-13** (P2). En el celular, acercar el texto del consentimiento a la barra «Pedir código». No se redacta `/legal`.
-3. **D-HOWTO-02** (P2). El alta tiene que confirmar que el pin no cae al agua.
-4. **D-HOWTO-03** (P2). Nombres iguales y cercanos, mismo país. Absorbe D-VIVO-01.
-5. **D-REV14-12** (P2). Subir «Pedir código» y las fichas a 44 px.
+1. **D-HOWTO-02** (P2). El alta tiene que confirmar que el pin no cae al agua.
+2. **D-HOWTO-03** (P2). Nombres iguales y cercanos, mismo país. Absorbe D-VIVO-01.
+3. **D-REV14-12** (P2). Subir «Pedir código» y las fichas a 44 px.
+4. **D-REV14-14** (P2). La primera visita, el aviso de almacenamiento sigue grande.
+5. **D-REV14-07** (P2). Borrar el scroll interno que ya no corre, al partir `desk.tsx`.
 
 **A-12** («Bircoiner») sigue cerrado. Es la marca. El dueño lo confirmó el 14 dic 2026: no corregir. Quedó anotado en #59.
 
@@ -37,13 +39,8 @@ PRs cortos, cada uno por su lado. **D-REV14-19** lo ve el dueño en el servidor:
 
 | Id | Pri | Qué falta |
 |---|---|---|
-| **D-REV14-06** | P2 | El salto a un ancla mueve el layout (en `/#aprender`, `/#comunidad`, `/#minado`). Hay montajes perezosos arriba. Reservar la altura antes de montar. |
-| **D-REV14-13** | P2 | En el celular el texto del consentimiento queda lejos, debajo de la barra «Pedir código». Acercarlo. No se redacta `/legal`. |
 | **D-HOWTO-02** | P2 | La vista inicial ya centra tierra (oeste de Brasil, #33, 10 dic 2026). Falta que el alta confirme que el pin no cae al agua. |
 | **D-HOWTO-03** | P2 | Los nombres iguales y cercanos, mismo país, ya quedan en una fila (#33). Sigue abierto y absorbe **D-VIVO-01**: Santa Fe y Santa Fe Capital, San José y su área metropolitana, y «Rio do Brasil» como Río de Janeiro. |
-| **D-REV14-32** | P3 | El mismo enlace del pie dice una cosa en el celular y otra en escritorio. Falta un nombre accesible con el texto completo. Idioma y el hash del commit ya empiezan por lo visible (D-REV14-25, #62). |
-| **D-VIVO-05** | P3 | En inglés, la pista bajo un comercio puede decir «lugar». Tiene que decir la misma idea en es, pt y en. |
-| **D-REV14-20** | P3 | Falta `viewport-fit=cover` en el meta. Sin eso, `env(safe-area-inset-*)` no hace nada. |
 | **D-REV14-19** | P3 | Servidor, lo anota el dueño. El HTML no trae `Cache-Control`. `/assets/*` manda `immutable` y en el sitio esa cabecera sale duplicada. Una sola `immutable`, y una cabecera corta para el HTML. |
 
 ## Fase 4: dividir desk.tsx
@@ -94,14 +91,13 @@ Sin eso no se parte `/` en `/aprender`, `/comunidad` y `/mercado`.
 
 Siguen abiertos y diferidos, sin id nuevo. No se mergean en este corte. No es `npm audit fix`.
 
-Este corte sacó dependencias que no se importan en `src/`, `server/`, `scripts/` ni la config: `react-day-picker` (el bump de #70), `date-fns`, `cmdk`, `vaul`, `sonner`, `@tanstack/react-table`, `react-resizable-panels`, `react-hook-form`, `@hookform/resolvers`, `tw-animate-css`, los `@radix-ui/*` salvo `@radix-ui/react-slot`, y `eslint-plugin-prettier`. Queda `eslint-config-prettier`, que sí usa `eslint.config.mjs`.
+El corte 1 sacó dependencias que no se importan en `src/`, `server/`, `scripts/` ni la config: `react-day-picker` (el bump de #70), `date-fns`, `cmdk`, `vaul`, `sonner`, `@tanstack/react-table`, `react-resizable-panels`, `react-hook-form`, `@hookform/resolvers`, `tw-animate-css`, los `@radix-ui/*` salvo `@radix-ui/react-slot`, y `eslint-plugin-prettier`. Queda `eslint-config-prettier`, que sí usa `eslint.config.mjs`.
 
 | PR | Qué pide | Estado |
 |---|---|---|
 | [#69](https://github.com/prezpablo/bitacora.btc/pull/69) | `@eslint/js` 9.39.5 → 10.0.1 | abierto, diferido |
 | [#46](https://github.com/prezpablo/bitacora.btc/pull/46) | `eslint` 9.39.5 → 10.17.0 | abierto, diferido |
 | [#30](https://github.com/prezpablo/bitacora.btc/pull/30) | `eslint-plugin-react-hooks` 5.2.0 → 7.1.1 | abierto, diferido |
-| [#71](https://github.com/prezpablo/bitacora.btc/pull/71) | `semver` 6.3.1 → 6.3.2 | abierto, diferido |
 
 ## En pausa
 
@@ -124,7 +120,7 @@ Este corte sacó dependencias que no se importan en `src/`, `server/`, `scripts/
 
 ## Cerrado
 
-132 ids. Si la columna del PR dice «—», el cierre es anterior a este índice: la fecha es la que ya tenía la nota, o no había una. **D-VIVO-01** no lo cerró un PR: se unió a D-HOWTO-03, que sigue abierto.
+137 ids. Si la columna del PR dice «—», el cierre es anterior a este índice: la fecha es la que ya tenía la nota, o no había una. **D-VIVO-01** no lo cerró un PR: se unió a D-HOWTO-03, que sigue abierto.
 
 | Id | Qué era | Cerrado por | Fecha |
 |---|---|---|---|
@@ -260,3 +256,8 @@ Este corte sacó dependencias que no se importan en `src/`, `server/`, `scripts/
 | D-REV14-10 | Baja, Media y Alta no llegaban a 4,5:1 sobre blanco. | #72 | 21 dic 2026 |
 | D-REV14-11 | A 360 px el placeholder de la búsqueda se cortaba. | #72 | 21 dic 2026 |
 | D-VIVO-02 | El svg del subsidio llevaba `height="auto"`. | #72 | 21 dic 2026 |
+| D-REV14-06 | El salto a `/#aprender`, `/#comunidad` y `/#minado` movía el layout. | este corte | 21 dic 2026 |
+| D-REV14-13 | En el celular el consentimiento quedaba lejos de «Pedir código». El texto no cambió. | este corte | 21 dic 2026 |
+| D-REV14-20 | Faltaba `viewport-fit=cover` en el meta. | este corte | 21 dic 2026 |
+| D-REV14-32 | El enlace corto del pie no tenía el texto completo en el nombre accesible. | este corte | 21 dic 2026 |
+| D-VIVO-05 | En inglés la pista de un comercio decía «lugar». | este corte | 21 dic 2026 |

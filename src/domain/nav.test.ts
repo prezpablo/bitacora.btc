@@ -31,6 +31,7 @@ import {
   roomHub,
   sectionInPort,
   sectionLabel,
+  deskSectorBootScript,
   sectorOf,
   spyOf,
 } from "./nav.ts";
@@ -112,6 +113,16 @@ test("desk sectors: Mapa+Aprender share llegar; comunidad and mercado are own ro
   assert.equal(spyOf("minado"), "aprender");
   assert.equal(spyOf("red"), "mercado");
   assert.equal(spyOf("roadmap"), "");
+});
+
+test("desk boot script marks the room before paint", () => {
+  const src = deskSectorBootScript();
+  assert.match(src, /data-desk/);
+  assert.match(src, /location\.hash/);
+  assert.match(src, /"aprender":"llegar"/);
+  assert.match(src, /"minado":"llegar"/);
+  assert.match(src, /"comunidad":"comunidad"/);
+  assert.match(src, /"contacto":"pie"/);
 });
 
 test("footer Telegram joins Consciencia Bitcoin", () => {

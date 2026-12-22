@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { pinAsPlace, refineShopIcon } from "../src/domain/entities.ts";
+import { isGenericPlaceCategory, pinAsPlace, refineShopIcon } from "../src/domain/entities.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -198,12 +198,16 @@ test("lugar is not a new visible category sink", () => {
       if (!guarded) renders.push(`${rel(file)}:${m[0].trim()}`);
     }
   }
-  // La pista del buscador muestra la categoría tal cual, también "lugar".
+  // La pista guarda la categoría cruda. Al pintarla, la genérica sale en el idioma de la página.
   assert.deepEqual(hints, [
     "src/components/map/map-search.tsx:hint: p.category",
     "src/components/map/map-search.tsx:hint: p.category",
   ]);
   assert.deepEqual(renders, []);
+  assert.match(readFileSync(join(root, "src/components/map/map-search.tsx"), "utf8"), /isGenericPlaceCategory\(hit\.hint\)/);
+  assert.equal(isGenericPlaceCategory("lugar"), true);
+  assert.equal(isGenericPlaceCategory("cafe"), false);
+  assert.equal(isGenericPlaceCategory("shop"), false);
   assert.equal(refineShopIcon("lugar", ""), "");
   assert.equal(refineShopIcon("lugar", "Cafe Centro"), "cafe");
   assert.notEqual(refineShopIcon("", "sin nombre"), "lugar");

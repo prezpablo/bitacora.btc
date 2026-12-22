@@ -89,7 +89,7 @@ function FeaturedEventCard({ event }: { event: FeaturedEvent }) {
     <section aria-labelledby={`${kickerId} ${titleId}`}>
       <figure className="flex flex-col overflow-hidden rounded-[12px] border border-[#e6d5c3] bg-[#fbf6ef] shadow-[0_10px_28px_rgba(90,55,20,0.10)] sm:flex-row sm:items-center">
         {src ? (
-          <picture className="flex justify-center bg-white sm:max-w-[68%] sm:shrink-0">
+          <picture className="flex min-h-32 justify-center bg-white sm:max-w-[68%] sm:min-h-[200px] sm:shrink-0">
             {avif ? <source srcSet={avif} type="image/avif" /> : null}
             {webp ? <source srcSet={webp} type="image/webp" /> : null}
             <img
@@ -97,10 +97,9 @@ function FeaturedEventCard({ event }: { event: FeaturedEvent }) {
               alt={featuredText(event.alt, lang)}
               width={event.image.width}
               height={event.image.height}
-              className="block h-auto max-h-32 w-full object-contain object-left sm:max-h-[200px] sm:w-auto sm:max-w-[46rem]"
+              className="block h-32 max-h-32 w-full object-contain object-left sm:h-[200px] sm:max-h-[200px] sm:w-auto sm:max-w-[46rem]"
               loading="lazy"
               decoding="async"
-              fetchPriority="low"
             />
           </picture>
         ) : null}

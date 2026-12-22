@@ -17,8 +17,9 @@ export function LazyMount({
 }) {
   const { ref, shown } = useInView(rootMargin);
   const on = eager || shown;
+  /* La reserva se queda al montar. Si se suelta, el bloque crece y el ancla se mueve. */
   return (
-    <div ref={ref} style={!on && minHeight ? { minHeight } : undefined}>
+    <div ref={ref} style={minHeight ? { minHeight } : undefined}>
       {on ? children : fallback}
     </div>
   );
