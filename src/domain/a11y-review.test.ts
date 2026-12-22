@@ -78,6 +78,17 @@ test("language and version names start with the visible text", () => {
   assert.match(head, /aria-label=\{`\$\{rev\} – \$\{t\("footerCode"\)\}`\}/);
 });
 
+test("footer short links keep the full label in the accessible name", () => {
+  const head = read("components/site-header.tsx");
+  const fn = head.slice(head.indexOf("function FooterAnchor"), head.indexOf("function FooterDisclosure"));
+  assert.match(fn, /className="sm:hidden">\{t\(item\.short\)\}/);
+  assert.match(fn, /className="footer-rest"> \{t\(item\.label\)\}/);
+  const css = read("styles.css");
+  assert.match(css, /\.footer-rest \{[^}]*clip: rect\(0, 0, 0, 0\)/);
+  const wide = css.slice(css.indexOf(".footer-rest {"));
+  assert.match(wide, /@media \(width >= 40rem\) \{\s*\.footer-rest \{[^}]*position: static/);
+});
+
 test("social inputs have a visible label", () => {
   const row = read("components/map/social-row.tsx");
   const picker = row.slice(row.indexOf("export function SocialPicker"));
@@ -119,8 +130,8 @@ test("consent mail follows Correo, not Responsable", () => {
 test("focused form controls clear the sticky bar", () => {
   const css = read("styles.css");
   const mobile = css.slice(css.indexOf("@media (width < 40rem)"));
-  assert.match(mobile, /scroll-padding-bottom:\s*calc\(10rem \+ var\(--storage-pad, 0px\)/);
-  assert.match(mobile, /scroll-margin-bottom:\s*calc\(10rem \+ var\(--storage-pad, 0px\)/);
+  assert.match(mobile, /scroll-padding-bottom:\s*calc\(22rem \+ var\(--storage-pad, 0px\)/);
+  assert.match(mobile, /scroll-margin-bottom:\s*calc\(22rem \+ var\(--storage-pad, 0px\)/);
   assert.match(mobile, /html:has\(#storage-banner\) \.globe-cta\.is-pinned/);
   assert.match(read("components/map/map-compose-form.tsx"), /onFocus=\{liftAboveBar\}/);
   assert.match(read("components/map/map-patch-form.tsx"), /onFocus=\{liftAboveBar\}/);

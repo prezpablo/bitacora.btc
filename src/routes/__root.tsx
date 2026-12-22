@@ -4,6 +4,7 @@ import { AppQueryProvider } from "@/lib/query";
 import { jsonLd, OG_IMAGE_PATH, PUBLIC_ORIGIN, hreflangHref, pageCanonical, pagePath, pageSeo, robotsFor } from "@/lib/seo";
 import { langFromLocation, langFromQuery, pickLang, langIsExplicit, retainLangSearch, type AppLang } from "@/lib/locale";
 import { SsrLangProvider } from "@/lib/ssr-lang";
+import { deskSectorBootScript } from "@/domain/nav";
 import { cspNonce } from "@/lib/csp-nonce";
 import { getRequestLang } from "@/infrastructure/request-lang";
 import appCss from "../styles.css?url";
@@ -17,7 +18,7 @@ function headFor(path: string, lang: AppLang, explicitLang: boolean) {
   return {
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: seo.title },
       { name: "description", content: seo.description },
       { name: "keywords", content: seo.keywords },
@@ -104,6 +105,7 @@ function RootDoc() {
     <html lang={lang} className="antialiased" suppressHydrationWarning>
       <head>
         <HeadContent />
+        <script nonce={cspNonce() || undefined} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: deskSectorBootScript() }} />
         <script type="application/ld+json" nonce={cspNonce() || undefined} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: ld }} />
       </head>
       <body>

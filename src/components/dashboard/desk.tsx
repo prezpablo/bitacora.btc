@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRouterState } from "@tanstack/react-router";
 import RefreshCw from "lucide-react/icons/refresh-cw";
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { EventHtmlRow } from "@/domain/event-html";
 import { applyTick, type ChartRange, type LiqRange, type MaKey } from "@/domain";
 import { formatMarketClock } from "@/domain/market-clock";
@@ -24,6 +24,7 @@ import { OnchainLiveBar } from "./onchain-live";
 import { ConcienciaBlock } from "./conciencia";
 import { LearnIndex } from "./learn-index";
 import { MiningBlock } from "./mining-block";
+import { HistoryTimeline } from "./history-timeline";
 import { LearnQuiz } from "./learn-quiz";
 import { MapGate } from "@/components/map/map-gate";
 import { GlobeFallback } from "@/components/map/globe-frame";
@@ -40,7 +41,6 @@ const CommunityPinsBoard = lazy(() => import("./community-pins").then((m) => ({ 
 const ExperiencesBoard = lazy(() => import("./experiences").then((m) => ({ default: m.ExperiencesBoard })));
 const CommunityFeedPanel = lazy(() => import("./community-feed").then((m) => ({ default: m.CommunityFeedPanel })));
 const NetworkEvents = lazy(() => import("./network-events").then((m) => ({ default: m.NetworkEvents })));
-const HistoryTimeline = lazy(() => import("./history-timeline").then((m) => ({ default: m.HistoryTimeline })));
 const RoadmapWeb3 = lazy(() => import("./roadmap-web3").then((m) => ({ default: m.RoadmapWeb3 })));
 const ContactBlock = lazy(() => import("./contact").then((m) => ({ default: m.ContactBlock })));
 const SoberaniaBlock = lazy(() => import("./soberania").then((m) => ({ default: m.SoberaniaBlock })));
@@ -99,7 +99,13 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
   const [liveOk, setLiveOk] = useState(false);
   const hash = useRouterState({ select: (s) => s.location.hash });
   const search = useRouterState({ select: (s) => s.location.searchStr ?? s.location.search });
-  const [deskHash, setDeskHash] = useState(() => String(hash || "").replace(/^#/, "") || "mapa");
+  const [deskHash, setDeskHash] = useState(() => {
+    if (typeof window !== "undefined") {
+      const fromWindow = window.location.hash.replace(/^#/, "");
+      if (fromWindow) return fromWindow;
+    }
+    return String(hash || "").replace(/^#/, "") || "mapa";
+  });
   useEffect(() => {
     const read = () => setDeskHash(window.location.hash.replace(/^#/, "") || "mapa");
     read();
@@ -118,6 +124,9 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
   const live = useInView("280px");
   const tab = deskHash;
   const sector = sectorOf(tab);
+  useLayoutEffect(() => {
+    document.documentElement.setAttribute("data-desk", sector);
+  }, [sector]);
   const wantLive = live.shown || sector === "mercado" || tab === "red" || tab === "datos";
   useEffect(() => {
     setClockReady(true);
@@ -269,6 +278,8 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
   return (
     <SiteShell fill>
       <div
+        data-sector="llegar"
+        suppressHydrationWarning
         className={cn(
           "scroll-free flex-col gap-3 sm:min-h-0 sm:flex-1 sm:gap-[1.618rem]",
           sector === "llegar" ? "flex" : "hidden",
@@ -301,6 +312,8 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
       </div>
 
       <div
+        data-sector="comunidad"
+        suppressHydrationWarning
         className={cn(
           "scroll-free flex-col gap-3 sm:min-h-0 sm:flex-1 sm:gap-[1.618rem]",
           sector === "comunidad" ? "flex" : "hidden",
@@ -311,31 +324,33 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
       <section id="comunidad" data-room="comunidad" className="scroll-mt-[var(--header-offset)] space-y-6">
         <HubIndex {...roomHub("comunidad")} items={COMMUNITY_HUB} />
         <FeaturedEventBanner />
-        <section id="anuncios" className="scroll-mt-[var(--header-offset)]">
-        <Suspense fallback={<Soft />}>
-          <LazyMount fallback={<Soft />} minHeight="12rem">
+        <section id="anuncios" className="scroll-mt-[var(--header-offset)]" style={{ minHeight: "26rem" }}>
+        <Suspense fallback={null}>
+          <LazyMount fallback={<Soft />} minHeight="26rem" eager={sector === "comunidad"}>
             <CommunityPinsBoard />
           </LazyMount>
         </Suspense>
         </section>
         <section id="eventos" className="scroll-mt-[var(--header-offset)]">
         <EventHtmlList rows={eventHtml} />
-        <Suspense fallback={<Soft />}>
-          <LazyMount fallback={<Soft />} minHeight="28rem">
+        <div style={{ minHeight: "46rem" }}>
+        <Suspense fallback={null}>
+          <LazyMount fallback={<Soft />} minHeight="46rem" eager={sector === "comunidad"}>
             <NetworkEvents />
           </LazyMount>
         </Suspense>
+        </div>
         </section>
-        <section id="experiencias" className="scroll-mt-[var(--header-offset)]">
-        <Suspense fallback={<Soft />}>
-          <LazyMount fallback={<Soft />} minHeight="12rem">
+        <section id="experiencias" className="scroll-mt-[var(--header-offset)]" style={{ minHeight: "28rem" }}>
+        <Suspense fallback={null}>
+          <LazyMount fallback={<Soft />} minHeight="28rem" eager={sector === "comunidad"}>
             <ExperiencesBoard />
           </LazyMount>
         </Suspense>
         </section>
-        <section id="feed" className="scroll-mt-[var(--header-offset)]">
-        <Suspense fallback={<Soft />}>
-          <LazyMount fallback={<Soft />} minHeight="10rem">
+        <section id="feed" className="scroll-mt-[var(--header-offset)]" style={{ minHeight: "38rem" }}>
+        <Suspense fallback={null}>
+          <LazyMount fallback={<Soft />} minHeight="38rem" eager={sector === "comunidad"}>
             <CommunityFeedPanel />
           </LazyMount>
         </Suspense>
@@ -344,6 +359,8 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
       </div>
 
       <div
+        data-sector="mercado"
+        suppressHydrationWarning
         className={cn(
           "scroll-free flex-col gap-3 sm:min-h-0 sm:flex-1 sm:gap-[1.618rem]",
           sector === "mercado" ? "flex" : "hidden",
@@ -495,6 +512,8 @@ export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
       </div>
 
       <div
+        data-sector="pie"
+        suppressHydrationWarning
         className={cn("scroll-free flex flex-col gap-3 sm:min-h-0 sm:flex-1 sm:gap-[1.618rem]", sector !== "pie" && "hidden")}
         aria-hidden={sector !== "pie" || undefined}
       >

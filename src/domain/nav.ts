@@ -255,6 +255,16 @@ export function sectorOf(hash: string): DeskSector {
   return roomById(loc.room).sector;
 }
 
+/**
+ * El hash no viaja al servidor. Este script corre en el head, antes del primer
+ * pintado, y marca la sala para que el CSS no muestre Llegar y después la cambie.
+ */
+export function deskSectorBootScript(): string {
+  const map: Record<string, DeskSector> = {};
+  for (const hash of Object.keys(OLD_HASH_MAP)) map[hash] = sectorOf(hash);
+  return `(function(){try{var m=${JSON.stringify(map)};var h=(location.hash||"").replace(/^#/,"");document.documentElement.setAttribute("data-desk",m[h]||"llegar");}catch(e){}})();`;
+}
+
 /** What the primary bar underlines. Pie hashes underline nothing. */
 export function spyOf(hash: string): string {
   const id = hash.replace(/^#/, "") || "mapa";

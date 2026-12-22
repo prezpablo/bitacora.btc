@@ -223,6 +223,13 @@ export function refineShopIcon(icon: string, name = "") {
   return "";
 }
 
+/** Categoría cruda sin icono propio. La pista la dice en el idioma de la página. */
+export function isGenericPlaceCategory(category: string): boolean {
+  const raw = category.trim();
+  if (!raw) return false;
+  return refineShopIcon(raw, "") === "";
+}
+
 export function pinAsPlace(p: ShopPin | MerchantPlace): MerchantPlace {
   if (p && "category" in p && typeof (p as MerchantPlace).createdAt === "number") {
     const place = p as MerchantPlace;

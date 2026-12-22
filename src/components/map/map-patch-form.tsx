@@ -290,7 +290,6 @@ export function ListingPatchForm({
         onHandle={(k, v) => setHandles((h) => ({ ...h, [k]: v }))}
       />
       <p className="text-xs text-pretty text-muted-foreground">{t("patchProofPublic")}</p>
-      <PrivacyAccept id={asciiDomId("privacy-patch", listingId)} variant="publish" keep="listing" checked={privacyOk} onChange={setPrivacyOk} invalid={privacyBad} describedBy={privacyBad ? errId : undefined} />
       <CaptchaBox
         ok={captchaOk}
         onOk={setCaptchaOk}
@@ -301,8 +300,11 @@ export function ListingPatchForm({
       {err ? <p id={errId} role="alert" className="text-sm text-primary">{err}</p> : null}
       <div className="m-actions-slot grid grid-cols-2 gap-2">
         <div className="m-sticky">
+          <div className="m-consent">
+            <PrivacyAccept id={asciiDomId("privacy-patch", listingId)} variant="publish" keep="listing" checked={privacyOk} onChange={setPrivacyOk} invalid={privacyBad} describedBy={privacyBad ? errId : undefined} />
+          </div>
           {submitWhy ? (
-            <p id={hintId} className="mb-2 text-center text-xs text-pretty text-muted-foreground">
+            <p id={hintId} className="m-submit-hint mb-2 text-center text-xs text-pretty text-muted-foreground">
               {submitWhy}
             </p>
           ) : null}

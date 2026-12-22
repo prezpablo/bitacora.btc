@@ -333,7 +333,7 @@ function FooterAnchor({ item, search }: { item: FooterLink; search: unknown }) {
   const body = item.short ? (
     <>
       <span className="sm:hidden">{t(item.short)}</span>
-      <span className="hidden sm:inline">{t(item.label)}</span>
+      <span className="footer-rest"> {t(item.label)}</span>
     </>
   ) : (
     t(item.label)

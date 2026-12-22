@@ -117,7 +117,6 @@ export function SpecialEventBanner({ event }: { event: FeaturedEvent }) {
               className="block h-28 w-28 rounded-md object-cover sm:h-[200px] sm:w-[200px]"
               loading="lazy"
               decoding="async"
-              fetchPriority="low"
             />
           </picture>
         ) : null}

@@ -4,7 +4,7 @@ import MapPin from "lucide-react/icons/map-pin";
 import Orbit from "lucide-react/icons/orbit";
 import Search from "lucide-react/icons/search";
 import Users from "lucide-react/icons/users";
-import type { Community, MerchantPlace } from "@/domain";
+import { isGenericPlaceCategory, type Community, type MerchantPlace } from "@/domain";
 import type { CircularPin } from "@/domain/map-csv";
 import { dedupeCities, matchesQuery, mergeCommunityHits } from "@/domain/map-search";
 import { searchMap } from "@/infrastructure/server-fns";
@@ -320,7 +320,9 @@ export function MapSearch({
                             <span className="block truncate font-medium text-foreground">
                               <Highlight text={hit.label} needle={needle} />
                             </span>
-                            <span className="block truncate text-xs text-muted-foreground">{hit.hint}</span>
+                            <span className="block truncate text-xs text-muted-foreground">
+                              {hit.kind === "place" && isGenericPlaceCategory(hit.hint) ? t("placeKind") : hit.hint}
+                            </span>
                           </span>
                         </button>
                       </li>
