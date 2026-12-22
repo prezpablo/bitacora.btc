@@ -256,8 +256,8 @@ El corte 1 sacó dependencias que no se importan en `src/`, `server/`, `scripts/
 | D-REV14-10 | Baja, Media y Alta no llegaban a 4,5:1 sobre blanco. | #72 | 21 dic 2026 |
 | D-REV14-11 | A 360 px el placeholder de la búsqueda se cortaba. | #72 | 21 dic 2026 |
 | D-VIVO-02 | El svg del subsidio llevaba `height="auto"`. | #72 | 21 dic 2026 |
-| D-REV14-06 | El salto a `/#aprender`, `/#comunidad` y `/#minado` movía el layout. | este corte | 21 dic 2026 |
-| D-REV14-13 | En el celular el consentimiento quedaba lejos de «Pedir código». El texto no cambió. | este corte | 21 dic 2026 |
-| D-REV14-20 | Faltaba `viewport-fit=cover` en el meta. | este corte | 21 dic 2026 |
-| D-REV14-32 | El enlace corto del pie no tenía el texto completo en el nombre accesible. | este corte | 21 dic 2026 |
-| D-VIVO-05 | En inglés la pista de un comercio decía «lugar». | este corte | 21 dic 2026 |
+| D-REV14-06 | El salto a `/#aprender`, `/#comunidad` y `/#minado` movía el layout. | #73 | 21 dic 2026 |
+| D-REV14-13 | En el celular el consentimiento quedaba lejos de «Pedir código». El texto no cambió. | #73 | 21 dic 2026 |
+| D-REV14-20 | Faltaba `viewport-fit=cover` en el meta. | #73 | 21 dic 2026 |
+| D-REV14-32 | El enlace corto del pie no tenía el texto completo en el nombre accesible. | #73 | 21 dic 2026 |
+| D-VIVO-05 | En inglés la pista de un comercio decía «lugar». | #73 | 21 dic 2026 |

@@ -849,7 +849,7 @@
       "pri": "P3",
       "open": false,
       "kind": "manual",
-      "done": "Cerrado en este corte el 21 dic 2026. La pista genérica bajo un comercio dice Lugar en es y pt, y Place en inglés. La categoría cruda sigue en el dato."
+      "done": "Cerrado por #73 el 21 dic 2026. La pista genérica bajo un comercio dice Lugar en es y pt, y Place en inglés. La categoría cruda sigue en el dato."
     },
     {
       "id": "D-REV14-01",
@@ -891,7 +891,7 @@
       "pri": "P2",
       "open": false,
       "kind": "manual",
-      "done": "Cerrado en este corte el 21 dic 2026. El salto a /#aprender, /#comunidad y /#minado reserva la sala y la altura antes de montar. El CLS medido quedó en 0 o cerca de 0."
+      "done": "Cerrado por #73 el 21 dic 2026. El salto a /#aprender, /#comunidad y /#minado reserva la sala y la altura antes de montar. El CLS medido quedó en 0 o cerca de 0."
     },
     {
       "id": "D-REV14-07",
@@ -942,7 +942,7 @@
       "pri": "P2",
       "open": false,
       "kind": "manual",
-      "done": "Cerrado en este corte el 21 dic 2026. En el celular el texto del consentimiento viaja en la misma barra que Pedir código. No se redactó /legal ni el texto."
+      "done": "Cerrado por #73 el 21 dic 2026. En el celular el texto del consentimiento viaja en la misma barra que Pedir código. No se redactó /legal ni el texto."
     },
     {
       "id": "D-REV14-14",
@@ -997,7 +997,7 @@
       "pri": "P3",
       "open": false,
       "kind": "manual",
-      "done": "Cerrado en este corte el 21 dic 2026. El meta viewport incluye viewport-fit=cover, así env(safe-area-inset-*) aplica."
+      "done": "Cerrado por #73 el 21 dic 2026. El meta viewport incluye viewport-fit=cover, así env(safe-area-inset-*) aplica."
     },
     {
       "id": "D-REV14-21",
@@ -1082,7 +1082,7 @@
       "pri": "P3",
       "open": false,
       "kind": "manual",
-      "done": "Cerrado en este corte el 21 dic 2026. El enlace corto del pie sigue mostrando el rótulo breve en el celular y el texto completo en escritorio. El nombre accesible incluye el texto completo."
+      "done": "Cerrado por #73 el 21 dic 2026. El enlace corto del pie sigue mostrando el rótulo breve en el celular y el texto completo en escritorio. El nombre accesible incluye el texto completo."
     },
     {
       "id": "D-REV14-33",
