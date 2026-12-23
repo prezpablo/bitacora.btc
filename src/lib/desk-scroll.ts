@@ -1,32 +1,5 @@
-import { HUB_ROOM_SELECTOR } from "@/domain/nav";
-
-/** Scroll inside the active desk room (.scroll-free), not the window. */
+/** Page scroll for the desk. Rooms sit in normal flow; the window is the scroller. */
 let pinToken = 0;
-
-export function cancelPinDeskScroll() {
-  pinToken += 1;
-}
-
-export function visibleDeskRoom(): HTMLElement | null {
-  const box = document.querySelector(".scroll-free:not([inert])");
-  return box instanceof HTMLElement ? box : null;
-}
-
-function deskPad(box: HTMLElement, node: HTMLElement) {
-  const room = node.closest(HUB_ROOM_SELECTOR);
-  const hub = room?.querySelector(":scope > header") ?? box.querySelector("header");
-  if (hub instanceof HTMLElement && getComputedStyle(hub).position === "sticky") {
-    return hub.getBoundingClientRect().height + 8;
-  }
-  return 12;
-}
-
-/** True when this room is the scroller. A room in normal flow (the footer scrolls with the page) returns false and the window moves. */
-function roomScrolls(box: HTMLElement) {
-  const oy = getComputedStyle(box).overflowY;
-  if (oy !== "auto" && oy !== "scroll" && oy !== "overlay") return false;
-  return box.scrollHeight > box.clientHeight + 4;
-}
 
 function headerOffset() {
   const raw = getComputedStyle(document.documentElement).getPropertyValue("--header-offset");
@@ -34,30 +7,14 @@ function headerOffset() {
   return Number.isFinite(n) ? n : 12;
 }
 
-/** Reading line for the underline. A room in normal flow uses the header; a scrolling room uses its own top. */
+/** Reading line for the underline. The page scrolls, so the header is the port. */
 export function roomPortTop(fallback = headerOffset()) {
-  const box = visibleDeskRoom();
-  if (!box || !roomScrolls(box)) return fallback;
-  return box.getBoundingClientRect().top;
+  return fallback;
 }
 
-/** On a phone the desk room is in normal flow, so the window scrolls. */
 function placeOnPage(node: HTMLElement, behavior: ScrollBehavior) {
   const top = Math.max(0, window.scrollY + node.getBoundingClientRect().top - headerOffset());
   if (Math.abs(window.scrollY - top) > 2) window.scrollTo({ top, behavior });
-}
-
-function placeInRoom(id: string, behavior: ScrollBehavior) {
-  const node = document.getElementById(id);
-  if (!node) return null;
-  const box = node.closest(".scroll-free");
-  if (!(box instanceof HTMLElement) || box === node || !roomScrolls(box)) {
-    placeOnPage(node, behavior);
-    return null;
-  }
-  const top = Math.max(0, node.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - deskPad(box, node));
-  if (Math.abs(box.scrollTop - top) > 2) box.scrollTo({ top, behavior });
-  return { box, node };
 }
 
 function targetReady(node: HTMLElement | null): node is HTMLElement {
@@ -68,19 +25,7 @@ function targetReady(node: HTMLElement | null): node is HTMLElement {
 
 /** Document Y of the anchor. Layout shifts above the block change this; user scroll does not. */
 function anchorDocY(node: HTMLElement) {
-  const box = node.closest(".scroll-free");
-  if (box instanceof HTMLElement && box !== node && roomScrolls(box)) {
-    return node.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
-  }
   return window.scrollY + node.getBoundingClientRect().top;
-}
-
-function aimLine(node: HTMLElement) {
-  const box = node.closest(".scroll-free");
-  if (box instanceof HTMLElement && box !== node && roomScrolls(box)) {
-    return box.getBoundingClientRect().top + deskPad(box, node);
-  }
-  return headerOffset();
 }
 
 /**
@@ -102,8 +47,8 @@ export function scrollDeskTo(id: string) {
       const shifted = Number.isFinite(seen) && Math.abs(y - seen) > 48;
       if (!placed || shifted) {
         const top = node.getBoundingClientRect().top;
-        const far = Math.abs(top - aimLine(node)) > window.innerHeight * 0.75;
-        placeInRoom(id, !placed && !far ? "smooth" : "auto");
+        const far = Math.abs(top - headerOffset()) > window.innerHeight * 0.75;
+        placeOnPage(node, !placed && !far ? "smooth" : "auto");
         placed = true;
         const next = document.getElementById(id);
         seen = next instanceof HTMLElement ? anchorDocY(next) : y;
@@ -115,19 +60,12 @@ export function scrollDeskTo(id: string) {
   return targetReady(document.getElementById(id));
 }
 
-/** Keep the visible room still across a filter click. Nav cancels this. */
+/** Keep the page still across a filter click. Nav cancels this via pinToken. */
 export function pinDeskScroll() {
-  const box = visibleDeskRoom();
-  if (!box) return () => {};
   const token = ++pinToken;
-  const roomY = box.scrollTop;
   const pageY = window.scrollY;
   const stick = () => {
     if (token !== pinToken) return;
-    if (roomScrolls(box)) {
-      box.scrollTop = roomY;
-      return;
-    }
     if (Math.abs(window.scrollY - pageY) > 1) window.scrollTo({ top: pageY, behavior: "auto" });
   };
   stick();

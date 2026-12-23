@@ -18,7 +18,13 @@ test("buildModelMarket is deterministic and does not stamp the clock", () => {
   assert.doesNotMatch(assemble, /Date\.now\s*\(/);
   assert.doesNotMatch(assemble, /new Date\s*\(\s*\)/);
 
-  const desk = readFileSync(new URL("../components/dashboard/desk.tsx", import.meta.url), "utf8");
+  const desk = [
+    "../components/dashboard/use-desk-fetch.ts",
+    "../components/dashboard/use-desk-market.ts",
+    "../components/dashboard/desk-mercado.tsx",
+  ]
+    .map((rel) => readFileSync(new URL(rel, import.meta.url), "utf8"))
+    .join("\n");
   assert.match(desk, /clockReady/);
   assert.match(desk, /payloadAsOf/);
   assert.doesNotMatch(desk, /asOf:\s*Date\.now\s*\(/);

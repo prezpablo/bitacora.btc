@@ -679,8 +679,8 @@ main#contenido h2.font-display {
   min-height: 1.5rem;
 }
 
-/* El pie baja con la página en todos los anchos. La sala solo hace scroll
-   si de verdad se desborda: si no, roomScrolls() mueve la ventana. */
+/* El pie baja con la página en todos los anchos. La sala va en flujo normal:
+   overflow visible, y el hash mueve la ventana. */
 .site-fill {
   height: auto;
   max-height: none;

@@ -261,7 +261,7 @@ flowchart TB
 |---|---|
 | Regla de velas / POC / EMA | `domain/ohlc.ts`, `market-math.ts`, `liquidation.ts` |
 | Nuevo feed de mercado | `MarketFeed` + `compose.ts` |
-| Nuevo extra (Clarity, ETF…) | `extra-feeds.ts` + panel en `desk.tsx` |
+| Nuevo extra (Clarity, ETF…) | `extra-feeds.ts` + panel en `desk-mercado.tsx` |
 | Mapa BTC Map | `btc-map.ts` |
 | Formato CSV / estrellas | `domain/map-csv.ts` |
 | Copy UI | `lib/i18n.ts` (las 3 lenguas) |

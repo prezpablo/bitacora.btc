@@ -896,10 +896,9 @@
     {
       "id": "D-REV14-07",
       "pri": "P2",
-      "open": true,
+      "open": false,
       "kind": "manual",
-      "phase": "fase-4",
-      "done": "14 dic 2026, sitio, commit 057beed. Fase 2 dejó overflow visible (styles.css:678-693). roomScrolls() (desk-scroll.ts:25-29) da siempre falso. El scroll interno y pinDeskScroll (desk-scroll.ts:85) no corren. Borrar ese código."
+      "done": "Cerrado el 23 dic 2026 (Uruguay, UTC−3). desk.tsx quedó partido en salas. Salió el scroll interno muerto: roomScrolls, placeInRoom y el pin de la sala. El hash mueve la ventana. pinDeskScroll sigue sujetando el scroll de página al filtrar eventos."
     },
     {
       "id": "D-REV14-08",
@@ -963,10 +962,9 @@
     {
       "id": "D-REV14-16",
       "pri": "P2",
-      "open": true,
+      "open": false,
       "kind": "manual",
-      "phase": "fase-4",
-      "done": "14 dic 2026, sitio, commit 057beed. Los guards clavan cadenas de CSS y un hex (nav-structure.guards.test.mjs:418-473, hex en 422-426). Afirmar el comportamiento, no el texto del CSS."
+      "done": "Cerrado el 23 dic 2026 (Uruguay, UTC−3). Los guards de fase 1-C miden min-height y font-size de los controles del header, y el contraste AA de las notas. El hex de Sin nota sigue al token --color-muted, sin clavar un literal."
     },
     {
       "id": "D-REV14-17",

@@ -10,8 +10,11 @@ import {
   PRIMARY_NAV,
   UTILITY_NAV,
 } from "../src/domain/nav.ts";
+import { GRADE_HEX } from "../src/domain/merchant-grade.ts";
+import { readDeskSrc } from "./desk-src.mjs";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
+const deskSrc = () => readDeskSrc();
 
 function attrValues(src, name) {
   return [...src.matchAll(new RegExp(`\\b${name}="([^"]*)"`, "g"))].map((m) => m[1]);
@@ -67,7 +70,7 @@ test("D-NAV bar order is Mapa, Aprender, Comunidad, Mercado", () => {
     PRIMARY_NAV.map((n) => n.hash),
     ["mapa", "aprender", "comunidad", "mercado"],
   );
-  const desk = read("src/components/dashboard/desk.tsx");
+  const desk = deskSrc();
   assert.deepEqual(attrValues(desk, "data-room"), ["mapa", "aprender", "comunidad", "mercado"]);
   for (const id of PRIMARY_NAV.map((n) => n.id)) {
     assert.match(desk, new RegExp(`id="${id}"\\s+data-room="${id}"|data-room="${id}"`));
@@ -77,7 +80,7 @@ test("D-NAV bar order is Mapa, Aprender, Comunidad, Mercado", () => {
 });
 
 test("D-NAV-02 Aprender hub wraps conciencia, historia, pulso, minado and repaso", () => {
-  const desk = read("src/components/dashboard/desk.tsx");
+  const desk = deskSrc();
   assert.deepEqual(
     LEARN_HUB.map((n) => n.hash),
     ["conciencia", "historia", "minado", "pulso", "repaso"],
@@ -114,7 +117,7 @@ test("D-NAV-03 Red is nested inside Mercado", () => {
     ["mercado", "red"],
   );
   assert.ok(!PRIMARY_NAV.some((n) => n.id === "red"));
-  const ids = attrValues(read("src/components/dashboard/desk.tsx"), "id");
+  const ids = attrValues(deskSrc(), "id");
   const at = (id) => ids.indexOf(id);
   assert.ok(at("mercado") >= 0 && at("red") > at("mercado") && at("red") < at("datos"));
 });
@@ -172,7 +175,7 @@ test("wheel zoom waits for focus on map, globe and chart", () => {
   assert.match(read("src/components/map/world-globe.tsx"), /enableZoom = false/);
   const chart = read("src/components/dashboard/price-chart.tsx");
   assert.match(chart, /document.activeElement !== node/);
-  assert.match(read("src/components/dashboard/desk.tsx"), /chartDisclaimer/);
+  assert.match(deskSrc(), /chartDisclaimer/);
 });
 
 test("globe keyboard rotates zooms and enters", () => {
@@ -205,7 +208,7 @@ test("street-zoom shop pins can carry logo", () => {
 
 test("D-VIZ-01 candles share bit-stage and recharts is gone", () => {
   assert.match(read("src/components/dashboard/price-chart.tsx"), /bit-stage/);
-  assert.match(read("src/components/dashboard/desk.tsx"), /bit-stage bg-plot/);
+  assert.match(deskSrc(), /bit-stage bg-plot/);
   assert.doesNotMatch(read("package.json"), /"recharts"/);
 });
 
@@ -288,7 +291,7 @@ test("footer links Telegram Consciencia Bitcoin once", () => {
 });
 
 test("Comunidad features the current event above anuncios", () => {
-  const desk = read("src/components/dashboard/desk.tsx");
+  const desk = deskSrc();
   const banner = desk.indexOf("<FeaturedEventBanner");
   const ads = desk.indexOf('id="anuncios"');
   assert.ok(banner > 0 && ads > banner, "banner must sit above anuncios");
@@ -359,7 +362,7 @@ test("primary tabs and hub tabs are data, and the mobile footer is not fixed", (
   const hub = read("src/components/dashboard/hub-index.tsx");
   assert.match(hub, /data-tab=\{item\.id\}/);
   assert.match(hub, /href=\{`#\$\{item\.hash\}`\}/);
-  const desk = read("src/components/dashboard/desk.tsx");
+  const desk = deskSrc();
   assert.match(desk, /items=\{COMMUNITY_HUB\}/);
   assert.match(desk, /items=\{MARKET_HUB\}/);
   assert.deepEqual(
@@ -381,6 +384,40 @@ test("primary tabs and hub tabs are data, and the mobile footer is not fixed", (
   assert.match(copy, /Comércio, comunidade, cidade ou economia circular/);
   assert.match(read("src/components/map/map-search.tsx"), /data-search-ph/);
 });
+
+function stripCssComments(css) {
+  return css.replace(/\/\*[\s\S]*?\*\//g, "");
+}
+
+/** Cuerpos de reglas cuyo selector incluye `selector`. */
+function cssRuleBodies(css, selector) {
+  const src = stripCssComments(css);
+  const found = [];
+  const re = /([^{}]+)\{([^{}]*)\}/g;
+  let m;
+  while ((m = re.exec(src))) {
+    const sels = m[1].split(",").map((part) => part.trim());
+    if (sels.includes(selector)) found.push(m[2]);
+  }
+  return found;
+}
+
+function cssProp(body, name) {
+  const m = new RegExp(`${name}\\s*:\\s*([^;]+)`).exec(body);
+  return m ? m[1].trim() : "";
+}
+
+function cssLengthPx(value) {
+  const m = /^(-?[\d.]+)(px|rem)$/.exec(String(value).trim());
+  if (!m) return Number.NaN;
+  const n = Number(m[1]);
+  return m[2] === "rem" ? n * 16 : n;
+}
+
+function cssVarHex(css, name) {
+  const m = new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})`).exec(css);
+  return m ? m[1] : "";
+}
 
 function channel(hex, start) {
   const c = Number.parseInt(hex.slice(start, start + 2), 16) / 255;
@@ -417,27 +454,38 @@ test("phase 1-C header targets, language menu and sin nota contrast", () => {
   assert.match(controls, /data-cta="sumate"[\s\S]{0,280}min-h-11/);
   assert.match(controls, /data-tab=\{item\.id\}[\s\S]{0,500}min-h-12/);
   const css = read("src/styles.css");
-  assert.match(css, /data-cta="sumate"/);
-  assert.match(css, /min-height:\s*44px/);
-  assert.match(css, /min-height:\s*48px/);
-  assert.match(css, /font-size:\s*0\.875rem/);
-  assert.doesNotMatch(css, /font-size:\s*0\.62rem/);
-  const grade = read("src/domain/merchant-grade.ts");
-  const nueva = /nueva:\s*"(#[0-9a-fA-F]{6})"/.exec(grade);
-  assert.ok(nueva, "GRADE_HEX.nueva");
-  assert.equal(nueva[1].toLowerCase(), "#5c6370");
-  assert.ok(contrastOnWhite(nueva[1]) >= 4.5, `contrast ${contrastOnWhite(nueva[1])}`);
+  const headerTargets = [
+    { selector: '.site-head [data-cta="sumate"]', minPx: 44 },
+    { selector: ".site-head [data-lang-select]", minPx: 44 },
+    { selector: ".site-head [data-lang-buttons] button", minPx: 44 },
+    { selector: ".site-head nav a[data-tab]", minPx: 48 },
+  ];
+  for (const target of headerTargets) {
+    const bodies = cssRuleBodies(css, target.selector);
+    assert.ok(bodies.length >= 1, `${target.selector} has a rule`);
+    for (const body of bodies) {
+      const minH = cssLengthPx(cssProp(body, "min-height"));
+      const font = cssLengthPx(cssProp(body, "font-size"));
+      assert.ok(minH >= target.minPx, `${target.selector} min-height ${minH} < ${target.minPx}`);
+      assert.ok(font >= 14, `${target.selector} font-size ${font} < 14`);
+    }
+  }
+  assert.match(GRADE_HEX.nueva, /^#[0-9a-fA-F]{6}$/);
+  assert.ok(contrastOnWhite(GRADE_HEX.nueva) >= 4.5, `contrast ${contrastOnWhite(GRADE_HEX.nueva)}`);
+  const muted = cssVarHex(css, "--color-muted");
+  assert.ok(muted, "--color-muted");
+  assert.equal(GRADE_HEX.nueva.toLowerCase(), muted.toLowerCase());
   const cssGrade = {
-    baja: /--color-grade-low:\s*(#[0-9a-fA-F]{6})/.exec(css),
-    media: /--color-grade-mid:\s*(#[0-9a-fA-F]{6})/.exec(css),
-    alta: /--color-grade-high:\s*(#[0-9a-fA-F]{6})/.exec(css),
+    baja: cssVarHex(css, "--color-grade-low"),
+    media: cssVarHex(css, "--color-grade-mid"),
+    alta: cssVarHex(css, "--color-grade-high"),
   };
   for (const band of ["baja", "media", "alta"]) {
-    const hex = new RegExp(`${band}:\\s*"(#[0-9a-fA-F]{6})"`).exec(grade);
-    assert.ok(hex, `GRADE_HEX.${band}`);
-    assert.ok(contrastOnWhite(hex[1]) >= 4.5, `${band} ${contrastOnWhite(hex[1])}`);
+    const hex = GRADE_HEX[band];
+    assert.match(hex, /^#[0-9a-fA-F]{6}$/, `GRADE_HEX.${band}`);
+    assert.ok(contrastOnWhite(hex) >= 4.5, `${band} ${contrastOnWhite(hex)}`);
     assert.ok(cssGrade[band], `--color-grade for ${band}`);
-    assert.equal(cssGrade[band][1].toLowerCase(), hex[1].toLowerCase());
+    assert.equal(cssGrade[band].toLowerCase(), hex.toLowerCase());
   }
 });
 
@@ -485,7 +533,17 @@ test("globe CTA stays with the globe section and leaves the map attribution free
   const attrZ = /\.leaflet-bottom\.leaflet-right\s*\{[^}]*z-index:\s*(\d+)/.exec(mobile);
   assert.ok(pinZ && attrZ, "pin and attribution z-index");
   assert.ok(Number(pinZ[1]) < Number(attrZ[1]), "globe CTA stays under the map attribution");
-  assert.match(mobile, /\.m-primary,\s*\n\s*\.m-secondary,[\s\S]{0,240}min-height:\s*48px/);
+  const mobilePrimary = cssRuleBodies(mobile, ".m-primary");
+  assert.ok(mobilePrimary.length >= 1, "mobile .m-primary rule");
+  let sawPrimaryFloor = false;
+  for (const body of mobilePrimary) {
+    const raw = cssProp(body, "min-height") || cssProp(body, "height");
+    if (!raw) continue;
+    sawPrimaryFloor = true;
+    const minH = cssLengthPx(raw);
+    assert.ok(minH >= 48, `mobile .m-primary min-height ${minH} < 48`);
+  }
+  assert.ok(sawPrimaryFloor, "mobile .m-primary sets a height floor");
   assert.match(mobile, /\.m-cta\.globe-cta\s*\{[^}]*padding:\s*8px 16px/);
 });
 
@@ -497,7 +555,12 @@ test("event chips orange only when selected; load overlay holds height", () => {
   assert.match(ev, /min-h-\[28rem\]/);
   assert.match(ev, /pinDeskScroll/);
   assert.doesNotMatch(ev, /history\.replaceState/);
-  assert.match(read("src/lib/desk-scroll.ts"), /cancelPinDeskScroll/);
+  const deskScroll = read("src/lib/desk-scroll.ts");
+  assert.match(deskScroll, /export function pinDeskScroll/);
+  assert.match(deskScroll, /window\.scrollY/);
+  assert.match(deskScroll, /window\.scrollTo/);
+  assert.match(deskScroll, /pinToken/);
+  assert.doesNotMatch(deskScroll, /roomScrolls|placeInRoom|visibleDeskRoom|cancelPinDeskScroll/);
   assert.match(read("src/styles.css"), /\.chip-idle/);
   assert.match(read("src/components/dashboard/hub-index.tsx"), /chip-on/);
 });
@@ -545,7 +608,14 @@ test("phase 2 footer scrolls on desktop, legal stays open, donate is 48px, mapa 
   assert.match(read("src/components/contribute-qr.tsx"), /min-h-12/);
   assert.match(read("src/components/ui/button-group.tsx"), /role="group"/);
   assert.match(footer, /ButtonGroup/);
-  assert.match(read("src/lib/desk-scroll.ts"), /function roomScrolls/);
+  const roomBodies = cssRuleBodies(css, ".site-fill .scroll-free");
+  assert.ok(roomBodies.length >= 1, "site-fill rooms declare overflow");
+  for (const body of roomBodies) {
+    assert.equal(cssProp(body, "overflow"), "visible");
+  }
+  const deskScroll = read("src/lib/desk-scroll.ts");
+  assert.match(deskScroll, /window\.scrollTo/);
+  assert.doesNotMatch(deskScroll, /roomScrolls|overflowY|scrollHeight/);
   assert.equal(FOOTER_PROJECT_LINKS.find((link) => link.id === "mapa")?.href, "/mapa");
   assert.equal(FOOTER_PROJECT_LINKS.find((link) => link.id === "hacia")?.href, "/#roadmap");
   assert.equal(FOOTER_COMMUNITY_LINKS.find((link) => link.id === "contacto")?.href, "/#contacto");

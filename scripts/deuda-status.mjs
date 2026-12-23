@@ -27,6 +27,23 @@ function read(rel) {
   return readFileSync(join(ROOT, rel), "utf8");
 }
 
+function readDesk() {
+  return [
+    "src/components/dashboard/desk.tsx",
+    "src/components/dashboard/desk-sector.tsx",
+    "src/components/dashboard/use-desk-hash.ts",
+    "src/components/dashboard/use-desk-fetch.ts",
+    "src/components/dashboard/use-desk-market.ts",
+    "src/components/dashboard/desk-llegar.tsx",
+    "src/components/dashboard/desk-comunidad.tsx",
+    "src/components/dashboard/desk-mercado.tsx",
+    "src/components/dashboard/market-widgets.tsx",
+    "src/components/dashboard/desk-pie.tsx",
+  ]
+    .map(read)
+    .join("\n");
+}
+
 async function pull(url, ms = 10_000) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), ms);
@@ -208,7 +225,7 @@ function repoCheck(id) {
   }
   if (id === "A-07") {
     const clock = read("src/domain/market-clock.ts");
-    const desk = read("src/components/dashboard/desk.tsx");
+    const desk = readDesk();
     const i18n = read("src/lib/i18n.ts");
     const ok =
       /America\/Montevideo/.test(clock) &&
@@ -309,7 +326,7 @@ function repoCheck(id) {
   }
   if (id === "A-23") {
     const map = read("src/components/map/spend-map.tsx");
-    const desk = read("src/components/dashboard/desk.tsx");
+    const desk = readDesk();
     const globe = read("src/components/map/world-globe.tsx");
     const ok = /id="map-list-title"/.test(map) && !/<details[\s\S]{0,180}mapListTitle/.test(map) && /summary=\{priceSum\}/.test(desk) && /Hora de Uruguay/.test(read("src/lib/i18n.ts")) && /tabIndex=\{0\}/.test(globe);
     return { pass: ok, detail: ok ? "lista visible y precio escrito; globo en el teclado" : "falta la lista, el precio o se escondió el globo" };
@@ -349,7 +366,7 @@ function repoCheck(id) {
   }
   if (id === "L-MKT-COPY") {
     const i18n = read("src/lib/i18n.ts");
-    const desk = read("src/components/dashboard/desk.tsx");
+    const desk = readDesk();
     const ok = !/barre shorts|barre longs|sweeps shorts|sweeps longs|varre shorts|varre longs/.test(i18n) && !/pocUp|pocDown/.test(desk);
     return { pass: ok, detail: ok ? "el punto de control no dice que el precio barre shorts ni longs" : "la frase sigue en el mercado" };
   }

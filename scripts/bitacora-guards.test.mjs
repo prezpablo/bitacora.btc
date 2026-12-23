@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { readDeskSrc } from "./desk-src.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(root, p), "utf8");
@@ -211,7 +212,7 @@ test("clean architecture: no lib/btc facade, last-known is server-only", () => {
   const lk = read("src/infrastructure/last-known.server.ts");
   assert.match(lk, /from "node:fs"/);
   assert.match(lk, /withLastKnown/);
-  const desk = read("src/components/dashboard/desk.tsx");
+  const desk = readDeskSrc();
   assert.match(desk, /buildModelMarket } from "@\/application"/);
   assert.equal(desk.includes("@/infrastructure/model-market"), false);
 });
