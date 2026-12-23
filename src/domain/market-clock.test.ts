@@ -11,7 +11,12 @@ test("the market clock names the Uruguay zone", () => {
 });
 
 test("a model price says it is not a quote and the clock is the market one", () => {
-  const desk = readFileSync(new URL("../components/dashboard/desk.tsx", import.meta.url), "utf8");
+  const desk = [
+    "../components/dashboard/use-desk-market.ts",
+    "../components/dashboard/desk-mercado.tsx",
+  ]
+    .map((rel) => readFileSync(new URL(rel, import.meta.url), "utf8"))
+    .join("\n");
   assert.match(desk, /formatMarketClock/);
   assert.match(desk, /source === "modelo" \? t\("notQuote"\)/);
   assert.match(desk, /priceSum/);

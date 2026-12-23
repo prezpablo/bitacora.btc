@@ -30,7 +30,7 @@ test("the home route reads the six and does not scrape again", () => {
   const route = readFileSync(new URL("../routes/index.tsx", import.meta.url), "utf8");
   const fn = readFileSync(new URL("../infrastructure/server-fns.ts", import.meta.url), "utf8");
   const events = readFileSync(new URL("../infrastructure/events.ts", import.meta.url), "utf8");
-  const desk = readFileSync(new URL("../components/dashboard/desk.tsx", import.meta.url), "utf8");
+  const desk = readFileSync(new URL("../components/dashboard/desk-comunidad.tsx", import.meta.url), "utf8");
   assert.match(route, /getEventHtml/);
   assert.match(fn, /readLast<EventHtmlRow\[\]>\("events-html"\)/);
   assert.doesNotMatch(fn, /fetchNetworkEvents[\s\S]{0,80}events-html|getEventHtml[\s\S]{0,200}fetchLuma/);

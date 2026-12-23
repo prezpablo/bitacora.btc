@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { FOOTER_PROJECT_LINKS } from "../src/domain/nav.ts";
 import { LEGAL_EU } from "../src/domain/legal-eu.ts";
 import { legalHref } from "../src/lib/locale.ts";
+import { readDeskSrc } from "./desk-src.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(root, p), "utf8");
@@ -237,7 +238,7 @@ test("every referenced /legal anchor resolves", () => {
       if (m[1] && m[1] !== "legal") refs.add(m[1]);
     }
   }
-  const desk = stripComments(read("src/components/dashboard/desk.tsx"));
+  const desk = stripComments(readDeskSrc());
   const redirect = desk.slice(desk.indexOf('h === "legal"'), desk.indexOf("legalHref("));
   for (const m of redirect.matchAll(/"([a-z0-9-]+)"/g)) {
     if (m[1] !== "legal") refs.add(m[1]);
@@ -259,6 +260,7 @@ test("footer legal links are the same on every route", () => {
   assert.deepEqual(routes, ["__root.tsx", "index.tsx", "labif.tsx", "legal.tsx", "mapa.tsx"]);
   assert.match(read("src/routes/index.tsx"), /from "@\/components\/dashboard\/desk"/);
   assert.match(read("src/components/dashboard/desk.tsx"), /<SiteShell/);
+  assert.match(readDeskSrc(), /<SiteShell/);
   assert.match(read("src/routes/mapa.tsx"), /<SiteShell/);
   assert.match(read("src/routes/legal.tsx"), /<SiteShell/);
   assert.match(read("src/routes/labif.tsx"), /LabifDossier/);
@@ -368,7 +370,7 @@ test("public CSV snapshots drop CARGA tokens", () => {
 });
 
 test("legal copy lives on /legal, not on the home desk", () => {
-  const desk = read("src/components/dashboard/desk.tsx");
+  const desk = readDeskSrc();
   assert.doesNotMatch(desk, /LegalEu/);
   assert.match(read("src/routes/legal.tsx"), /LegalEu/);
   assert.match(read("src/routes/legal.tsx"), /ContactBlock/);

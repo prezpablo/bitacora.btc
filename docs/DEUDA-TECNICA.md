@@ -1,6 +1,6 @@
 # Deuda técnica vigente — Bitácora.btc
 
-**Al 21 de diciembre de 2026** (Uruguay, UTC−3), sobre `main` (incluye #72).
+**Al 23 de diciembre de 2026** (Uruguay, UTC−3), sobre `main` (incluye #73).
 **Canónica:** `https://bitacorabtc.org` · VPS Njalla (Caddy → Node :8080)
 **Repo:** `prezpablo/bitacora.btc`
 **Cola:** [`deuda-cola.json`](deuda-cola.json). Los abiertos llevan `phase` con el grupo de acá. Mismos ids, mismas prioridades, mismo `open`.
@@ -10,7 +10,7 @@ Ningún id se borra ni se renumeró. Lo cerrado está al final, en una tabla.
 
 ## Resumen
 
-Abiertos: **0** en P1, **8** en P2, **11** en P3. Son **19**.
+Abiertos: **0** en P1, **6** en P2, **11** en P3. Son **17**.
 
 En `main` desde la lectura del 15 dic:
 
@@ -20,6 +20,7 @@ En `main` desde la lectura del 15 dic:
 - **#70** (21 dic 2026). `react-day-picker` pasó de 9.14.0 a 10.0.3. El corte 1 lo sacó del árbol: nadie lo importa.
 - **#71** (21 dic 2026). `semver` 6.3.1 → 6.3.2.
 - **#72** (21 dic 2026). Corte 1: reserva de logos, tope del edit, contraste de notas, placeholder, svg del subsidio y pt-BR.
+- **#73** (21 dic 2026). Corte 2: anclas sin salto de layout, consentimiento junto a Pedir código, viewport-fit, pie accesible y Place en inglés.
 
 Los cinco que siguen:
 
@@ -27,11 +28,11 @@ Los cinco que siguen:
 2. **D-HOWTO-03** (P2). Nombres iguales y cercanos, mismo país. Absorbe D-VIVO-01.
 3. **D-REV14-12** (P2). Subir «Pedir código» y las fichas a 44 px.
 4. **D-REV14-14** (P2). La primera visita, el aviso de almacenamiento sigue grande.
-5. **D-REV14-07** (P2). Borrar el scroll interno que ya no corre, al partir `desk.tsx`.
+5. **D-REV14-15** (P2). El subrayado tiene que seguir la sala en pantalla.
 
 **A-12** («Bircoiner») sigue cerrado. Es la marca. El dueño lo confirmó el 14 dic 2026: no corregir. Quedó anotado en #59.
 
-Las fases 1 a 3 ya están en `main`: guards y salas (#44, #52), header y pestañas (#55), pie que baja con la página (#56), CTA del globo (#57).
+Las fases 1 a 3 ya están en `main`: guards y salas (#44, #52), header y pestañas (#55), pie que baja con la página (#56), CTA del globo (#57). La fase 4 parte `desk.tsx` y cierra D-REV14-07 y D-REV14-16 en este corte.
 
 ## Arreglos chicos
 
@@ -45,10 +46,7 @@ PRs cortos, cada uno por su lado. **D-REV14-19** lo ve el dueño en el servidor:
 
 ## Fase 4: dividir desk.tsx
 
-| Id | Pri | Qué falta |
-|---|---|---|
-| **D-REV14-07** | P2 | La sala quedó con overflow visible, así que `roomScrolls()` da siempre falso. El scroll interno y `pinDeskScroll` no corren. Borrar ese código muerto al partir `desk.tsx`. |
-| **D-REV14-16** | P2 | Los guards clavan cadenas de CSS y un hex de color. Un cambio chico de estilo los rompe. Afirmar el comportamiento, no el texto del CSS. |
+Cerrada en este corte. `desk.tsx` queda como composición de las salas. El scroll interno muerto salió. Los guards miden el piso de tamaño y el contraste, no una cadena de CSS ni un hex fijo.
 
 ## Fase 5: reordenar
 
@@ -120,7 +118,7 @@ El corte 1 sacó dependencias que no se importan en `src/`, `server/`, `scripts/
 
 ## Cerrado
 
-137 ids. Si la columna del PR dice «—», el cierre es anterior a este índice: la fecha es la que ya tenía la nota, o no había una. **D-VIVO-01** no lo cerró un PR: se unió a D-HOWTO-03, que sigue abierto.
+139 ids. Si la columna del PR dice «—», el cierre es anterior a este índice: la fecha es la que ya tenía la nota, o no había una. **D-VIVO-01** no lo cerró un PR: se unió a D-HOWTO-03, que sigue abierto.
 
 | Id | Qué era | Cerrado por | Fecha |
 |---|---|---|---|
@@ -261,3 +259,5 @@ El corte 1 sacó dependencias que no se importan en `src/`, `server/`, `scripts/
 | D-REV14-20 | Faltaba `viewport-fit=cover` en el meta. | #73 | 21 dic 2026 |
 | D-REV14-32 | El enlace corto del pie no tenía el texto completo en el nombre accesible. | #73 | 21 dic 2026 |
 | D-VIVO-05 | En inglés la pista de un comercio decía «lugar». | #73 | 21 dic 2026 |
+| D-REV14-07 | El scroll interno de la sala ya no corría: overflow visible y `roomScrolls()` siempre falso. | este corte | 23 dic 2026 |
+| D-REV14-16 | Los guards clavaban cadenas de CSS y un hex. Ahora miden el piso de tamaño y el contraste. | este corte | 23 dic 2026 |
