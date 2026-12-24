@@ -1,4 +1,6 @@
+import { lazy, Suspense } from "react";
 import type { PulsePayload } from "@/domain";
+import { LazyMount } from "@/components/lazy-mount";
 import { ClientOnly } from "./client-only";
 import { ConcienciaBlock } from "./conciencia";
 import { HistoryTimeline } from "./history-timeline";
@@ -8,6 +10,10 @@ import { MiningBlock } from "./mining-block";
 import { NewsCycle } from "./news-cycle";
 import { MapGate } from "@/components/map/map-gate";
 import { GlobeFallback } from "@/components/map/globe-frame";
+import { DeskSoft } from "./desk-soft";
+
+const RoadmapWeb3 = lazy(() => import("./roadmap-web3").then((m) => ({ default: m.RoadmapWeb3 })));
+const SoberaniaBlock = lazy(() => import("./soberania").then((m) => ({ default: m.SoberaniaBlock })));
 
 export function DeskLlegar({
   pulse,
@@ -39,6 +45,16 @@ export function DeskLlegar({
           <NewsCycle data={pulse} fetching={pulseFetching} />
         </section>
         <LearnQuiz />
+        <Suspense fallback={<DeskSoft />}>
+          <LazyMount eager fallback={<DeskSoft />} minHeight="12rem">
+            <RoadmapWeb3 />
+          </LazyMount>
+        </Suspense>
+        <Suspense fallback={<DeskSoft />}>
+          <LazyMount eager fallback={<DeskSoft />} minHeight="8rem">
+            <SoberaniaBlock />
+          </LazyMount>
+        </Suspense>
       </section>
     </>
   );

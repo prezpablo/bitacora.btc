@@ -88,10 +88,10 @@ test("D-NAV-04 Sumate is not a nav destination", () => {
   assert.ok(!UTILITY_NAV.some((n) => n.id === "sumate"));
 });
 
-test("D-CTA donate is pie #aportes, not Sumate and not the bar", () => {
+test("D-CTA donate is #aportes in Comunidad, not Sumate and not the bar", () => {
   assert.ok(!PRIMARY_NAV.some((n) => n.id === "aportes"));
   assert.ok(!UTILITY_NAV.some((n) => n.id === "aportes"));
-  assert.equal(sectorOf("aportes"), "pie");
+  assert.equal(sectorOf("aportes"), "comunidad");
 });
 
 test("desk sectors: Mapa+Aprender share llegar; comunidad and mercado are own rooms; pie is footer hashes", () => {
@@ -107,12 +107,18 @@ test("desk sectors: Mapa+Aprender share llegar; comunidad and mercado are own ro
   assert.equal(sectorOf("feed"), "comunidad");
   assert.equal(sectorOf("mercado"), "mercado");
   assert.equal(sectorOf("red"), "mercado");
-  assert.equal(sectorOf("roadmap"), "pie");
-  assert.equal(sectorOf("contacto"), "pie");
+  assert.equal(sectorOf("roadmap"), "llegar");
+  assert.equal(sectorOf("soberania"), "llegar");
+  assert.equal(sectorOf("contacto"), "comunidad");
+  assert.equal(sectorOf("datos"), "pie");
   assert.equal(spyOf("historia"), "aprender");
   assert.equal(spyOf("minado"), "aprender");
   assert.equal(spyOf("red"), "mercado");
-  assert.equal(spyOf("roadmap"), "");
+  assert.equal(spyOf("roadmap"), "aprender");
+  assert.equal(spyOf("soberania"), "aprender");
+  assert.equal(spyOf("contacto"), "comunidad");
+  assert.equal(spyOf("aportes"), "comunidad");
+  assert.equal(spyOf("datos"), "");
 });
 
 test("desk boot script marks the room before paint", () => {
@@ -122,7 +128,9 @@ test("desk boot script marks the room before paint", () => {
   assert.match(src, /"aprender":"llegar"/);
   assert.match(src, /"minado":"llegar"/);
   assert.match(src, /"comunidad":"comunidad"/);
-  assert.match(src, /"contacto":"pie"/);
+  assert.match(src, /"contacto":"comunidad"/);
+  assert.match(src, /"soberania":"llegar"/);
+  assert.match(src, /"datos":"pie"/);
 });
 
 test("footer Telegram joins Consciencia Bitcoin", () => {
@@ -240,7 +248,9 @@ test("every Aprender tab underlines Aprender and lights its own chip", () => {
   );
   const header = readFileSync(new URL("../components/site-header.tsx", import.meta.url), "utf8");
   assert.match(hub, /learnSectionInPort/);
-  assert.match(header, /learnSectionInPort/);
+  assert.match(header, /SPY_SECTION_IDS/);
+  assert.match(header, /sectionInPort/);
+  assert.doesNotMatch(header, /spyOf\(hashId\) === "aprender"/);
 });
 
 test("#historia underlines Aprender, not Mapa", () => {
@@ -249,6 +259,10 @@ test("#historia underlines Aprender, not Mapa", () => {
   assert.equal(navUnderline("conciencia"), "aprender");
   assert.equal(navUnderline("pulso"), "aprender");
   assert.equal(navUnderline("repaso"), "aprender");
+  assert.equal(navUnderline("roadmap"), "aprender");
+  assert.equal(navUnderline("soberania"), "aprender");
+  assert.equal(navUnderline("contacto"), "comunidad");
+  assert.equal(navUnderline("aportes"), "comunidad");
   assert.equal(navUnderline(""), "mapa");
   assert.equal(navUnderline("mapa"), "mapa");
   assert.equal(
@@ -272,6 +286,30 @@ test("#historia underlines Aprender, not Mapa", () => {
       ),
     ),
     "aprender",
+  );
+  assert.equal(
+    spyOf(
+      sectionInPort(
+        [
+          { id: "repaso", top: -400, bottom: 40 },
+          { id: "comunidad", top: 170, bottom: 1800 },
+        ],
+        160,
+      ),
+    ),
+    "comunidad",
+  );
+  assert.equal(
+    spyOf(
+      sectionInPort(
+        [
+          { id: "feed", top: -500, bottom: 20 },
+          { id: "mercado", top: 180, bottom: 1600 },
+        ],
+        160,
+      ),
+    ),
+    "mercado",
   );
   const header = readFileSync(new URL("../components/site-header.tsx", import.meta.url), "utf8");
   assert.match(header, /navUnderline\(/);
@@ -311,23 +349,28 @@ test("derived rooms match the lists they replace", () => {
   ]);
   assert.deepEqual(
     [...LEARN_SECTION_IDS],
-    ["conciencia", "faq-seo", "historia", "minado", "pulso", "repaso"],
+    ["conciencia", "faq-seo", "historia", "minado", "pulso", "repaso", "roadmap", "soberania"],
   );
   assert.deepEqual(
     [...SPY_SECTION_IDS],
     [
       "mapa",
+      "aprender",
       "conciencia",
       "faq-seo",
       "historia",
       "minado",
       "pulso",
       "repaso",
+      "roadmap",
+      "soberania",
       "comunidad",
       "anuncios",
       "eventos",
       "experiencias",
       "feed",
+      "contacto",
+      "aportes",
       "mercado",
       "red",
     ],
@@ -365,8 +408,10 @@ test("derived rooms match the lists they replace", () => {
       "minado",
       "repaso",
       "faq-seo",
+      "roadmap",
+      "soberania",
     ],
-    comunidad: ["comunidad", "anuncios", "eventos", "experiencias", "feed"],
+    comunidad: ["comunidad", "anuncios", "eventos", "experiencias", "feed", "contacto", "aportes"],
     mercado: ["mercado", "red"],
   };
   for (const sector of ["llegar", "comunidad", "mercado"] as const) {
@@ -436,18 +481,27 @@ test("derived rooms match the lists they replace", () => {
     feed: { room: "comunidad", section: "feed" },
     mercado: { room: "mercado", section: null },
     red: { room: "mercado", section: "red" },
-    roadmap: { room: null, section: "roadmap" },
+    roadmap: { room: "aprender", section: "roadmap" },
     datos: { room: null, section: "datos" },
-    soberania: { room: null, section: "soberania" },
-    contacto: { room: null, section: "contacto" },
-    aportes: { room: null, section: "aportes" },
+    soberania: {
+      room: "aprender",
+      section: "soberania",
+      proposal: { room: "aprender", under: "roadmap" },
+    },
+    contacto: { room: "comunidad", section: "contacto" },
+    aportes: { room: "comunidad", section: "aportes" },
   });
   assert.equal(hashLocation("#hacia-donde-vamos"), null);
   assert.equal(hashLocation("#contribui"), null);
-  assert.deepEqual(hashLocation("#roadmap"), { room: null, section: "roadmap" });
-  assert.deepEqual(hashLocation("#aportes"), { room: null, section: "aportes" });
+  assert.deepEqual(hashLocation("#roadmap"), { room: "aprender", section: "roadmap" });
+  assert.deepEqual(hashLocation("#aportes"), { room: "comunidad", section: "aportes" });
   assert.deepEqual(hashLocation("#datos"), { room: null, section: "datos" });
-  assert.deepEqual(hashLocation("#soberania"), { room: null, section: "soberania" });
+  assert.deepEqual(hashLocation("#soberania"), {
+    room: "aprender",
+    section: "soberania",
+    proposal: { room: "aprender", under: "roadmap" },
+  });
+  assert.deepEqual(hashLocation("#contacto"), { room: "comunidad", section: "contacto" });
   assert.deepEqual(hashLocation("#red"), { room: "mercado", section: "red" });
 
   assert.deepEqual(
@@ -458,7 +512,7 @@ test("derived rooms match the lists they replace", () => {
       short: link.short ?? null,
     })),
     [
-      { id: "mapa", href: "/mapa", label: "navMapa", short: null },
+      { id: "mapa", href: "/#mapa", label: "navMapa", short: null },
       { id: "hacia", href: "/#roadmap", label: "navHacia", short: "footerHaciaShort" },
       { id: "datos", href: "/#datos", label: "footerDatos", short: null },
       { id: "soberania", href: "/#soberania", label: "sovTitle", short: null },

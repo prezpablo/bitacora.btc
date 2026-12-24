@@ -11,6 +11,8 @@ const CommunityPinsBoard = lazy(() => import("./community-pins").then((m) => ({ 
 const ExperiencesBoard = lazy(() => import("./experiences").then((m) => ({ default: m.ExperiencesBoard })));
 const CommunityFeedPanel = lazy(() => import("./community-feed").then((m) => ({ default: m.CommunityFeedPanel })));
 const NetworkEvents = lazy(() => import("./network-events").then((m) => ({ default: m.NetworkEvents })));
+const ContactBlock = lazy(() => import("./contact").then((m) => ({ default: m.ContactBlock })));
+const ContributeQr = lazy(() => import("@/components/contribute-qr").then((m) => ({ default: m.ContributeQr })));
 
 export function DeskComunidad({
   eventHtml,
@@ -51,6 +53,20 @@ export function DeskComunidad({
         <Suspense fallback={null}>
           <LazyMount fallback={<DeskSoft />} minHeight="38rem" eager={eager}>
             <CommunityFeedPanel />
+          </LazyMount>
+        </Suspense>
+      </section>
+      <section id="contacto" className="scroll-mt-[var(--header-offset)]">
+        <Suspense fallback={<DeskSoft />}>
+          <LazyMount eager fallback={<DeskSoft />} minHeight="12rem">
+            <ContactBlock />
+          </LazyMount>
+        </Suspense>
+      </section>
+      <section id="aportes" className="scroll-mt-[var(--header-offset)]">
+        <Suspense fallback={<DeskSoft />}>
+          <LazyMount eager fallback={<DeskSoft />} minHeight="8rem">
+            <ContributeQr />
           </LazyMount>
         </Suspense>
       </section>

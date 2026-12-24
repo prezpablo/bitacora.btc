@@ -6,7 +6,7 @@ export function SoberaniaBlock() {
   const lang = useAppLang();
   const copy = SOBERANIA[lang];
   return (
-    <section id="soberania" className="scroll-mt-[var(--header-offset)] space-y-4">
+    <section id="soberania" data-proposal="" className="scroll-mt-[var(--header-offset)] space-y-4">
       <header className="space-y-2">
         <p className="text-xs font-medium tracking-wide text-primary uppercase">{t("sovKicker")}</p>
         <h2 className="font-display text-2xl font-medium tracking-tight text-foreground sm:text-3xl">{t("sovTitle")}</h2>

@@ -100,7 +100,13 @@ test("D-NAV-02 Aprender hub wraps conciencia, historia, pulso, minado and repaso
   assert.ok(aprender >= 0 && quiz > aprender && quiz < comunidad, "repaso lives inside Aprender");
   assert.match(read("src/components/dashboard/learn-quiz.tsx"), /id="repaso"/);
   const roadmap = desk.indexOf("<RoadmapWeb3");
-  assert.ok(roadmap > comunidad, "roadmap must not sit between Aprender and Comunidad");
+  const soberania = desk.indexOf("<SoberaniaBlock");
+  assert.ok(quiz > aprender && roadmap > quiz && soberania > roadmap && soberania < comunidad, "Soberanía sits in Aprender under Hacia dónde vamos");
+  assert.match(desk, /id="contacto"/);
+  assert.match(desk, /id="aportes"/);
+  assert.ok(desk.indexOf('id="contacto"') > desk.indexOf('id="feed"'));
+  assert.ok(desk.indexOf('id="aportes"') > desk.indexOf('id="contacto"'));
+  assert.ok(desk.indexOf('id="aportes"') < desk.indexOf('data-room="mercado"'));
   assert.match(desk, /LearnIndex/);
   assert.match(desk, /items=\{COMMUNITY_HUB\}/);
   assert.match(desk, /id="anuncios"/);
@@ -137,7 +143,8 @@ test("D-NAV-04 header Sumate is a CTA, not a fifth destination", () => {
 test("home and contact point crawlers at /mapa", () => {
   assert.match(read("src/components/dashboard/conciencia.tsx"), /href="\/mapa"/);
   assert.match(read("src/components/dashboard/contact.tsx"), /href="\/mapa"/);
-  assert.equal(FOOTER_PROJECT_LINKS.find((link) => link.id === "mapa")?.href, "/mapa");
+  assert.equal(FOOTER_PROJECT_LINKS.find((link) => link.id === "mapa")?.href, "/#mapa");
+  assert.equal(PRIMARY_NAV.find((n) => n.id === "mapa")?.hash, "mapa");
   assert.match(read("src/components/site-header.tsx"), /FOOTER_PROJECT_LINKS/);
   assert.match(read("src/lib/seo.ts"), /export const ORG_ORIGIN = "https:\/\/bitacorabtc\.org"/);
 });
@@ -588,9 +595,9 @@ test("phase 2 footer scrolls on desktop, legal stays open, donate is 48px, mapa 
   assert.doesNotMatch(head.slice(shell, foot), /<footer/);
 
   const legalAt = footer.indexOf('data-footer-group="legal"');
-  const aportesAt = footer.indexOf('id="aportes"');
-  assert.ok(legalAt > 0 && aportesAt > legalAt);
-  const legal = footer.slice(legalAt, aportesAt);
+  const donateAt = footer.indexOf("<ContributeQr footer");
+  assert.ok(legalAt > 0 && donateAt > legalAt);
+  const legal = footer.slice(legalAt, donateAt);
   assert.match(legal, /data-expanded="always"/);
   assert.match(legal, /data-footer-legal/);
   assert.doesNotMatch(legal, /aria-expanded/);
@@ -598,10 +605,8 @@ test("phase 2 footer scrolls on desktop, legal stays open, donate is 48px, mapa 
   assert.doesNotMatch(legal, /\bhidden\b/);
   assert.match(head, /aria-expanded=\{open\}/);
   assert.match(head, /data-footer-disclosure/);
-  assert.match(
-    head,
-    /<Link[\s\S]{0,280}to=\{item\.href as "\/mapa"\}[\s\S]{0,280}data-footer-mapa=""/,
-  );
+  assert.match(head, /data-footer-mapa=""/);
+  assert.match(head, /item\.id === "mapa"/);
   assert.match(head, /withLangHref\(item\.href, search\)/);
   assert.match(head, /search=\{lang \? \{ lang \} : \{\}\}/);
   assert.match(footer, /<ContributeQr footer/);
@@ -616,7 +621,7 @@ test("phase 2 footer scrolls on desktop, legal stays open, donate is 48px, mapa 
   const deskScroll = read("src/lib/desk-scroll.ts");
   assert.match(deskScroll, /window\.scrollTo/);
   assert.doesNotMatch(deskScroll, /roomScrolls|overflowY|scrollHeight/);
-  assert.equal(FOOTER_PROJECT_LINKS.find((link) => link.id === "mapa")?.href, "/mapa");
+  assert.equal(FOOTER_PROJECT_LINKS.find((link) => link.id === "mapa")?.href, "/#mapa");
   assert.equal(FOOTER_PROJECT_LINKS.find((link) => link.id === "hacia")?.href, "/#roadmap");
   assert.equal(FOOTER_COMMUNITY_LINKS.find((link) => link.id === "contacto")?.href, "/#contacto");
   assert.equal(FOOTER_COMMUNITY_LINKS.find((link) => link.id === "aportes")?.href, "/#aportes");

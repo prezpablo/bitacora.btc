@@ -1090,26 +1090,9 @@ html:has(#storage-banner):not(:has(.m-form)) {
   }
 }
 
-/* El hash no llega al servidor. El script del head pone data-desk antes del primer pintado. */
-html[data-desk="llegar"] [data-sector="comunidad"],
-html[data-desk="llegar"] [data-sector="mercado"],
-html[data-desk="llegar"] [data-sector="pie"],
-html[data-desk="comunidad"] [data-sector="llegar"],
-html[data-desk="comunidad"] [data-sector="mercado"],
-html[data-desk="comunidad"] [data-sector="pie"],
-html[data-desk="mercado"] [data-sector="llegar"],
-html[data-desk="mercado"] [data-sector="comunidad"],
-html[data-desk="mercado"] [data-sector="pie"],
-html[data-desk="pie"] [data-sector="llegar"],
-html[data-desk="pie"] [data-sector="comunidad"],
-html[data-desk="pie"] [data-sector="mercado"] {
-  display: none !important;
-}
-html[data-desk="llegar"] [data-sector="llegar"],
-html[data-desk="comunidad"] [data-sector="comunidad"],
-html[data-desk="mercado"] [data-sector="mercado"],
-html[data-desk="pie"] [data-sector="pie"] {
-  display: flex !important;
+/* Las cuatro salas quedan en el mismo scroll. El hash mueve la ventana; no esconde las otras. */
+[data-sector] {
+  display: flex;
 }
 
 /* En el celular el rótulo corto se ve. El texto completo sigue en el nombre accesible. */

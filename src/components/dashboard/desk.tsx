@@ -10,29 +10,30 @@ import { useDeskHash } from "./use-desk-hash";
 import { useDeskMarket } from "./use-desk-market";
 
 export function Desk({ eventHtml = [] }: { eventHtml?: EventHtmlRow[] }) {
-  const { deskHash, tab, sector, hash } = useDeskHash();
+  const { tab, sector, hash } = useDeskHash();
   const live = useInView("280px");
   const market = useDeskMarket({ sector, tab, hash, liveShown: live.shown });
+  const comunidadEager = sector === "comunidad";
 
   return (
     <SiteShell fill>
-      <DeskSector name="llegar" active={sector === "llegar"}>
+      <DeskSector name="llegar">
         <DeskLlegar
           pulse={market.pulse.data ?? market.extras.data?.pulse ?? null}
           pulseFetching={market.pulse.isFetching}
         />
       </DeskSector>
 
-      <DeskSector name="comunidad" active={sector === "comunidad"}>
-        <DeskComunidad eventHtml={eventHtml} eager={sector === "comunidad"} />
+      <DeskSector name="comunidad">
+        <DeskComunidad eventHtml={eventHtml} eager={comunidadEager} />
       </DeskSector>
 
-      <DeskSector name="mercado" active={sector === "mercado"}>
+      <DeskSector name="mercado">
         <DeskMercado liveRef={live.ref} data={market} />
       </DeskSector>
 
-      <DeskSector name="pie" active={sector === "pie"}>
-        <DeskPie deskHash={deskHash} />
+      <DeskSector name="pie">
+        <DeskPie />
       </DeskSector>
     </SiteShell>
   );
