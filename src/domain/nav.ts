@@ -5,12 +5,14 @@
  * D-NAV-02: Aprender = #aprender (conciencia + historia + minado + pulso + repaso).
  * D-NAV-03: Red vive dentro de Mercado.
  * D-NAV-04: Sumate del header es CTA a Telegram de Consciencia Bitcoin, no un 5º destino.
- * D-CTA: QR / Apoyá con sats vive en el pie `#aportes`, no junto a Sumate.
+ * D-CTA: QR / Apoyá con sats vive en `#aportes`, no junto a Sumate.
  *
- * Decidido el 14/12/2026, sin implementar todavía:
+ * Decidido el 14/12/2026:
  * las salas van a tener rutas `/aprender`, `/comunidad` y `/mercado` (`route` queda null).
- * Soberanía va a pasar a Aprender, bajo «Hacia dónde vamos», marcada como propuesta
- * (`proposal` en `HashLocation` es el lugar para ese dato).
+ * Soberanía vive en Aprender, bajo «Hacia dónde vamos», marcada como propuesta
+ * (`proposal` en `HashLocation`).
+ * Contacto y Contribuí viven en Comunidad.
+ * El pie guarda `#datos`. Las cuatro salas se recorren en un solo scroll.
  */
 import type { CopyKey } from "@/lib/i18n";
 
@@ -43,11 +45,30 @@ export const LANGUAGES: readonly Language[] = [
   { id: "en", label: "English", short: "EN" },
 ];
 
+/**
+ * A dónde manda un ancla hoy.
+ * `section` null: el hash es la sala. `room` null: se pinta en el pie, sin pestaña.
+ */
+export type HashProposal = {
+  room: RoomId;
+  /** Sección bajo la cual queda. */
+  under: string;
+};
+
+export type HashLocation = {
+  room: RoomId | null;
+  section: string | null;
+  /** Soberanía: propuesta bajo «Hacia dónde vamos» en Aprender. */
+  proposal?: HashProposal;
+};
+
 export type RoomSection = {
   id: string;
   hash: string;
   /** Clave i18n del chip. Sin clave, la sección no tiene pestaña (faq-seo). */
   label?: CopyKey;
+  /** Mudanza marcada como propuesta. Hoy solo Soberanía. */
+  proposal?: HashProposal;
 };
 
 export type Room = {
@@ -60,7 +81,7 @@ export type Room = {
   route: RoomRoute;
   /** Sub-secciones en el orden en que se pintan hoy. */
   sections: readonly RoomSection[];
-  /** El elemento de la sala entra en el subrayado. El envoltorio de Aprender, no. */
+  /** El elemento de la sala entra en el subrayado, también el hub de Aprender. */
   spySelf: boolean;
   /** La sala es el primer chip del hub (Mercado). */
   hubSelf?: boolean;
@@ -84,7 +105,7 @@ export const ROOMS: readonly Room[] = [
     label: "navAprender",
     sector: "llegar",
     route: null,
-    spySelf: false,
+    spySelf: true,
     sections: [
       { id: "conciencia", hash: "conciencia", label: "learnWhat" },
       { id: "faq-seo", hash: "faq-seo" },
@@ -92,6 +113,12 @@ export const ROOMS: readonly Room[] = [
       { id: "minado", hash: "minado", label: "learnMine" },
       { id: "pulso", hash: "pulso", label: "learnToday" },
       { id: "repaso", hash: "repaso", label: "learnReview" },
+      { id: "roadmap", hash: "roadmap" },
+      {
+        id: "soberania",
+        hash: "soberania",
+        proposal: { room: "aprender", under: "roadmap" },
+      },
     ],
   },
   {
@@ -106,6 +133,8 @@ export const ROOMS: readonly Room[] = [
       { id: "eventos", hash: "eventos", label: "hubEvents" },
       { id: "experiencias", hash: "experiencias", label: "hubExperiences" },
       { id: "feed", hash: "feed", label: "hubFeed" },
+      { id: "contacto", hash: "contacto" },
+      { id: "aportes", hash: "aportes" },
     ],
   },
   {
@@ -186,41 +215,22 @@ export function sectionLabel(id: string): CopyKey | undefined {
 }
 
 /**
- * A dónde manda un ancla hoy.
- * `section` null: el hash es la sala. `room` null: se pinta en el pie, sin pestaña.
- */
-export type HashProposal = {
-  room: RoomId;
-  /** Sección bajo la cual va a quedar. */
-  under: string;
-};
-
-export type HashLocation = {
-  room: RoomId | null;
-  section: string | null;
-  /** Mudanza futura. Hoy ninguna entrada lo usa. */
-  proposal?: HashProposal;
-};
-
-/**
  * Anclas del pie, sin sala.
  * «Hacia dónde vamos» es `#roadmap` (id de nav `hacia`), no `#hacia-donde-vamos`.
  * El QR de contribuir es `#aportes`, no `#contribui`.
  */
-const PIE_HASHES = [
-  { hash: "roadmap", section: "roadmap" },
-  { hash: "datos", section: "datos" },
-  { hash: "soberania", section: "soberania" },
-  { hash: "contacto", section: "contacto" },
-  { hash: "aportes", section: "aportes" },
-] as const;
+const PIE_HASHES = [{ hash: "datos", section: "datos" }] as const;
 
 function buildHashMap(): Readonly<Record<string, HashLocation>> {
   const map: Record<string, HashLocation> = {};
   for (const room of ROOMS) {
     map[room.hash] = { room: room.id, section: null };
     for (const section of room.sections) {
-      map[section.hash] = { room: room.id, section: section.id };
+      map[section.hash] = {
+        room: room.id,
+        section: section.id,
+        ...(section.proposal ? { proposal: section.proposal } : {}),
+      };
     }
   }
   for (const row of PIE_HASHES) {
@@ -265,13 +275,13 @@ export function deskSectorBootScript(): string {
   return `(function(){try{var m=${JSON.stringify(map)};var h=(location.hash||"").replace(/^#/,"");document.documentElement.setAttribute("data-desk",m[h]||"llegar");}catch(e){}})();`;
 }
 
-/** What the primary bar underlines. Pie hashes underline nothing. */
+/** What the primary bar underlines. `#datos` stays in the pie and underlines nothing. */
 export function spyOf(hash: string): string {
   const id = hash.replace(/^#/, "") || "mapa";
   return OLD_HASH_MAP[id]?.room ?? "";
 }
 
-/** Pie: rumbo y contacto. Privacidad vive en el grupo Legal. */
+/** Pie: rumbo y contacto. Los hashes viven en Aprender y Comunidad. Privacidad vive en Legal. */
 export const UTILITY_NAV: readonly NavItem[] = [
   { id: "hacia", hash: "roadmap", label: "navHacia" },
   { id: "contacto", hash: "contacto", label: "navContacto" },
@@ -287,16 +297,16 @@ export const LEGAL_NAV: readonly NavItem[] = [
 
 export type FooterLink = {
   id: string;
-  /** Ruta de inicio (`/mapa`, `/#id`) o URL externa. `?lang=` se agrega al pintar. */
+  /** Ruta de inicio (`/#mapa`, `/#id`) o URL externa. `?lang=` se agrega al pintar. */
   href: string;
   label: CopyKey;
   short?: CopyKey;
   external?: boolean;
 };
 
-/** Mismos destinos y el mismo href que el pie pintaba a mano. */
+/** Mismos destinos y el mismo href que el pie pintaba a mano. Mapa usa el ancla de la sala. */
 export const FOOTER_PROJECT_LINKS: readonly FooterLink[] = [
-  { id: "mapa", href: "/mapa", label: "navMapa" },
+  { id: "mapa", href: "/#mapa", label: "navMapa" },
   { id: "hacia", href: "/#roadmap", label: "navHacia", short: "footerHaciaShort" },
   { id: "datos", href: "/#datos", label: "footerDatos" },
   { id: "soberania", href: "/#soberania", label: "sovTitle" },

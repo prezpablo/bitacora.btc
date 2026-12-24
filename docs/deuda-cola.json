@@ -954,10 +954,9 @@
     {
       "id": "D-REV14-15",
       "pri": "P2",
-      "open": true,
+      "open": false,
       "kind": "manual",
-      "phase": "fase-5",
-      "done": "14 dic 2026, sitio, commit 057beed. El subrayado se queda en Aprender al bajar de esa sala. Comunidad y Mercado no se activan (fase 5). Si el hash es de Aprender, el spy vuelve ahí (site-header.tsx:201-203). El subrayado tiene que seguir la sala en pantalla."
+      "done": "Cerrado el 23 dic 2026 (Uruguay, UTC−3). El subrayado sigue la sala en pantalla al scrollear: Mapa, Aprender, Comunidad y Mercado. El hash de Aprender ya no clava el spy. Las cuatro salas quedan en el mismo scroll."
     },
     {
       "id": "D-REV14-16",
@@ -969,18 +968,16 @@
     {
       "id": "D-REV14-17",
       "pri": "P3",
-      "open": true,
+      "open": false,
       "kind": "manual",
-      "phase": "fase-5",
-      "done": "14 dic 2026, sitio, commit 057beed. En la primera pantalla Sumate son dos cosas: el del header es Telegram (i18n.ts:13, nav.ts:298-302) y Sumate al mapa agrega un lugar (i18n.ts:464). Dos rótulos que no se confundan."
+      "done": "Cerrado el 23 dic 2026 (Uruguay, UTC−3). El header corto dice Telegram / Telegram / Telegram. El globo dice Agregar un lugar / Adicionar um lugar / Add a place. El header largo sigue nombrando Consciencia Bitcoin."
     },
     {
       "id": "D-REV14-18",
       "pri": "P3",
-      "open": true,
+      "open": false,
       "kind": "manual",
-      "phase": "fase-5",
-      "done": "14 dic 2026, sitio, commit 057beed. El Mapa del pie va a /mapa (nav.ts:289) y la pestaña usa #mapa (desk.tsx:274). Un solo destino para Mapa."
+      "done": "Cerrado el 23 dic 2026 (Uruguay, UTC−3). El Mapa del pie y la pestaña de la barra van a /#mapa, la sala Mapa. /mapa sigue siendo la página propia del mapa para rastreadores y el enlace de Consciencia y Contacto."
     },
     {
       "id": "D-REV14-19",

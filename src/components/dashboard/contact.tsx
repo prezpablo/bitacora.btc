@@ -1,5 +1,4 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
-import { ContributeQr } from "@/components/contribute-qr";
 import { CaptchaBox, type CaptchaTicket } from "@/components/map/captcha";
 import { PrivacyAccept } from "@/components/privacy-accept";
 import { sendContact } from "@/infrastructure/server-fns";
@@ -338,8 +337,6 @@ export function ContactBlock() {
           {busy ? t("loading") : t("contactSend")}
         </button>
       </form>
-
-      <ContributeQr />
     </article>
   );
 }

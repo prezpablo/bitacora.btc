@@ -8,7 +8,7 @@ import { ButtonGroup } from "@/components/ui/button-group";
 import { COPY, useAppLang, useT } from "@/lib/i18n";
 import { langFromQuery, legalHref, useLocale, withLangHref, type AppLang } from "@/lib/locale";
 import { cn } from "@/lib/utils";
-import { FOOTER_COMMUNITY_LINKS, FOOTER_PROJECT_LINKS, LANGUAGES, LEARN_SECTION_IDS, LEGAL_NAV, PRIMARY_NAV, SPY_SECTION_IDS, TELEGRAM_COMMUNITY, internalHash, learnSectionInPort, navLabel, navUnderline, sectionInPort, spyOf, type FooterLink, type NavItem } from "@/domain/nav";
+import { FOOTER_COMMUNITY_LINKS, FOOTER_PROJECT_LINKS, LANGUAGES, LEGAL_NAV, PRIMARY_NAV, SPY_SECTION_IDS, TELEGRAM_COMMUNITY, internalHash, navLabel, navUnderline, sectionInPort, spyOf, type FooterLink, type NavItem } from "@/domain/nav";
 import { LEGAL } from "@/domain/legal-config";
 import { BUILD_REV } from "@/build-rev";
 import { roomPortTop, scrollDeskTo } from "@/lib/desk-scroll";
@@ -149,7 +149,6 @@ function LangSwitch() {
 
 export function SiteHeader() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const hash = useRouterState({ select: (s) => s.location.hash });
   const hydrate = useLocale((s) => s.hydrate);
   const lang = useAppLang();
   const labels = COPY[lang];
@@ -159,7 +158,7 @@ export function SiteHeader() {
   const lockTimer = useRef(0);
   const legalPage = pathname === "/legal";
   const items = legalPage ? LEGAL_NAV : PRIMARY_NAV;
-  const [spy, setSpy] = useState(() => navUnderline(String(hash || ""), legalPage));
+  const [spy, setSpy] = useState(() => (legalPage ? "privacidad" : "mapa"));
 
   useEffect(() => {
     hydrate();
@@ -188,20 +187,7 @@ export function SiteHeader() {
 
     const onScroll = () => {
       if (lockRef.current) return;
-      const hashId = window.location.hash.replace(/^#/, "");
       const portTop = roomPortTop(offsetRef.current);
-      const learnRows: { id: string; top: number; bottom: number }[] = [];
-      for (const id of LEARN_SECTION_IDS) {
-        const node = document.getElementById(id);
-        if (!node || node.offsetParent === null) continue;
-        const rect = node.getBoundingClientRect();
-        learnRows.push({ id, top: rect.top, bottom: rect.bottom });
-      }
-      const learn = learnSectionInPort(learnRows, portTop);
-      if (learn || (hashId && spyOf(hashId) === "aprender")) {
-        setSpy(navUnderline(learn || hashId, legalPage));
-        return;
-      }
       const rows: { id: string; top: number; bottom: number }[] = [];
       for (const id of SPY_SECTION_IDS) {
         const node = document.getElementById(id);
@@ -210,7 +196,13 @@ export function SiteHeader() {
         rows.push({ id, top: rect.top, bottom: rect.bottom });
       }
       const current = sectionInPort(rows, portTop);
-      if (current) setSpy(legalPage ? current : spyOf(current) || "mapa");
+      if (!current) return;
+      if (legalPage) {
+        setSpy(current);
+        return;
+      }
+      const room = spyOf(current);
+      if (room) setSpy(room);
     };
 
     const go = (id: string) => {
@@ -353,7 +345,12 @@ function FooterAnchor({ item, search }: { item: FooterLink; search: unknown }) {
     );
   }
   return (
-    <a href={withLangHref(item.href, search)} className="inline-flex min-h-6 min-w-6 items-center justify-center px-2 text-center text-sm text-foreground no-underline" style={{ minHeight: "2.75rem", minWidth: "2.75rem" }}>
+    <a
+      href={withLangHref(item.href, search)}
+      {...(item.id === "mapa" ? { "data-footer-mapa": "" } : {})}
+      className="inline-flex min-h-6 min-w-6 items-center justify-center px-2 text-center text-sm text-foreground no-underline"
+      style={{ minHeight: "2.75rem", minWidth: "2.75rem" }}
+    >
       {body}
     </a>
   );
@@ -453,7 +450,7 @@ function SiteFooter() {
           </div>
         </nav>
         <div className="flex justify-center">
-          <span id="aportes" className="scroll-mt-[var(--header-offset)]">
+          <span className="scroll-mt-[var(--header-offset)]">
             <Suspense fallback={null}>
               <ContributeQr footer />
             </Suspense>
