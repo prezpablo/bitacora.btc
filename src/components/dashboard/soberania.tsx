@@ -12,10 +12,6 @@ export function SoberaniaBlock() {
         <h2 className="font-display text-2xl font-medium tracking-tight text-foreground sm:text-3xl">{t("sovTitle")}</h2>
         <p className="max-w-3xl text-sm text-pretty text-muted-foreground sm:text-base">{copy.lead}</p>
       </header>
-      <aside className="rounded-lg border border-primary/40 bg-card p-4 shadow-[var(--shadow-border)] sm:p-5">
-        <h3 className="font-display text-lg font-medium text-primary">{t("sovGmailTitle")}</h3>
-        <p className="mt-2 text-sm leading-relaxed text-pretty text-foreground">{copy.gmail}</p>
-      </aside>
       <div className="space-y-3">
         {copy.blocks.map((b) => (
           <article key={b.title} className="rounded-lg bg-card p-4 shadow-[var(--shadow-border)] sm:p-5">
