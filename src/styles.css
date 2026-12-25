@@ -313,8 +313,8 @@ body {
   display: inline-flex;
   position: relative;
   z-index: 1;
-  height: 2rem;
-  min-height: 1.5rem;
+  height: 44px;
+  min-height: 44px;
   min-width: 1.5rem;
   flex: 0 0 auto;
   align-items: center;
@@ -323,7 +323,7 @@ body {
   padding: 0 0.65rem;
   border: 0;
   border-radius: var(--radius-md);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   line-height: 1.2;
   font-weight: 500;
   white-space: nowrap;
@@ -462,7 +462,8 @@ body {
     gap: 0.618rem;
   }
   .chip {
-    height: 2.25rem;
+    height: 44px;
+    min-height: 44px;
     padding: 0 0.75rem;
     font-size: 0.875rem;
   }
@@ -815,6 +816,18 @@ html:has(#storage-banner):not(:has(.m-form)) {
   .m-actions .m-link {
     grid-column: 1 / -1;
   }
+  /* Primera visita: el aviso deja «Entrar al mapa» a la vista. Legal sigue en el aviso. */
+  #storage-banner:not([data-compact]) {
+    padding-block: 6px;
+    padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+  #storage-banner:not([data-compact]) .m-actions {
+    gap: 6px;
+  }
+  #storage-banner:not([data-compact]) .m-link {
+    min-height: 44px;
+    padding-block: 2px;
+  }
   .m-actions-slot {
     display: contents;
   }
@@ -948,8 +961,8 @@ html:has(#storage-banner):not(:has(.m-form)) {
   }
   .chip-scroll .chip {
     scroll-snap-align: start;
-    height: 40px;
-    min-height: 40px;
+    height: 44px;
+    min-height: 44px;
     padding-inline: 0.8rem;
     border-radius: 8px;
     font-family: var(--font-mono);

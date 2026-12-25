@@ -192,7 +192,7 @@ export function MapComposeForm({
               <PrivacyAccept id="privacy-map-shop" variant="publish" keep="listing" checked={privacyOk} onChange={onPrivacy} invalid={privacyBad} describedBy={privacyBad ? errId : undefined} />
             </div>
             {submitWhy ? <p id={hintId} className="m-submit-hint mb-2 text-center text-xs text-pretty text-muted-foreground">{submitWhy}</p> : null}
-            <Button type="submit" className="m-primary w-full" disabled={!shopReady} aria-describedby={submitWhy ? hintId : undefined}>
+            <Button type="submit" className="m-primary min-h-11 w-full text-sm" disabled={!shopReady} aria-describedby={submitWhy ? hintId : undefined}>
               {t("proposeShop")}
             </Button>
           </div>
@@ -265,7 +265,7 @@ export function MapComposeForm({
             <PrivacyAccept id="privacy-map-comm" variant="publish" keep="listing" checked={privacyOk} onChange={onPrivacy} invalid={privacyBad} describedBy={privacyBad ? errId : undefined} />
           </div>
           {submitWhy ? <p id={hintId} className="m-submit-hint mb-2 text-center text-xs text-pretty text-muted-foreground">{submitWhy}</p> : null}
-          <Button type="submit" className="m-primary w-full" disabled={!commReady} aria-describedby={submitWhy ? hintId : undefined}>
+          <Button type="submit" className="m-primary min-h-11 w-full text-sm" disabled={!commReady} aria-describedby={submitWhy ? hintId : undefined}>
             {t("publishComm")}
           </Button>
         </div>
