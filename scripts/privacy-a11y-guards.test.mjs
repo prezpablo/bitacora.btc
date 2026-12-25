@@ -183,6 +183,12 @@ test("footer and banner link the four legal texts", () => {
   assert.match(banner, /id="storage-banner"/);
   assert.match(banner, /role="region"/);
   assert.doesNotMatch(banner, /role="dialog"/);
+  assert.match(banner, /legalHref\("cookies"/);
+  assert.match(banner, /legalHref\("privacidad"/);
+  const firstVisit = banner.slice(banner.indexOf("compact ? t(\"storeTitle\")"));
+  assert.match(firstVisit, /storeLead/);
+  assert.match(firstVisit, /data-legal="cookies"/);
+  assert.match(firstVisit, /data-legal="privacidad"/);
   assert.match(read("src/components/skip-link.tsx"), /skipToContent/);
   assert.match(header, /id="contenido"/);
   assert.match(header, /SkipLink/);

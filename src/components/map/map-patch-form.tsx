@@ -308,11 +308,11 @@ export function ListingPatchForm({
               {submitWhy}
             </p>
           ) : null}
-          <Button type="submit" size="sm" className="m-primary w-full" disabled={busy || Boolean(submitWhy)} aria-describedby={submitWhy ? hintId : undefined}>
+          <Button type="submit" className="m-primary min-h-11 w-full text-sm" disabled={busy || Boolean(submitWhy)} aria-describedby={submitWhy ? hintId : undefined}>
             {t("patchSubmit")}
           </Button>
         </div>
-        <Button type="button" size="sm" variant="outline" className="m-link w-full" onClick={() => onClose?.()}>
+        <Button type="button" variant="outline" className="m-link min-h-11 w-full text-sm" onClick={() => onClose?.()}>
           {t("pinCancel")}
         </Button>
       </div>
