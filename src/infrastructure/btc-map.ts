@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import type { Community, MerchantPlace, ShopPin } from "@/domain";
 import { communityIsPublic, placeAsPin } from "@/domain";
 import { applyCommunityProfiles, hoursFromCsv, logoUrl, parseMapCsv, paysFromCsv, rowToCommunity, socialsFromCsv } from "@/domain/map-csv";
-import { rankCommunityMatches } from "@/domain/map-search";
+import { canonicalCityQuery, rankCommunityMatches } from "@/domain/map-search";
 import { factsFromOsmTags, type ShopFacts } from "@/domain/shop-facts";
 import { keyFromUrl, type SocialKey, type SocialLink } from "@/domain/socials";
 import { listStoredCommunities, loadCommunityProfiles, loadMapCsvText } from "./map-csv-io";
@@ -400,16 +400,49 @@ export async function searchCommunities(q: string): Promise<Community[]> {
   return rankCommunityMatches(merged, needle, 6).filter((c) => communityIsPublic(c) && Number.isFinite(c.lat) && Number.isFinite(c.lon));
 }
 
+const CITY_PLACE_TYPES = new Set([
+  "city",
+  "town",
+  "village",
+  "municipality",
+  "hamlet",
+  "suburb",
+  "quarter",
+  "neighbourhood",
+  "city_district",
+  "borough",
+  "administrative",
+  "state",
+  "province",
+  "county",
+  "region",
+]);
+
+function isCitySearchHit(row: { category?: string; type?: string; addresstype?: string }) {
+  if (!row.category && !row.addresstype && !row.type) return true;
+  const kind = row.addresstype || row.type || "";
+  if (CITY_PLACE_TYPES.has(kind)) return true;
+  return row.category === "boundary" || row.category === "place";
+}
+
 export async function searchCities(q: string): Promise<{ label: string; lat: number; lon: number }[]> {
-  const needle = q.trim();
+  const needle = canonicalCityQuery(q);
   if (needle.length < 2) return [];
-  const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&addressdetails=0&q=${encodeURIComponent(needle)}`;
+  const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&addressdetails=0&q=${encodeURIComponent(needle)}`;
   const res = await fetch(url, {
     headers: { Accept: "application/json", "User-Agent": "bitacora.btc/1.0 (mapa Bitcoin)" },
   });
   if (!res.ok) return [];
-  const rows = (await res.json()) as { display_name?: string; lat?: string; lon?: string }[];
+  const rows = (await res.json()) as {
+    display_name?: string;
+    lat?: string;
+    lon?: string;
+    category?: string;
+    type?: string;
+    addresstype?: string;
+  }[];
   return rows
+    .filter(isCitySearchHit)
     .map((r) => ({
       label: r.display_name || needle,
       lat: Number(r.lat),
