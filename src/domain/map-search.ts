@@ -114,19 +114,11 @@ const CITY_METRO_PREFIX =
 const CITY_ADMIN_SUFFIX = /\s+(?:capital(?:\s+city)?|ciudad capital|cidade capital)$/;
 
 const CITY_COUNTRY_ALIAS: Record<string, string> = {
-  brasil: "brasil",
   brazil: "brasil",
-  "united states": "united states",
   "united states of america": "united states",
   usa: "united states",
   "estados unidos": "united states",
   "estados unidos da america": "united states",
-  "costa rica": "costa rica",
-  uruguay: "uruguay",
-  argentina: "argentina",
-  mexico: "mexico",
-  colombia: "colombia",
-  espana: "espana",
   spain: "espana",
 };
 
@@ -177,11 +169,25 @@ function preferCityRow<T extends CityPin>(a: T, b: T) {
   return cityLabelRank(b.label) > cityLabelRank(a.label) ? b : a;
 }
 
+function displayCityLabel(label: string) {
+  const first = (label.split(",")[0] || label).trim();
+  if (foldLatin(first).replace(/\s+/g, " ") === "rio do brasil") return "Rio de Janeiro";
+  const stripped = first
+    .replace(/^(?:(?:gran|greater)\s+)?(?:área|area|zona|región|regiao|região)\s+metropolitana\s+(?:de|del|do|da)\s+/i, "")
+    .replace(/^(?:greater\s+)?metropolitan\s+area\s+of\s+/i, "")
+    .replace(/\s+capital$/i, "")
+    .trim();
+  return stripped || first;
+}
+
 function displayCityRow<T extends CityPin>(row: T): T {
-  if (cityNameOf(row.label) !== "rio do brasil") return row;
-  const country = cityCountryOf(row.hint || "");
-  if (country && country !== "brasil") return row;
-  return { ...row, label: "Rio de Janeiro" };
+  if (cityNameOf(row.label) === "rio do brasil") {
+    const country = cityCountryOf(row.hint || "");
+    if (country && country !== "brasil") return row;
+    return { ...row, label: "Rio de Janeiro" };
+  }
+  const next = displayCityLabel(row.label);
+  return next === row.label ? row : { ...row, label: next };
 }
 
 /** Una entrada por nombre comparable + país, si las coordenadas están cerca. */

@@ -148,6 +148,11 @@ test("Santa Fe y Santa Fe Capital, mismo país y cerca, quedan en una fila", () 
       "Santa Fe|Santa Fe, Comarca de la Vega de Granada, Granada, Andalucía, 18320, España",
     ],
   );
+
+  const capitalOnly = dedupeCities([
+    { label: "Santa Fe Capital", hint: "Santa Fe Capital, Departamento La Capital, Santa Fe, Argentina", lat: -31.6475, lon: -60.6429 },
+  ]);
+  assert.equal(capitalOnly[0]?.label, "Santa Fe");
 });
 
 test("San José y el área metropolitana, mismo país y cerca, quedan en una fila", () => {
@@ -165,6 +170,11 @@ test("San José y el área metropolitana, mismo país y cerca, quedan en una fil
   assert.equal(rows.find((c) => /costa rica/i.test(c.hint || ""))?.label, "San José");
   assert.equal(rows.some((c) => /united states/i.test(c.hint || "")), true);
   assert.equal(rows.some((c) => /uruguay/i.test(c.hint || "")), true);
+
+  const metroOnly = dedupeCities([
+    { label: "Área Metropolitana de San José", hint: "Área Metropolitana de San José, San José, Costa Rica", lat: 9.9328, lon: -84.0796 },
+  ]);
+  assert.equal(metroOnly[0]?.label, "San José");
 });
 
 test("Rio do Brasil se unifica con Rio de Janeiro en Brasil", () => {
