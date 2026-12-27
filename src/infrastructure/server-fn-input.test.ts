@@ -140,6 +140,8 @@ test("oversized and malformed writes are rejected without a stack or the payload
   rejected(() => readSubmitMapListing({ ...ticket, kind: "shop", name: "Café", lat: 120, lon: -57.8, form: "shop" }), "120");
   rejected(() => readSubmitMapListing({ ...ticket, kind: "shop", name: "Café", lat: "-34.4" as unknown as number, lon: -57.8, form: "shop" }), "-34");
   rejected(() => readSubmitMapListing({ ...ticket, kind: "community", name: "Nodo", lat: -34.4, lon: -57.8, logo: "javascript:alert(1)", form: "community" }), "javascript");
+  rejected(() => readSubmitMapListing({ ...ticket, kind: "community", name: "Nodo", lat: -34.4, lon: -57.8, logo: "https://'/", form: "community" }), "https");
+  rejected(() => readSubmitMapListing({ ...ticket, kind: "community", name: "Nodo", lat: -34.4, lon: -57.8, logo: "https://static.btcmap.org/images/communities/", form: "community" }), "communities");
   rejected(() => readSubmitExperience({ ...ticket, activity: huge, city: "Colonia", form: "experience" }), huge.slice(0, 20));
   rejected(() => readSubmitExperience({ ...ticket, activity: "Taller", city: "Colonia", price: { leak: "price-blob" } as unknown as string, form: "experience" }), "price-blob");
   rejected(() => readSubmitCommunityPin({ ...ticket, name: "Nodo", blurb: "a".repeat(221), form: "pin" }), "aaaa");

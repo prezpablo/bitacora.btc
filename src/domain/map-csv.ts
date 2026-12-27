@@ -155,9 +155,36 @@ export function paysFromCsv(raw: string): PayKey[] {
     .filter((p): p is PayKey => PAY_KEYS.includes(p as PayKey));
 }
 
+const LOGO_HOST =
+  /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/i;
+const LOGO_IPV4 = /^\d{1,3}(?:\.\d{1,3}){3}$/;
+
+function logoHostOk(hostname: string) {
+  const host = hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  if (!host || host.includes("..") || host.startsWith(".") || host.endsWith(".")) return false;
+  if (host.includes(":")) return true;
+  if (LOGO_IPV4.test(host)) return true;
+  return LOGO_HOST.test(host);
+}
+
+function logoPathOk(pathname: string) {
+  const last = (pathname.split("/").pop() || "").trim();
+  return Boolean(last) && last !== "." && last !== "..";
+}
+
+/** Remote image href: real host and a file path. Empty or broken URLs stay out. */
+export function logoHrefOk(u: URL) {
+  if (u.username || u.password) return false;
+  if (/['"<>\\\s]/.test(u.href)) return false;
+  if (!logoHostOk(u.hostname)) return false;
+  if (!logoPathOk(u.pathname)) return false;
+  return true;
+}
+
 export function logoUrl(raw: string) {
   const t = String(raw || "").trim();
   if (!t) return "";
+  if (/['"<>\\\s]/.test(t)) return "";
   if (/^data:image\/(png|jpe?g|gif|webp|svg\+xml)/i.test(t) && t.length < 400_000) return t;
   if (t.startsWith("data:") || /^javascript:/i.test(t)) return "";
   if (t.startsWith("/") && !t.startsWith("//") && /\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(t)) return t;
@@ -170,6 +197,7 @@ export function logoUrl(raw: string) {
       const inner = u.searchParams.get("url");
       if (inner) return logoUrl(inner);
     }
+    if (!logoHrefOk(u)) return "";
     return u.toString();
   } catch {
     return "";
