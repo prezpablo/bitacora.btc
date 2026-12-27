@@ -172,10 +172,16 @@ function logoPathOk(pathname: string) {
   return Boolean(last) && last !== "." && last !== "..";
 }
 
+function hasControl(raw: string) {
+  for (let i = 0; i < raw.length; i++) {
+    if (raw.charCodeAt(i) <= 31) return true;
+  }
+  return false;
+}
+
 /** Remote image href: real host and a file path. Empty or broken URLs stay out. */
 export function logoHrefOk(u: URL) {
   if (u.username || u.password) return false;
-  if (/['"<>\\\s]/.test(u.href)) return false;
   if (!logoHostOk(u.hostname)) return false;
   if (!logoPathOk(u.pathname)) return false;
   return true;
@@ -183,8 +189,7 @@ export function logoHrefOk(u: URL) {
 
 export function logoUrl(raw: string) {
   const t = String(raw || "").trim();
-  if (!t) return "";
-  if (/['"<>\\\s]/.test(t)) return "";
+  if (!t || hasControl(t)) return "";
   if (/^data:image\/(png|jpe?g|gif|webp|svg\+xml)/i.test(t) && t.length < 400_000) return t;
   if (t.startsWith("data:") || /^javascript:/i.test(t)) return "";
   if (t.startsWith("/") && !t.startsWith("//") && /\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(t)) return t;

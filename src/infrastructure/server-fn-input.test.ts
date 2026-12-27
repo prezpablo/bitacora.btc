@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { imgSrc, logoUrl } from "../domain/map-csv.ts";
 import { MAIL_RE } from "./contact-mail.ts";
 import {
   CONTACT_MAIL_RE,
@@ -140,8 +141,6 @@ test("oversized and malformed writes are rejected without a stack or the payload
   rejected(() => readSubmitMapListing({ ...ticket, kind: "shop", name: "Café", lat: 120, lon: -57.8, form: "shop" }), "120");
   rejected(() => readSubmitMapListing({ ...ticket, kind: "shop", name: "Café", lat: "-34.4" as unknown as number, lon: -57.8, form: "shop" }), "-34");
   rejected(() => readSubmitMapListing({ ...ticket, kind: "community", name: "Nodo", lat: -34.4, lon: -57.8, logo: "javascript:alert(1)", form: "community" }), "javascript");
-  rejected(() => readSubmitMapListing({ ...ticket, kind: "community", name: "Nodo", lat: -34.4, lon: -57.8, logo: "https://'/", form: "community" }), "https");
-  rejected(() => readSubmitMapListing({ ...ticket, kind: "community", name: "Nodo", lat: -34.4, lon: -57.8, logo: "https://static.btcmap.org/images/communities/", form: "community" }), "communities");
   rejected(() => readSubmitExperience({ ...ticket, activity: huge, city: "Colonia", form: "experience" }), huge.slice(0, 20));
   rejected(() => readSubmitExperience({ ...ticket, activity: "Taller", city: "Colonia", price: { leak: "price-blob" } as unknown as string, form: "experience" }), "price-blob");
   rejected(() => readSubmitCommunityPin({ ...ticket, name: "Nodo", blurb: "a".repeat(221), form: "pin" }), "aaaa");
@@ -194,4 +193,33 @@ test("long social proofs, business names and CARGA codes are accepted", () => {
   assert.equal(readSubmitMapListing({ ...ticket, kind: "community", name, slug: name, lat: -34.47, lon: -57.84, form: "community" }).slug, name);
   assert.equal(readSubmitListingPatch({ ...ticket, listingId: "local:-34.47000,-57.84000", name, form: "patch" }).name, name);
   assert.equal(readSubmitCommunityPin({ ...ticket, name, blurb: "Encuentro", links: [ig, fb, x], form: "pin" }).links?.[2], x);
+});
+
+test("D-VIVO-04 a patch can keep a pre-existing broken logo so the edit still saves", () => {
+  const broken = "https://static.btcmap.org/images/communities/";
+  const quoted = "https://'/";
+  assert.equal(
+    readSubmitListingPatch({
+      ...ticket,
+      listingId: "btcmap:bitcoin-githurai",
+      name: "The Core - Bitcoin Githurai",
+      logo: broken,
+      form: "patch",
+    }).logo,
+    broken,
+  );
+  assert.equal(
+    readSubmitListingPatch({
+      ...ticket,
+      listingId: "btcmap:bitcoin-githurai",
+      name: "The Core - Bitcoin Githurai",
+      logo: quoted,
+      form: "patch",
+    }).logo,
+    quoted,
+  );
+  assert.equal(logoUrl(broken), "");
+  assert.equal(imgSrc(broken), "");
+  assert.equal(logoUrl(quoted), "");
+  assert.equal(imgSrc(quoted), "");
 });

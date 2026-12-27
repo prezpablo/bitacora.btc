@@ -81,7 +81,7 @@ function lumaCompact(href: string) {
 function unwrap(raw: string) {
   try {
     const t = String(raw || "").trim();
-    if (!t || /['"<>\\\s]/.test(t)) return "";
+    if (!t) return "";
     const u = new URL(t);
     if (u.protocol !== "https:") return "";
     if (u.port) return "";

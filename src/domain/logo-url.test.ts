@@ -60,6 +60,23 @@ test("D-VIVO-04 keeps valid image URLs and still proxies remote hosts through /l
   assert.equal(logoHrefOk(new URL(EMPTY_COMMUNITIES)), false);
 });
 
+test("D-VIVO-04 keeps data images and URLs whose path has a space or apostrophe", () => {
+  const data = "data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==";
+  const dataSpaced = "data:image/jpeg;base64, /9j/4AAQSkZJRg==";
+  assert.equal(logoUrl(data), data);
+  assert.equal(imgSrc(data), data);
+  assert.equal(logoUrl(dataSpaced), dataSpaced);
+  assert.equal(imgSrc(dataSpaced), dataSpaced);
+
+  assert.equal(logoUrl("https://example.com/foo bar.png"), "https://example.com/foo%20bar.png");
+  assert.equal(imgSrc("https://example.com/foo bar.png"), `/logo?u=${encodeURIComponent("https://example.com/foo%20bar.png")}`);
+  assert.equal(logoUrl("https://example.com/foo's.png"), "https://example.com/foo's.png");
+  assert.equal(imgSrc("https://example.com/foo's.png"), `/logo?u=${encodeURIComponent("https://example.com/foo's.png")}`);
+  assert.equal(logoHrefOk(new URL("https://example.com/foo's.png")), true);
+  assert.equal(logoUrl(BROKEN_QUOTE), "");
+  assert.equal(imgSrc(BROKEN_QUOTE), "");
+});
+
 test("D-VIVO-04 /logo rejects broken hrefs before DNS or fetch and keeps SSRF checks", () => {
   const route = readFileSync(new URL("../../server/routes/logo.get.ts", import.meta.url), "utf8");
   assert.match(route, /logoHrefOk/);

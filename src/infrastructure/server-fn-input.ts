@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { logoUrl } from "../domain/map-csv";
 
 /** Misma expresión que `MAIL_RE` en contact-mail. El test las mantiene iguales. */
 export const CONTACT_MAIL_RE =
@@ -87,7 +86,13 @@ function logoShapeOk(raw: string) {
   if (/^(javascript|vbscript|file|blob):/i.test(t)) return false;
   if (/^data:/i.test(t)) return /^data:image\/(png|jpe?g|gif|webp|svg\+xml)/i.test(t);
   if (t.startsWith("/") && !t.startsWith("//")) return /\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(t) && t.length <= 500;
-  return Boolean(logoUrl(t));
+  try {
+    const href = t.startsWith("//") ? `https:${t}` : /^https?:\/\//i.test(t) ? t : `https://${t}`;
+    const u = new URL(href);
+    return u.protocol === "http:" || u.protocol === "https:";
+  } catch {
+    return false;
+  }
 }
 
 const logo = z.string().max(400_000).refine(logoShapeOk).optional();
