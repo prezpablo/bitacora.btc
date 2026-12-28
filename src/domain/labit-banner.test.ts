@@ -490,8 +490,13 @@ test("the week of 30 Nov 2026 shows one card at a time", () => {
     ["2026-12-06T12:00:00-03:00", "aureo-privacidad-2026-12-09"],
     ["2026-12-17T12:00:00-03:00", "bitdevs-sp-2026-12-17"],
     ["2026-12-20T12:00:00-03:00", "bitchill-s04-2027-01-16"],
-    ["2027-01-28T12:00:00-03:00", "plan-b-forum-2027-01-29"],
-    ["2027-02-01T12:00:00-03:00", null],
+    ["2027-01-28T12:00:00-03:00", "running-bitcoin-challenge-2027-01-10"],
+    ["2027-01-29T12:00:00-03:00", "plan-b-forum-2027-01-29"],
+    ["2027-01-31T12:00:00-03:00", "running-bitcoin-challenge-2027-01-10"],
+    ["2027-02-01T12:00:00-03:00", "boss-challenge-2027-01-11"],
+    ["2027-02-21T12:00:00-03:00", "african-bitcoin-circular-economy-summit-2027-02-25"],
+    ["2027-02-26T12:00:00-03:00", "adopting-bitcoin-cape-town-2027-02-26"],
+    ["2027-02-28T00:00:00-03:00", null],
   ];
   for (const [iso, id] of want) assert.equal(pickFeatured(iso)?.id ?? null, id, iso);
 
@@ -509,9 +514,20 @@ test("the week of 30 Nov 2026 shows one card at a time", () => {
   assert.equal(pickFeatured("2026-12-16T23:00:00-03:00")?.id, "bitdevs-sp-2026-12-17");
   assert.equal(pickFeatured("2026-12-18T00:00:00-03:00")?.id, "btc-in-dc-2026-12-18");
   assert.equal(pickFeatured("2026-12-19T19:00:00-03:00")?.id, "bitchill-s04-2027-01-16");
-  assert.equal(pickFeatured("2027-01-27T18:00:00-03:00")?.id, "plan-b-forum-2027-01-29");
+  assert.equal(pickFeatured("2027-01-27T17:59:00-03:00")?.id, "bitchill-s04-2027-01-16");
+  assert.equal(pickFeatured("2027-01-27T18:00:00-03:00")?.id, "running-bitcoin-challenge-2027-01-10");
+  assert.equal(pickFeatured("2027-01-28T23:59:00-03:00")?.id, "running-bitcoin-challenge-2027-01-10");
+  assert.equal(pickFeatured("2027-01-29T00:00:00-03:00")?.id, "plan-b-forum-2027-01-29");
   assert.equal(pickFeatured("2027-01-31T02:44:00-03:00")?.id, "plan-b-forum-2027-01-29");
-  assert.equal(pickFeatured("2027-01-31T02:45:00-03:00"), null);
+  assert.equal(pickFeatured("2027-01-31T02:45:00-03:00")?.id, "running-bitcoin-challenge-2027-01-10");
+  assert.equal(pickFeatured("2027-01-31T23:59:00-03:00")?.id, "running-bitcoin-challenge-2027-01-10");
+  assert.equal(pickFeatured("2027-02-01T00:00:00-03:00")?.id, "boss-challenge-2027-01-11");
+  assert.equal(pickFeatured("2027-02-19T23:59:00-03:00")?.id, "boss-challenge-2027-01-11");
+  assert.equal(pickFeatured("2027-02-20T00:00:00-03:00")?.id, "african-bitcoin-circular-economy-summit-2027-02-25");
+  assert.equal(pickFeatured("2027-02-25T23:59:00-03:00")?.id, "african-bitcoin-circular-economy-summit-2027-02-25");
+  assert.equal(pickFeatured("2027-02-26T00:00:00-03:00")?.id, "adopting-bitcoin-cape-town-2027-02-26");
+  assert.equal(pickFeatured("2027-02-27T23:59:00-03:00")?.id, "adopting-bitcoin-cape-town-2027-02-26");
+  assert.equal(pickFeatured("2027-02-28T00:00:00-03:00"), null);
 
   const ids = [
     "la-crypta-cowork-2026-12-01",
@@ -522,7 +538,11 @@ test("the week of 30 Nov 2026 shows one card at a time", () => {
     "bitdevs-sp-2026-12-17",
     "btc-in-dc-2026-12-18",
     "bitchill-s04-2027-01-16",
+    "running-bitcoin-challenge-2027-01-10",
     "plan-b-forum-2027-01-29",
+    "boss-challenge-2027-01-11",
+    "african-bitcoin-circular-economy-summit-2027-02-25",
+    "adopting-bitcoin-cape-town-2027-02-26",
   ];
   const byId = new Map(FEATURED_EVENTS.map((event) => [event.id, event]));
   const chain = [
@@ -535,7 +555,12 @@ test("the week of 30 Nov 2026 shows one card at a time", () => {
     ["2026-12-16T23:00:00-03:00", "2026-12-18T00:00:00-03:00"],
     ["2026-12-18T00:00:00-03:00", "2026-12-19T19:00:00-03:00"],
     ["2026-12-19T19:00:00-03:00", "2027-01-27T18:00:00-03:00"],
-    ["2027-01-27T18:00:00-03:00", "2027-01-31T02:45:00-03:00"],
+    ["2027-01-27T18:00:00-03:00", "2027-01-29T00:00:00-03:00"],
+    ["2027-01-29T00:00:00-03:00", "2027-01-31T02:45:00-03:00"],
+    ["2027-01-31T02:45:00-03:00", "2027-02-01T00:00:00-03:00"],
+    ["2027-02-01T00:00:00-03:00", "2027-02-20T00:00:00-03:00"],
+    ["2027-02-20T00:00:00-03:00", "2027-02-26T00:00:00-03:00"],
+    ["2027-02-26T00:00:00-03:00", "2027-02-28T00:00:00-03:00"],
   ];
   const windows = ids
     .flatMap((id) => byId.get(id)?.windows ?? [])
@@ -619,12 +644,35 @@ test("the week of 30 Nov 2026 shows one card at a time", () => {
   const plan = byId.get("plan-b-forum-2027-01-29");
   assert.equal(plan?.endsAt, "2027-01-31T02:45:00-03:00");
   assert.equal(Date.parse(plan?.endsAt || ""), Date.parse("2027-01-31T05:45:00Z"));
+  assert.equal(plan?.windows?.[0]?.startsAt, "2027-01-29T00:00:00-03:00");
   assert.equal(plan?.links?.agenda, undefined);
   assert.deepEqual(
     featuredLinks(plan!).map((link) => link.kind),
     ["event", "tickets"],
   );
   assert.equal(plan?.links?.tickets, "https://tickets.planb.sv/events/planbelsalvador/2043475");
+
+  const rbc = byId.get("running-bitcoin-challenge-2027-01-10");
+  assert.equal(rbc?.windows?.length, 2);
+  assert.equal(featuredText(rbc?.whenLine, "es"), "Dom 10 ene – Dom 31 ene");
+  assert.deepEqual(
+    featuredLinks(rbc!).map((link) => link.kind),
+    ["event", "tickets"],
+  );
+  assert.equal(rbc?.links?.tickets, "https://runningbitcoin.us/");
+
+  const boss = byId.get("boss-challenge-2027-01-11");
+  assert.equal(boss?.endsAt, "2027-02-20T00:00:00-03:00");
+  assert.equal(boss?.links?.tickets, "https://tally.so/r/X5589O");
+
+  const summit = byId.get("african-bitcoin-circular-economy-summit-2027-02-25");
+  assert.equal(featuredText(summit?.whenLine, "en"), "Thu 25 Feb · Time TBC");
+  assert.equal(featuredText(summit?.place, "pt"), "Cidade do Cabo");
+
+  const cape = byId.get("adopting-bitcoin-cape-town-2027-02-26");
+  assert.equal(cape?.startsAt, "2027-02-26T04:00:00-03:00");
+  assert.equal(cape?.endsAt, "2027-02-28T00:00:00-03:00");
+  assert.equal(cape?.links?.event, "https://za27.adoptingbitcoin.org/");
 
   for (const id of ids) {
     const event = byId.get(id);
