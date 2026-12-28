@@ -1,0 +1,1418 @@
+{
+  "schemaVersion": 1,
+  "phase": "fase-0",
+  "album": {
+    "id": "bitacora-de-los-21",
+    "slotsTotal": 21,
+    "mvpCardsIncluded": 16,
+    "imageBase": "/repaso/v/",
+    "hash": {
+      "algorithm": "SHA-256",
+      "computedIn": "browser",
+      "api": "crypto.subtle.digest",
+      "filenamePattern": "bitacora21-{nn}-{hash16}.{ext}",
+      "extAsIs": "jpg",
+      "extGenerated": "png",
+      "generatedAtFormat": "ISO 8601 con milisegundos y zona horaria",
+      "nonceFormat": "8 caracteres hexadecimales (crypto.getRandomValues)"
+    }
+  },
+  "reviewNotes": {
+    "pt": "Borrador pendiente de revisión nativa.",
+    "en": "Draft pending native review."
+  },
+  "cards": [
+    {
+      "id": "c01",
+      "order": 1,
+      "image": "/repaso/v/02.jpg",
+      "filenamePattern": "bitacora21-01-{hash16}.{ext}",
+      "milestone": {
+        "type": "unit-start",
+        "ref": "u0",
+        "phase": "MVP",
+        "label": {
+          "es": "Terminar U0 (chequeo de ubicación o salteo)",
+          "pt": "Concluir U0 (checagem de nível ou pular)",
+          "en": "Complete U0 (placement check or skip)"
+        }
+      },
+      "copy": {
+        "es": {
+          "title": "Un texto que cualquiera puede leer",
+          "phrase": "Bitcoin empezó como un texto. Cualquiera puede leerlo.",
+          "why": [
+            "Las reglas de Bitcoin se explicaron en un documento público, el White Paper de 2008.",
+            "Que sean abiertas permite que cualquiera las lea y las compruebe."
+          ],
+          "question": {
+            "prompt": "¿Qué significa que Bitcoin «empezó como un texto»?",
+            "options": [
+              "Que sus reglas se publicaron y cualquiera puede leerlas.",
+              "Que su diseño solo lo conoce una empresa privada.",
+              "Que sus reglas cambian cada vez que alguien lo pide."
+            ],
+            "correct": 0,
+            "feedback": {
+              "ok": "Eso. El White Paper es público: nadie te pide que creas sin mirar.",
+              "retry": "Casi. Es al revés: el diseño está publicado y abierto, y esa transparencia es parte de la idea."
+            }
+          }
+        },
+        "pt": {
+          "title": "Um texto que qualquer pessoa pode ler",
+          "phrase": "O Bitcoin começou como um texto. Qualquer pessoa pode lê-lo.",
+          "why": [
+            "As regras do Bitcoin foram explicadas em um documento público, o White Paper de 2008.",
+            "Serem abertas permite que qualquer pessoa leia e verifique."
+          ],
+          "question": {
+            "prompt": "O que significa dizer que o Bitcoin «começou como um texto»?",
+            "options": [
+              "Que suas regras foram publicadas e qualquer pessoa pode lê-las.",
+              "Que seu projeto só é conhecido por uma empresa privada.",
+              "Que suas regras mudam sempre que alguém pede."
+            ],
+            "correct": 0,
+            "feedback": {
+              "ok": "Exato. O White Paper é público: ninguém pede que você acredite sem olhar.",
+              "retry": "Quase. É o contrário: o projeto é público e aberto, e essa transparência faz parte da ideia."
+            }
+          }
+        },
+        "en": {
+          "title": "A text anyone can read",
+          "phrase": "Bitcoin began as a text. Anyone can read it.",
+          "why": [
+            "Bitcoin's rules were laid out in a public document, the 2008 White Paper.",
+            "Keeping them open lets anyone read and verify them."
+          ],
+          "question": {
+            "prompt": "What does it mean that Bitcoin “began as a text”?",
+            "options": [
+              "Its rules were published so anyone can read them.",
+              "Its design is known only to one private company.",
+              "Its rules change whenever someone requests it."
+            ],
+            "correct": 0,
+            "feedback": {
+              "ok": "Exactly. The White Paper is public: nobody asks you to trust without looking.",
+              "retry": "Not quite. It is the opposite: the design is published and open, and that openness is part of the idea."
+            }
+          }
+        }
+      },
+      "alt": {
+        "es": "Persona sentada de espaldas ante una mesa, en una sala de piedra con una lámpara y un símbolo de Bitcoin luminoso en la pared. Texto: «Bitcoin empezó como un texto. Cualquiera puede leerlo.»",
+        "pt": "Pessoa sentada de costas diante de uma mesa, numa sala de pedra com uma lamparina e um símbolo de Bitcoin luminoso na parede. Texto: «O Bitcoin começou como um texto. Qualquer pessoa pode lê-lo.»",
+        "en": "A person seated with their back to us at a table in a stone room, with a lantern and a glowing Bitcoin symbol on the wall. Text: «Bitcoin began as a text. Anyone can read it.»"
+      },
+      "reviewNote": "Escena parecida a la carta 21; sirve como pareja de inicio y final."
+    },
+    {
+      "id": "c02",
+      "order": 2,
+      "image": "/repaso/v/04.jpg",
+      "filenamePattern": "bitacora21-02-{hash16}.{ext}",
+      "milestone": {
+        "type": "scene",
+        "ref": "u1-s1-entre-personas",
+        "phase": "MVP",
+        "label": {
+          "es": "U1 · Escena 1 completa (Dinero entre personas)",
+          "pt": "U1 · Cena 1 concluída (Dinheiro entre pessoas)",
+          "en": "U1 · Scene 1 completed (Peer-to-peer money)"
+        }
+      },
+      "copy": {
+        "es": {
+          "title": "Efectivo digital",
+          "phrase": "El efectivo digital cabe en una mano y viaja con quien lo tiene.",
+          "why": [
+            "Bitcoin se pensó como dinero entre personas, sin banco en el medio.",
+            "Lo que «viaja con vos» es el acceso (las llaves), no una cuenta de otra persona."
+          ],
+          "question": {
+            "prompt": "¿Qué quiere decir «dinero entre personas»?",
+            "options": [
+              "Que un pago siempre necesita que un banco lo apruebe antes.",
+              "Que un pago puede ir de una persona a otra sin banco en el medio.",
+              "Que un pago solo sirve entre personas del mismo país."
+            ],
+            "correct": 1,
+            "feedback": {
+              "ok": "Eso. La red valida el pago con reglas públicas; no hace falta un intermediario.",
+              "retry": "No exactamente. La idea es la contraria: la red valida los pagos con reglas públicas, sin banco intermediario."
+            }
+          }
+        },
+        "pt": {
+          "title": "Dinheiro digital",
+          "phrase": "O dinheiro digital cabe numa mão e viaja com quem o tem.",
+          "why": [
+            "O Bitcoin foi pensado como dinheiro entre pessoas, sem banco no meio.",
+            "O que «viaja com você» é o acesso (as chaves), não a conta de terceiros."
+          ],
+          "question": {
+            "prompt": "O que significa «dinheiro entre pessoas»?",
+            "options": [
+              "Que um pagamento sempre precisa de um banco para aprovar antes.",
+              "Que um pagamento pode ir de uma pessoa a outra sem banco no meio.",
+              "Que um pagamento só vale entre pessoas do mesmo país."
+            ],
+            "correct": 1,
+            "feedback": {
+              "ok": "Exato. A rede valida o pagamento com regras públicas, sem intermediário.",
+              "retry": "Não exatamente. A ideia é o contrário: a rede valida os pagamentos com regras públicas, sem banco intermediário."
+            }
+          }
+        },
+        "en": {
+          "title": "Digital cash",
+          "phrase": "Digital cash fits in one hand and travels with whoever holds it.",
+          "why": [
+            "Bitcoin was designed as peer-to-peer money, with no bank in the middle.",
+            "What “travels with you” is access (your keys), not someone else's account."
+          ],
+          "question": {
+            "prompt": "What does “peer-to-peer money” mean?",
+            "options": [
+              "A payment always needs a bank to approve it first.",
+              "A payment can move directly between people with no bank in the middle.",
+              "A payment only works between people in the same country."
+            ],
+            "correct": 1,
+            "feedback": {
+              "ok": "Right. The network validates the payment under public rules, with no intermediary.",
+              "retry": "Not quite. It is the opposite: the network validates payments under public rules, without an intermediary bank."
+            }
+          }
+        }
+      },
+      "alt": {
+        "es": "Silueta en una azotea con una moneda luminosa de Bitcoin en la mano, frente a una ciudad bajo un cielo de tormenta al atardecer. Texto: «El efectivo digital cabe en una mano y viaja con quien lo tiene.»",
+        "pt": "Silhueta num terraço com uma moeda luminosa de Bitcoin na mão, diante de uma cidade sob um céu de tempestade ao entardecer. Texto: «O dinheiro digital cabe numa mão e viaja com quem o tem.»",
+        "en": "A silhouette on a rooftop holding a glowing Bitcoin coin, facing a city under a stormy dusk sky. Text: «Digital cash fits in one hand and travels with whoever holds it.»"
+      },
+      "reviewNote": "«Viaja con quien lo tiene» solo es cierto si esa persona tiene las llaves; la carta lo aclara."
+    },
+    {
+      "id": "c03",
+      "order": 3,
+      "image": "/repaso/v/10.jpg",
+      "filenamePattern": "bitacora21-03-{hash16}.{ext}",
+      "milestone": {
+        "type": "scene-perfect",
+        "ref": "u1-s1-entre-personas",
+        "phase": "MVP",
+        "label": {
+          "es": "U1 · Escena 1 sin errores (se puede rehacer)",
+          "pt": "U1 · Cena 1 sem erros (pode ser refeita)",
+          "en": "U1 · Scene 1 with no mistakes (can be retried)"
+        }
+      },
+      "copy": {
+        "es": {
+          "title": "Sin nombre, con reglas",
+          "phrase": "La red no pide tu nombre. Pide una transacción válida.",
+          "why": [
+            "Para usar la red no hace falta identificarse: hace falta cumplir las reglas.",
+            "Ojo: que no pida tu nombre no es anonimato total (mirá la carta 6)."
+          ],
+          "question": {
+            "prompt": "¿Qué comprueba la red cuando recibe un pago?",
+            "options": [
+              "Que quien paga mostró su documento de identidad.",
+              "Que la empresa de la billetera aprobó el pago.",
+              "Que el pago cumple las reglas del protocolo."
+            ],
+            "correct": 2,
+            "feedback": {
+              "ok": "Exacto. La red verifica firmas y reglas, no identidades.",
+              "retry": "La red no pide documentos ni permiso de una empresa: comprueba que la transacción sea válida según las reglas."
+            }
+          }
+        },
+        "pt": {
+          "title": "Sem nome, com regras",
+          "phrase": "A rede não pede o seu nome. Pede uma transação válida.",
+          "why": [
+            "Para usar a rede não é preciso se identificar: é preciso cumprir as regras.",
+            "Atenção: não pedir seu nome não significa anonimato total (veja a carta 6)."
+          ],
+          "question": {
+            "prompt": "O que a rede confere ao receber um pagamento?",
+            "options": [
+              "Que quem paga mostrou um documento de identidade.",
+              "Que a empresa da carteira aprovou o pagamento.",
+              "Que o pagamento cumpre as regras do protocolo."
+            ],
+            "correct": 2,
+            "feedback": {
+              "ok": "Exato. A rede verifica assinaturas e regras, não identidades.",
+              "retry": "A rede não pede documentos nem permissão de uma empresa: ela confere se a transação é válida."
+            }
+          }
+        },
+        "en": {
+          "title": "No name, just rules",
+          "phrase": "The network doesn't ask for your name. It asks for a valid transaction.",
+          "why": [
+            "Using the network does not require an ID: it requires following the rules.",
+            "Note: not asking for your name is not full anonymity (see card 6)."
+          ],
+          "question": {
+            "prompt": "What does the network check when it receives a payment?",
+            "options": [
+              "That the sender showed a government ID.",
+              "That the wallet company approved the payment.",
+              "That the payment follows the protocol rules."
+            ],
+            "correct": 2,
+            "feedback": {
+              "ok": "Exactly. The network verifies signatures and rules, not identities.",
+              "retry": "The network does not ask for IDs or company approval: it checks that the transaction is valid under the rules."
+            }
+          }
+        }
+      },
+      "alt": {
+        "es": "Portal de piedra con circuitos tallados; por la abertura se ve un resplandor naranja con estrellas. Texto: «La red no pide tu nombre. Pide una transacción válida.»",
+        "pt": "Portal de pedra com circuitos esculpidos; pela abertura vê-se um brilho laranja com estrelas. Texto: «A rede não pede o seu nome. Pede uma transação válida.»",
+        "en": "A stone gateway carved with circuit patterns; through the opening, an orange glow full of stars. Text: «The network doesn't ask for your name. It asks for a valid transaction.»"
+      },
+      "reviewNote": "No pedir nombre no equivale a anonimato; se equilibra con la carta 6."
+    },
+    {
+      "id": "c04",
+      "order": 4,
+      "image": "/repaso/v/13.jpg",
+      "filenamePattern": "bitacora21-04-{hash16}.{ext}",
+      "milestone": {
+        "type": "scene",
+        "ref": "u1-s2-tope-y-sats",
+        "phase": "MVP",
+        "label": {
+          "es": "U1 · Escena 2 completa (21 millones y sats)",
+          "pt": "U1 · Cena 2 concluída (21 milhões e sats)",
+          "en": "U1 · Scene 2 completed (21 million cap and sats)"
+        }
+      },
+      "copy": {
+        "es": {
+          "title": "Un tope conocido",
+          "phrase": "Hay un techo: veintiún millones. Después, nadie fabrica más.",
+          "why": [
+            "El límite está en las reglas del protocolo y se puede comprobar.",
+            "Saberlo ayuda a separar un dato técnico de un eslogan."
+          ],
+          "question": {
+            "prompt": "¿Dónde está escrito el límite de 21 millones?",
+            "options": [
+              "En las reglas del protocolo, que todos pueden revisar.",
+              "En una decisión que una empresa toma cada año.",
+              "En un contrato privado entre dos casas de cambio."
+            ],
+            "correct": 0,
+            "feedback": {
+              "ok": "Eso. Es una regla del software que cada nodo comprueba; no depende de una promesa.",
+              "retry": "El tope no lo fija una empresa ni un acuerdo privado: está en las reglas que cada nodo verifica."
+            }
+          }
+        },
+        "pt": {
+          "title": "Um limite conhecido",
+          "phrase": "Há um teto: vinte e um milhões. Depois, ninguém fabrica mais.",
+          "why": [
+            "O limite está nas regras do protocolo e pode ser verificado.",
+            "Saber disso ajuda a separar um fato técnico de um slogan."
+          ],
+          "question": {
+            "prompt": "Onde está escrito o limite de 21 milhões?",
+            "options": [
+              "Nas regras do protocolo, que qualquer pessoa pode revisar.",
+              "Em uma decisão tomada por uma empresa a cada ano.",
+              "Em um contrato privado entre duas corretoras."
+            ],
+            "correct": 0,
+            "feedback": {
+              "ok": "Exato. É uma regra do software que cada nó confere; não depende de promessa.",
+              "retry": "O teto não é definido por uma empresa nem por acordo privado: está nas regras que cada nó verifica."
+            }
+          }
+        },
+        "en": {
+          "title": "A known ceiling",
+          "phrase": "There is a ceiling: twenty-one million. After that, nobody makes more.",
+          "why": [
+            "The cap lives in the protocol rules and can be checked by anyone.",
+            "Knowing that helps separate a technical fact from a slogan."
+          ],
+          "question": {
+            "prompt": "Where is the 21 million limit written?",
+            "options": [
+              "In the protocol rules that anyone can inspect.",
+              "In a decision one company makes each year.",
+              "In a private contract between two exchanges."
+            ],
+            "correct": 0,
+            "feedback": {
+              "ok": "Right. It is a software rule checked by every node, not a promise.",
+              "retry": "No company or private contract sets the cap: it lives in the rules every node verifies."
+            }
+          }
+        }
+      },
+      "alt": {
+        "es": "El símbolo de Bitcoin rodeado por una espiral de polvo dorado en el espacio. Texto: «Hay un techo: veintiún millones. Después, nadie fabrica más.»",
+        "pt": "O símbolo do Bitcoin cercado por uma espiral de poeira dourada no espaço. Texto: «Há um teto: vinte e um milhões. Depois, ninguém fabrica mais.»",
+        "en": "The Bitcoin symbol surrounded by a spiral of golden dust in space. Text: «There is a ceiling: twenty-one million. After that, nobody makes more.»"
+      },
+      "reviewNote": null
+    },
+    {
+      "id": "c05",
+      "order": 5,
+      "image": "/repaso/v/03.jpg",
+      "filenamePattern": "bitacora21-05-{hash16}.{ext}",
+      "milestone": {
+        "type": "scene-perfect",
+        "ref": "u1-s2-tope-y-sats",
+        "phase": "MVP",
+        "label": {
+          "es": "U1 · Escena 2 sin errores (se puede rehacer)",
+          "pt": "U1 · Cena 2 sem erros (pode ser refeita)",
+          "en": "U1 · Scene 2 with no mistakes (can be retried)"
+        }
+      },
+      "copy": {
+        "es": {
+          "title": "Partir la moneda",
+          "phrase": "Se puede partir la moneda. No el tope de veintiún millones.",
+          "why": [
+            "Un bitcoin se divide en unidades más chicas: los satoshis, o sats.",
+            "Dividir no crea más bitcoin: el total sigue igual."
+          ],
+          "question": {
+            "prompt": "¿Cuántos sats tiene un bitcoin?",
+            "options": [
+              "Cien mil sats en total.",
+              "Cien millones de sats.",
+              "Mil millones de sats."
+            ],
+            "correct": 1,
+            "feedback": {
+              "ok": "Eso: 1 bitcoin son 100.000.000 sats. Partir la unidad no cambia el tope total.",
+              "retry": "Un bitcoin se divide en cien millones de sats. Dividir no crea más bitcoin: el total sigue igual."
+            }
+          }
+        },
+        "pt": {
+          "title": "Dividir a moeda",
+          "phrase": "Dá para dividir a moeda. Não o teto de vinte e um milhões.",
+          "why": [
+            "Um bitcoin se divide em unidades menores: os satoshis, ou sats.",
+            "Dividir não cria mais bitcoin: o total continua igual."
+          ],
+          "question": {
+            "prompt": "Quantos sats tem um bitcoin?",
+            "options": [
+              "Cem mil sats no total.",
+              "Cem milhões de sats.",
+              "Um bilhão de sats."
+            ],
+            "correct": 1,
+            "feedback": {
+              "ok": "Exato: 1 bitcoin equivale a 100.000.000 sats. Dividir não muda o teto.",
+              "retry": "Um bitcoin se divide em cem milhões de sats. Dividir não cria mais bitcoin."
+            }
+          }
+        },
+        "en": {
+          "title": "Splitting the coin",
+          "phrase": "The coin can be split. The twenty-one million cap cannot.",
+          "why": [
+            "One bitcoin divides into smaller units: satoshis, or sats.",
+            "Splitting does not create more bitcoin: the total stays the same."
+          ],
+          "question": {
+            "prompt": "How many sats are in one bitcoin?",
+            "options": [
+              "One hundred thousand sats.",
+              "One hundred million sats.",
+              "One billion sats."
+            ],
+            "correct": 1,
+            "feedback": {
+              "ok": "Right: 1 bitcoin equals 100,000,000 sats. Splitting never changes the cap.",
+              "retry": "One bitcoin divides into one hundred million sats. Splitting does not create new bitcoin."
+            }
+          }
+        }
+      },
+      "alt": {
+        "es": "Moneda antigua de bronce con el símbolo de Bitcoin, partida por grietas luminosas. Texto: «Se puede partir la moneda. No el tope de veintiún millones.»",
+        "pt": "Moeda antiga de bronze com o símbolo do Bitcoin, partida por rachaduras luminosas. Texto: «Dá para dividir a moeda. Não o teto de vinte e um milhões.»",
+        "en": "An ancient bronze coin with the Bitcoin symbol, split by glowing cracks. Text: «The coin can be split. The twenty-one million cap cannot.»"
+      },
+      "reviewNote": "La moneda agrietada puede leerse como «se rompe»; la carta aclara que es divisible."
+    },
+    {
+      "id": "c06",
+      "order": 6,
+      "image": "/repaso/v/14.jpg",
+      "filenamePattern": "bitacora21-06-{hash16}.{ext}",
+      "milestone": {
+        "type": "scene",
+        "ref": "u1-s3-cadena-y-nodos",
+        "phase": "MVP",
+        "label": {
+          "es": "U1 · Escena 3 completa (la cadena)",
+          "pt": "U1 · Cena 3 concluída (a cadeia)",
+          "en": "U1 · Scene 3 completed (the chain)"
+        }
+      },
+      "copy": {
+        "es": {
+          "title": "Todo queda a la vista",
+          "phrase": "La cadena es un espejo. Lo que entra, queda a la vista.",
+          "why": [
+            "Las transacciones son públicas; las direcciones no llevan tu nombre, pero dejan rastro.",
+            "Por eso conviene cuidar la privacidad: pseudónimo no es anónimo."
+          ],
+          "question": {
+            "prompt": "¿Qué es cierto de la cadena de bloques?",
+            "options": [
+              "Las transacciones quedan ocultas hasta que alguien las pide.",
+              "Solo la persona que pagó puede ver cada transacción.",
+              "Cualquiera puede ver las transacciones que se registran."
+            ],
+            "correct": 2,
+            "feedback": {
+              "ok": "Eso. El registro es público: sirve para verificar, pero también deja rastro.",
+              "retry": "Es al revés: el registro es público y cualquiera puede mirarlo. Por eso importa cuidar la privacidad."
+            }
+          }
+        },
+        "pt": {
+          "title": "Tudo fica à vista",
+          "phrase": "A cadeia é um espelho. O que entra fica à vista.",
+          "why": [
+            "As transações são públicas; os endereços não levam seu nome, mas deixam rastro.",
+            "Por isso vale cuidar da privacidade: pseudônimo não é anônimo."
+          ],
+          "question": {
+            "prompt": "O que é verdade sobre a cadeia de blocos?",
+            "options": [
+              "As transações ficam ocultas até alguém pedir acesso.",
+              "Só a pessoa que pagou pode ver cada transação.",
+              "Qualquer pessoa pode ver as transações registradas."
+            ],
+            "correct": 2,
+            "feedback": {
+              "ok": "Exato. O registro é público: serve para verificar, mas também deixa rastro.",
+              "retry": "É o contrário: o registro é público e qualquer pessoa pode consultar."
+            }
+          }
+        },
+        "en": {
+          "title": "Everything stays in plain sight",
+          "phrase": "The chain is a mirror. What goes in stays in plain sight.",
+          "why": [
+            "Transactions are public; addresses do not carry your name, yet they leave a trail.",
+            "That is why privacy matters: pseudonymous is not anonymous."
+          ],
+          "question": {
+            "prompt": "What is true about the blockchain?",
+            "options": [
+              "Transactions stay hidden until someone requests them.",
+              "Only the sender can see each transaction.",
+              "Anyone can inspect the recorded transactions."
+            ],
+            "correct": 2,
+            "feedback": {
+              "ok": "Right. The ledger is public: great for verification, and it also leaves a trail.",
+              "retry": "It is the opposite: the ledger is public and anyone can inspect it."
+            }
+          }
+        }
+      },
+      "alt": {
+        "es": "El símbolo de Bitcoin en neón naranja y su reflejo en un charco sobre piedra mojada. Texto: «La cadena es un espejo. Lo que entra, queda a la vista.»",
+        "pt": "O símbolo do Bitcoin em neon laranja e seu reflexo numa poça sobre pedra molhada. Texto: «A cadeia é um espelho. O que entra fica à vista.»",
+        "en": "The Bitcoin symbol in orange neon and its reflection in a puddle on wet stone. Text: «The chain is a mirror. What goes in stays in plain sight.»"
+      },
+      "reviewNote": null
+    },
+    {
+      "id": "c07",
+      "order": 7,
+      "image": "/repaso/v/05.jpg",
+      "filenamePattern": "bitacora21-07-{hash16}.{ext}",
+      "milestone": {
+        "type": "scene-perfect",
+        "ref": "u1-s3-cadena-y-nodos",
+        "phase": "MVP",
+        "label": {
+          "es": "U1 · Escena 3 sin errores (se puede rehacer)",
+          "pt": "U1 · Cena 3 sem erros (pode ser refeita)",
+          "en": "U1 · Scene 3 with no mistakes (can be retried)"
+        }
+      },
+      "copy": {
+        "es": {
+          "title": "Sin centro",
+          "phrase": "No hay un centro. Muchos nodos miran lo mismo.",
+          "why": [
+            "Muchas computadoras (nodos) guardan una copia del registro y revisan las reglas.",
+            "Ninguna decide sola qué es válido."
+          ],
+          "question": {
+            "prompt": "¿Qué hace un nodo?",
+            "options": [
+              "Guarda tus bitcoin y te los devuelve cuando se lo pedís.",
+              "Guarda una copia del registro y revisa cada bloque.",
+              "Decide cada día cuánto vale un bitcoin en el mercado."
+            ],
+            "correct": 1,
+            "feedback": {
+              "ok": "Eso. Un nodo verifica; no guarda fondos de nadie.",
+              "retry": "Un nodo no guarda tus bitcoin ni fija precios: guarda una copia del registro y comprueba las reglas."
+            }
+          }
+        },
+        "pt": {
+          "title": "Sem centro",
+          "phrase": "Não há um centro. Muitos nós olham para o mesmo.",
+          "why": [
+            "Muitos computadores (nós) guardam uma cópia do registro e conferem as regras.",
+            "Nenhum decide sozinho o que é válido."
+          ],
+          "question": {
+            "prompt": "O que faz um nó?",
+            "options": [
+              "Guarda seus bitcoins e devolve quando você pede.",
+              "Guarda uma cópia do registro e confere cada bloco.",
+              "Decide todo dia quanto vale um bitcoin no mercado."
+            ],
+            "correct": 1,
+            "feedback": {
+              "ok": "Exato. Um nó verifica; não guarda fundos de ninguém.",
+              "retry": "Um nó não guarda seus bitcoins nem define preços: guarda o registro e verifica as regras."
+            }
+          }
+        },
+        "en": {
+          "title": "No center",
+          "phrase": "There is no center. Many nodes watch the same ledger.",
+          "why": [
+            "Many computers (nodes) keep a copy of the ledger and check the rules.",
+            "No single one decides alone what is valid."
+          ],
+          "question": {
+            "prompt": "What does a node do?",
+            "options": [
+              "Holds your bitcoin and returns it when you ask.",
+              "Keeps a copy of the ledger and checks every block.",
+              "Decides each day what one bitcoin costs."
+            ],
+            "correct": 1,
+            "feedback": {
+              "ok": "Right. A node verifies; it does not hold anyone's funds.",
+              "retry": "A node does not hold funds or set prices: it keeps a copy of the ledger and checks the rules."
+            }
+          }
+        }
+      },
+      "alt": {
+        "es": "Remolino de luz dorada con el símbolo de Bitcoin en el centro y pequeñas galaxias alrededor. Texto: «No hay un centro. Hay miles de nodos mirando lo mismo.»",
+        "pt": "Redemoinho de luz dourada com o símbolo do Bitcoin no centro e pequenas galáxias ao redor. Texto: «Não há um centro. Há milhares de nós olhando para o mesmo.»",
+        "en": "A whirl of golden light with the Bitcoin symbol at its center and small galaxies around it. Text: «There is no center. Thousands of nodes watch the same thing.»"
+      },
+      "reviewNote": "«Miles de nodos» en la imagen es una cifra no verificada; la frase de la tarjeta dice «Muchos nodos»."
+    },
+    {
+      "id": "c08",
+      "order": 8,
+      "image": "/repaso/v/18.jpg",
+      "filenamePattern": "bitacora21-08-{hash16}.{ext}",
+      "milestone": {
+        "type": "scene",
+        "ref": "u1-s4-que-no-es-bitacora",
+        "phase": "MVP",
+        "label": {
+          "es": "U1 · Escena 4 completa (qué NO es Bitácora)",
+          "pt": "U1 · Cena 4 concluída (o que o Bitácora NÃO é)",
+          "en": "U1 · Scene 4 completed (what Bitácora is NOT)"
+        }
+      },
+      "copy": {
+        "es": {
+          "title": "El faro",
+          "phrase": "El faro no guarda tu barco. Te muestra por dónde seguir.",
+          "why": [
+            "Bitácora es un mapa propio de Latinoamérica y un espacio para aprender: no custodia fondos ni guarda llaves.",
+            "Te orienta; las decisiones y las llaves siguen siendo tuyas."
+          ],
+          "question": {
+            "prompt": "¿Qué NO hace Bitácora.btc?",
+            "options": [
+              "Mostrar comunidades y comercios en un mapa.",
+              "Ofrecer material para aprender sobre Bitcoin.",
+              "Guardar tus llaves o custodiar tus fondos."
+            ],
+            "correct": 2,
+            "feedback": {
+              "ok": "Eso. Bitácora no custodia: es un mapa propio y un espacio para aprender.",
+              "retry": "Mostrar el mapa y enseñar sí lo hace. Lo que no hace es guardar llaves ni fondos."
+            }
+          }
+        },
+        "pt": {
+          "title": "O farol",
+          "phrase": "O farol não guarda o seu barco. Mostra por onde seguir.",
+          "why": [
+            "O Bitácora é um mapa próprio da América Latina e um espaço para aprender: não guarda fundos nem chaves.",
+            "Ele orienta; as decisões e as chaves continuam com você."
+          ],
+          "question": {
+            "prompt": "O que o Bitácora.btc NÃO faz?",
+            "options": [
+              "Mostrar comunidades e comércios em um mapa.",
+              "Oferecer material para aprender sobre Bitcoin.",
+              "Guardar suas chaves ou fazer custódia dos seus fundos."
+            ],
+            "correct": 2,
+            "feedback": {
+              "ok": "Exato. O Bitácora não faz custódia: é um mapa próprio e um espaço educativo.",
+              "retry": "Mostrar o mapa e ensinar ele faz. O que não faz é guardar chaves ou fundos."
+            }
+          }
+        },
+        "en": {
+          "title": "The lighthouse",
+          "phrase": "The lighthouse doesn't keep your boat. It shows you where to go.",
+          "why": [
+            "Bitácora is an independent Latin American map and learning space: it never holds funds or keys.",
+            "It guides you; your decisions and keys stay yours."
+          ],
+          "question": {
+            "prompt": "What does Bitácora.btc NOT do?",
+            "options": [
+              "Show communities and merchants on a map.",
+              "Offer material to learn about Bitcoin.",
+              "Hold your keys or custody your funds."
+            ],
+            "correct": 2,
+            "feedback": {
+              "ok": "Right. Bitácora never custodies: it is an independent map and learning space.",
+              "retry": "It does show the map and teach. What it never does is hold keys or funds."
+            }
+          }
+        }
+      },
+      "alt": {
+        "es": "Faro de piedra con el símbolo de Bitcoin en la linterna, sobre un acantilado frente a un mar agitado. Texto: «El faro no guarda tu barco. Te muestra por dónde seguir.»",
+        "pt": "Farol de pedra com o símbolo do Bitcoin na lanterna, sobre um penhasco diante de um mar agitado. Texto: «O farol não guarda o seu barco. Mostra por onde seguir.»",
+        "en": "A stone lighthouse with the Bitcoin symbol in its lantern, on a cliff above a rough sea. Text: «The lighthouse doesn't keep your boat. It shows you where to go.»"
+      },
+      "reviewNote": null
+    },
+    {
+      "id": "c09",
+      "order": 9,
+      "image": "/repaso/v/01.jpg",
+      "filenamePattern": "bitacora21-09-{hash16}.{ext}",
+      "milestone": {
+        "type": "unit-check",
+        "ref": "u1",
+        "phase": "MVP",
+        "label": {
+          "es": "Chequeo de U1 aprobado (4 de 5)",
+          "pt": "Checagem da U1 aprovada (4 de 5)",
+          "en": "U1 check passed (4 of 5)"
+        }
+      },
+      "copy": {
+        "es": {
+          "title": "Podés verificar",
+          "phrase": "No hace falta pedir permiso. Podés verificar.",
+          "why": [
+            "Verificar es comprobar por tu cuenta, con reglas y datos públicos.",
+            "Es la mejor defensa contra quien te pide que le creas."
+          ],
+          "question": {
+            "prompt": "¿Qué es «verificar» en Bitcoin?",
+            "options": [
+              "Comprobar por tu cuenta que algo cumple las reglas públicas.",
+              "Pedirle a un tercero que confirme que todo está bien.",
+              "Esperar a que una empresa famosa lo garantice."
+            ],
+            "correct": 0,
+            "feedback": {
+              "ok": "Eso. Verificar es no depender de la palabra de otro.",
+              "retry": "Verificar es lo contrario de confiar a ciegas: se comprueba con reglas y datos públicos."
+            }
+          }
+        },
+        "pt": {
+          "title": "Você pode verificar",
+          "phrase": "Não precisa pedir permissão. Você pode verificar.",
+          "why": [
+            "Verificar é conferir por conta própria, com regras e dados públicos.",
+            "É a melhor defesa contra quem pede confiança cega."
+          ],
+          "question": {
+            "prompt": "O que significa «verificar» no Bitcoin?",
+            "options": [
+              "Conferir por conta própria se algo cumpre as regras públicas.",
+              "Pedir a um terceiro que confirme se está tudo certo.",
+              "Esperar que uma empresa famosa dê garantia."
+            ],
+            "correct": 0,
+            "feedback": {
+              "ok": "Exato. Verificar é não depender da palavra de outra pessoa.",
+              "retry": "Verificar é o oposto de confiar cegamente: confere-se com regras e dados públicos."
+            }
+          }
+        },
+        "en": {
+          "title": "You can verify",
+          "phrase": "No need to ask permission. You can verify.",
+          "why": [
+            "Verifying means checking for yourself using public rules and data.",
+            "It is your strongest defense against anyone asking for blind trust."
+          ],
+          "question": {
+            "prompt": "What does “verify” mean in Bitcoin?",
+            "options": [
+              "Checking for yourself that something follows the public rules.",
+              "Asking a third party to confirm everything is fine.",
+              "Waiting for a well-known company to vouch for it."
+            ],
+            "correct": 0,
+            "feedback": {
+              "ok": "Right. Verifying means not relying on someone else's word.",
+              "retry": "Verifying is the opposite of blind trust: you check against public rules and data."
+            }
+          }
+        }
+      },
+      "alt": {
+        "es": "Figura que camina por un sendero de luz hacia un ojo gigante de nubes y fuego con el símbolo de Bitcoin. Texto: «No hace falta pedir permiso. Podés verificar.»",
+        "pt": "Figura que caminha por uma trilha de luz rumo a um olho gigante de nuvens e fogo com o símbolo do Bitcoin. Texto: «Não precisa pedir permissão. Você pode verificar.»",
+        "en": "A figure walking along a path of light toward a giant eye of clouds and fire with the Bitcoin symbol. Text: «No need to ask permission. You can verify.»"
+      },
+      "reviewNote": null
+    },
+    {
+      "id": "c10",
+      "order": 10,
+      "image": "/repaso/v/06.jpg",
+      "filenamePattern": "bitacora21-10-{hash16}.{ext}",
+      "milestone": {
+        "type": "review-return",
+        "ref": "review",
+        "phase": "MVP",
+        "label": {
+          "es": "Primer repaso al día siguiente (volver tras una pausa)",
+          "pt": "Primeira revisão no dia seguinte (voltar após uma pausa)",
+          "en": "First review the next day (returning after a pause)"
+        }
+      },
+      "copy": {
+        "es": {
+          "title": "Si uno cae, sigue el pasillo",
+          "phrase": "Si cae un nodo, el pasillo sigue.",
+          "why": [
+            "La red no depende de una sola computadora.",
+            "Tu aprendizaje tampoco: si pausás unos días, tus hallazgos quedan guardados."
+          ],
+          "question": {
+            "prompt": "Si un nodo se apaga, ¿qué pasa con la red?",
+            "options": [
+              "Se detiene hasta que ese nodo vuelva a encenderse.",
+              "Pierde la información que ese nodo tenía guardada.",
+              "Sigue funcionando con los demás nodos que la sostienen."
+            ],
+            "correct": 2,
+            "feedback": {
+              "ok": "Eso. Hay copias del registro en muchos lugares.",
+              "retry": "La red no se detiene ni pierde datos: otros nodos tienen la misma copia."
+            }
+          }
+        },
+        "pt": {
+          "title": "Se um cai, o corredor continua",
+          "phrase": "Se um nó cai, o corredor continua.",
+          "why": [
+            "A rede não depende de um único computador.",
+            "Seu aprendizado também não: se você fizer uma pausa, seus achados continuam salvos."
+          ],
+          "question": {
+            "prompt": "Se um nó desliga, o que acontece com a rede?",
+            "options": [
+              "Para até esse nó ser ligado de novo.",
+              "Perde os dados que esse nó tinha guardado.",
+              "Continua funcionando com os demais nós."
+            ],
+            "correct": 2,
+            "feedback": {
+              "ok": "Exato. Existem cópias do registro em muitos lugares.",
+              "retry": "A rede não para nem perde dados: outros nós têm a mesma cópia."
+            }
+          }
+        },
+        "en": {
+          "title": "If one falls, the corridor goes on",
+          "phrase": "If one node falls, the corridor goes on.",
+          "why": [
+            "The network never depends on a single computer.",
+            "Neither does your learning: if you take a break, your findings stay saved."
+          ],
+          "question": {
+            "prompt": "If one node shuts down, what happens to the network?",
+            "options": [
+              "It stops until that node comes back online.",
+              "It loses the data that node was holding.",
+              "It keeps running with all the other nodes."
+            ],
+            "correct": 2,
+            "feedback": {
+              "ok": "Right. Copies of the ledger live in many places.",
+              "retry": "The network neither stops nor loses data: other nodes hold the same copy."
+            }
+          }
+        }
+      },
+      "alt": {
+        "es": "Pasillo largo con columnas oscuras a los lados, haces de luz naranja desde lo alto y el símbolo de Bitcoin en el suelo. Texto: «Si cae un nodo, el pasillo sigue.»",
+        "pt": "Corredor longo com colunas escuras dos lados, feixes de luz laranja do alto e o símbolo do Bitcoin no chão. Texto: «Se um nó cai, o corredor continua.»",
+        "en": "A long corridor with dark columns on both sides, beams of orange light from above and the Bitcoin symbol on the floor. Text: «If one node falls, the corridor goes on.»"
+      },
+      "reviewNote": "La banda de texto tapa parte del símbolo en el piso."
+    },
+    {
+      "id": "c11",
+      "order": 11,
+      "image": "/repaso/v/08.jpg",
+      "filenamePattern": "bitacora21-11-{hash16}.{ext}",
+      "milestone": {
+        "type": "scene",
+        "ref": "u2-s1-que-es-billetera",
+        "phase": "MVP",
+        "label": {
+          "es": "U2 · Escena 1 completa (qué es una billetera)",
+          "pt": "U2 · Cena 1 concluída (o que é uma carteira)",
+          "en": "U2 · Scene 1 completed (what a wallet is)"
+        }
+      },
+      "copy": {
+        "es": {
+          "title": "Quién tiene las llaves",
+          "phrase": "Si no tenés las llaves, no controlás el acceso.",
+          "why": [
+            "En una billetera propia, tu control depende de tus llaves.",
+            "Si otra persona las guarda, ese acceso es de ella, no tuyo."
+          ],
+          "question": {
+            "prompt": "¿Qué quiere decir «si no son tus llaves, no son tus bitcoin»?",
+            "options": [
+              "Que si otro guarda tus llaves, él controla el acceso.",
+              "Que las llaves son un adorno que no cambia nada.",
+              "Que los bitcoin existen solo mientras tengas celular."
+            ],
+            "correct": 0,
+            "feedback": {
+              "ok": "Eso. Quien tiene las llaves controla el acceso.",
+              "retry": "Las llaves son justamente lo que da control. Si las guarda otra persona, el acceso es suyo."
+            }
+          }
+        },
+        "pt": {
+          "title": "Quem tem as chaves",
+          "phrase": "Se você não tem as chaves, não controla o acesso.",
+          "why": [
+            "Em uma carteira própria, seu controle depende das suas chaves.",
+            "Se outra pessoa guarda as chaves, o controle é dela."
+          ],
+          "question": {
+            "prompt": "O que significa «se não são suas chaves, não são seus bitcoins»?",
+            "options": [
+              "Que se outro guarda suas chaves, ele controla o acesso.",
+              "Que as chaves são um enfeite que não muda nada.",
+              "Que os bitcoins só existem enquanto você tiver celular."
+            ],
+            "correct": 0,
+            "feedback": {
+              "ok": "Exato. Quem tem as chaves controla o acesso.",
+              "retry": "As chaves são justamente o que dá controle. Se outro as guarda, o acesso é dele."
+            }
+          }
+        },
+        "en": {
+          "title": "Who holds the keys",
+          "phrase": "If you do not hold the keys, you do not control access.",
+          "why": [
+            "In a self-custody wallet, your control depends on your keys.",
+            "If someone else holds them, they control that access."
+          ],
+          "question": {
+            "prompt": "What does “not your keys, not your coins” mean?",
+            "options": [
+              "If someone else holds your keys, they control access.",
+              "Keys are decorative and change nothing.",
+              "Bitcoin only exists while your phone works."
+            ],
+            "correct": 0,
+            "feedback": {
+              "ok": "Right. Whoever holds the keys controls access.",
+              "retry": "Keys are what give control. If someone else holds them, access belongs to them."
+            }
+          }
+        }
+      },
+      "alt": {
+        "es": "Dos manos curtidas sostienen una moneda naranja de Bitcoin sobre una superficie de madera oscura. Texto: «Si no la tenés vos, no es tuya.»",
+        "pt": "Duas mãos calejadas seguram uma moeda laranja de Bitcoin sobre uma superfície de madeira escura. Texto: «Se não está com você, não é sua.»",
+        "en": "Two weathered hands holding an orange Bitcoin coin over a dark wooden surface. Text: «If you don't hold it, it isn't yours.»"
+      },
+      "reviewNote": "«La» en la imagen es ambiguo; la frase de la tarjeta aclara «las llaves»."
+    },
+    {
+      "id": "c12",
+      "order": 12,
+      "image": "/repaso/v/07.jpg",
+      "filenamePattern": "bitacora21-12-{hash16}.{ext}",
+      "milestone": {
+        "type": "scene",
+        "ref": "u2-s2-frase-respaldo",
+        "phase": "MVP",
+        "label": {
+          "es": "U2 · Escena 2 completa (frase de recuperación)",
+          "pt": "U2 · Cena 2 concluída (frase de recuperação)",
+          "en": "U2 · Scene 2 completed (recovery phrase)"
+        }
+      },
+      "copy": {
+        "es": {
+          "title": "La tormenta pasa",
+          "phrase": "La tormenta no apaga la red. Tus llaves siguen con vos.",
+          "why": [
+            "La red sigue funcionando aunque a vos se te rompa el celular.",
+            "Con la frase de recuperación bien guardada, podés restaurar tu billetera."
+          ],
+          "question": {
+            "prompt": "¿Dónde conviene guardar la frase de recuperación?",
+            "options": [
+              "En una foto dentro de la galería del celular.",
+              "En papel o metal, en un lugar seguro y apartado.",
+              "En un mensaje que te mandás a vos mismo."
+            ],
+            "correct": 1,
+            "feedback": {
+              "ok": "Eso. Una foto o un mensaje pueden quedar expuestos si te roban el celular o la cuenta.",
+              "retry": "Una foto o un mensaje se pueden robar junto con el celular o la cuenta. Papel o metal, apartado del teléfono, es más seguro."
+            }
+          }
+        },
+        "pt": {
+          "title": "A tempestade passa",
+          "phrase": "A tempestade não apaga a rede. Suas chaves continuam com você.",
+          "why": [
+            "A rede segue funcionando mesmo se o seu celular quebrar.",
+            "Com a frase de recuperação bem guardada, você restaura sua carteira."
+          ],
+          "question": {
+            "prompt": "Onde vale guardar a frase de recuperação?",
+            "options": [
+              "Em uma foto na galeria do celular.",
+              "Em papel ou metal, em local seguro e afastado.",
+              "Em uma mensagem enviada para você mesmo."
+            ],
+            "correct": 1,
+            "feedback": {
+              "ok": "Exato. Foto ou mensagem podem vazar se roubarem o aparelho ou a conta.",
+              "retry": "Foto ou mensagem ficam expostas junto com o aparelho ou a conta. Papel ou metal fora da internet é mais seguro."
+            }
+          }
+        },
+        "en": {
+          "title": "The storm passes",
+          "phrase": "The storm doesn't switch off the network. Your keys stay with you.",
+          "why": [
+            "The network keeps running even if your phone breaks.",
+            "With your recovery phrase safely stored, you can restore your wallet."
+          ],
+          "question": {
+            "prompt": "Where should you store a recovery phrase?",
+            "options": [
+              "In a photo inside your phone's gallery.",
+              "On paper or metal in a safe, separate place.",
+              "In a chat message sent to yourself."
+            ],
+            "correct": 1,
+            "feedback": {
+              "ok": "Right. A photo or chat message can be exposed if your phone or account is compromised.",
+              "retry": "A photo or message can be stolen with your phone or account. Paper or metal kept offline is safer."
+            }
+          }
+        }
+      },
+      "alt": {
+        "es": "Persona que camina por una ruta mojada hacia el horizonte, con una tormenta naranja y un rayo. Texto: «La tormenta no apaga la red. Tus llaves siguen con vos.»",
+        "pt": "Pessoa caminhando por uma estrada molhada rumo ao horizonte, com uma tempestade laranja e um raio. Texto: «A tempestade não apaga a rede. Suas chaves continuam com você.»",
+        "en": "A person walking down a wet road toward the horizon, under an orange storm with a lightning bolt. Text: «The storm doesn't switch off the network. Your keys stay with you.»"
+      },
+      "reviewNote": "«Tus llaves siguen con vos» supone que las respaldaste vos; la carta lo aclara."
+    },
+    {
+      "id": "c13",
+      "order": 13,
+      "image": "/repaso/v/11.jpg",
+      "filenamePattern": "bitacora21-13-{hash16}.{ext}",
+      "milestone": {
+        "type": "unit",
+        "ref": "u2",
+        "phase": "MVP",
+        "label": {
+          "es": "U2 completa (chequeo aprobado)",
+          "pt": "U2 concluída (checagem aprovada)",
+          "en": "U2 completed (unit check passed)"
+        }
+      },
+      "copy": {
+        "es": {
+          "title": "Un plan para quien venga después",
+          "phrase": "Dejá indicaciones claras para quien pueda necesitar acceso, sin exponer tu frase.",
+          "why": [
+            "Un respaldo que nadie sabe encontrar se puede perder igual.",
+            "Pensá quién podría necesitarlo y cómo dejarle indicaciones sin publicar la frase."
+          ],
+          "question": {
+            "prompt": "¿Qué conviene incluir en un plan de respaldo?",
+            "options": [
+              "La frase escrita en tu perfil de una red social.",
+              "Una copia de la frase enviada a un contacto por chat.",
+              "Indicaciones de dónde está el respaldo y cómo usarlo."
+            ],
+            "correct": 2,
+            "feedback": {
+              "ok": "Eso. Un respaldo que nadie sabe encontrar se pierde igual.",
+              "retry": "Publicar la frase o mandarla por chat la expone. Lo útil es dejar indicaciones claras, sin exponer la frase."
+            }
+          }
+        },
+        "pt": {
+          "title": "Um plano para quem vier depois",
+          "phrase": "Deixe orientações claras para quem possa precisar de acesso, sem expor sua frase.",
+          "why": [
+            "Um backup que ninguém sabe encontrar pode se perder do mesmo jeito.",
+            "Pense em quem pode precisar e deixe orientações sem publicar a frase."
+          ],
+          "question": {
+            "prompt": "O que vale incluir em um plano de backup?",
+            "options": [
+              "A frase escrita no seu perfil de uma rede social.",
+              "Uma cópia da frase enviada a um contato por chat.",
+              "Orientações de onde está o backup e como usá-lo."
+            ],
+            "correct": 2,
+            "feedback": {
+              "ok": "Exato. Um backup que ninguém sabe achar acaba se perdendo.",
+              "retry": "Publicar ou enviar a frase por chat a expõe. O útil é deixar orientações claras sem expor a frase."
+            }
+          }
+        },
+        "en": {
+          "title": "A plan for those who come next",
+          "phrase": "Leave clear instructions for whoever might need access, without exposing your phrase.",
+          "why": [
+            "A backup nobody knows how to find can still be lost.",
+            "Think about who might need it and leave clear guidance without publishing the phrase."
+          ],
+          "question": {
+            "prompt": "What belongs in a sensible backup plan?",
+            "options": [
+              "The phrase posted on your social media profile.",
+              "A copy of the phrase sent to a contact by chat.",
+              "Instructions on where the backup is and how to use it."
+            ],
+            "correct": 2,
+            "feedback": {
+              "ok": "Right. A backup nobody can locate is easily lost.",
+              "retry": "Posting or texting the phrase exposes it. Leave clear guidance without exposing the phrase."
+            }
+          }
+        }
+      },
+      "alt": {
+        "es": "Tres siluetas, una persona adulta y dos menores, miran una luna naranja con el símbolo de Bitcoin. Texto: «Lo que guardás hoy es tiempo para quienes vienen.»",
+        "pt": "Três silhuetas, um adulto e duas crianças, olham para uma lua laranja com o símbolo do Bitcoin. Texto: «O que você guarda hoje é tempo para quem vem depois.»",
+        "en": "Three silhouettes, one adult and two children, looking up at an orange moon with the Bitcoin symbol. Text: «What you keep today is time for those who come next.»"
+      },
+      "reviewNote": "Frase de tarjeta neutralizada (plan de respaldo, sin sonar a ahorro ni consejo de inversión)."
+    },
+    {
+      "id": "c14",
+      "order": 14,
+      "image": "/repaso/v/09.jpg",
+      "filenamePattern": "bitacora21-14-{hash16}.{ext}",
+      "milestone": {
+        "type": "constancy",
+        "ref": "constancy-3",
+        "phase": "MVP",
+        "label": {
+          "es": "Constancia calma: volver en 3 días distintos (sin castigo por pausar)",
+          "pt": "Constância calma: voltar em 3 dias diferentes (sem punição por pausar)",
+          "en": "Calm constancy: return on 3 different days (no penalty for pausing)"
+        }
+      },
+      "copy": {
+        "es": {
+          "title": "Al mismo ritmo",
+          "phrase": "Sale un bloque cerca de cada diez minutos, en promedio.",
+          "why": [
+            "En promedio, la red encuentra un bloque nuevo cada unos diez minutos.",
+            "Algunos tardan más y otros menos; en el aprendizaje, volver con calma también suma."
+          ],
+          "question": {
+            "prompt": "¿Cada cuánto sale un bloque, en promedio?",
+            "options": [
+              "Cada segundo, sin pausas.",
+              "Cerca de cada diez minutos.",
+              "Una vez por día, a la misma hora."
+            ],
+            "correct": 1,
+            "feedback": {
+              "ok": "Eso. Es un promedio: algunos bloques tardan más y otros menos.",
+              "retry": "El ritmo objetivo es cerca de diez minutos por bloque, en promedio."
+            }
+          }
+        },
+        "pt": {
+          "title": "No mesmo ritmo",
+          "phrase": "Sai um bloco perto de a cada dez minutos, em média.",
+          "why": [
+            "Em média, a rede encontra um novo bloco a cada dez minutos.",
+            "Alguns demoram mais e outros menos; ao aprender, voltar com calma também constrói ritmo."
+          ],
+          "question": {
+            "prompt": "Com que frequência sai um bloco, em média?",
+            "options": [
+              "A cada segundo, sem pausas.",
+              "Perto de a cada dez minutos.",
+              "Uma vez por dia, na mesma hora."
+            ],
+            "correct": 1,
+            "feedback": {
+              "ok": "Exato. É uma média: alguns blocos levam mais tempo e outros menos.",
+              "retry": "O ritmo médio previsto é cerca de dez minutos por bloco."
+            }
+          }
+        },
+        "en": {
+          "title": "At a steady pace",
+          "phrase": "A block arrives about every ten minutes, on average.",
+          "why": [
+            "On average, the network finds a new block roughly every ten minutes.",
+            "Some take longer and some less; in learning, returning calmly builds steady understanding."
+          ],
+          "question": {
+            "prompt": "How often is a new block found, on average?",
+            "options": [
+              "Every second, nonstop.",
+              "About every ten minutes.",
+              "Once a day, at the exact same hour."
+            ],
+            "correct": 1,
+            "feedback": {
+              "ok": "Right. It is an average: some blocks take longer and some less.",
+              "retry": "The target pace is roughly ten minutes per block, on average."
+            }
+          }
+        }
+      },
+      "alt": {
+        "es": "El símbolo de Bitcoin como un sol que sale sobre un mar de nubes. Texto: «Sale para todos, al mismo ritmo: cerca de cada diez minutos.»",
+        "pt": "O símbolo do Bitcoin como um sol nascendo sobre um mar de nuvens. Texto: «Nasce para todos, no mesmo ritmo: cerca de a cada dez minutos.»",
+        "en": "The Bitcoin symbol as a sun rising over a sea of clouds. Text: «It rises for everyone at the same pace: about every ten minutes.»"
+      },
+      "reviewNote": "«Sale» refiere al bloque (metáfora del sol) y 10 minutos es un promedio; hito reformulado como constancia calma en 3 días distintos."
+    },
+    {
+      "id": "c15",
+      "order": 15,
+      "image": "/repaso/v/15.jpg",
+      "filenamePattern": "bitacora21-15-{hash16}.{ext}",
+      "milestone": {
+        "type": "scene",
+        "ref": "u3-s3-promesas-y-apuro",
+        "phase": "MVP",
+        "label": {
+          "es": "U3 · Escena 3 completa (promesas y apuro)",
+          "pt": "U3 · Cena 3 concluída (promessas e pressa)",
+          "en": "U3 · Scene 3 completed (promises and urgency)"
+        }
+      },
+      "copy": {
+        "es": {
+          "title": "El ruido y las reglas",
+          "phrase": "Las estafas gritan y apuran. El protocolo no se apura.",
+          "why": [
+            "Quien te presiona para decidir rápido suele esconder algo.",
+            "Las reglas de Bitcoin no cambian porque alguien te apure."
+          ],
+          "question": {
+            "prompt": "Alguien te apura: «decidí ahora». ¿Qué conviene hacer?",
+            "options": [
+              "Frenar, preguntar y verificar por otro canal.",
+              "Decidir rápido para no perder la ocasión.",
+              "Pasarle tus datos para que lo resuelva él."
+            ],
+            "correct": 0,
+            "feedback": {
+              "ok": "Eso. El apuro es una señal de alerta, no una razón para actuar.",
+              "retry": "El apuro es una herramienta de los engaños. Frená y verificá por otro canal antes de dar nada."
+            }
+          }
+        },
+        "pt": {
+          "title": "O barulho e as regras",
+          "phrase": "Os golpes gritam e apressam. O protocolo não tem pressa.",
+          "why": [
+            "Quem pressiona você para decidir rápido costuma esconder algo.",
+            "As regras do Bitcoin não mudam porque alguém está apressando você."
+          ],
+          "question": {
+            "prompt": "Alguém apressa você: «decida agora». O que vale fazer?",
+            "options": [
+              "Parar, perguntar e verificar por outro canal.",
+              "Decidir rápido para não perder a chance.",
+              "Passar seus dados para que ele resolva."
+            ],
+            "correct": 0,
+            "feedback": {
+              "ok": "Exato. A pressa é sinal de alerta, não motivo para agir.",
+              "retry": "A pressa é ferramenta de golpe. Pare e verifique por outro canal antes de enviar qualquer dado."
+            }
+          }
+        },
+        "en": {
+          "title": "Noise and rules",
+          "phrase": "Scams shout and rush. The protocol is in no hurry.",
+          "why": [
+            "Anyone pressuring you to decide fast is usually hiding something.",
+            "Bitcoin's rules never change just because someone rushes you."
+          ],
+          "question": {
+            "prompt": "Someone rushes you: “decide right now”. What should you do?",
+            "options": [
+              "Pause, ask, and verify through another channel.",
+              "Decide quickly so you do not miss out.",
+              "Share your details so they can handle it."
+            ],
+            "correct": 0,
+            "feedback": {
+              "ok": "Right. Urgency is a warning sign, not a reason to act.",
+              "retry": "Urgency is a scam tool. Pause and verify through another channel before sharing anything."
+            }
+          }
+        }
+      },
+      "alt": {
+        "es": "Persona que sube por una cresta nevada bajo un disco naranja con el símbolo de Bitcoin parcialmente eclipsado. Texto: «El precio grita. El protocolo no se apura.»",
+        "pt": "Pessoa subindo uma crista nevada sob um disco laranja com o símbolo do Bitcoin parcialmente eclipsado. Texto: «O preço grita. O protocolo não tem pressa.»",
+        "en": "A person climbing a snowy ridge beneath an orange disc with the Bitcoin symbol partly eclipsed. Text: «Price shouts. The protocol is in no hurry.»"
+      },
+      "reviewNote": "Frase de tarjeta neutralizada (foco en apuro y estafas, sin mencionar precio ni sugerir conducta de inversión)."
+    },
+    {
+      "id": "c16",
+      "order": 16,
+      "image": "/repaso/v/16.jpg",
+      "filenamePattern": "bitacora21-16-{hash16}.{ext}",
+      "milestone": {
+        "type": "unit",
+        "ref": "u3",
+        "phase": "MVP",
+        "label": {
+          "es": "U3 completa (chequeo aprobado)",
+          "pt": "U3 concluída (checagem aprovada)",
+          "en": "U3 completed (unit check passed)"
+        }
+      },
+      "copy": {
+        "es": {
+          "title": "Las reglas están escritas",
+          "phrase": "Las reglas están escritas. Cambiarlas pide acuerdo.",
+          "why": [
+            "Una regla del protocolo no cambia por un mensaje ni por la orden de una persona.",
+            "Los cambios se discuten y solo avanzan si la red los adopta."
+          ],
+          "question": {
+            "prompt": "Te escriben: «cambiaron las reglas, actualizá ya». ¿Qué hacés?",
+            "options": [
+              "Entrar al enlace del mensaje para actualizar.",
+              "Verificar en las fuentes oficiales del software.",
+              "Responder con los datos que te piden."
+            ],
+            "correct": 1,
+            "feedback": {
+              "ok": "Eso. Un mensaje no cambia las reglas: se comprueba en fuentes oficiales.",
+              "retry": "Un mensaje con enlace o pedido de datos es señal de estafa. Comprobá en las fuentes oficiales."
+            }
+          }
+        },
+        "pt": {
+          "title": "As regras estão escritas",
+          "phrase": "As regras estão escritas. Mudá-las exige acordo.",
+          "why": [
+            "Uma regra do protocolo não muda por mensagem nem por ordem de uma pessoa.",
+            "Mudanças são discutidas e só avançam se a rede adotá-las."
+          ],
+          "question": {
+            "prompt": "Escrevem para você: «as regras mudaram, atualize já». O que você faz?",
+            "options": [
+              "Abrir o link da mensagem para atualizar.",
+              "Conferir nas fontes oficiais do software.",
+              "Responder com os dados que estão pedindo."
+            ],
+            "correct": 1,
+            "feedback": {
+              "ok": "Exato. Uma mensagem não muda regras: confira nas fontes oficiais.",
+              "retry": "Mensagem com link ou pedido de dados é sinal de golpe. Confira nas fontes oficiais."
+            }
+          }
+        },
+        "en": {
+          "title": "The rules are written down",
+          "phrase": "The rules are written down. Changing them takes agreement.",
+          "why": [
+            "A protocol rule never changes because of a message or one person's order.",
+            "Changes are debated and only take hold if the network adopts them."
+          ],
+          "question": {
+            "prompt": "Someone messages: “the rules changed, update now”. What do you do?",
+            "options": [
+              "Click the link in the message to update.",
+              "Verify through the software's official sources.",
+              "Reply with the details they ask for."
+            ],
+            "correct": 1,
+            "feedback": {
+              "ok": "Right. A message does not change rules: verify through official sources.",
+              "retry": "A message with a link or data request is a scam signal. Check official sources."
+            }
+          }
+        }
+      },
+      "alt": {
+        "es": "Libro antiguo de cuero con un sello de lacre con el símbolo de Bitcoin, junto a una vela encendida. Texto: «Las reglas están escritas. Cambiarlas pide acuerdo.»",
+        "pt": "Livro antigo de couro com um selo de lacre com o símbolo do Bitcoin, ao lado de uma vela acesa. Texto: «As regras estão escritas. Mudá-las exige acordo.»",
+        "en": "An old leather book with a wax seal bearing the Bitcoin symbol, next to a lit candle. Text: «The rules are written down. Changing them takes agreement.»"
+      },
+      "reviewNote": null
+    }
+  ]
+}

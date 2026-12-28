@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "phase": "fase-1-mvp",
+  "locale": "es",
+  "syntheticDataNotice": "Datos de ejemplo · Nunca ingreses tu frase ni direcciones reales.",
+  "mythsDeck": {
+    "id": "mod-mitos",
+    "title": "Mitos y verdades",
+    "targetPhase": "Fase 1 (MVP)",
+    "mechanic": "MythsDeck + CertaintyMeter",
+    "objective": "Distinguir mitos frecuentes en Latinoamérica de hechos verificables sobre Bitcoin, sin consejos de inversión.",
+    "items": [
+      {
+        "id": "myth-01",
+        "statement": "«Para usar Bitcoin tenés que comprar 1 bitcoin entero.»",
+        "verdict": "mito",
+        "why": "Cada bitcoin se divide en 100.000.000 satoshis (sats). Podés recibir o enviar fracciones chicas sin necesitar 1 BTC entero."
+      },
+      {
+        "id": "myth-02",
+        "statement": "«Bitcoin es totalmente anónimo y nadie puede rastrear pagos.»",
+        "verdict": "mito",
+        "why": "La cadena de bloques es pública. Las direcciones no llevan tu nombre, pero dejan rastro: pseudónimo no es anónimo."
+      },
+      {
+        "id": "myth-03",
+        "statement": "«Si se te rompe el celular perdés tus bitcoins para siempre.»",
+        "verdict": "depende",
+        "why": "Con tu frase de recuperación guardada aparte en papel o metal, restaurás tu billetera en otro equipo. Solo perdés el acceso sin respaldo."
+      },
+      {
+        "id": "myth-04",
+        "statement": "«La red de Bitcoin ya fue hackeada varias veces.»",
+        "verdict": "mito",
+        "why": "Lo que sufrió robos o quiebras fueron exchanges, empresas o teléfonos mal cuidados, no el protocolo base en operación cotidiana."
+      },
+      {
+        "id": "myth-05",
+        "statement": "«Bitcoin sirve solo para especular y no se puede usar en el día a día.»",
+        "verdict": "mito",
+        "why": "En Latinoamérica existen comercios, comunidades y pagos cotidianos en sats (sobre todo por Lightning), que podés explorar en el mapa propio de Bitácora.btc."
+      }
+    ]
+  }
+}

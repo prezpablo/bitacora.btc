@@ -1,0 +1,121 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  APRENDER_IMPORT_MAX_BYTES,
+  APRENDER_STORAGE_KEY,
+  addDaysIso,
+  emptyProgress,
+  exportProgressJson,
+  importProgressJson,
+  leitnerIntervalDays,
+  nextLeitner,
+  readProgress,
+  recordConstancy,
+  upsertFinding,
+  writeProgress,
+  type StorageLike,
+} from "./aprender-progress.ts";
+import { USER_DATA, wipeAllLocalData, wipeExtras, wipeUserData } from "../lib/storage-consent.ts";
+
+function memoryStore(init: Record<string, string> = {}): StorageLike & { data: Record<string, string> } {
+  const data = { ...init };
+  return {
+    data,
+    getItem: (k) => (k in data ? data[k]! : null),
+    setItem: (k, v) => {
+      data[k] = v;
+    },
+    removeItem: (k) => {
+      delete data[k];
+    },
+  };
+}
+
+test("empty progress has no xp, level, streak or racha fields", () => {
+  const raw = JSON.stringify(emptyProgress());
+  assert.doesNotMatch(raw, /"xp"|"level"|"streak"|"racha"/);
+});
+
+test("zod accepts a valid export and round-trips through storage", () => {
+  const store = memoryStore();
+  const progress = emptyProgress();
+  progress.onboarding.hashSeen = true;
+  progress.onboarding.hashSeenAt = "2026-12-28T12:00:00.000Z";
+  assert.equal(writeProgress(progress, store), true);
+  const read = readProgress(store);
+  assert.equal(read.onboarding.hashSeen, true);
+  const again = importProgressJson(exportProgressJson(read), "es");
+  assert.equal(again.ok, true);
+});
+
+test("import rejects malformed JSON, invalid schema and oversized files", () => {
+  const badJson = importProgressJson("{nope", "es");
+  assert.equal(badJson.ok, false);
+  if (!badJson.ok) {
+    assert.equal(badJson.code, "malformed");
+    assert.match(badJson.message, /JSON/);
+  }
+  const badSchema = importProgressJson(JSON.stringify({ version: 1, xp: 9 }), "pt");
+  assert.equal(badSchema.ok, false);
+  if (!badSchema.ok) assert.equal(badSchema.code, "schema");
+  const huge = "x".repeat(APRENDER_IMPORT_MAX_BYTES + 1);
+  const over = importProgressJson(huge, "en", huge.length);
+  assert.equal(over.ok, false);
+  if (!over.ok) {
+    assert.equal(over.code, "oversize");
+    assert.match(over.message, /512/);
+  }
+});
+
+test("Leitner intervals are 1/3/7/21 days", () => {
+  assert.deepEqual([1, 2, 3, 4].map((box) => leitnerIntervalDays(box as 1 | 2 | 3 | 4)), [1, 3, 7, 21]);
+  assert.deepEqual(nextLeitner(0, true, "sure"), { box: 3, days: 7 });
+  assert.deepEqual(nextLeitner(0, true, "hunch"), { box: 2, days: 3 });
+  assert.deepEqual(nextLeitner(0, false, "sure"), { box: 1, days: 1 });
+  assert.deepEqual(nextLeitner(3, true, "sure"), { box: 4, days: 21 });
+  const now = new Date("2026-12-28T12:00:00.000Z");
+  const sealed = upsertFinding(emptyProgress(), {
+    sceneId: "u1-s1-entre-personas",
+    certainty: "sure",
+    accuracy: true,
+    perfect: true,
+    now,
+  });
+  assert.equal(sealed.findings[0]?.leitnerBox, 3);
+  assert.equal(sealed.findings[0]?.nextReviewAt, addDaysIso(now, 7));
+});
+
+test("constancyDays records distinct local dates without resetting", () => {
+  assert.deepEqual(recordConstancy([], "2026-12-26"), ["2026-12-26"]);
+  assert.deepEqual(recordConstancy(["2026-12-26"], "2026-12-26"), ["2026-12-26"]);
+  assert.deepEqual(recordConstancy(["2026-12-26"], "2026-12-28"), ["2026-12-26", "2026-12-28"]);
+});
+
+test("USER_DATA is separate from EXTRA and wipe rules", () => {
+  assert.deepEqual(USER_DATA, [APRENDER_STORAGE_KEY]);
+  const mem = memoryStore({
+    "bitacora-nick": "x",
+    "bitacora-aprender-v1": "{}",
+    "bitacora-repaso-counted": "1",
+    "bitacora-storage": "ok",
+  });
+  const previous = globalThis.localStorage;
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: { localStorage: mem },
+  });
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: mem });
+  wipeExtras();
+  assert.equal(mem.getItem("bitacora-nick"), null);
+  assert.equal(mem.getItem("bitacora-aprender-v1"), "{}");
+  assert.equal(mem.getItem("bitacora-repaso-counted"), "1");
+  wipeUserData();
+  assert.equal(mem.getItem("bitacora-aprender-v1"), null);
+  mem.setItem("bitacora-nick", "y");
+  mem.setItem("bitacora-aprender-v1", "{}");
+  wipeAllLocalData();
+  assert.equal(mem.getItem("bitacora-nick"), null);
+  assert.equal(mem.getItem("bitacora-aprender-v1"), null);
+  assert.equal(mem.getItem("bitacora-repaso-counted"), "1");
+  if (previous) Object.defineProperty(globalThis, "localStorage", { configurable: true, value: previous });
+});

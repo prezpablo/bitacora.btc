@@ -6,6 +6,7 @@ import { ConcienciaBlock } from "./conciencia";
 import { HistoryTimeline } from "./history-timeline";
 import { LearnIndex } from "./learn-index";
 import { LearnQuiz } from "./learn-quiz";
+import { AprenderApp } from "@/components/aprender/aprender-app";
 import { MiningBlock } from "./mining-block";
 import { NewsCycle } from "./news-cycle";
 import { MapGate } from "@/components/map/map-gate";
@@ -32,6 +33,7 @@ export function DeskLlegar({
 
       <section id="aprender" data-room="aprender" className="relative z-10 bg-background pt-2 scroll-mt-[var(--header-offset)] space-y-6">
         <LearnIndex />
+        <AprenderApp />
         <section id="conciencia" className="scroll-mt-[var(--header-offset)] space-y-4">
           <ConcienciaBlock />
         </section>

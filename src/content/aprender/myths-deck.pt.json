@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "phase": "fase-1-mvp",
+  "locale": "pt",
+  "syntheticDataNotice": "Dados de exemplo · Nunca digite sua frase nem endereços reais.",
+  "mythsDeck": {
+    "id": "mod-mitos",
+    "title": "Mitos e verdades",
+    "targetPhase": "Fase 1 (MVP)",
+    "mechanic": "MythsDeck + CertaintyMeter",
+    "objective": "Distinguir mitos comuns na América Latina de fatos verificáveis sobre o Bitcoin, sem conselhos de investimento.",
+    "items": [
+      {
+        "id": "myth-01",
+        "statement": "«Para usar Bitcoin você precisa comprar 1 bitcoin inteiro.»",
+        "verdict": "mito",
+        "why": "Cada bitcoin se divide em 100.000.000 satoshis (sats). Você pode receber ou enviar pequenas frações sem precisar de 1 BTC inteiro."
+      },
+      {
+        "id": "myth-02",
+        "statement": "«O Bitcoin é totalmente anônimo e ninguém pode rastrear pagamentos.»",
+        "verdict": "mito",
+        "why": "A cadeia de blocos é pública. Os endereços não levam seu nome, mas deixam rastro: pseudônimo não é anônimo."
+      },
+      {
+        "id": "myth-03",
+        "statement": "«Se o seu celular quebrar você perde seus bitcoins para sempre.»",
+        "verdict": "depende",
+        "why": "Com sua frase de recuperação guardada à parte em papel ou metal, você restaura sua carteira em outro aparelho. Só se perde o acesso sem backup."
+      },
+      {
+        "id": "myth-04",
+        "statement": "«A rede do Bitcoin já foi hackeada várias vezes.»",
+        "verdict": "mito",
+        "why": "O que sofreu roubos ou falências foram corretoras, empresas ou celulares mal protegidos, não o protocolo base em operação cotidiana."
+      },
+      {
+        "id": "myth-05",
+        "statement": "«O Bitcoin serve só para especular e não pode ser usado no dia a dia.»",
+        "verdict": "mito",
+        "why": "Na América Latina existem comércios, comunidades e pagamentos diários em sats (principalmente via Lightning), que você pode explorar no mapa próprio do Bitácora.btc."
+      }
+    ]
+  }
+}

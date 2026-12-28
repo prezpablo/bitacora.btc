@@ -1,5 +1,7 @@
 const FLAG = "bitacora-storage";
 const EXTRA = ["bitacora-nick", "bitacora-map-csv-v1", "bitacora-places-v1", "bitacora-communities-v1"];
+/** Local learning progress. Necessary (`min`); never written through `readExtra` / `writeExtra`. */
+export const USER_DATA = ["bitacora-aprender-v1"];
 
 export function storageChoice(): "unset" | "min" | "ok" {
   if (typeof window === "undefined") return "unset";
@@ -20,6 +22,18 @@ export function setStorageChoice(v: "min" | "ok") {
 export function wipeExtras() {
   if (typeof window === "undefined") return;
   for (const k of EXTRA) window.localStorage.removeItem(k);
+}
+
+/** Clears Cuaderno de Campo progress and other USER_DATA keys. Does not touch EXTRA or `bitacora-repaso-counted`. */
+export function wipeUserData() {
+  if (typeof window === "undefined") return;
+  for (const k of USER_DATA) window.localStorage.removeItem(k);
+}
+
+/** «Borrar datos de este navegador»: EXTRA + USER_DATA. Leaves `bitacora-repaso-counted` alone. */
+export function wipeAllLocalData() {
+  wipeExtras();
+  wipeUserData();
 }
 
 export function readExtra(key: string, fallback: string) {
