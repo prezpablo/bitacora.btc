@@ -184,6 +184,14 @@
   overflow: auto;
 }
 
+.ap-dialog-backdrop.aprender-root,
+.ap-dialog-backdrop.aprender-album-frame {
+  background: rgb(11 11 11 / 0.72);
+  color: #f6f4ef;
+  border-radius: 0;
+  padding: calc(var(--header-offset, 8.5rem) + 8px) 12px calc(var(--storage-pad, 0px) + 12px);
+}
+
 .ap-dialog-backdrop :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
 .ap-dialog [tabindex="-1"]:focus,
 .aprender-root [tabindex="-1"]:focus {
@@ -191,13 +199,35 @@
   outline-offset: 2px;
 }
 
-.ap-dialog {
+.ap-dialog,
+.aprender-modal {
+  display: flex;
+  flex-direction: column;
   width: min(40rem, 100%);
+  max-height: min(90dvh, 760px);
+  overflow: hidden;
+  padding: 0;
   background: #141414;
   color: #f6f4ef;
   border: 1px solid #7a756e;
   border-radius: 16px;
-  padding: 1rem;
+}
+
+.ap-dialog-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #7a756e;
+  background: #141414;
+}
+
+.ap-dialog-body {
+  overflow-y: auto;
+  flex: 1;
+  padding: 1.25rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

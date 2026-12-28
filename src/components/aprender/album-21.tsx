@@ -352,16 +352,16 @@ function AlbumDialog({
   };
 
   return (
-    <div ref={backdropRef} className="ap-dialog-backdrop aprender-album-frame" onClick={() => onCloseRef.current()}>
+    <div ref={backdropRef} className="ap-dialog-backdrop aprender-root aprender-album-frame" onClick={() => onCloseRef.current()}>
       <div
         ref={dialogRef}
-        className="ap-dialog space-y-3"
+        className="ap-dialog aprender-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-2 bg-[#141414] py-1">
+        <div className="ap-dialog-header">
           <h4 id={titleId} ref={headingRef} tabIndex={-1} className="font-display text-lg font-bold">
             {tCopy(lang, "cardN", { n: card.order })} · {copy.title}
           </h4>
@@ -369,6 +369,7 @@ function AlbumDialog({
             ×
           </button>
         </div>
+        <div className="ap-dialog-body space-y-3">
         {state !== "locked" ? (
           <img src={card.image} alt={card.alt[lang]} className="mx-auto max-h-80 w-auto rounded" />
         ) : (
@@ -460,6 +461,7 @@ function AlbumDialog({
             ) : null}
           </div>
         ) : null}
+        </div>
       </div>
     </div>
   );
