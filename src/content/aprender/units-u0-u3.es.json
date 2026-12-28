@@ -1,0 +1,621 @@
+{
+  "schemaVersion": 1,
+  "phase": "fase-0",
+  "locale": "es",
+  "reviewStatus": "borrador_es_rioplatense",
+  "storageContract": {
+    "key": "bitacora-aprender-v1",
+    "validatedWith": "zod",
+    "clearedBy": "wipeExtras() in src/lib/storage-consent.ts",
+    "untouchedKeys": [
+      "bitacora-repaso-counted"
+    ]
+  },
+  "ui": {
+    "modes": {
+      "step": "Paso a paso",
+      "calm": "Lectura calma"
+    },
+    "doors": {
+      "cuidar": "Cuidar lo mío",
+      "dinero": "Dinero cotidiano",
+      "dentro": "Cómo funciona por dentro"
+    },
+    "certainty": {
+      "sure": "Lo sé seguro",
+      "hunch": "Lo intuyo",
+      "try": "Quiero probar"
+    },
+    "calibration": {
+      "sure_ok": "Hallazgo firme: pasa a repaso en 7 días.",
+      "doubt_ok": "Acertaste, pero todavía dudabas: vuelve en 3 días para afirmarlo.",
+      "sure_fail": "Trampa de confianza detectada: creías estar seguro y te sorprendió. Vuelve mañana, sin castigo.",
+      "doubt_fail": "Buenísimo que probaste: ahora ya sabés qué mirar. Vuelve mañana."
+    },
+    "fakeDataNotice": "Todos los ejemplos de este taller son ficticios. Nunca escribas tu frase de recuperación ni claves reales en ningún sitio."
+  },
+  "u0": {
+    "id": "u0-ubicacion",
+    "title": "U0 · Punto de partida",
+    "objective": "Elegir tu puerta de entrada por curiosidad, tu modo de lectura y, si querés, hacer un chequeo rápido de 6 preguntas para sugerirte por dónde empezar.",
+    "albumMilestone": "c01",
+    "skipLabel": "Empezar de cero",
+    "questions": [
+      {
+        "id": "u0-q1",
+        "prompt": "Si se rompe tu celular y tenías una billetera propia, ¿qué te permite recuperar el acceso?",
+        "options": [
+          "Pedirle a Bitácora.btc que te lo devuelva.",
+          "La frase de recuperación que anotaste aparte.",
+          "Tu correo electrónico y tu documento."
+        ],
+        "correct": 1,
+        "why": "En una billetera propia, el respaldo es tu frase de recuperación; Bitácora no custodia llaves."
+      },
+      {
+        "id": "u0-q2",
+        "prompt": "¿Cuántos satoshis (sats) hay en un bitcoin?",
+        "options": [
+          "Cien mil sats.",
+          "Cien millones de sats.",
+          "Mil millones de sats."
+        ],
+        "correct": 1,
+        "why": "Un bitcoin se divide en 100.000.000 sats sin cambiar el límite total de 21 millones."
+      },
+      {
+        "id": "u0-q3",
+        "prompt": "¿Qué hace un nodo de Bitcoin?",
+        "options": [
+          "Guarda tus bitcoin por vos.",
+          "Guarda una copia del registro y verifica que se cumplan las reglas.",
+          "Fija el precio del día."
+        ],
+        "correct": 1,
+        "why": "Un nodo verifica reglas y bloques; nunca custodia fondos ajenos."
+      },
+      {
+        "id": "u0-q4",
+        "prompt": "Alguien que dice ser «soporte» te escribe primero y te pide tus 12 palabras. ¿Qué es?",
+        "options": [
+          "Una verificación normal de seguridad.",
+          "Una señal clara de estafa.",
+          "Un trámite obligatorio del protocolo."
+        ],
+        "correct": 1,
+        "why": "Ningún soporte legítimo pide tu frase de recuperación."
+      },
+      {
+        "id": "u0-q5",
+        "prompt": "¿Las transacciones en la cadena de Bitcoin son privadas por defecto?",
+        "options": [
+          "Sí, nadie puede verlas.",
+          "No, el registro es público aunque no lleve tu nombre.",
+          "Solo las ven los bancos."
+        ],
+        "correct": 1,
+        "why": "El registro es público: pseudónimo no es sinónimo de anónimo."
+      },
+      {
+        "id": "u0-q6",
+        "prompt": "¿Qué es Bitácora.btc?",
+        "options": [
+          "Un banco o casa de cambio para comprar bitcoin.",
+          "Un mapa propio de Latinoamérica y un espacio educativo, sin custodia.",
+          "El sitio oficial de BTC Map."
+        ],
+        "correct": 1,
+        "why": "Bitácora.btc es un mapa propio (federa datos de BTC Map y suma puntos propios) y un espacio educativo; no custodia fondos."
+      }
+    ]
+  },
+  "units": [
+    {
+      "id": "u1-dinero-y-reglas",
+      "title": "U1 · Bitcoin, sin humo",
+      "door": "dinero",
+      "objective": "Explicar con palabras simples qué es Bitcoin, cómo se divide, por qué su registro es público y qué rol cumple Bitácora.btc.",
+      "unitCheckMilestone": "c09",
+      "scenes": [
+        {
+          "id": "u1-s1-entre-personas",
+          "title": "Dinero entre personas",
+          "minutes": 4,
+          "mechanic": "DecisionScene + CertaintyMeter",
+          "objective": "Distinguir un pago directo entre personas de un pago que depende de un intermediario.",
+          "albumMilestone": "c02",
+          "perfectMilestone": "c03",
+          "calmIntro": "Imaginá dos personas en distintos países de Latinoamérica que quieren enviarse valor sin esperar a que un banco abra el lunes. En Bitcoin, la red revisa si la transacción cumple las reglas públicas, sin pedir tu nombre.",
+          "stepPrompt": "Marcá qué afirmaciones describen un pago directo en Bitcoin:",
+          "interactive": {
+            "type": "decision_clues",
+            "items": [
+              {
+                "id": "a",
+                "text": "La red comprueba que la transacción cumpla las reglas, sin pedir documento.",
+                "isTarget": true,
+                "why": "Correcto: el protocolo valida firmas y reglas públicas, no identidades."
+              },
+              {
+                "id": "b",
+                "text": "Un banco tiene que aprobar cada envío antes de que salga.",
+                "isTarget": false,
+                "why": "No: justamente está diseñado para funcionar sin banco en el medio."
+              },
+              {
+                "id": "c",
+                "text": "El acceso depende de quién tiene las llaves, no de un permiso comercial.",
+                "isTarget": true,
+                "why": "Correcto: cuando tenés tus llaves, podés enviar sin pedir autorización."
+              },
+              {
+                "id": "d",
+                "text": "Solo funciona dentro de un mismo país y en horario bancario.",
+                "isTarget": false,
+                "why": "No: la red funciona todos los días y no entiende de fronteras bancarias."
+              }
+            ]
+          },
+          "certaintyPrompt": "Antes de verificar, ¿qué tan seguro estás de tu selección?",
+          "summaryWhy": "Bitcoin se pensó como efectivo digital entre personas: reglas abiertas, sin banco intermediario y sin pedir tu nombre para validar un pago."
+        },
+        {
+          "id": "u1-s2-tope-y-sats",
+          "title": "Un límite de 21 millones y los sats",
+          "minutes": 4,
+          "mechanic": "WorkbenchSim + CertaintyMeter",
+          "objective": "Comprobar que dividir un bitcoin en sats no cambia el tope de 21 millones.",
+          "albumMilestone": "c04",
+          "perfectMilestone": "c05",
+          "calmIntro": "Mucha gente cree que hace falta usar un bitcoin entero. No es así: cada bitcoin se divide en cien millones de partes llamadas satoshis (sats), y dividir la unidad nunca crea más bitcoin.",
+          "stepPrompt": "Probá las tres situaciones en la mesa de prueba y elegí cuál explica bien la relación entre sats y el tope:",
+          "interactive": {
+            "type": "workbench_options",
+            "options": [
+              {
+                "id": "a",
+                "label": "Dividir 1 BTC en 100.000.000 sats",
+                "effect": "El tope sigue en 21 millones; solo cambia la unidad con la que medís.",
+                "isCorrect": true,
+                "why": "Exacto: como cortar una pizza en más porciones, el tamaño total no crece."
+              },
+              {
+                "id": "b",
+                "label": "Usar sats aumenta el tope total",
+                "effect": "Incorrecto: el protocolo mantiene el techo de 21 millones sin cambios.",
+                "isCorrect": false,
+                "why": "Dividir una unidad en fracciones más chicas no emite monedas nuevas."
+              },
+              {
+                "id": "c",
+                "label": "Solo se puede pagar con 1 BTC entero",
+                "effect": "Incorrecto: podés pagar montos chicos en sats.",
+                "isCorrect": false,
+                "why": "Los sats existen justamente para manejar cantidades cotidianas."
+              }
+            ]
+          },
+          "certaintyPrompt": "¿Qué tan seguro estás de cómo funciona el límite?",
+          "summaryWhy": "El techo de 21 millones está en las reglas que cada nodo revisa; partir la moneda en sats facilita el uso diario sin alterar ese límite."
+        },
+        {
+          "id": "u1-s3-cadena-y-nodos",
+          "title": "La cadena: pública y sin centro",
+          "minutes": 4,
+          "mechanic": "WorkbenchSim + CertaintyMeter",
+          "objective": "Explicar qué hace un nodo y por qué un registro público exige cuidar la privacidad.",
+          "albumMilestone": "c06",
+          "perfectMilestone": "c07",
+          "calmIntro": "La cadena de bloques es un registro compartido que muchas computadoras (nodos) guardan y revisan. Que no lleve tu nombre no significa que sea invisible: cualquier persona puede leer las transacciones.",
+          "stepPrompt": "Probá cada escenario en la mesa de prueba y marcá la explicación correcta:",
+          "interactive": {
+            "type": "workbench_options",
+            "options": [
+              {
+                "id": "a",
+                "label": "Se apaga un nodo cualquiera",
+                "effect": "La red sigue funcionando con los demás nodos que tienen su copia del registro.",
+                "isCorrect": true,
+                "why": "Correcto: no hay un centro único; cada nodo verifica las mismas reglas."
+              },
+              {
+                "id": "b",
+                "label": "Un nodo guarda mis bitcoin",
+                "effect": "Error frecuente: un nodo guarda el registro público, no tus fondos.",
+                "isCorrect": false,
+                "why": "El acceso a tus fondos está en tus llaves, no en un nodo ajeno."
+              },
+              {
+                "id": "c",
+                "label": "La cadena borra el historial cada mes",
+                "effect": "Incorrecto: lo que entra a la cadena queda a la vista de cualquiera.",
+                "isCorrect": false,
+                "why": "Por eso conviene cuidar la privacidad: pseudónimo no es anónimo."
+              }
+            ]
+          },
+          "certaintyPrompt": "¿Qué tan seguro estás de tu respuesta?",
+          "summaryWhy": "Sin un centro único, la red resiste caídas de nodos, y como el registro es público conviene cuidar qué datos vinculás con tus direcciones."
+        },
+        {
+          "id": "u1-s4-que-no-es-bitacora",
+          "title": "Qué NO es Bitácora.btc",
+          "minutes": 3,
+          "mechanic": "DecisionScene + CertaintyMeter",
+          "objective": "Diferenciar el rol educativo y cartográfico de Bitácora.btc de un banco, exchange o custodio.",
+          "albumMilestone": "c08",
+          "calmIntro": "Bitácora.btc es un mapa propio de Latinoamérica (que usa datos de BTC Map y suma puntos propios) y un espacio para aprender. Como un faro, orienta: no guarda tu barco ni tus llaves.",
+          "stepPrompt": "Marcá qué cosas SÍ son verdaderas sobre Bitácora.btc:",
+          "interactive": {
+            "type": "decision_clues",
+            "items": [
+              {
+                "id": "a",
+                "text": "No custodia fondos, no pide llaves y no vende bitcoin.",
+                "isTarget": true,
+                "why": "Correcto: Bitácora nunca te va a pedir sats, semillas ni claves."
+              },
+              {
+                "id": "b",
+                "text": "Es exactamente lo mismo que BTC Map.",
+                "isTarget": false,
+                "why": "No: bitacorabtc.org es un mapa propio que federa datos de BTC Map y agrega su propia capa."
+              },
+              {
+                "id": "c",
+                "text": "Muestra comunidades, comercios y espacios para aprender en Latinoamérica.",
+                "isTarget": true,
+                "why": "Correcto: ese es su propósito central."
+              },
+              {
+                "id": "d",
+                "text": "Puede recuperar tu billetera si perdés tu frase.",
+                "isTarget": false,
+                "why": "No: al no custodiar nada, nunca tiene acceso a tus billeteras."
+              }
+            ]
+          },
+          "certaintyPrompt": "¿Qué tan seguro estás de qué hace y qué no hace Bitácora?",
+          "summaryWhy": "Saber que Bitácora.btc no custodia fondos ni pide llaves también te protege si alguien se hace pasar por el sitio."
+        }
+      ]
+    },
+    {
+      "id": "u2-autocustodia",
+      "title": "U2 · Autocustodia y llaves",
+      "door": "cuidar",
+      "objective": "Comprender qué controla una billetera propia, cómo respaldar una frase de recuperación (con ejemplos ficticios) y cómo planear el respaldo.",
+      "unitCheckMilestone": "c13",
+      "scenes": [
+        {
+          "id": "u2-s1-que-es-billetera",
+          "title": "Qué es una billetera",
+          "minutes": 4,
+          "mechanic": "WorkbenchSim + CertaintyMeter",
+          "objective": "Entender que la billetera administra llaves de acceso y no «guarda monedas adentro del celular».",
+          "albumMilestone": "c11",
+          "calmIntro": "Aunque le digamos «billetera», las monedas no viven adentro de tu teléfono: están anotadas en la cadena. Tu billetera guarda las llaves que permiten firmar pagos.",
+          "stepPrompt": "Compará los escenarios y elegí la afirmación correcta:",
+          "interactive": {
+            "type": "workbench_options",
+            "options": [
+              {
+                "id": "a",
+                "label": "Si se rompe el teléfono pero tengo mi respaldo",
+                "effect": "Puedo restaurar el acceso en otro dispositivo usando la frase guardada.",
+                "isCorrect": true,
+                "why": "Exacto: lo que importa es el respaldo de las llaves, no el aparato."
+              },
+              {
+                "id": "b",
+                "label": "Si se rompe el teléfono se destruyen mis bitcoin",
+                "effect": "Incorrecto: los registros siguen en la red.",
+                "isCorrect": false,
+                "why": "Solo se pierde el acceso si no guardaste ningún respaldo."
+              },
+              {
+                "id": "c",
+                "label": "Si otro guarda mis llaves, siguen siendo solo mías",
+                "effect": "Incorrecto: quien tiene las llaves controla el acceso.",
+                "isCorrect": false,
+                "why": "Por eso se dice «si no son tus llaves, no son tus bitcoin»."
+              }
+            ]
+          },
+          "certaintyPrompt": "¿Qué tan seguro estás de tu elección?",
+          "summaryWhy": "En una billetera propia el control depende de tus llaves; el teléfono es solo una ventana para usarlas."
+        },
+        {
+          "id": "u2-s2-frase-respaldo",
+          "title": "La frase de recuperación (con datos ficticios)",
+          "minutes": 4,
+          "mechanic": "DecisionScene + CertaintyMeter",
+          "objective": "Reconocer buenas prácticas para anotar una frase de recuperación sin escribir jamás una real en pantalla.",
+          "albumMilestone": "c12",
+          "calmIntro": "La frase de recuperación (12 o 24 palabras) permite reconstruir tus llaves. En este taller nunca te pedimos escribir una frase real: solo practicamos qué hábitos la protegen.",
+          "stepPrompt": "Marcá qué hábitos cuidan de verdad una frase de recuperación:",
+          "interactive": {
+            "type": "decision_clues",
+            "items": [
+              {
+                "id": "a",
+                "text": "Anotarla a mano en papel o metal, en un lugar tranquilo y sin cámaras.",
+                "isTarget": true,
+                "why": "Correcto: queda fuera de internet y lejos de capturas accidentales."
+              },
+              {
+                "id": "b",
+                "text": "Sacarle una foto con el celular para no olvidarla.",
+                "isTarget": false,
+                "why": "Riesgoso: la galería suele sincronizarse con la nube o quedar expuesta si te roban el teléfono."
+              },
+              {
+                "id": "c",
+                "text": "Releer cada palabra y su número antes de guardarla.",
+                "isTarget": true,
+                "why": "Correcto: evita el error más común, una palabra mal copiada."
+              },
+              {
+                "id": "d",
+                "text": "Mandártela a vos mismo en un chat guardado.",
+                "isTarget": false,
+                "why": "Riesgoso: cualquiera que acceda a tu cuenta de mensajería podría leerla."
+              }
+            ]
+          },
+          "certaintyPrompt": "¿Qué tan seguro estás de estos hábitos?",
+          "summaryWhy": "La red sigue andando aunque se rompa tu aparato; cuidar el respaldo en papel o metal fuera de internet es tu responsabilidad."
+        },
+        {
+          "id": "u2-s3-donde-guardar",
+          "title": "Dónde guardar el respaldo",
+          "minutes": 4,
+          "mechanic": "WorkbenchSim + CertaintyMeter",
+          "objective": "Comparar consecuencias reales de distintos lugares de resguardo.",
+          "albumMilestone": null,
+          "calmIntro": "No existe un escondite mágico perfecto para todo el mundo, pero sí hay errores claros que conviene evitar desde el primer día.",
+          "stepPrompt": "Probá las tres opciones de resguardo en la mesa de prueba y elegí la más prudente:",
+          "interactive": {
+            "type": "workbench_options",
+            "options": [
+              {
+                "id": "a",
+                "label": "Papel o metal guardado en un lugar seco y reservado, lejos del teléfono",
+                "effect": "Aislado de internet y protegido frente a robos de cuentas digitales.",
+                "isCorrect": true,
+                "why": "Correcto: reduce la superficie de ataque digital."
+              },
+              {
+                "id": "b",
+                "label": "Archivo de texto en la nube llamado «claves.txt»",
+                "effect": "Expuesto si vulneran tu correo o contraseña de la nube.",
+                "isCorrect": false,
+                "why": "Guardar la frase conectada a internet multiplica el riesgo de robo remoto."
+              },
+              {
+                "id": "c",
+                "label": "Anotarla en un papel y dejarla junto al celular en la billetera física",
+                "effect": "Si te roban el bolso, se llevan el aparato y el respaldo juntos.",
+                "isCorrect": false,
+                "why": "Conviene separar físicamente el respaldo del dispositivo de uso diario."
+              }
+            ]
+          },
+          "certaintyPrompt": "¿Qué tan seguro estás de esta comparación?",
+          "summaryWhy": "Separar el respaldo de internet y del teléfono diario evita los fallos más habituales."
+        },
+        {
+          "id": "u2-s4-plan-respaldo",
+          "title": "Billetera propia vs. servicio y plan de respaldo",
+          "minutes": 4,
+          "mechanic": "DecisionScene + CertaintyMeter",
+          "objective": "Elegir cómo dejar indicaciones claras a quien pueda necesitar acceso sin exponer la frase.",
+          "albumMilestone": "c13",
+          "calmIntro": "Un respaldo tan escondido que nadie de confianza sabe encontrar puede perderse si a vos te pasa algo. Un buen plan explica dónde buscar sin publicar la frase.",
+          "stepPrompt": "Marcá qué elementos forman parte de un plan de respaldo sensato:",
+          "interactive": {
+            "type": "decision_clues",
+            "items": [
+              {
+                "id": "a",
+                "text": "Dejar indicaciones claras a alguien de confianza sobre dónde está el respaldo y cómo usarlo.",
+                "isTarget": true,
+                "why": "Correcto: evita que el acceso se pierda por falta de instrucciones."
+              },
+              {
+                "id": "b",
+                "text": "Publicar una pista con la mitad de la frase en una red social.",
+                "isTarget": false,
+                "why": "Nunca: cualquier fragmento expuesto debilita tu seguridad."
+              },
+              {
+                "id": "c",
+                "text": "Distinguir qué tenés en billetera propia y qué en un servicio con soporte.",
+                "isTarget": true,
+                "why": "Correcto: cada caso requiere pasos distintos para recuperar el acceso."
+              },
+              {
+                "id": "d",
+                "text": "Enviar una copia completa de la frase por chat grupal familiar.",
+                "isTarget": false,
+                "why": "Riesgoso: un chat queda en varios teléfonos y copias en la nube."
+              }
+            ]
+          },
+          "certaintyPrompt": "¿Qué tan seguro estás de tu plan?",
+          "summaryWhy": "La autocustodia también incluye pensar con calma quién podría necesitar indicaciones claras, sin exponer jamás tu frase."
+        }
+      ]
+    },
+    {
+      "id": "u3-estafas-latam",
+      "title": "U3 · Estafas reales en Latinoamérica",
+      "door": "cuidar",
+      "objective": "Detectar señales de engaño habituales en la región (falso soporte, enlaces clonados y promesas con apuro) y saber cómo reaccionar.",
+      "unitCheckMilestone": "c16",
+      "scenes": [
+        {
+          "id": "u3-s1-falso-soporte",
+          "title": "Un mensaje inesperado de «soporte»",
+          "minutes": 4,
+          "mechanic": "DecisionScene + CertaintyMeter",
+          "objective": "Identificar tres señales combinadas de ingeniería social en un chat simulado.",
+          "albumMilestone": null,
+          "calmIntro": "Recibís un mensaje por chat de alguien que usa el logo de una billetera conocida y dice que «detectaron un bloqueo». Todo en esta escena es ficticio para que practiques sin riesgo.",
+          "stepPrompt": "Marcá todas las señales de alerta que ves en el caso:",
+          "interactive": {
+            "type": "decision_clues",
+            "items": [
+              {
+                "id": "a",
+                "text": "Te escriben primero por chat sin que hayas pedido ayuda.",
+                "isTarget": true,
+                "why": "Señal de alerta: el soporte real no inicia chats pidiendo datos."
+              },
+              {
+                "id": "b",
+                "text": "Te piden tus 12 palabras para «validar la billetera».",
+                "isTarget": true,
+                "why": "Señal crítica: con la frase de recuperación te vacían la billetera."
+              },
+              {
+                "id": "c",
+                "text": "Te dan 10 minutos antes de «bloquear tus fondos».",
+                "isTarget": true,
+                "why": "Señal de alerta: el apuro busca impedir que frenes y verifiques."
+              },
+              {
+                "id": "d",
+                "text": "Te saludan por tu nombre con tono muy amable.",
+                "isTarget": false,
+                "why": "No prueba nada: la amabilidad y tu nombre son fáciles de conseguir."
+              }
+            ]
+          },
+          "certaintyPrompt": "¿Qué tan seguro estás de las señales que marcaste?",
+          "summaryWhy": "Contacto no solicitado + pedido de frase + apuro es el patrón clásico de estafa; frenar y cortar el chat siempre es seguro."
+        },
+        {
+          "id": "u3-s2-enlaces-falsos",
+          "title": "Mensajes y enlaces clonados",
+          "minutes": 4,
+          "mechanic": "DecisionScene + CertaintyMeter",
+          "objective": "Revisar direcciones web y canales oficiales antes de tocar un enlace.",
+          "albumMilestone": null,
+          "calmIntro": "Muchas estafas en Latinoamérica copian el nombre de un sitio cambiando una sola letra en la dirección web, o pagan anuncios para aparecer primeros en el buscador.",
+          "stepPrompt": "Marcá qué prácticas te protegen frente a enlaces falsos:",
+          "interactive": {
+            "type": "decision_clues",
+            "items": [
+              {
+                "id": "a",
+                "text": "Escribir la dirección oficial a mano o usar tu marcador guardado.",
+                "isTarget": true,
+                "why": "Correcto: evitás caer en enlaces parecidos de mensajes o anuncios."
+              },
+              {
+                "id": "b",
+                "text": "Confiar en el primer resultado porque dice «Patrocinado».",
+                "isTarget": false,
+                "why": "Error: los anuncios pagos también pueden llevar a sitios clonados."
+              },
+              {
+                "id": "c",
+                "text": "Comprobar letra por letra el dominio antes de descargar una app.",
+                "isTarget": true,
+                "why": "Correcto: cambiar una «o» por un «0» es un truco muy común."
+              },
+              {
+                "id": "d",
+                "text": "Entrar al enlace que te reenvió un desconocido en un grupo.",
+                "isTarget": false,
+                "why": "Riesgoso: en grupos públicos abundan enlaces falsos de phishing."
+              }
+            ]
+          },
+          "certaintyPrompt": "¿Qué tan seguro estás de estas verificaciones?",
+          "summaryWhy": "Verificar el dominio letra por letra y entrar por marcadores propios corta la mayoría de los ataques de phishing."
+        },
+        {
+          "id": "u3-s3-promesas-y-apuro",
+          "title": "Promesas de ganancia fija y «minería en la nube»",
+          "minutes": 4,
+          "mechanic": "DecisionScene + CertaintyMeter",
+          "objective": "Reconocer estafas de rentabilidad prometida y presión para decidir rápido.",
+          "albumMilestone": "c15",
+          "calmIntro": "Las estafas gritan y apuran: prometen «duplicar tus sats en 48 horas» o «ganancia fija diaria sin riesgo». El protocolo de Bitcoin no promete rendimientos ni se apura.",
+          "stepPrompt": "Marcá qué frases son señales claras de engaño:",
+          "interactive": {
+            "type": "decision_clues",
+            "items": [
+              {
+                "id": "a",
+                "text": "«Ganancia fija del 10% semanal garantizada, cero riesgo.»",
+                "isTarget": true,
+                "why": "Señal clásica de esquema piramidal o estafa: nadie puede garantizar eso."
+              },
+              {
+                "id": "b",
+                "text": "«Enviá un monto de prueba y te devolvemos el doble hoy mismo.»",
+                "isTarget": true,
+                "why": "Estafa directa: en Bitcoin las transacciones confirmadas no se revierten."
+              },
+              {
+                "id": "c",
+                "text": "«Solo quedan 5 cupos, decidí ahora antes de que cierre.»",
+                "isTarget": true,
+                "why": "El apuro artificial existe para evitar que consultes con alguien."
+              },
+              {
+                "id": "d",
+                "text": "«Tomate tu tiempo, leé cómo funciona y verificá por tu cuenta.»",
+                "isTarget": false,
+                "why": "Eso es una postura honesta: la educación real nunca te apura."
+              }
+            ]
+          },
+          "certaintyPrompt": "¿Qué tan seguro estás de detectar estas promesas?",
+          "summaryWhy": "Cuando alguien promete ganancias fijas o te apura para enviar dinero, frenar y verificar por otro canal es tu mejor defensa."
+        },
+        {
+          "id": "u3-s4-si-diste-un-dato",
+          "title": "Qué hacer si ya diste un dato",
+          "minutes": 4,
+          "mechanic": "WorkbenchSim + CertaintyMeter",
+          "objective": "Saber actuar con calma si sospechás que una frase o cuenta quedó expuesta.",
+          "albumMilestone": "c16",
+          "calmIntro": "Si alguna vez cometés un error, la culpa no ayuda: actuar con orden sí. Practiquemos en frío qué paso tiene sentido en cada caso.",
+          "stepPrompt": "Elegí la reacción más segura si sospechás que tu frase de recuperación quedó expuesta:",
+          "interactive": {
+            "type": "workbench_options",
+            "options": [
+              {
+                "id": "a",
+                "label": "Crear una billetera nueva con frase nueva en un dispositivo limpio y mover el saldo allí",
+                "effect": "Dejás de usar las llaves comprometidas; una frase filtrada no se puede «cambiar».",
+                "isCorrect": true,
+                "why": "Correcto: una frase expuesta queda comprometida para siempre, hay que migrar a llaves nuevas."
+              },
+              {
+                "id": "b",
+                "label": "Pedirle al supuesto soporte que «cancele» la frase vieja",
+                "effect": "No funciona: nadie puede cancelar una frase de una billetera propia.",
+                "isCorrect": false,
+                "why": "Las reglas del protocolo no cambian por un mensaje; además podría ser una segunda estafa."
+              },
+              {
+                "id": "c",
+                "label": "Pagarle a un «recuperador de fondos» que te escribió por redes",
+                "effect": "Muy riesgoso: suelen ser estafas de recuperación que buscan sacarte más dinero.",
+                "isCorrect": false,
+                "why": "Desconfiá siempre de desconocidos que prometen recuperar fondos a cambio de un pago."
+              }
+            ]
+          },
+          "certaintyPrompt": "¿Qué tan seguro estás de cómo reaccionar?",
+          "summaryWhy": "Las reglas de Bitcoin están escritas y nadie puede «resetear» una frase filtrada; migrar a llaves nuevas y evitar falsos recuperadores te protege."
+        }
+      ]
+    }
+  ]
+}

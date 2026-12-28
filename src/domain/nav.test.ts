@@ -201,7 +201,7 @@ test("Aprender chip: un solo foco, y la sala sigue siendo llegar", () => {
 test("every Aprender tab underlines Aprender and lights its own chip", () => {
   const chips = LEARN_HUB.map((item) => item.hash);
   const lit = (hash: string) => chips.filter((id) => hubChipOn(hash, id, "conciencia", "aprender"));
-  for (const id of ["conciencia", "historia", "minado", "pulso", "repaso", "aprender", "faq-seo"]) {
+  for (const id of ["cuaderno", "conciencia", "historia", "minado", "pulso", "repaso", "aprender", "faq-seo"]) {
     assert.equal(navUnderline(id), "aprender", id);
     assert.equal(spyOf(id), "aprender", id);
   }
@@ -349,13 +349,14 @@ test("derived rooms match the lists they replace", () => {
   ]);
   assert.deepEqual(
     [...LEARN_SECTION_IDS],
-    ["conciencia", "faq-seo", "historia", "minado", "pulso", "repaso", "roadmap", "soberania"],
+    ["cuaderno", "conciencia", "faq-seo", "historia", "minado", "pulso", "repaso", "roadmap", "soberania"],
   );
   assert.deepEqual(
     [...SPY_SECTION_IDS],
     [
       "mapa",
       "aprender",
+      "cuaderno",
       "conciencia",
       "faq-seo",
       "historia",
@@ -402,6 +403,7 @@ test("derived rooms match the lists they replace", () => {
       "",
       "mapa",
       "aprender",
+      "cuaderno",
       "conciencia",
       "historia",
       "pulso",
@@ -468,6 +470,7 @@ test("derived rooms match the lists they replace", () => {
   assert.deepEqual(OLD_HASH_MAP, {
     mapa: { room: "mapa", section: null },
     aprender: { room: "aprender", section: null },
+    cuaderno: { room: "aprender", section: "cuaderno" },
     conciencia: { room: "aprender", section: "conciencia" },
     "faq-seo": { room: "aprender", section: "faq-seo" },
     historia: { room: "aprender", section: "historia" },

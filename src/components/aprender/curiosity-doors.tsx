@@ -1,0 +1,142 @@
+import { useState } from "react";
+import { tCopy } from "@/content/aprender/copy";
+import { unitsFor } from "@/content/aprender/load";
+import type { DoorId, LearnMode } from "@/domain/aprender-progress";
+import type { AppLang } from "@/lib/locale";
+
+const DOORS: DoorId[] = ["cuidar", "dinero", "dentro"];
+
+export function CuriosityDoors({
+  lang,
+  unlocked,
+  mode,
+  door,
+  onMode,
+  onDoor,
+  onSkip,
+  onPlacement,
+}: {
+  lang: AppLang;
+  unlocked: boolean;
+  mode: LearnMode;
+  door: DoorId | null;
+  onMode: (mode: LearnMode) => void;
+  onDoor: (door: DoorId) => void;
+  onSkip: () => void;
+  onPlacement: (score: number) => void;
+}) {
+  const pack = unitsFor(lang);
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [why, setWhy] = useState("");
+
+  const blocked = (action: () => void) => {
+    if (!unlocked) {
+      setWhy(tCopy(lang, "lockedWhy"));
+      return;
+    }
+    action();
+  };
+
+  return (
+    <section className="space-y-4" id="puertas" aria-labelledby="puertas-title">
+      <h3 id="puertas-title" className="font-display text-lg font-bold">
+        {tCopy(lang, "doorsTitle")}
+      </h3>
+      <p className="ap-measure">{tCopy(lang, "doorsLead")}</p>
+      <div className="sticky top-[var(--header-offset)] z-20 rounded-md bg-[#f6f4ef] py-2">
+        <fieldset>
+          <legend className="font-medium">{tCopy(lang, "modeAria")}</legend>
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={tCopy(lang, "modeAria")}>
+            {(
+              [
+                ["step", tCopy(lang, "modeStep")],
+                ["calm", tCopy(lang, "modeCalm")],
+              ] as const
+            ).map(([id, label]) => (
+              <label key={id} className="ap-touch ap-btn inline-flex cursor-pointer items-center gap-2">
+                <input type="radio" name="ap-mode" checked={mode === id} onChange={() => onMode(id)} />
+                {label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-3">
+        {DOORS.map((id) => {
+          const selected = door === id;
+          return (
+            <article
+              key={id}
+              className="ap-card space-y-2"
+              style={selected ? { borderColor: "#9a5600", borderWidth: 2 } : undefined}
+            >
+              <h4 className="font-bold">{pack.ui.doors[id]}</h4>
+              <button
+                type="button"
+                className="ap-btn ap-btn-primary"
+                aria-disabled={!unlocked}
+                aria-describedby={!unlocked ? "puertas-lock" : undefined}
+                onClick={() => blocked(() => onDoor(id))}
+              >
+                {selected ? tCopy(lang, "chosenDoor") : tCopy(lang, "chooseDoor")}
+                {!unlocked ? ` · ${tCopy(lang, "locked")}` : ""}
+              </button>
+            </article>
+          );
+        })}
+      </div>
+      <div className="ap-card space-y-3">
+        <h4 className="font-bold">{tCopy(lang, "placement")}</h4>
+        <p className="ap-measure">{tCopy(lang, "placementLead")}</p>
+        {pack.u0.questions.map((q) => (
+          <fieldset key={q.id} className="space-y-2">
+            <legend className="font-medium">{q.prompt}</legend>
+            {q.options.map((opt, idx) => (
+              <label key={opt} className="ap-touch flex cursor-pointer items-start gap-2">
+                <input
+                  type="radio"
+                  name={q.id}
+                  checked={answers[q.id] === idx}
+                  onChange={() => setAnswers((cur) => ({ ...cur, [q.id]: idx }))}
+                />
+                <span>{opt}</span>
+              </label>
+            ))}
+          </fieldset>
+        ))}
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            className="ap-btn ap-btn-primary"
+            aria-disabled={!unlocked}
+            aria-describedby={!unlocked ? "puertas-lock" : undefined}
+            onClick={() =>
+              blocked(() => {
+                const score = pack.u0.questions.filter((q) => answers[q.id] === q.correct).length;
+                onPlacement(score);
+              })
+            }
+          >
+            {tCopy(lang, "verify")}
+            {!unlocked ? ` · ${tCopy(lang, "locked")}` : ""}
+          </button>
+          <button
+            type="button"
+            className="ap-btn"
+            aria-disabled={!unlocked}
+            aria-describedby={!unlocked ? "puertas-lock" : undefined}
+            onClick={() => blocked(onSkip)}
+          >
+            {pack.u0.skipLabel}
+            {!unlocked ? ` · ${tCopy(lang, "locked")}` : ""}
+          </button>
+        </div>
+        {!unlocked ? (
+          <p id="puertas-lock" className="ap-warn rounded-md p-3">
+            {why || tCopy(lang, "lockedWhy")}
+          </p>
+        ) : null}
+      </div>
+    </section>
+  );
+}

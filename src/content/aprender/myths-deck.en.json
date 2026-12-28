@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "phase": "fase-1-mvp",
+  "locale": "en",
+  "syntheticDataNotice": "Sample data · Never enter your real phrase or addresses.",
+  "mythsDeck": {
+    "id": "mod-mitos",
+    "title": "Myths and facts",
+    "targetPhase": "Fase 1 (MVP)",
+    "mechanic": "MythsDeck + CertaintyMeter",
+    "objective": "Separate common Latin American myths from verifiable facts about Bitcoin, with zero investment advice.",
+    "items": [
+      {
+        "id": "myth-01",
+        "statement": "“To use Bitcoin you have to buy 1 whole bitcoin.”",
+        "verdict": "mito",
+        "why": "Each bitcoin divides into 100,000,000 satoshis (sats). You can send or receive small fractions without needing 1 whole BTC."
+      },
+      {
+        "id": "myth-02",
+        "statement": "“Bitcoin is completely anonymous and nobody can trace payments.”",
+        "verdict": "mito",
+        "why": "The blockchain is public. Addresses do not carry your name, yet they leave a trail: pseudonymous is not anonymous."
+      },
+      {
+        "id": "myth-03",
+        "statement": "“If your phone breaks, you lose your bitcoin forever.”",
+        "verdict": "depende",
+        "why": "With your recovery phrase stored separately on paper or metal, you can restore your wallet on another device. Access is only lost without a backup."
+      },
+      {
+        "id": "myth-04",
+        "statement": "“The Bitcoin network itself has been hacked several times.”",
+        "verdict": "mito",
+        "why": "What suffered thefts or collapses were exchanges, companies, or poorly secured devices, not the base protocol in everyday operation."
+      },
+      {
+        "id": "myth-05",
+        "statement": "“Bitcoin is only for speculation and cannot be used day to day.”",
+        "verdict": "mito",
+        "why": "Across Latin America there are merchants, communities, and everyday sat payments (especially over Lightning) that you can explore on Bitácora.btc's own map."
+      }
+    ]
+  }
+}

@@ -1,0 +1,621 @@
+{
+  "schemaVersion": 1,
+  "phase": "fase-0",
+  "locale": "en",
+  "reviewStatus": "borrador_pendiente_revision_nativa",
+  "storageContract": {
+    "key": "bitacora-aprender-v1",
+    "validatedWith": "zod",
+    "clearedBy": "wipeExtras() in src/lib/storage-consent.ts",
+    "untouchedKeys": [
+      "bitacora-repaso-counted"
+    ]
+  },
+  "ui": {
+    "modes": {
+      "step": "Step by step",
+      "calm": "Calm reading"
+    },
+    "doors": {
+      "cuidar": "Protect what is mine",
+      "dinero": "Everyday money",
+      "dentro": "How it works inside"
+    },
+    "certainty": {
+      "sure": "I am sure",
+      "hunch": "I have a hunch",
+      "try": "I want to try"
+    },
+    "calibration": {
+      "sure_ok": "Solid finding: scheduled for review in 7 days.",
+      "doubt_ok": "Right answer, still unsure: comes back in 3 days to reinforce it.",
+      "sure_fail": "Confidence trap spotted: you felt sure and it surprised you. Comes back tomorrow, with no penalty.",
+      "doubt_fail": "Glad you tested it: now you know what to look for. Comes back tomorrow."
+    },
+    "fakeDataNotice": "All examples in this workshop are fictional. Never type your real recovery phrase or keys on any website."
+  },
+  "u0": {
+    "id": "u0-ubicacion",
+    "title": "U0 · Starting point",
+    "objective": "Pick your curiosity door, your reading mode, and optionally take a quick 6-question check to suggest where to start.",
+    "albumMilestone": "c01",
+    "skipLabel": "Start from scratch",
+    "questions": [
+      {
+        "id": "u0-q1",
+        "prompt": "If your phone breaks and you used a self-custody wallet, what lets you recover access?",
+        "options": [
+          "Asking Bitácora.btc to restore it.",
+          "The recovery phrase you wrote down separately.",
+          "Your email address and ID."
+        ],
+        "correct": 1,
+        "why": "With a self-custody wallet, your backup is your recovery phrase; Bitácora does not hold keys."
+      },
+      {
+        "id": "u0-q2",
+        "prompt": "How many satoshis (sats) make one bitcoin?",
+        "options": [
+          "One hundred thousand sats.",
+          "One hundred million sats.",
+          "One billion sats."
+        ],
+        "correct": 1,
+        "why": "One bitcoin divides into 100,000,000 sats without changing the 21 million cap."
+      },
+      {
+        "id": "u0-q3",
+        "prompt": "What does a Bitcoin node do?",
+        "options": [
+          "Holds your bitcoin for you.",
+          "Keeps a copy of the ledger and verifies the rules.",
+          "Sets the daily price."
+        ],
+        "correct": 1,
+        "why": "A node verifies rules and blocks; it never custodies anyone's funds."
+      },
+      {
+        "id": "u0-q4",
+        "prompt": "Someone claiming to be “support” messages you first and asks for your 12 words. What is it?",
+        "options": [
+          "A routine security check.",
+          "A clear sign of a scam.",
+          "A required protocol step."
+        ],
+        "correct": 1,
+        "why": "No legitimate support team ever asks for your recovery phrase."
+      },
+      {
+        "id": "u0-q5",
+        "prompt": "Are transactions on the Bitcoin chain private by default?",
+        "options": [
+          "Yes, nobody can see them.",
+          "No, the ledger is public even though it does not carry your name.",
+          "Only banks can see them."
+        ],
+        "correct": 1,
+        "why": "The ledger is public: pseudonymous does not mean anonymous."
+      },
+      {
+        "id": "u0-q6",
+        "prompt": "What is Bitácora.btc?",
+        "options": [
+          "A bank or exchange to buy bitcoin.",
+          "An independent Latin American map and learning space, with no custody.",
+          "The official BTC Map website."
+        ],
+        "correct": 1,
+        "why": "Bitácora.btc is its own map (federating BTC Map data plus its own entries) and learning space; it never custodies funds."
+      }
+    ]
+  },
+  "units": [
+    {
+      "id": "u1-dinero-y-reglas",
+      "title": "U1 · Bitcoin, without hype",
+      "door": "dinero",
+      "objective": "Explain in plain words what Bitcoin is, how it divides, why its ledger is public, and what Bitácora.btc does.",
+      "unitCheckMilestone": "c09",
+      "scenes": [
+        {
+          "id": "u1-s1-entre-personas",
+          "title": "Peer-to-peer money",
+          "minutes": 4,
+          "mechanic": "DecisionScene + CertaintyMeter",
+          "objective": "Tell a direct peer-to-peer payment apart from a payment that relies on an intermediary.",
+          "albumMilestone": "c02",
+          "perfectMilestone": "c03",
+          "calmIntro": "Picture two people in different Latin American countries sending value without waiting for a bank to open on Monday. On Bitcoin, the network checks whether the transaction follows public rules without asking for your name.",
+          "stepPrompt": "Select which statements describe a direct Bitcoin payment:",
+          "interactive": {
+            "type": "decision_clues",
+            "items": [
+              {
+                "id": "a",
+                "text": "The network checks that the transaction follows the rules, without asking for ID.",
+                "isTarget": true,
+                "why": "Right: the protocol validates signatures and public rules, not identities."
+              },
+              {
+                "id": "b",
+                "text": "A bank has to approve every transfer before it goes out.",
+                "isTarget": false,
+                "why": "No: it was designed specifically to work without a bank in the middle."
+              },
+              {
+                "id": "c",
+                "text": "Access depends on who holds the keys, not on commercial permission.",
+                "isTarget": true,
+                "why": "Right: when you hold your keys, you can send without asking permission."
+              },
+              {
+                "id": "d",
+                "text": "It only works inside one country and during banking hours.",
+                "isTarget": false,
+                "why": "No: the network runs every day and has no banking borders."
+              }
+            ]
+          },
+          "certaintyPrompt": "Before checking, how sure are you of your choice?",
+          "summaryWhy": "Bitcoin was designed as digital cash between people: open rules, no intermediary bank, and no name required to validate a payment."
+        },
+        {
+          "id": "u1-s2-tope-y-sats",
+          "title": "A 21 million cap and sats",
+          "minutes": 4,
+          "mechanic": "WorkbenchSim + CertaintyMeter",
+          "objective": "Verify that splitting one bitcoin into sats does not change the 21 million cap.",
+          "albumMilestone": "c04",
+          "perfectMilestone": "c05",
+          "calmIntro": "Many people think you need to use a whole bitcoin. You do not: each bitcoin divides into one hundred million units called satoshis (sats), and splitting a unit never creates more bitcoin.",
+          "stepPrompt": "Test the three cases on the workbench and pick the one that accurately explains sats and the cap:",
+          "interactive": {
+            "type": "workbench_options",
+            "options": [
+              {
+                "id": "a",
+                "label": "Splitting 1 BTC into 100,000,000 sats",
+                "effect": "The cap stays at 21 million; only the unit of measurement changes.",
+                "isCorrect": true,
+                "why": "Exactly: like cutting a pizza into more slices, the total size does not grow."
+              },
+              {
+                "id": "b",
+                "label": "Using sats increases the total cap",
+                "effect": "Incorrect: the protocol keeps the 21 million ceiling unchanged.",
+                "isCorrect": false,
+                "why": "Dividing a unit into smaller fractions never issues new coins."
+              },
+              {
+                "id": "c",
+                "label": "You can only pay with 1 whole BTC",
+                "effect": "Incorrect: you can pay small everyday amounts in sats.",
+                "isCorrect": false,
+                "why": "Sats exist precisely to handle small everyday amounts."
+              }
+            ]
+          },
+          "certaintyPrompt": "How sure are you about how the cap works?",
+          "summaryWhy": "The 21 million ceiling lives in the rules every node checks; splitting the coin into sats helps daily use without altering that limit."
+        },
+        {
+          "id": "u1-s3-cadena-y-nodos",
+          "title": "The chain: public and without a center",
+          "minutes": 4,
+          "mechanic": "WorkbenchSim + CertaintyMeter",
+          "objective": "Explain what a node does and why a public ledger calls for privacy care.",
+          "albumMilestone": "c06",
+          "perfectMilestone": "c07",
+          "calmIntro": "The blockchain is a shared ledger that many computers (nodes) store and verify. Leaving out your name does not make it invisible: anyone can inspect the transactions.",
+          "stepPrompt": "Test each scenario on the workbench and pick the accurate explanation:",
+          "interactive": {
+            "type": "workbench_options",
+            "options": [
+              {
+                "id": "a",
+                "label": "One node goes offline",
+                "effect": "The network keeps running with the other nodes that hold a copy of the ledger.",
+                "isCorrect": true,
+                "why": "Right: there is no single center; every node verifies the same rules."
+              },
+              {
+                "id": "b",
+                "label": "A node holds my bitcoin",
+                "effect": "Common myth: a node stores the public ledger, not your funds.",
+                "isCorrect": false,
+                "why": "Access to your funds lives in your keys, not on someone else's node."
+              },
+              {
+                "id": "c",
+                "label": "The chain erases history every month",
+                "effect": "Incorrect: whatever enters the chain stays in plain sight.",
+                "isCorrect": false,
+                "why": "That is why privacy matters: pseudonymous is not anonymous."
+              }
+            ]
+          },
+          "certaintyPrompt": "How sure are you of your answer?",
+          "summaryWhy": "With no single center, the network survives node outages, and because the ledger is public it pays to mind what personal info you link to addresses."
+        },
+        {
+          "id": "u1-s4-que-no-es-bitacora",
+          "title": "What Bitácora.btc is NOT",
+          "minutes": 3,
+          "mechanic": "DecisionScene + CertaintyMeter",
+          "objective": "Distinguish Bitácora.btc's map and learning role from a bank, exchange, or custodian.",
+          "albumMilestone": "c08",
+          "calmIntro": "Bitácora.btc is an independent map of Latin America (using BTC Map data plus its own entries) and a learning space. Like a lighthouse, it guides: it does not keep your boat or your keys.",
+          "stepPrompt": "Select what IS true about Bitácora.btc:",
+          "interactive": {
+            "type": "decision_clues",
+            "items": [
+              {
+                "id": "a",
+                "text": "It does not custody funds, never asks for keys, and does not sell bitcoin.",
+                "isTarget": true,
+                "why": "Right: Bitácora will never ask for sats, seeds, or passwords."
+              },
+              {
+                "id": "b",
+                "text": "It is the exact same thing as BTC Map.",
+                "isTarget": false,
+                "why": "No: bitacorabtc.org is its own map that federates BTC Map data and adds its own layer."
+              },
+              {
+                "id": "c",
+                "text": "It highlights communities, merchants, and learning spaces across Latin America.",
+                "isTarget": true,
+                "why": "Right: that is its core mission."
+              },
+              {
+                "id": "d",
+                "text": "It can recover your wallet if you lose your phrase.",
+                "isTarget": false,
+                "why": "No: because it custodies nothing, it never has access to your wallets."
+              }
+            ]
+          },
+          "certaintyPrompt": "How sure are you about what Bitácora does and does not do?",
+          "summaryWhy": "Knowing that Bitácora.btc never custodies funds or asks for keys also protects you if anyone impersonates the site."
+        }
+      ]
+    },
+    {
+      "id": "u2-autocustodia",
+      "title": "U2 · Self-custody and keys",
+      "door": "cuidar",
+      "objective": "Understand what a self-custody wallet controls, how to back up a recovery phrase (using fictional examples), and how to plan a backup.",
+      "unitCheckMilestone": "c13",
+      "scenes": [
+        {
+          "id": "u2-s1-que-es-billetera",
+          "title": "What a wallet is",
+          "minutes": 4,
+          "mechanic": "WorkbenchSim + CertaintyMeter",
+          "objective": "Understand that a wallet manages access keys rather than storing coins inside the phone.",
+          "albumMilestone": "c11",
+          "calmIntro": "Even though we call it a “wallet”, coins do not live inside your phone: they are recorded on the chain. Your wallet holds the keys that sign payments.",
+          "stepPrompt": "Compare the scenarios and pick the accurate statement:",
+          "interactive": {
+            "type": "workbench_options",
+            "options": [
+              {
+                "id": "a",
+                "label": "If my phone breaks but I have my backup",
+                "effect": "I can restore access on another device using the saved phrase.",
+                "isCorrect": true,
+                "why": "Exactly: what matters is the key backup, not the handset."
+              },
+              {
+                "id": "b",
+                "label": "If my phone breaks, my bitcoin is destroyed",
+                "effect": "Incorrect: the records remain on the network.",
+                "isCorrect": false,
+                "why": "Access is only lost if you kept no backup at all."
+              },
+              {
+                "id": "c",
+                "label": "If someone else holds my keys, they are still only mine",
+                "effect": "Incorrect: whoever holds the keys controls access.",
+                "isCorrect": false,
+                "why": "That is why people say “not your keys, not your coins”."
+              }
+            ]
+          },
+          "certaintyPrompt": "How sure are you of your choice?",
+          "summaryWhy": "In a self-custody wallet, control depends on your keys; the phone is just a window to use them."
+        },
+        {
+          "id": "u2-s2-frase-respaldo",
+          "title": "The recovery phrase (with fictional data)",
+          "minutes": 4,
+          "mechanic": "DecisionScene + CertaintyMeter",
+          "objective": "Recognize safe habits for writing down a recovery phrase without ever typing a real one on screen.",
+          "albumMilestone": "c12",
+          "calmIntro": "A recovery phrase (12 or 24 words) lets you rebuild your keys. In this workshop we never ask you to type a real phrase: we only practice the habits that keep it safe.",
+          "stepPrompt": "Select which habits genuinely protect a recovery phrase:",
+          "interactive": {
+            "type": "decision_clues",
+            "items": [
+              {
+                "id": "a",
+                "text": "Write it by hand on paper or metal in a quiet place with no cameras.",
+                "isTarget": true,
+                "why": "Right: it stays offline and away from accidental captures."
+              },
+              {
+                "id": "b",
+                "text": "Take a photo on your phone so you do not forget it.",
+                "isTarget": false,
+                "why": "Risky: photo galleries often sync to the cloud or get exposed if your phone is stolen."
+              },
+              {
+                "id": "c",
+                "text": "Double-check every word and its number before storing it.",
+                "isTarget": true,
+                "why": "Right: prevents the most common mistake, a miscopied word."
+              },
+              {
+                "id": "d",
+                "text": "Message it to yourself in a saved chat.",
+                "isTarget": false,
+                "why": "Risky: anyone who gains access to your messaging account could read it."
+              }
+            ]
+          },
+          "certaintyPrompt": "How sure are you about these habits?",
+          "summaryWhy": "The network keeps running even if your device breaks; keeping your paper or metal backup offline is up to you."
+        },
+        {
+          "id": "u2-s3-donde-guardar",
+          "title": "Where to store the backup",
+          "minutes": 4,
+          "mechanic": "WorkbenchSim + CertaintyMeter",
+          "objective": "Compare real-world consequences of different backup locations.",
+          "albumMilestone": null,
+          "calmIntro": "There is no single magic hiding spot for everyone, yet there are clear mistakes worth avoiding from day one.",
+          "stepPrompt": "Test the three storage options on the workbench and choose the most prudent one:",
+          "interactive": {
+            "type": "workbench_options",
+            "options": [
+              {
+                "id": "a",
+                "label": "Paper or metal kept in a dry, private place away from the phone",
+                "effect": "Isolated from the internet and shielded from online account breaches.",
+                "isCorrect": true,
+                "why": "Right: it minimizes your digital attack surface."
+              },
+              {
+                "id": "b",
+                "label": "A cloud text file named “keys.txt”",
+                "effect": "Exposed if your email or cloud password is breached.",
+                "isCorrect": false,
+                "why": "Storing the phrase online multiplies the risk of remote theft."
+              },
+              {
+                "id": "c",
+                "label": "Paper kept right next to your phone in your everyday wallet",
+                "effect": "If your bag is stolen, the thief gets both device and backup.",
+                "isCorrect": false,
+                "why": "Keep the backup physically separate from your daily device."
+              }
+            ]
+          },
+          "certaintyPrompt": "How sure are you about this comparison?",
+          "summaryWhy": "Keeping your backup offline and separate from your daily phone prevents the most frequent failures."
+        },
+        {
+          "id": "u2-s4-plan-respaldo",
+          "title": "Self-custody vs. service and backup plan",
+          "minutes": 4,
+          "mechanic": "DecisionScene + CertaintyMeter",
+          "objective": "Choose how to leave clear instructions for someone who might need access without exposing the phrase.",
+          "albumMilestone": "c13",
+          "calmIntro": "A backup hidden so well that no trusted person can find it may still be lost if something happens to you. A sound plan explains where to look without publishing the phrase.",
+          "stepPrompt": "Select which elements belong in a sensible backup plan:",
+          "interactive": {
+            "type": "decision_clues",
+            "items": [
+              {
+                "id": "a",
+                "text": "Leave clear instructions for a trusted person on where the backup is and how to use it.",
+                "isTarget": true,
+                "why": "Right: prevents access from being lost due to missing guidance."
+              },
+              {
+                "id": "b",
+                "text": "Post a clue with half the phrase on a social profile.",
+                "isTarget": false,
+                "why": "Never: any exposed fragment weakens your security."
+              },
+              {
+                "id": "c",
+                "text": "Distinguish what is in a self-custody wallet from what sits on a custodial service.",
+                "isTarget": true,
+                "why": "Right: each setup requires different recovery steps."
+              },
+              {
+                "id": "d",
+                "text": "Send a full copy of the phrase in a family group chat.",
+                "isTarget": false,
+                "why": "Risky: a group chat lives on many phones and cloud backups."
+              }
+            ]
+          },
+          "certaintyPrompt": "How sure are you about your plan?",
+          "summaryWhy": "Self-custody also means thinking calmly about who might need clear instructions, without ever exposing your phrase."
+        }
+      ]
+    },
+    {
+      "id": "u3-estafas-latam",
+      "title": "U3 · Real scams in Latin America",
+      "door": "cuidar",
+      "objective": "Spot common regional scam signals (fake support, cloned links, urgent promises) and know how to respond.",
+      "unitCheckMilestone": "c16",
+      "scenes": [
+        {
+          "id": "u3-s1-falso-soporte",
+          "title": "An unexpected “support” message",
+          "minutes": 4,
+          "mechanic": "DecisionScene + CertaintyMeter",
+          "objective": "Identify three combined social-engineering signals in a simulated chat.",
+          "albumMilestone": null,
+          "calmIntro": "You get a chat message from someone using a known wallet logo claiming they “detected a lock”. Everything here is fictional so you can practice safely.",
+          "stepPrompt": "Select every warning sign you spot in this case:",
+          "interactive": {
+            "type": "decision_clues",
+            "items": [
+              {
+                "id": "a",
+                "text": "They message you first without you asking for help.",
+                "isTarget": true,
+                "why": "Warning sign: real support does not cold-message asking for data."
+              },
+              {
+                "id": "b",
+                "text": "They ask for your 12 words to “validate your wallet”.",
+                "isTarget": true,
+                "why": "Critical sign: with your recovery phrase they can empty your wallet."
+              },
+              {
+                "id": "c",
+                "text": "They give you 10 minutes before “freezing your funds”.",
+                "isTarget": true,
+                "why": "Warning sign: artificial urgency aims to stop you from thinking or checking."
+              },
+              {
+                "id": "d",
+                "text": "They greet you by name in a polite tone.",
+                "isTarget": false,
+                "why": "Proves nothing: politeness and your name are easy to obtain."
+              }
+            ]
+          },
+          "certaintyPrompt": "How sure are you about the warning signs you marked?",
+          "summaryWhy": "Unsolicited contact + phrase request + urgency is the classic scam pattern; pausing and closing the chat is always safe."
+        },
+        {
+          "id": "u3-s2-enlaces-falsos",
+          "title": "Cloned messages and links",
+          "minutes": 4,
+          "mechanic": "DecisionScene + CertaintyMeter",
+          "objective": "Verify web addresses and official channels before clicking a link.",
+          "albumMilestone": null,
+          "calmIntro": "Many scams across Latin America copy a site's name by changing a single letter in the address, or buy search ads to appear at the top.",
+          "stepPrompt": "Select which habits protect you against fake links:",
+          "interactive": {
+            "type": "decision_clues",
+            "items": [
+              {
+                "id": "a",
+                "text": "Type the official address yourself or use your saved bookmark.",
+                "isTarget": true,
+                "why": "Right: avoids look-alike links from messages or ads."
+              },
+              {
+                "id": "b",
+                "text": "Trust the first search result just because it says “Sponsored”.",
+                "isTarget": false,
+                "why": "Mistake: paid ads can also lead to cloned sites."
+              },
+              {
+                "id": "c",
+                "text": "Check the domain letter by letter before downloading an app.",
+                "isTarget": true,
+                "why": "Right: swapping an “o” for a “0” is a very common trick."
+              },
+              {
+                "id": "d",
+                "text": "Open a link forwarded by a stranger in a public group.",
+                "isTarget": false,
+                "why": "Risky: public groups are full of phishing links."
+              }
+            ]
+          },
+          "certaintyPrompt": "How sure are you about these checks?",
+          "summaryWhy": "Checking domains letter by letter and using your own bookmarks blocks most phishing attempts."
+        },
+        {
+          "id": "u3-s3-promesas-y-apuro",
+          "title": "Fixed-return promises and “cloud mining”",
+          "minutes": 4,
+          "mechanic": "DecisionScene + CertaintyMeter",
+          "objective": "Recognize promised-return scams and pressure to act fast.",
+          "albumMilestone": "c15",
+          "calmIntro": "Scams shout and rush: they promise to “double your sats in 48 hours” or offer “guaranteed daily returns with zero risk”. The Bitcoin protocol promises no returns and is never in a hurry.",
+          "stepPrompt": "Select which phrases are clear scam signals:",
+          "interactive": {
+            "type": "decision_clues",
+            "items": [
+              {
+                "id": "a",
+                "text": "“Guaranteed 10% weekly fixed return, zero risk.”",
+                "isTarget": true,
+                "why": "Classic pyramid or scam signal: nobody can guarantee that."
+              },
+              {
+                "id": "b",
+                "text": "“Send a test amount and we send back double today.”",
+                "isTarget": true,
+                "why": "Direct scam: confirmed Bitcoin transactions cannot be reversed."
+              },
+              {
+                "id": "c",
+                "text": "“Only 5 spots left, decide right now before it closes.”",
+                "isTarget": true,
+                "why": "Artificial urgency exists to stop you from asking someone else."
+              },
+              {
+                "id": "d",
+                "text": "“Take your time, read how it works, and verify on your own.”",
+                "isTarget": false,
+                "why": "That is an honest stance: real education never rushes you."
+              }
+            ]
+          },
+          "certaintyPrompt": "How sure are you about spotting these promises?",
+          "summaryWhy": "Whenever someone promises fixed returns or rushes you to send funds, pausing and verifying through another channel is your best defense."
+        },
+        {
+          "id": "u3-s4-si-diste-un-dato",
+          "title": "What to do if you already shared something",
+          "minutes": 4,
+          "mechanic": "WorkbenchSim + CertaintyMeter",
+          "objective": "Know how to act calmly if you suspect a phrase or account was exposed.",
+          "albumMilestone": "c16",
+          "calmIntro": "If you ever make a mistake, guilt does not help—acting calmly and in order does. Let's practice what makes sense in each case.",
+          "stepPrompt": "Pick the safest response if you suspect your recovery phrase was exposed:",
+          "interactive": {
+            "type": "workbench_options",
+            "options": [
+              {
+                "id": "a",
+                "label": "Create a new wallet with a new phrase on a clean device and move any balance there",
+                "effect": "You stop using the compromised keys; a leaked phrase cannot be “changed”.",
+                "isCorrect": true,
+                "why": "Right: an exposed phrase is compromised forever, so you must migrate to new keys."
+              },
+              {
+                "id": "b",
+                "label": "Ask the supposed support team to “cancel” the old phrase",
+                "effect": "Does not work: nobody can cancel a self-custody wallet's phrase.",
+                "isCorrect": false,
+                "why": "Protocol rules do not change by message, and it could be a second scam."
+              },
+              {
+                "id": "c",
+                "label": "Pay a “fund recovery agent” who messaged you on social media",
+                "effect": "Very risky: recovery scams target people who already had a scare.",
+                "isCorrect": false,
+                "why": "Always distrust strangers promising to recover funds for a fee."
+              }
+            ]
+          },
+          "certaintyPrompt": "How sure are you about how to respond?",
+          "summaryWhy": "Bitcoin's rules are written down and nobody can “reset” a leaked phrase; migrating to fresh keys and avoiding fake recovery agents keeps you safe."
+        }
+      ]
+    }
+  ]
+}

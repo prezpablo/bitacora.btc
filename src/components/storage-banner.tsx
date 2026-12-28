@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
-import { setStorageChoice, storageChoice, wipeExtras } from "@/lib/storage-consent";
+import { setStorageChoice, storageChoice, wipeAllLocalData, wipeExtras } from "@/lib/storage-consent";
 import { useT } from "@/lib/i18n";
 import { legalHref } from "@/lib/locale";
 import { cn } from "@/lib/utils";
@@ -115,7 +115,7 @@ export function StorageBanner() {
               type="button"
               className="m-link h-9 rounded-md px-3 text-sm font-medium text-muted-foreground underline-offset-2 hover:underline"
               onClick={() => {
-                wipeExtras();
+                wipeAllLocalData();
                 setStorageChoice("min");
                 setShow(false);
               }}

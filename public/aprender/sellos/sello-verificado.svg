@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-labelledby="sv-t">
+  <title id="sv-t">Sello verificado</title>
+  <!-- tinta de cuaderno: #0f7a4d sobre claro (4.93:1 sobre #ecf8f2); en oscuro usar la variante con currentColor -->
+  <circle cx="48" cy="48" r="44" fill="#ecf8f2" stroke="#0f7a4d" stroke-width="3"/>
+  <circle cx="48" cy="48" r="37" fill="none" stroke="#0f7a4d" stroke-width="1.75" stroke-dasharray="4 3"/>
+  <path d="M31 49.5 42.5 61 66 36" fill="none" stroke="#0f7a4d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M30 72h36" stroke="#0f7a4d" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

@@ -107,6 +107,7 @@ export const ROOMS: readonly Room[] = [
     route: null,
     spySelf: true,
     sections: [
+      { id: "cuaderno", hash: "cuaderno" },
       { id: "conciencia", hash: "conciencia", label: "learnWhat" },
       { id: "faq-seo", hash: "faq-seo" },
       { id: "historia", hash: "historia", label: "navHistoria" },
