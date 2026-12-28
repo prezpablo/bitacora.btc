@@ -37,20 +37,27 @@ export function MapDropPick({
   onShop,
   onComm,
   onCancel,
+  onWater = false,
 }: {
   onShop: () => void;
   onComm: () => void;
   onCancel: () => void;
+  onWater?: boolean;
 }) {
   const t = useT();
   return (
     <div className="space-y-2">
       <p className="text-xs tracking-wide text-muted-foreground uppercase">{t("newPoint")}</p>
+      {onWater ? (
+        <p role="alert" className="text-sm text-short">
+          {t("pinOnWater")}
+        </p>
+      ) : null}
       <div className="m-stack grid grid-cols-2 gap-2">
-        <Button type="button" size="sm" className="m-secondary" onClick={onShop}>
+        <Button type="button" size="sm" className="m-secondary" onClick={onShop} disabled={onWater}>
           {t("mapLoadShop")}
         </Button>
-        <Button type="button" size="sm" variant="outline" className="m-secondary" onClick={onComm}>
+        <Button type="button" size="sm" variant="outline" className="m-secondary" onClick={onComm} disabled={onWater}>
           {t("mapLoadComm")}
         </Button>
       </div>

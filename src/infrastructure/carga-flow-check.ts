@@ -35,8 +35,8 @@ const blocked = await ticket();
 const rate = await acceptMapListing({
   kind: "shop",
   name: "Bloqueado",
-  lat: 1,
-  lon: 1,
+  lat: -34.92111,
+  lon: -57.95444,
   consent: true,
   textVersion: "2.18",
   form: "shop",
@@ -48,6 +48,23 @@ if (rate.error !== "rate") throw new Error(`esperaba rate, llegó ${JSON.stringi
 if (used(blocked.id) !== 0) throw new Error("el tope gastó el captcha");
 
 openSqlite().prepare("DELETE FROM rate_hits").run();
+
+const waterCap = await ticket();
+const water = await acceptMapListing({
+  kind: "shop",
+  name: "Pin en el agua",
+  lat: 0,
+  lon: -30,
+  consent: true,
+  textVersion: "2.18",
+  form: "shop",
+  captchaId: waterCap.id,
+  captcha: waterCap.code,
+  captchaNonce: waterCap.nonce,
+});
+if (water.error !== "water") throw new Error(`esperaba water, llegó ${JSON.stringify(water)}`);
+if (used(waterCap.id) !== 0) throw new Error("el pin en el agua gastó el captcha");
+console.log("WATER", water.error);
 
 const shopCap = await ticket();
 const shop = await acceptMapListing({
