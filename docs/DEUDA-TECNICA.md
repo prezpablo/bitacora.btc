@@ -1,6 +1,6 @@
 # Deuda técnica vigente — Bitácora.btc
 
-**Al 23 de diciembre de 2026** (Uruguay, UTC−3), sobre `main` (incluye #74).
+**Al 25 de diciembre de 2026** (Uruguay, UTC−3), sobre `main` (incluye #75).
 **Canónica:** `https://bitacorabtc.org` · VPS Njalla (Caddy → Node :8080)
 **Repo:** `prezpablo/bitacora.btc`
 **Cola:** [`deuda-cola.json`](deuda-cola.json). Los abiertos llevan `phase` con el grupo de acá. Mismos ids, mismas prioridades, mismo `open`.
@@ -10,11 +10,11 @@ Ningún id se borra ni se renumeró. Lo cerrado está al final, en una tabla.
 
 ## Resumen
 
-Abiertos: **0** en P1, **5** en P2, **9** en P3. Son **14**.
+Abiertos: **0** en P1, **3** en P2, **9** en P3. Son **12**.
 
 En `main` desde la lectura del 15 dic:
 
-- **#66** (18 dic 2026). El aviso ya no aplasta el globo y un chunk viejo recarga una vez. D-REV14-14 sigue abierto: el aviso de la primera visita sigue grande.
+- **#66** (18 dic 2026). El aviso ya no aplasta el globo y un chunk viejo recarga una vez.
 - **#67** (19 dic 2026). Un comercio sin web ni redes se edita con el aval de una comunidad de Bitácora.
 - **#68** (21 dic 2026). Bump del grupo npm minor/patch, 32 paquetes.
 - **#70** (21 dic 2026). `react-day-picker` pasó de 9.14.0 a 10.0.3. El corte 1 lo sacó del árbol: nadie lo importa.
@@ -22,18 +22,17 @@ En `main` desde la lectura del 15 dic:
 - **#72** (21 dic 2026). Corte 1: reserva de logos, tope del edit, contraste de notas, placeholder, svg del subsidio y pt-BR.
 - **#73** (21 dic 2026). Corte 2: anclas sin salto de layout, consentimiento junto a Pedir código, viewport-fit, pie accesible y Place en inglés.
 - **#74** (23 dic 2026). Fase 4: `desk.tsx` partido en salas. Cierra D-REV14-07 y D-REV14-16.
+- **#75** (24 dic 2026). Fase 5: reordenar salas. Cierra D-REV14-15, D-REV14-17 y D-REV14-18.
 
-Los cinco que siguen:
+Los tres que siguen:
 
 1. **D-HOWTO-02** (P2). El alta tiene que confirmar que el pin no cae al agua.
 2. **D-HOWTO-03** (P2). Nombres iguales y cercanos, mismo país. Absorbe D-VIVO-01.
-3. **D-REV14-12** (P2). Subir «Pedir código» y las fichas a 44 px.
-4. **D-REV14-14** (P2). La primera visita, el aviso de almacenamiento sigue grande.
-5. **D-REV15-01** (P2). La lista de terceros de /legal no nombra todas las fuentes que pide el servidor.
+3. **D-REV15-01** (P2). La lista de terceros de /legal no nombra todas las fuentes que pide el servidor.
 
 **A-12** («Bircoiner») sigue cerrado. Es la marca. El dueño lo confirmó el 14 dic 2026: no corregir. Quedó anotado en #59.
 
-Las fases 1 a 4 ya están en `main`: guards y salas (#44, #52), header y pestañas (#55), pie que baja con la página (#56), CTA del globo (#57), `desk.tsx` partido (#74). La fase 5 reordena las mudanzas del 14 dic 2026 y cierra D-REV14-15, D-REV14-17 y D-REV14-18 en este corte.
+Las fases 1 a 5 ya están en `main`: guards y salas (#44, #52), header y pestañas (#55), pie que baja con la página (#56), CTA del globo (#57), `desk.tsx` partido (#74), salas reordenadas (#75). La fase 6 sube «Pedir código» y las fichas, y achica el aviso de la primera visita, en este corte.
 
 ## Arreglos chicos
 
@@ -51,7 +50,7 @@ Cerrada en #74. `desk.tsx` queda como composición de las salas. El scroll inter
 
 ## Fase 5: reordenar
 
-Cerrada en este corte. Las cuatro salas siguen en la barra y ahora se recorren en un solo scroll.
+Cerrada en #75. Las cuatro salas siguen en la barra y ahora se recorren en un solo scroll.
 
 - Soberanía vive en Aprender, bajo «Hacia dónde vamos», marcada como propuesta. El mapa de anclas guarda `proposal`.
 - Contacto y Contribuí viven bajo Comunidad.
@@ -59,10 +58,7 @@ Cerrada en este corte. Las cuatro salas siguen en la barra y ahora se recorren e
 
 ## Fase 6: tamaños y QA
 
-| Id | Pri | Qué falta |
-|---|---|---|
-| **D-REV14-12** | P2 | En escritorio «Pedir código» mide 36 px de alto con texto de 12 px. Las fichas miden 40 px en el celular y 36 en escritorio. Subir el botón a 44 px y el texto a 14 px, y las fichas a 44 px. En el celular el botón del formulario ya está en 48. |
-| **D-REV14-14** | P2 | La primera visita, el aviso de almacenamiento tapa cerca de media pantalla y esconde «Entrar al mapa». Achicarlo. Que Legal se alcance sin cerrar el aviso ya cerró en D-REV14-27 (#62). |
+Cerrada en este corte. «Pedir código» en escritorio mide al menos 44 px con texto de 14 px. Las fichas miden al menos 44 px en el celular y en escritorio. El botón del formulario en el celular sigue en 48. El aviso de la primera visita queda compacto: «Entrar al mapa» se ve sin scrollear, y Legal se alcanza sin cerrar el aviso.
 
 ## Rutas propias /aprender /comunidad /mercado
 
@@ -114,7 +110,7 @@ El corte 1 sacó dependencias que no se importan en `src/`, `server/`, `scripts/
 
 ## Cerrado
 
-142 ids. Si la columna del PR dice «—», el cierre es anterior a este índice: la fecha es la que ya tenía la nota, o no había una. **D-VIVO-01** no lo cerró un PR: se unió a D-HOWTO-03, que sigue abierto.
+144 ids. Si la columna del PR dice «—», el cierre es anterior a este índice: la fecha es la que ya tenía la nota, o no había una. **D-VIVO-01** no lo cerró un PR: se unió a D-HOWTO-03, que sigue abierto.
 
 | Id | Qué era | Cerrado por | Fecha |
 |---|---|---|---|
@@ -257,6 +253,8 @@ El corte 1 sacó dependencias que no se importan en `src/`, `server/`, `scripts/
 | D-VIVO-05 | En inglés la pista de un comercio decía «lugar». | #73 | 21 dic 2026 |
 | D-REV14-07 | El scroll interno de la sala ya no corría: overflow visible y `roomScrolls()` siempre falso. | #74 | 23 dic 2026 |
 | D-REV14-16 | Los guards clavaban cadenas de CSS y un hex. Ahora miden el piso de tamaño y el contraste. | #74 | 23 dic 2026 |
-| D-REV14-15 | El subrayado se quedaba en Aprender al bajar. Ahora sigue la sala en pantalla, también después de `#aprender`. | este corte | 23 dic 2026 |
-| D-REV14-17 | En la primera pantalla «Sumate» eran dos cosas. El header corto dice Telegram. El globo dice Agregar un lugar. | este corte | 23 dic 2026 |
-| D-REV14-18 | El Mapa del pie iba a `/mapa` y la pestaña a `#mapa`. Los dos van a `/#mapa`. | este corte | 23 dic 2026 |
+| D-REV14-15 | El subrayado se quedaba en Aprender al bajar. Ahora sigue la sala en pantalla, también después de `#aprender`. | #75 | 23 dic 2026 |
+| D-REV14-17 | En la primera pantalla «Sumate» eran dos cosas. El header corto dice Telegram. El globo dice Agregar un lugar. | #75 | 23 dic 2026 |
+| D-REV14-18 | El Mapa del pie iba a `/mapa` y la pestaña a `#mapa`. Los dos van a `/#mapa`. | #75 | 23 dic 2026 |
+| D-REV14-12 | En escritorio «Pedir código» medía 36 px con texto de 12 px. Las fichas medían 40 px en el celular y 36 en escritorio. | este corte | 25 dic 2026 |
+| D-REV14-14 | La primera visita, el aviso de almacenamiento tapaba cerca de media pantalla y escondía «Entrar al mapa». | este corte | 25 dic 2026 |

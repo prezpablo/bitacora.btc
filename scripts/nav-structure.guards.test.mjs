@@ -336,6 +336,83 @@ test("D-BANNER storage compacts after first visit", () => {
   assert.match(read("src/components/site-header.tsx"), /--storage-pad/);
 });
 
+test("D-REV14-12 Pedir código and chips stay at 44px", () => {
+  const patch = read("src/components/map/map-patch-form.tsx");
+  const compose = read("src/components/map/map-compose-form.tsx");
+  const button = read("src/components/ui/button.tsx");
+  const css = read("src/styles.css");
+  const submit = patch.slice(patch.indexOf('type="submit"'), patch.indexOf('t("patchSubmit")'));
+  assert.doesNotMatch(submit, /size="sm"/);
+  assert.match(submit, /min-h-11/);
+  assert.match(submit, /text-sm/);
+  assert.match(submit, /m-primary/);
+  for (const key of ['t("proposeShop")', 't("publishComm")']) {
+    const at = compose.indexOf(key);
+    assert.ok(at > 0, key);
+    const chunk = compose.slice(Math.max(0, at - 220), at);
+    assert.match(chunk, /type="submit"/);
+    assert.doesNotMatch(chunk, /size="sm"/);
+    assert.match(chunk, /min-h-11/);
+    assert.match(chunk, /text-sm/);
+  }
+  assert.match(button, /default: "h-11 px-4 text-sm"/);
+  const chipTargets = [".chip", ".chip-scroll .chip"];
+  for (const selector of chipTargets) {
+    const bodies = cssRuleBodies(css, selector);
+    assert.ok(bodies.length >= 1, `${selector} has a rule`);
+    let sawFloor = false;
+    for (const body of bodies) {
+      const height = cssLengthPx(cssProp(body, "height") || cssProp(body, "min-height"));
+      const minH = cssLengthPx(cssProp(body, "min-height") || cssProp(body, "height"));
+      const font = cssLengthPx(cssProp(body, "font-size"));
+      if (Number.isFinite(height) || Number.isFinite(minH)) {
+        sawFloor = true;
+        if (Number.isFinite(height)) assert.ok(height >= 44, `${selector} height ${height} < 44`);
+        if (Number.isFinite(minH)) assert.ok(minH >= 44, `${selector} min-height ${minH} < 44`);
+      }
+      if (Number.isFinite(font)) assert.ok(font >= 14, `${selector} font-size ${font} < 14`);
+    }
+    assert.ok(sawFloor, `${selector} sets a height floor`);
+  }
+  const mobileAt = css.indexOf("@media (width < 40rem)");
+  const mobile = css.slice(mobileAt);
+  const mobilePrimary = cssRuleBodies(mobile, ".m-primary");
+  let sawPrimaryFloor = false;
+  for (const body of mobilePrimary) {
+    const raw = cssProp(body, "min-height") || cssProp(body, "height");
+    if (!raw) continue;
+    sawPrimaryFloor = true;
+    assert.ok(cssLengthPx(raw) >= 48, `mobile .m-primary stays >= 48`);
+  }
+  assert.ok(sawPrimaryFloor, "mobile .m-primary sets a height floor");
+});
+
+test("D-REV14-14 first visit keeps Legal and stays compact", () => {
+  const banner = read("src/components/storage-banner.tsx");
+  assert.match(banner, /storeLead/);
+  assert.match(banner, /legalHref\("cookies"/);
+  assert.match(banner, /legalHref\("privacidad"/);
+  assert.match(banner, /data-legal="cookies"/);
+  assert.match(banner, /data-legal="privacidad"/);
+  assert.match(banner, /readVisitCompact/);
+  const first = banner.slice(banner.indexOf("compact ? t(\"storeTitle\")"), banner.indexOf("storeMin"));
+  assert.match(first, /storeLead/);
+  assert.match(first, /legalCookies/);
+  assert.match(first, /legalPrivacy/);
+  const firstLead = banner.slice(banner.indexOf("<p className"), banner.indexOf("{compact ? t(\"storeTitle\")"));
+  assert.match(firstLead, /text-sm/);
+  assert.match(firstLead, /leading-tight/);
+  assert.match(banner, /compact \? t\("storeTitle"\) : t\("storeLead"\)/);
+  const css = read("src/styles.css");
+  assert.match(css, /#storage-banner:not\(\[data-compact\]\)/);
+  assert.match(css, /html:has\(#storage-banner\) \.globe-cta\.is-pinned/);
+  const copy = read("src/lib/i18n.ts");
+  assert.equal((copy.match(/\bstoreLead:/g) || []).length, 3);
+  assert.match(copy, /storeLead: "La elección se guarda aquí\. Caché y apodo solo si aceptás\. Sin cookies de publicidad\."/);
+  assert.match(copy, /storeLead: "This choice is stored here\. Map cache and nick only if you accept\. No ad cookies\."/);
+  assert.match(copy, /storeLead: "A escolha fica aqui\. Cache e apelido só se você aceitar\. Sem cookies de publicidade\."/);
+});
+
 test("D-LABIF robots noindex", () => {
   assert.match(read("src/lib/seo.ts"), /noindex,follow/);
   assert.match(read("src/routes/__root.tsx"), /robotsFor/);

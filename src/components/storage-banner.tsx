@@ -7,6 +7,20 @@ import { cn } from "@/lib/utils";
 
 const SEEN = "bitacora-storage-seen";
 
+/** Una sola lectura por carga: Strict Mode no convierte la primera visita en compacta. */
+let visitCompact: boolean | null = null;
+
+function readVisitCompact() {
+  if (visitCompact !== null) return visitCompact;
+  try {
+    visitCompact = sessionStorage.getItem(SEEN) === "1";
+    sessionStorage.setItem(SEEN, "1");
+  } catch {
+    visitCompact = false;
+  }
+  return visitCompact;
+}
+
 export function StorageBanner() {
   const t = useT();
   const search = useRouterState({ select: (s) => s.location.searchStr ?? s.location.search });
@@ -16,13 +30,7 @@ export function StorageBanner() {
   useEffect(() => {
     if (storageChoice() !== "unset") return;
     setShow(true);
-    try {
-      const seen = sessionStorage.getItem(SEEN) === "1";
-      setCompact(seen);
-      sessionStorage.setItem(SEEN, "1");
-    } catch {
-      setCompact(false);
-    }
+    setCompact(readVisitCompact());
   }, []);
   useEffect(() => {
     const el = barRef.current;
@@ -52,16 +60,16 @@ export function StorageBanner() {
       data-compact={compact ? "1" : undefined}
       className={cn(
         "fixed inset-x-0 bottom-0 z-[85] border-t border-border bg-card shadow-[var(--shadow-border)]",
-        compact ? "px-3 py-1.5 sm:px-6" : "px-4 py-3 sm:px-6",
+        compact ? "px-3 py-1.5 sm:px-6" : "px-3 py-2 sm:px-6",
       )}
     >
       <div
         className={cn(
           "mx-auto flex max-w-6xl",
-          compact ? "flex-row items-center justify-between gap-2" : "flex-col gap-3 sm:flex-row sm:items-center sm:justify-between",
+          compact ? "flex-row items-center justify-between gap-2" : "flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3",
         )}
       >
-        <p className={cn("text-pretty text-muted-foreground", compact ? "min-w-0 truncate text-xs" : "text-sm")}>
+        <p className={cn("text-pretty text-muted-foreground", compact ? "min-w-0 truncate text-xs" : "text-sm leading-tight")}>
           {compact ? t("storeTitle") : t("storeLead")}
           {compact ? null : (
             <>
@@ -77,7 +85,7 @@ export function StorageBanner() {
             </>
           )}
         </p>
-        <div className={cn("flex shrink-0 flex-wrap gap-2", compact ? "" : "m-actions w-full sm:w-auto")}>
+        <div className={cn("flex shrink-0 flex-wrap items-center gap-2", compact ? "" : "m-actions w-full sm:w-auto")}>
           <button
             type="button"
             className={cn(
