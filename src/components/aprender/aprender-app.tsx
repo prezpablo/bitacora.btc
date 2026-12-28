@@ -16,6 +16,7 @@ import {
 import { reachedCardIds, sceneUnlocked, u1ScenesDone } from "@/domain/aprender-milestones";
 import { albumPack } from "@/content/aprender/load";
 import { useAppLang } from "@/lib/i18n";
+import { USER_DATA_WIPED_EVENT } from "@/lib/storage-consent";
 import { Album21 } from "./album-21";
 import { CuriosityDoors } from "./curiosity-doors";
 import { DecisionScene } from "./decision-scene";
@@ -47,6 +48,18 @@ export function AprenderApp() {
     writeProgress(loaded);
     setProgress(loaded);
     setReady(true);
+  }, []);
+
+  useEffect(() => {
+    const onWiped = () => {
+      setProgress(emptyProgress());
+      setReplay(false);
+      setSceneId(null);
+      setShowMyths(false);
+      setLive("");
+    };
+    window.addEventListener(USER_DATA_WIPED_EVENT, onWiped);
+    return () => window.removeEventListener(USER_DATA_WIPED_EVENT, onWiped);
   }, []);
 
   const save = (next: AprenderProgress) => {
@@ -140,7 +153,12 @@ export function AprenderApp() {
           lang={lang}
           progress={progress}
           onImport={(next) => save(touchVisit(next))}
-          onWipe={() => save(emptyProgress())}
+          onWipe={() => {
+            setProgress(emptyProgress());
+            setReplay(false);
+            setSceneId(null);
+            setShowMyths(false);
+          }}
           onOpenScene={(id) => {
             if (!sceneUnlocked(progress, id) && progress.findings.every((f) => f.sceneId !== id)) {
               setLive(tCopy(lang, "needOnboarding"));
@@ -153,7 +171,8 @@ export function AprenderApp() {
             setSceneId(null);
           }}
           onOpenAlbum={() => {
-            document.getElementById("album-21")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            document.getElementById("album-21")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
           }}
           onReview={(id) => setSceneId(id)}
         />
@@ -162,9 +181,7 @@ export function AprenderApp() {
       {scene && progress.u0.done ? (
         <article className="ap-card space-y-3" id={`escena-${scene.id}`}>
           <h3 className="font-display text-lg font-bold">{scene.title}</h3>
-          <p className="ap-muted">
-            {scene.mechanic} · {tCopy(lang, "minutes", { n: scene.minutes })}
-          </p>
+          <p className="ap-muted">{tCopy(lang, "minutes", { n: scene.minutes })}</p>
           {scene.interactive.type === "decision_clues" ? (
             <DecisionScene
               lang={lang}

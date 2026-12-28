@@ -15,7 +15,7 @@ import {
   writeProgress,
   type StorageLike,
 } from "./aprender-progress.ts";
-import { USER_DATA, wipeAllLocalData, wipeExtras, wipeUserData } from "../lib/storage-consent.ts";
+import { USER_DATA, USER_DATA_WIPED_EVENT, wipeAllLocalData, wipeExtras, wipeUserData } from "../lib/storage-consent.ts";
 
 function memoryStore(init: Record<string, string> = {}): StorageLike & { data: Record<string, string> } {
   const data = { ...init };
@@ -100,9 +100,16 @@ test("USER_DATA is separate from EXTRA and wipe rules", () => {
     "bitacora-storage": "ok",
   });
   const previous = globalThis.localStorage;
+  const wiped: string[] = [];
   Object.defineProperty(globalThis, "window", {
     configurable: true,
-    value: { localStorage: mem },
+    value: {
+      localStorage: mem,
+      dispatchEvent: (event: Event) => {
+        wiped.push(event.type);
+        return true;
+      },
+    },
   });
   Object.defineProperty(globalThis, "localStorage", { configurable: true, value: mem });
   wipeExtras();
@@ -111,11 +118,25 @@ test("USER_DATA is separate from EXTRA and wipe rules", () => {
   assert.equal(mem.getItem("bitacora-repaso-counted"), "1");
   wipeUserData();
   assert.equal(mem.getItem("bitacora-aprender-v1"), null);
+  assert.deepEqual(wiped, [USER_DATA_WIPED_EVENT]);
   mem.setItem("bitacora-nick", "y");
   mem.setItem("bitacora-aprender-v1", "{}");
   wipeAllLocalData();
   assert.equal(mem.getItem("bitacora-nick"), null);
   assert.equal(mem.getItem("bitacora-aprender-v1"), null);
   assert.equal(mem.getItem("bitacora-repaso-counted"), "1");
+  assert.deepEqual(wiped, [USER_DATA_WIPED_EVENT, USER_DATA_WIPED_EVENT]);
   if (previous) Object.defineProperty(globalThis, "localStorage", { configurable: true, value: previous });
+});
+
+test("wipe leaves bitacora-aprender-v1 absent until a later write", () => {
+  const mem = memoryStore({ "bitacora-aprender-v1": JSON.stringify(emptyProgress()) });
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: { localStorage: mem, dispatchEvent: () => true },
+  });
+  wipeUserData();
+  assert.equal(mem.getItem("bitacora-aprender-v1"), null);
+  assert.equal(readProgress(mem).onboarding.hashSeen, false);
+  assert.equal(mem.getItem("bitacora-aprender-v1"), null);
 });

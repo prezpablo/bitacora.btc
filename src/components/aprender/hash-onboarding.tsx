@@ -98,7 +98,7 @@ export function HashOnboarding({
         id={titleId}
         ref={headingRef}
         tabIndex={-1}
-        className="font-display text-xl font-bold outline-none"
+        className="font-display text-xl font-bold"
       >
         {tCopy(lang, "screenOf", { n: step + 1 })} · {screen.title}
       </h3>

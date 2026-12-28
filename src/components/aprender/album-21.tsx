@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { tCopy } from "@/content/aprender/copy";
 import { albumPack, PHASE2_SLOTS, type AlbumCard } from "@/content/aprender/load";
 import {
@@ -57,7 +58,12 @@ export function Album21({
   const titleId = useId();
   const liveId = useId();
   const [live, setLive] = useState("");
+  const [mounted, setMounted] = useState(false);
   const openCard = pack.cards.find((c) => c.id === openId) ?? null;
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   return (
     <section className="aprender-album-frame space-y-4" id="album-21" aria-labelledby="album-21-title">
@@ -122,25 +128,28 @@ export function Album21({
           </button>
         ))}
       </div>
-      {openCard ? (
-        <AlbumDialog
-          lang={lang}
-          card={openCard}
-          progress={progress}
-          titleId={titleId}
-          onClose={() => {
-            setOpenId(null);
-            triggerRef.current?.focus();
-          }}
-          onSeal={() => {
-            onSeal(openCard.id);
-            setLive(tCopy(lang, "sealedLive", { n: openCard.order }));
-          }}
-          onDownload={onDownload}
-          onNick={onNick}
-          onLive={setLive}
-        />
-      ) : null}
+      {openCard && mounted
+        ? createPortal(
+            <AlbumDialog
+              lang={lang}
+              card={openCard}
+              progress={progress}
+              titleId={titleId}
+              onClose={() => {
+                setOpenId(null);
+                triggerRef.current?.focus();
+              }}
+              onSeal={() => {
+                onSeal(openCard.id);
+                setLive(tCopy(lang, "sealedLive", { n: openCard.order }));
+              }}
+              onDownload={onDownload}
+              onNick={onNick}
+              onLive={setLive}
+            />,
+            document.body,
+          )
+        : null}
     </section>
   );
 }
@@ -177,38 +186,65 @@ function AlbumDialog({
     null,
   );
   const dialogRef = useRef<HTMLDivElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const onCloseRef = useRef(onClose);
+  const previewRef = useRef<string | null>(null);
   const nickIssue = nick.trim() ? nicknameIssue(nick) : null;
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     headingRef.current?.focus();
     const node = dialogRef.current;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key !== "Tab" || !node) return;
-      const focusable = [...node.querySelectorAll<HTMLElement>("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])")].filter(
+    const backdrop = backdropRef.current;
+    const marked: HTMLElement[] = [];
+    for (const child of Array.from(document.body.children)) {
+      if (!(child instanceof HTMLElement) || child === backdrop) continue;
+      if (!child.hasAttribute("inert")) {
+        child.setAttribute("inert", "");
+        marked.push(child);
+      }
+    }
+    const focusables = () => {
+      if (!node) return [] as HTMLElement[];
+      const heading = headingRef.current;
+      const rest = [...node.querySelectorAll<HTMLElement>("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])")].filter(
         (el) => !el.hasAttribute("disabled"),
       );
-      if (!focusable.length) return;
-      const first = focusable[0]!;
-      const last = focusable[focusable.length - 1]!;
-      if (e.shiftKey && document.activeElement === first) {
+      return heading ? [heading, ...rest.filter((el) => el !== heading)] : rest;
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCloseRef.current();
+      if (e.key !== "Tab" || !node) return;
+      const items = focusables();
+      if (!items.length) return;
+      const first = items[0]!;
+      const last = items[items.length - 1]!;
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || !node.contains(active))) {
         e.preventDefault();
         last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
+      } else if (!e.shiftKey && (active === last || !node.contains(active))) {
         e.preventDefault();
         first.focus();
       }
     };
     document.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
+    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-      if (preview) URL.revokeObjectURL(preview);
+      document.body.style.overflow = prevOverflow;
+      for (const el of marked) el.removeAttribute("inert");
     };
-  }, [onClose, preview]);
+  }, [card.id]);
+
+  useEffect(() => {
+    return () => {
+      if (previewRef.current) URL.revokeObjectURL(previewRef.current);
+      previewRef.current = null;
+    };
+  }, []);
 
   const seal = () => {
     if (answer === null) return;
@@ -271,8 +307,10 @@ function AlbumDialog({
       });
       const hash = await sha256Hex(await blob.arrayBuffer());
       const filename = albumFilename(card.order, hash16Of(hash), "png");
-      if (preview) URL.revokeObjectURL(preview);
-      setPreview(URL.createObjectURL(blob));
+      if (previewRef.current) URL.revokeObjectURL(previewRef.current);
+      const nextPreview = URL.createObjectURL(blob);
+      previewRef.current = nextPreview;
+      setPreview(nextPreview);
       setMeta({ filename, hash, generatedAt, nonce, nickname });
       onNick(nickname);
       onDownload({
@@ -314,7 +352,7 @@ function AlbumDialog({
   };
 
   return (
-    <div className="ap-dialog-backdrop" onClick={onClose}>
+    <div ref={backdropRef} className="ap-dialog-backdrop aprender-album-frame" onClick={() => onCloseRef.current()}>
       <div
         ref={dialogRef}
         className="ap-dialog space-y-3"
@@ -323,11 +361,11 @@ function AlbumDialog({
         aria-labelledby={titleId}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-2">
-          <h4 id={titleId} ref={headingRef} tabIndex={-1} className="font-display text-lg font-bold outline-none">
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-2 bg-[#141414] py-1">
+          <h4 id={titleId} ref={headingRef} tabIndex={-1} className="font-display text-lg font-bold">
             {tCopy(lang, "cardN", { n: card.order })} · {copy.title}
           </h4>
-          <button type="button" className="ap-btn ap-touch" onClick={onClose} aria-label={tCopy(lang, "close")}>
+          <button type="button" className="ap-btn ap-touch" onClick={() => onCloseRef.current()} aria-label={tCopy(lang, "close")}>
             ×
           </button>
         </div>

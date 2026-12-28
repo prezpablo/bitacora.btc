@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { tCopy } from "@/content/aprender/copy";
 import { unitsFor } from "@/content/aprender/load";
 import {
@@ -38,6 +38,15 @@ export function FieldNotebook({
   const [pending, setPending] = useState<AprenderProgress | null>(null);
   const [wipeAsk, setWipeAsk] = useState(false);
   const due = dueFindings(progress);
+  const importTitleRef = useRef<HTMLParagraphElement>(null);
+  const wipeTitleRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (pending) importTitleRef.current?.focus();
+  }, [pending]);
+  useEffect(() => {
+    if (wipeAsk) wipeTitleRef.current?.focus();
+  }, [wipeAsk]);
 
   const exportNow = () => {
     const blob = new Blob([exportProgressJson(progress)], { type: "application/json" });
@@ -162,6 +171,8 @@ export function FieldNotebook({
           type="file"
           accept="application/json,.json"
           className="sr-only"
+          tabIndex={-1}
+          aria-hidden="true"
           onChange={(e) => void onFile(e.target.files?.[0])}
         />
         <button type="button" className="ap-btn" onClick={() => setWipeAsk(true)}>
@@ -180,7 +191,9 @@ export function FieldNotebook({
       ) : null}
       {pending ? (
         <div className="ap-warn space-y-2 rounded-md p-3" role="alertdialog" aria-labelledby="import-confirm-title">
-          <p id="import-confirm-title">{tCopy(lang, "importConfirm")}</p>
+          <p id="import-confirm-title" ref={importTitleRef} tabIndex={-1}>
+            {tCopy(lang, "importConfirm")}
+          </p>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
@@ -200,7 +213,9 @@ export function FieldNotebook({
       ) : null}
       {wipeAsk ? (
         <div className="ap-warn space-y-2 rounded-md p-3" role="alertdialog" aria-labelledby="wipe-confirm-title">
-          <p id="wipe-confirm-title">{tCopy(lang, "wipeConfirm")}</p>
+          <p id="wipe-confirm-title" ref={wipeTitleRef} tabIndex={-1}>
+            {tCopy(lang, "wipeConfirm")}
+          </p>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"

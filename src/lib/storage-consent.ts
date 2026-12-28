@@ -2,6 +2,12 @@ const FLAG = "bitacora-storage";
 const EXTRA = ["bitacora-nick", "bitacora-map-csv-v1", "bitacora-places-v1", "bitacora-communities-v1"];
 /** Local learning progress. Necessary (`min`); never written through `readExtra` / `writeExtra`. */
 export const USER_DATA = ["bitacora-aprender-v1"];
+export const USER_DATA_WIPED_EVENT = "bitacora:user-data-wiped";
+
+function notifyUserDataWiped() {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new Event(USER_DATA_WIPED_EVENT));
+}
 
 export function storageChoice(): "unset" | "min" | "ok" {
   if (typeof window === "undefined") return "unset";
@@ -28,6 +34,7 @@ export function wipeExtras() {
 export function wipeUserData() {
   if (typeof window === "undefined") return;
   for (const k of USER_DATA) window.localStorage.removeItem(k);
+  notifyUserDataWiped();
 }
 
 /** «Borrar datos de este navegador»: EXTRA + USER_DATA. Leaves `bitacora-repaso-counted` alone. */

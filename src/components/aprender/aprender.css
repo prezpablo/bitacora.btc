@@ -175,13 +175,20 @@
 .ap-dialog-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 90;
+  z-index: 120;
   background: rgb(11 11 11 / 0.72);
   display: flex;
   align-items: flex-start;
   justify-content: center;
   padding: calc(var(--header-offset, 8.5rem) + 8px) 12px calc(var(--storage-pad, 0px) + 12px);
   overflow: auto;
+}
+
+.ap-dialog-backdrop :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+.ap-dialog [tabindex="-1"]:focus,
+.aprender-root [tabindex="-1"]:focus {
+  outline: 2px solid #f7931a;
+  outline-offset: 2px;
 }
 
 .ap-dialog {
