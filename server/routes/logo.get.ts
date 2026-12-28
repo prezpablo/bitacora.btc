@@ -5,6 +5,7 @@ import { defineEventHandler, getQuery, setHeader, setResponseStatus } from "h3";
 import { fetchPublicImage, isPublicHttp, urlResolvesPublic } from "../../src/infrastructure/safe-fetch";
 import { isSvgPayload } from "../../src/infrastructure/logo-bytes";
 import { jpegWithoutExif } from "../../src/infrastructure/logo-exif";
+import { logoHrefOk } from "../../src/domain/map-csv";
 
 const DIR = join(process.cwd(), "data", "logo-cache");
 const MAX = 2_000_000;
@@ -79,7 +80,9 @@ function lumaCompact(href: string) {
 
 function unwrap(raw: string) {
   try {
-    const u = new URL(raw);
+    const t = String(raw || "").trim();
+    if (!t) return "";
+    const u = new URL(t);
     if (u.protocol !== "https:") return "";
     if (u.port) return "";
     if (u.hostname === "btcmap.org" && u.pathname.includes("netlify/images")) {
@@ -90,6 +93,7 @@ function unwrap(raw: string) {
       const inner = u.pathname.replace(/^\//, "");
       if (inner.startsWith("https://")) return unwrap(inner);
     }
+    if (!logoHrefOk(u)) return "";
     if (!isPublicHttp(u.toString())) return "";
     return u.toString();
   } catch {

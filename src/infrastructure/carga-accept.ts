@@ -1,6 +1,6 @@
 import { makePinToken, PIN_TTL_MS, type CommunityPin } from "@/domain/community-pins";
 import { localShopId, slugifyName } from "@/domain/map-compose";
-import { parseMapCsv, stringifyMapCsv, type MapCsvRow } from "@/domain/map-csv";
+import { logoUrl, parseMapCsv, stringifyMapCsv, type MapCsvRow } from "@/domain/map-csv";
 import { normalizeProofUrl } from "@/domain/verify";
 import { consumeCaptchaTicket } from "./captcha-ticket";
 import { recordConsent } from "./consent-log";
@@ -62,7 +62,8 @@ function safeHttp(raw: string) {
 }
 
 async function storedLogo(raw: string) {
-  const next = await rewriteDataLogo(raw);
+  const next = logoUrl(await rewriteDataLogo(raw));
+  if (!next) return "";
   if (next.startsWith("data:")) return next.slice(0, 120_000);
   return next.slice(0, 500);
 }

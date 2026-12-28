@@ -61,7 +61,7 @@ import { makePinToken, pinAlive, PIN_TTL_MS, type CommunityPin } from "@/domain/
 import { cleanExperience, experienceOnBoard, experiencePublic, type Experience } from "@/domain/experience";
 import { applyListingPatch, proposeListingPatch } from "@/application/map-listings";
 import { makeContactTicket, PATCH_TTL_MS, patchAlive } from "@/domain/listing-patch";
-import { parseMapCsv, socialsFromCsv, stringifyMapCsv, stringifyMapCsvPublic } from "@/domain/map-csv";
+import { logoUrl, parseMapCsv, socialsFromCsv, stringifyMapCsv, stringifyMapCsvPublic } from "@/domain/map-csv";
 import { mergeLiveFees } from "@/domain/fees";
 import { localeOf, translateFeed, translateNews } from "./translate";
 import { editProofCanStart, editProofGate } from "@/domain/edit-proof";
@@ -340,7 +340,8 @@ export const cancelMapListing = createServerFn({ method: "POST" })
   });
 
 async function storedLogo(raw: string) {
-  const next = await rewriteDataLogo(raw);
+  const next = logoUrl(await rewriteDataLogo(raw));
+  if (!next) return "";
   if (next.startsWith("data:")) return next.slice(0, 120_000);
   return next.slice(0, 500);
 }
