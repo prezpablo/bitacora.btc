@@ -2066,16 +2066,14 @@ export function SpendMap({
             <MapDropPick
               onWater={pinWater}
               onShop={() => {
-                if (pinWater) return;
                 setDropKind("comercio");
                 setMode("comercio");
-                setFormErr("");
+                setFormErr(pinWater ? t("pinOnWater") : "");
               }}
               onComm={() => {
-                if (pinWater) return;
                 setDropKind("comunidad");
                 setMode("comunidad");
-                setFormErr("");
+                setFormErr(pinWater ? t("pinOnWater") : "");
               }}
               onCancel={cancelDrop}
             />

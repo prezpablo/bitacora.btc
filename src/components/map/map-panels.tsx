@@ -54,10 +54,10 @@ export function MapDropPick({
         </p>
       ) : null}
       <div className="m-stack grid grid-cols-2 gap-2">
-        <Button type="button" size="sm" className="m-secondary" onClick={onShop} disabled={onWater}>
+        <Button type="button" size="sm" className="m-secondary" onClick={onShop}>
           {t("mapLoadShop")}
         </Button>
-        <Button type="button" size="sm" variant="outline" className="m-secondary" onClick={onComm} disabled={onWater}>
+        <Button type="button" size="sm" variant="outline" className="m-secondary" onClick={onComm}>
           {t("mapLoadComm")}
         </Button>
       </div>
