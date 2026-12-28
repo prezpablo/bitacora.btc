@@ -912,9 +912,10 @@ export const FEATURED_EVENTS: readonly FeaturedEvent[] = [
     id: "plan-b-forum-2027-01-29",
     lang: "es",
     // 29/1 08:00 en El Salvador = 11:00 en Uruguay. Cierra 30/1 23:45 = 31/1 02:45 en Uruguay. Sin agenda.
+    // Running Bitcoin cede el 29/1 00:00 hasta el cierre; después vuelve hasta el 1/2.
     startsAt: "2027-01-29T11:00:00-03:00",
     endsAt: "2027-01-31T02:45:00-03:00",
-    windows: [{ startsAt: "2027-01-27T18:00:00-03:00", endsAt: "2027-01-31T02:45:00-03:00" }],
+    windows: [{ startsAt: "2027-01-29T00:00:00-03:00", endsAt: "2027-01-31T02:45:00-03:00" }],
     whenLine: {
       es: "Vie 29 ene – Sáb 30 ene · 11:00",
       en: "Fri 29 Jan – Sat 30 Jan · 11:00",
@@ -953,6 +954,194 @@ export const FEATURED_EVENTS: readonly FeaturedEvent[] = [
     links: {
       event: "https://planb.sv/",
       tickets: "https://tickets.planb.sv/events/planbelsalvador/2043475",
+    },
+  },
+  // Semana del 28/12/2026. Bitchill sigue hasta el 27/1 18:00. Después, la cola:
+  // Running Bitcoin cede el 29–31/1 02:45 a Plan ₿ Forum y vuelve hasta el 1/2 00:00.
+  // Max & Stacy, BitcoinDay Naples, Aureo y Bush Bash terminan antes de que cierre Bitchill.
+  {
+    id: "running-bitcoin-challenge-2027-01-10",
+    lang: "en",
+    endsAt: "2027-02-01T00:00:00-03:00",
+    windows: [
+      { startsAt: "2027-01-27T18:00:00-03:00", endsAt: "2027-01-29T00:00:00-03:00" },
+      { startsAt: "2027-01-31T02:45:00-03:00", endsAt: "2027-02-01T00:00:00-03:00" },
+    ],
+    whenLine: {
+      es: "Dom 10 ene – Dom 31 ene",
+      en: "Sun 10 Jan – Sun 31 Jan",
+      pt: "Dom 10 jan – Dom 31 jan",
+    },
+    title: {
+      es: "Running Bitcoin Challenge 2027",
+      en: "Running Bitcoin Challenge 2027",
+      pt: "Running Bitcoin Challenge 2027",
+    },
+    where: {
+      es: "En línea, mundial",
+      en: "Online, worldwide",
+      pt: "Online, mundial",
+    },
+    place: { es: "En línea", en: "Online", pt: "Online" },
+    alt: {
+      es: "Afiche de Running Bitcoin Challenge 2027. Moneda naranja con el símbolo de Bitcoin, logo rojo y el tuit de Hal Finney. Del 10 al 31 de enero de 2027, en línea.",
+      en: "Poster for Running Bitcoin Challenge 2027. Orange coin with the Bitcoin symbol, red logo, and Hal Finney's tweet. 10–31 January 2027, online.",
+      pt: "Cartaz do Running Bitcoin Challenge 2027. Moeda laranja com o símbolo do Bitcoin, logo vermelho e o tuíte de Hal Finney. De 10 a 31 de janeiro de 2027, online.",
+    },
+    credit: {
+      kind: "bitacora",
+      identity: "Bitcoin Runners",
+      source: "https://bitcoinrunners.org/events/rbc-2027/",
+    },
+    accent: "#dfb84b",
+    ink: "#171717",
+    image: {
+      src: "/eventos/running-bitcoin-challenge-2027-2027-01-10.png",
+      avif: "/eventos/running-bitcoin-challenge-2027-2027-01-10.avif",
+      webp: "/eventos/running-bitcoin-challenge-2027-2027-01-10.webp",
+      width: 1200,
+      height: 630,
+    },
+    links: {
+      event: "https://bitcoinrunners.org/events/rbc-2027/",
+      tickets: "https://runningbitcoin.us/",
+    },
+  },
+  {
+    id: "boss-challenge-2027-01-11",
+    lang: "en",
+    endsAt: "2027-02-20T00:00:00-03:00",
+    windows: [{ startsAt: "2027-02-01T00:00:00-03:00", endsAt: "2027-02-20T00:00:00-03:00" }],
+    whenLine: {
+      es: "Lun 11 ene – Vie 19 feb",
+      en: "Mon 11 Jan – Fri 19 Feb",
+      pt: "Seg 11 jan – Sex 19 fev",
+    },
+    title: {
+      es: "₿OSS Challenge 2027",
+      en: "₿OSS Challenge 2027",
+      pt: "₿OSS Challenge 2027",
+    },
+    where: {
+      es: "En línea, mundial",
+      en: "Online, worldwide",
+      pt: "Online, mundial",
+    },
+    place: { es: "En línea", en: "Online", pt: "Online" },
+    alt: {
+      es: "Afiche de ₿OSS Challenge 2027. Fondo oscuro con mapa topográfico, wordmark blanco y acento dorado. Del 11 de enero al 19 de febrero de 2027, en línea.",
+      en: "Poster for ₿OSS Challenge 2027. Dark background with a topographic map, white wordmark, and gold accent. 11 January–19 February 2027, online.",
+      pt: "Cartaz do ₿OSS Challenge 2027. Fundo escuro com mapa topográfico, wordmark branco e acento dourado. De 11 de janeiro a 19 de fevereiro de 2027, online.",
+    },
+    credit: {
+      kind: "bitacora",
+      identity: "₿OSS Challenge",
+      source: "https://bosschallenge.xyz/",
+    },
+    accent: "#d8973c",
+    ink: "#0b0e12",
+    image: {
+      src: "/eventos/boss-challenge-2027-2027-01-11.png",
+      avif: "/eventos/boss-challenge-2027-2027-01-11.avif",
+      webp: "/eventos/boss-challenge-2027-2027-01-11.webp",
+      width: 1200,
+      height: 630,
+    },
+    links: {
+      event: "https://bosschallenge.xyz/",
+      tickets: "https://tally.so/r/X5589O",
+    },
+  },
+  {
+    id: "african-bitcoin-circular-economy-summit-2027-02-25",
+    lang: "en",
+    endsAt: "2027-02-26T00:00:00-03:00",
+    windows: [{ startsAt: "2027-02-20T00:00:00-03:00", endsAt: "2027-02-26T00:00:00-03:00" }],
+    whenLine: {
+      es: "Jue 25 feb · Horario a confirmar",
+      en: "Thu 25 Feb · Time TBC",
+      pt: "Qui 25 fev · Horário a confirmar",
+    },
+    title: {
+      es: "African Bitcoin Circular Economy Summit 2027",
+      en: "African Bitcoin Circular Economy Summit 2027",
+      pt: "African Bitcoin Circular Economy Summit 2027",
+    },
+    where: {
+      es: "Workshop17, V&A Waterfront, Ciudad del Cabo, Sudáfrica",
+      en: "Workshop17, V&A Waterfront, Cape Town, South Africa",
+      pt: "Workshop17, V&A Waterfront, Cidade do Cabo, África do Sul",
+    },
+    place: { es: "Ciudad del Cabo", en: "Cape Town", pt: "Cidade do Cabo" },
+    alt: {
+      es: "Afiche de African Bitcoin Circular Economy Summit 2027. Foto de grupo a la izquierda y panel ámbar a la derecha. Jueves 25 de febrero de 2027, Workshop17, V&A Waterfront, Ciudad del Cabo.",
+      en: "Poster for African Bitcoin Circular Economy Summit 2027. Group photo on the left and an amber panel on the right. Thursday 25 February 2027, Workshop17, V&A Waterfront, Cape Town.",
+      pt: "Cartaz do African Bitcoin Circular Economy Summit 2027. Foto de grupo à esquerda e painel âmbar à direita. Quinta 25 de fevereiro de 2027, Workshop17, V&A Waterfront, Cidade do Cabo.",
+    },
+    credit: {
+      kind: "bitacora",
+      identity: "Adopting Bitcoin Cape Town",
+      source: "https://za27.adoptingbitcoin.org/bce-summit.html",
+    },
+    accent: "#f9b44c",
+    ink: "#111113",
+    image: {
+      src: "/eventos/african-bitcoin-circular-economy-summit-2027-2027-02-25.png",
+      avif: "/eventos/african-bitcoin-circular-economy-summit-2027-2027-02-25.avif",
+      webp: "/eventos/african-bitcoin-circular-economy-summit-2027-2027-02-25.webp",
+      width: 1200,
+      height: 630,
+    },
+    links: {
+      event: "https://za27.adoptingbitcoin.org/bce-summit.html",
+      tickets: "https://pretix.twentyone.ist/abct/2027/",
+    },
+  },
+  {
+    id: "adopting-bitcoin-cape-town-2027-02-26",
+    lang: "en",
+    // 09:00 SAST = 04:00 en Uruguay. Sin hora de cierre: se oculta al empezar el 28 en Uruguay.
+    startsAt: "2027-02-26T04:00:00-03:00",
+    endsAt: "2027-02-28T00:00:00-03:00",
+    windows: [{ startsAt: "2027-02-26T00:00:00-03:00", endsAt: "2027-02-28T00:00:00-03:00" }],
+    whenLine: {
+      es: "Vie 26 feb – Sáb 27 feb · 04:00",
+      en: "Fri 26 Feb – Sat 27 Feb · 04:00",
+      pt: "Sex 26 fev – Sáb 27 fev · 04:00",
+    },
+    title: {
+      es: "Adopting Bitcoin Cape Town 2027",
+      en: "Adopting Bitcoin Cape Town 2027",
+      pt: "Adopting Bitcoin Cape Town 2027",
+    },
+    where: {
+      es: "Workshop17 Watershed, Ciudad del Cabo, Sudáfrica",
+      en: "Workshop17 Watershed, Cape Town, South Africa",
+      pt: "Workshop17 Watershed, Cidade do Cabo, África do Sul",
+    },
+    place: { es: "Ciudad del Cabo", en: "Cape Town", pt: "Cidade do Cabo" },
+    alt: {
+      es: "Afiche de Adopting Bitcoin Cape Town 2027. Foto de grupo a la izquierda y panel ámbar a la derecha. 26 y 27 de febrero de 2027, desde las 04:00 hora de Uruguay, Workshop17 Watershed, Ciudad del Cabo.",
+      en: "Poster for Adopting Bitcoin Cape Town 2027. Group photo on the left and an amber panel on the right. 26–27 February 2027, from 04:00 Uruguay time, Workshop17 Watershed, Cape Town.",
+      pt: "Cartaz do Adopting Bitcoin Cape Town 2027. Foto de grupo à esquerda e painel âmbar à direita. 26 e 27 de fevereiro de 2027, a partir das 04:00 no horário do Uruguai, Workshop17 Watershed, Cidade do Cabo.",
+    },
+    credit: {
+      kind: "bitacora",
+      identity: "Adopting Bitcoin Cape Town",
+      source: "https://za27.adoptingbitcoin.org/",
+    },
+    accent: "#f9b44c",
+    ink: "#111113",
+    image: {
+      src: "/eventos/adopting-bitcoin-cape-town-2027-2027-02-26.png",
+      avif: "/eventos/adopting-bitcoin-cape-town-2027-2027-02-26.avif",
+      webp: "/eventos/adopting-bitcoin-cape-town-2027-2027-02-26.webp",
+      width: 1200,
+      height: 630,
+    },
+    links: {
+      event: "https://za27.adoptingbitcoin.org/",
+      tickets: "https://pretix.twentyone.ist/abct/2027/",
     },
   },
 ];
