@@ -106,8 +106,45 @@ export type CityPin = { label: string; hint?: string; lat: number; lon: number }
 /** Misma ciudad (semilla + Nominatim, o ciudad y estado) dentro de este radio. */
 export const CITY_DEDUPE_KM = 160;
 
+/** Prefijos de área urbana que Nominatim pone delante del nombre de la ciudad. */
+const CITY_METRO_PREFIX =
+  /^(?:(?:gran|greater)\s+)?(?:area|zona|region|regiao)\s+metropolitana\s+(?:de|del|do|da)\s+|^(?:greater\s+)?metropolitan\s+area\s+of\s+|^greater\s+/;
+
+/** Sufijos administrativos que no distinguen otra ciudad. «City» en Kansas City se queda. */
+const CITY_ADMIN_SUFFIX = /\s+(?:capital(?:\s+city)?|ciudad capital|cidade capital)$/;
+
+const CITY_COUNTRY_ALIAS: Record<string, string> = {
+  brazil: "brasil",
+  "united states of america": "united states",
+  usa: "united states",
+  "estados unidos": "united states",
+  "estados unidos da america": "united states",
+  spain: "espana",
+};
+
 export function cityNameOf(label: string) {
   return foldLatin((label.split(",")[0] || label).trim());
+}
+
+/**
+ * Nombre comparable: pliega acentos, saca el área metropolitana y «Capital»,
+ * y trata «Rio do Brasil» como Río de Janeiro.
+ */
+export function cityCoreName(label: string) {
+  let name = cityNameOf(label).replace(/\s+/g, " ").trim();
+  if (!name) return "";
+  name = name.replace(CITY_METRO_PREFIX, "").trim();
+  name = name.replace(CITY_ADMIN_SUFFIX, "").trim();
+  if (name === "rio do brasil") return "rio de janeiro";
+  return name;
+}
+
+/** «Rio do Brasil» busca la ciudad de Río de Janeiro, no un comercio homónimo. */
+export function canonicalCityQuery(q: string) {
+  const trimmed = q.trim();
+  const folded = foldLatin(trimmed).replace(/\s+/g, " ");
+  if (folded === "rio do brasil" || folded === "rio, do brasil") return "Rio de Janeiro";
+  return trimmed;
 }
 
 export function cityCountryOf(hint: string) {
@@ -115,23 +152,62 @@ export function cityCountryOf(hint: string) {
   if (!parts.length) return "";
   let last = parts[parts.length - 1] || "";
   if (/^\d/.test(last) && parts.length > 1) last = parts[parts.length - 2] || last;
-  return foldLatin(last);
+  const folded = foldLatin(last);
+  return CITY_COUNTRY_ALIAS[folded] || folded;
 }
 
-/** Una entrada por nombre normalizado + país, si las coordenadas están cerca. */
+function cityLabelRank(label: string) {
+  const raw = cityNameOf(label);
+  const core = cityCoreName(label);
+  if (raw === "rio do brasil") return 0;
+  if (CITY_METRO_PREFIX.test(raw) || CITY_ADMIN_SUFFIX.test(raw)) return 1;
+  if (raw === core) return 3;
+  return 2;
+}
+
+function preferCityRow<T extends CityPin>(a: T, b: T) {
+  return cityLabelRank(b.label) > cityLabelRank(a.label) ? b : a;
+}
+
+function displayCityLabel(label: string) {
+  const first = (label.split(",")[0] || label).trim();
+  if (foldLatin(first).replace(/\s+/g, " ") === "rio do brasil") return "Rio de Janeiro";
+  const stripped = first
+    .replace(/^(?:(?:gran|greater)\s+)?(?:área|area|zona|región|regiao|região)\s+metropolitana\s+(?:de|del|do|da)\s+/i, "")
+    .replace(/^(?:greater\s+)?metropolitan\s+area\s+of\s+/i, "")
+    .replace(/\s+capital$/i, "")
+    .trim();
+  return stripped || first;
+}
+
+function displayCityRow<T extends CityPin>(row: T): T {
+  if (cityNameOf(row.label) === "rio do brasil") {
+    const country = cityCountryOf(row.hint || "");
+    if (country && country !== "brasil") return row;
+    return { ...row, label: "Rio de Janeiro" };
+  }
+  const next = displayCityLabel(row.label);
+  return next === row.label ? row : { ...row, label: next };
+}
+
+/** Una entrada por nombre comparable + país, si las coordenadas están cerca. */
 export function dedupeCities<T extends CityPin>(rows: T[], nearKm = CITY_DEDUPE_KM): T[] {
   const kept: T[] = [];
   for (const row of rows) {
-    const name = cityNameOf(row.label);
+    const name = cityCoreName(row.label);
     if (!name) continue;
     const country = cityCountryOf(row.hint || "");
-    const dup = kept.some((prev) => {
-      if (cityNameOf(prev.label) !== name) return false;
+    const idx = kept.findIndex((prev) => {
+      if (cityCoreName(prev.label) !== name) return false;
       const prevCountry = cityCountryOf(prev.hint || "");
       if (country && prevCountry && country !== prevCountry) return false;
       return kmBetween(prev, row) <= nearKm;
     });
-    if (!dup) kept.push(row);
+    if (idx < 0) {
+      kept.push(row);
+      continue;
+    }
+    kept[idx] = preferCityRow(kept[idx]!, row);
   }
-  return kept;
+  return kept.map(displayCityRow);
 }
