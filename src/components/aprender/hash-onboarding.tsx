@@ -28,6 +28,11 @@ export function HashOnboarding({
   const headingRef = useRef<HTMLHeadingElement>(null);
   const helpId = useId();
   const titleId = useId();
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -76,7 +81,6 @@ export function HashOnboarding({
       aria-labelledby={titleId}
       data-onboarding=""
     >
-      <p className="ap-muted text-sm">{tCopy(lang, "noJsNote")}</p>
       <ol className="flex flex-wrap gap-2" aria-label={tCopy(lang, "beforeStart")}>
         {screens.map((_, i) => (
           <li key={i}>
@@ -154,21 +158,21 @@ export function HashOnboarding({
       ) : null}
 
       {step === 3 ? (
-        <p className="ap-warn rounded-md p-3 font-medium">
-          {tCopy(lang, "futurePhase")}: {tCopy(lang, "otsFuture")}
-        </p>
+        <p className="ap-warn rounded-md p-3 font-medium">{tCopy(lang, "otsFuture")}</p>
       ) : null}
 
-      <div className="space-y-3 border-t border-[#e6e6e6] pt-3">
-        {screens.map((item, i) => (
-          <article key={item.title}>
-            <h4 className="font-bold">
-              {tCopy(lang, "screenOf", { n: i + 1 })} · {item.title}
-            </h4>
-            <p className="ap-measure">{item.body}</p>
-          </article>
-        ))}
-      </div>
+      {hydrated ? null : (
+        <div className="space-y-3 border-t border-[#e6e6e6] pt-3">
+          {screens.map((item, i) => (
+            <article key={item.title}>
+              <h4 className="font-bold">
+                {tCopy(lang, "screenOf", { n: i + 1 })} · {item.title}
+              </h4>
+              <p className="ap-measure">{item.body}</p>
+            </article>
+          ))}
+        </div>
+      )}
 
       <div className="flex flex-wrap gap-2">
         <button type="button" className="ap-btn" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0}>

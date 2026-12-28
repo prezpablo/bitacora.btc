@@ -78,7 +78,9 @@ export function AprenderApp() {
           {tCopy(lang, "notebook")}
         </h2>
         <p className="ap-measure">{tCopy(lang, "lead")}</p>
-        <p className="ap-muted text-sm">{tCopy(lang, "noJsNote")}</p>
+        <noscript>
+          <p className="ap-muted text-sm">{tCopy(lang, "noJsNote")}</p>
+        </noscript>
         {progress.onboarding.hashSeen ? (
           <button type="button" className="ap-btn" onClick={() => setReplay(true)}>
             {tCopy(lang, "reopenOnboarding")}
