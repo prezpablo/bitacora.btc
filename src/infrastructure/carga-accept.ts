@@ -4,6 +4,7 @@ import { logoUrl, parseMapCsv, stringifyMapCsv, type MapCsvRow } from "@/domain/
 import { normalizeProofUrl } from "@/domain/verify";
 import { consumeCaptchaTicket } from "./captcha-ticket";
 import { recordConsent } from "./consent-log";
+import { listingOnLand } from "./land-io";
 import { rewriteDataLogo } from "./logo-exif";
 import { countPendingMapRows, loadMapCsvText, saveMapCsvText } from "./map-csv-io";
 import { countPendingPins, loadPins, savePins } from "./pins-io";
@@ -84,6 +85,7 @@ export async function acceptMapListing(data: MapCargaInput): Promise<CargaResult
   const lon = Number(data.lon);
   const name = (data.name || "").trim().slice(0, 80);
   if (!name || !Number.isFinite(lat) || !Number.isFinite(lon)) return { ok: false, error: "need" };
+  if (!listingOnLand(lat, lon)) return { ok: false, error: "water" };
   if (atLimit(clientKey("map-add"), 6, HOUR) || atLimit("map-add:global", 24, HOUR)) {
     return { ok: false, error: "rate" };
   }

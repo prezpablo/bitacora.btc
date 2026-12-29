@@ -42,6 +42,8 @@ import type { PayKey } from "@/domain/pays";
 import { type CaptchaTicket } from "./captcha";
 import { formatStreet, type StreetHit } from "@/infrastructure/address";
 import { onJoinMap } from "@/application/join-map";
+import { loadLandIndexClient, pinOnLand } from "@/lib/land-client";
+import type { LandIndex } from "@/domain/land";
 import {
   firebaseConfigured,
   listenCommunities,
@@ -295,6 +297,7 @@ export function SpendMap({
   const [filter, setFilter] = useState<"todas" | "comercios" | "comunidades" | "circulares">("todas");
   const [drop, setDrop] = useState<{ lat: number; lon: number } | null>(null);
   const [dropKind, setDropKind] = useState<"pick" | "comercio" | "comunidad">("pick");
+  const [landIndex, setLandIndex] = useState<LandIndex | null>(null);
   const [voteOpen, setVoteOpen] = useState(false);
   const [patchOpen, setPatchOpen] = useState(false);
   const [mode, setMode] = useState<"comercio" | "comunidad">("comercio");
@@ -318,6 +321,7 @@ export function SpendMap({
   const [sync, setSync] = useState<"off" | "wait" | "on" | "fail">(firebaseConfigured() ? "wait" : "off");
 
   shopAddrRef.current = shopAddr;
+  const pinWater = Boolean(drop && pinOnLand(drop.lat, drop.lon, landIndex) === false);
   // Con pin o CARGA pendiente no se vuelve al globo (un zoomend falso perdía la validación).
   lockWorldRef.current = Boolean(drop || pendingCarga || cargaGenerating || cargaDialog);
 
@@ -498,6 +502,20 @@ export function SpendMap({
         setSelComm(null);
       }
     }
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    void loadLandIndexClient()
+      .then((idx) => {
+        if (alive) setLandIndex(idx);
+      })
+      .catch(() => {
+        /* el servidor igual rechaza un pin en el agua */
+      });
+    return () => {
+      alive = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -1455,6 +1473,7 @@ export function SpendMap({
     else if (code === "medium") setFormErr(t("pinProofMedium"));
     else if (code === "missing" || code === "token") setFormErr(t("pinGone"));
     else if (code === "live") setFormErr(t("pinProofFail"));
+    else if (code === "water") setFormErr(t("pinOnWater"));
     else setFormErr(t("pinNeed"));
   }
 
@@ -1474,6 +1493,10 @@ export function SpendMap({
     }
     if (!drop || !shopName.trim()) {
       setFormErr(t("pinNeed"));
+      return;
+    }
+    if (pinOnLand(drop.lat, drop.lon, landIndex) === false) {
+      setFormErr(t("pinOnWater"));
       return;
     }
     if (!linksFromPicked(picked, handles).length) {
@@ -1583,6 +1606,10 @@ export function SpendMap({
 
   async function saveCommunity() {
     if (!drop) return; // el pin del mapa es el ancla; sin pin no hay carga
+    if (pinOnLand(drop.lat, drop.lon, landIndex) === false) {
+      setFormErr(t("pinOnWater"));
+      return;
+    }
     if (!form.name.trim()) {
       setFormErr(t("pinNeed"));
       return;
@@ -2037,15 +2064,16 @@ export function SpendMap({
             />
           ) : drop && dropKind === "pick" ? (
             <MapDropPick
+              onWater={pinWater}
               onShop={() => {
                 setDropKind("comercio");
                 setMode("comercio");
-                setFormErr("");
+                setFormErr(pinWater ? t("pinOnWater") : "");
               }}
               onComm={() => {
                 setDropKind("comunidad");
                 setMode("comunidad");
-                setFormErr("");
+                setFormErr(pinWater ? t("pinOnWater") : "");
               }}
               onCancel={cancelDrop}
             />
@@ -2090,6 +2118,7 @@ export function SpendMap({
                 onPickAddress={pinFromAddress}
                 onPublish={dropKind === "comunidad" || mode === "comunidad" ? saveCommunity : propose}
                 onCancel={cancelDrop}
+                pinOnWater={pinWater}
                 shopGate={
                   dropKind === "comunidad" || mode === "comunidad" ? null : (
                     <label htmlFor="shop-link" className="flex items-start gap-2 text-sm text-pretty text-foreground">

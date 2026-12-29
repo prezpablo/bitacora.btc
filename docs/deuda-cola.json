@@ -781,18 +781,16 @@
     {
       "id": "D-HOWTO-02",
       "pri": "P2",
-      "open": true,
+      "open": false,
       "kind": "manual",
-      "phase": "arreglos",
-      "done": "Vista inicial ya en tierra (oeste de Brasil, #33, 10 dic 2026). Sigue abierto: el alta no confirma que el pin esté sobre tierra."
+      "done": "Cerrado el 28 dic 2026 (Uruguay, UTC−3). El alta confirma que el pin no cae al agua. Un pin en océano se rechaza en la pantalla y en el servidor; costa e islas siguen."
     },
     {
       "id": "D-HOWTO-03",
       "pri": "P2",
-      "open": true,
+      "open": false,
       "kind": "manual",
-      "phase": "arreglos",
-      "done": "Nombres iguales y cercanos, mismo país, ya quedan en una fila (#33, 10 dic 2026). Sigue abierto y absorbe D-VIVO-01: Santa Fe y Santa Fe Capital, San José y su área metropolitana, y «Rio do Brasil» como Río de Janeiro."
+      "done": "Cerrado por #77 el 28 dic 2026. Nombres iguales y cercanos, mismo país, quedan en una fila. Absorbe D-VIVO-01: Santa Fe y Santa Fe Capital, San José y su área metropolitana, y «Rio do Brasil» como Río de Janeiro."
     },
     {
       "id": "D-HOWTO-04",
@@ -820,7 +818,7 @@
       "pri": "P2",
       "open": false,
       "kind": "manual",
-      "done": "Unido a D-HOWTO-03 el 15 dic 2026. La búsqueda dejaba dos filas si el nombre no era idéntico: Santa Fe y Santa Fe Capital, San José y su área."
+      "done": "Unido a D-HOWTO-03 el 15 dic 2026. Cerrado con D-HOWTO-03 en #77 el 28 dic 2026. La búsqueda dejaba dos filas si el nombre no era idéntico: Santa Fe y Santa Fe Capital, San José y su área."
     },
     {
       "id": "D-VIVO-02",
@@ -839,10 +837,9 @@
     {
       "id": "D-VIVO-04",
       "pri": "P3",
-      "open": true,
+      "open": false,
       "kind": "manual",
-      "phase": "otros",
-      "done": "10 dic 2026, sitio, commit aa22bd1. 404 en fotos de comunidades BTC Map (trigo-conecta, bit-campina, 284, satoshi-spritz-varese, cannes png/jpg y communities/ vacío). /logo 404 en Bitcoin.svg, Flag_of_Bendigo, una de Telegram y una de Facebook. También /logo?u=https://'/. La reserva cuando la imagen falla cerró en D-REV14-05. Sigue rechazar la URL vacía o rota."
+      "done": "Cerrado por #78 el 28 dic 2026. Se rechaza la URL de logo vacía, mal formada o de directorio antes de pedirla. La reserva cuando la imagen falla ya había cerrado en D-REV14-05."
     },
     {
       "id": "D-VIVO-05",

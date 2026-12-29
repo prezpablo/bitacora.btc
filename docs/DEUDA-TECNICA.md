@@ -1,6 +1,6 @@
 # Deuda técnica vigente — Bitácora.btc
 
-**Al 25 de diciembre de 2026** (Uruguay, UTC−3), sobre `main` (incluye #75).
+**Al 28 de diciembre de 2026** (Uruguay, UTC−3), sobre `main` (incluye #80).
 **Canónica:** `https://bitacorabtc.org` · VPS Njalla (Caddy → Node :8080)
 **Repo:** `prezpablo/bitacora.btc`
 **Cola:** [`deuda-cola.json`](deuda-cola.json). Los abiertos llevan `phase` con el grupo de acá. Mismos ids, mismas prioridades, mismo `open`.
@@ -10,7 +10,7 @@ Ningún id se borra ni se renumeró. Lo cerrado está al final, en una tabla.
 
 ## Resumen
 
-Abiertos: **0** en P1, **3** en P2, **9** en P3. Son **12**.
+Abiertos: **0** en P1, **1** en P2, **8** en P3. Son **9**.
 
 En `main` desde la lectura del 15 dic:
 
@@ -23,16 +23,17 @@ En `main` desde la lectura del 15 dic:
 - **#73** (21 dic 2026). Corte 2: anclas sin salto de layout, consentimiento junto a Pedir código, viewport-fit, pie accesible y Place en inglés.
 - **#74** (23 dic 2026). Fase 4: `desk.tsx` partido en salas. Cierra D-REV14-07 y D-REV14-16.
 - **#75** (24 dic 2026). Fase 5: reordenar salas. Cierra D-REV14-15, D-REV14-17 y D-REV14-18.
+- **#76** (25 dic 2026). Fase 6: tamaños y QA. Cierra D-REV14-12 y D-REV14-14.
+- **#77** (28 dic 2026). D-HOWTO-03: Santa Fe, San José y Rio do Brasil quedan en una fila. Absorbe D-VIVO-01.
+- **#78** (28 dic 2026). D-VIVO-04: se rechaza la URL de logo vacía o rota.
 
-Los tres que siguen:
+El que sigue:
 
-1. **D-HOWTO-02** (P2). El alta tiene que confirmar que el pin no cae al agua.
-2. **D-HOWTO-03** (P2). Nombres iguales y cercanos, mismo país. Absorbe D-VIVO-01.
-3. **D-REV15-01** (P2). La lista de terceros de /legal no nombra todas las fuentes que pide el servidor.
+1. **D-REV15-01** (P2). La lista de terceros de /legal no nombra todas las fuentes que pide el servidor.
 
 **A-12** («Bircoiner») sigue cerrado. Es la marca. El dueño lo confirmó el 14 dic 2026: no corregir. Quedó anotado en #59.
 
-Las fases 1 a 5 ya están en `main`: guards y salas (#44, #52), header y pestañas (#55), pie que baja con la página (#56), CTA del globo (#57), `desk.tsx` partido (#74), salas reordenadas (#75). La fase 6 sube «Pedir código» y las fichas, y achica el aviso de la primera visita, en este corte.
+Las fases 1 a 6 ya están en `main`: guards y salas (#44, #52), header y pestañas (#55), pie que baja con la página (#56), CTA del globo (#57), `desk.tsx` partido (#74), salas reordenadas (#75), tamaños y QA (#76).
 
 ## Arreglos chicos
 
@@ -40,8 +41,6 @@ PRs cortos, cada uno por su lado. **D-REV14-19** lo ve el dueño en el servidor:
 
 | Id | Pri | Qué falta |
 |---|---|---|
-| **D-HOWTO-02** | P2 | La vista inicial ya centra tierra (oeste de Brasil, #33, 10 dic 2026). Falta que el alta confirme que el pin no cae al agua. |
-| **D-HOWTO-03** | P2 | Los nombres iguales y cercanos, mismo país, ya quedan en una fila (#33). Sigue abierto y absorbe **D-VIVO-01**: Santa Fe y Santa Fe Capital, San José y su área metropolitana, y «Rio do Brasil» como Río de Janeiro. |
 | **D-REV14-19** | P3 | Servidor, lo anota el dueño. El HTML no trae `Cache-Control`. `/assets/*` manda `immutable` y en el sitio esa cabecera sale duplicada. Una sola `immutable`, y una cabecera corta para el HTML. |
 
 ## Fase 4: dividir desk.tsx
@@ -101,7 +100,6 @@ El corte 1 sacó dependencias que no se importan en `src/`, `server/`, `scripts/
 | Id | Pri | Qué falta |
 |---|---|---|
 | **D-REV14-21** | P3 | La CSP reporta un `eval` de zod. Es benigno: `script-src` no trae `unsafe-eval`. Dejar el reporte. No abrir `unsafe-eval`. El 404 de `/logo` sigue en D-VIVO-04. |
-| **D-VIVO-04** | P3 | Fotos de comunidades en 404 y `/logo` con una URL vacía o mal formada. Falta rechazar la URL rota. La reserva cuando la imagen falla cerró en D-REV14-05. |
 | **D-TILE-LATAM** | P3 | Recorte PMTiles de Latam solo si OpenFreeMap se calla. No ahora. |
 | **D-SQL-ONE** | P3 | Un solo proceso escribe `bitacora.sqlite`. No se parte la base mientras `node:sqlite` sea experimental. |
 | **D-REV15-01** | P2 | La lista de terceros de /legal sale de THIRD_PARTIES (src/domain/third-parties.ts), la misma en es, pt y en. Nombra «Cotizaciones» (Binance, OKX, Coinbase y otros exchanges, más Yahoo Finance) y «Datos on-chain» (mempool.space, blockstream.info, blockchain.info). No nombra alternative.me (miedo y codicia), bitbo.io (flujos ETF), Polymarket (Ley CLARITY), CoinGecko (tendencia de Pulso), bitcoiner.live (respaldo de comisiones), CryptoCompare y los RSS de noticias (Bitcoin Magazine, Optech, CoinDesk, Cointelegraph, CryptoSlate), ni Stacker News (feed de Comunidad). Visto el 15 dic 2026 en el sitio en vivo, en es, pt y en. L-THIRD, cerrado, solo cubre los hosts de la CSP que llama el navegador; estas fuentes las pide el servidor. Revisar con Valeria. /legal no se toca sin la dirección acordada. |
@@ -110,7 +108,7 @@ El corte 1 sacó dependencias que no se importan en `src/`, `server/`, `scripts/
 
 ## Cerrado
 
-144 ids. Si la columna del PR dice «—», el cierre es anterior a este índice: la fecha es la que ya tenía la nota, o no había una. **D-VIVO-01** no lo cerró un PR: se unió a D-HOWTO-03, que sigue abierto.
+147 ids. Si la columna del PR dice «—», el cierre es anterior a este índice: la fecha es la que ya tenía la nota, o no había una. **D-VIVO-01** no lo cerró un PR: se unió a D-HOWTO-03, cerrado en #77.
 
 | Id | Qué era | Cerrado por | Fecha |
 |---|---|---|---|
@@ -258,3 +256,6 @@ El corte 1 sacó dependencias que no se importan en `src/`, `server/`, `scripts/
 | D-REV14-18 | El Mapa del pie iba a `/mapa` y la pestaña a `#mapa`. Los dos van a `/#mapa`. | #75 | 23 dic 2026 |
 | D-REV14-12 | En escritorio «Pedir código» medía 36 px con texto de 12 px. Las fichas medían 40 px en el celular y 36 en escritorio. | este corte | 25 dic 2026 |
 | D-REV14-14 | La primera visita, el aviso de almacenamiento tapaba cerca de media pantalla y escondía «Entrar al mapa». | este corte | 25 dic 2026 |
+| D-HOWTO-03 | Nombres iguales y cercanos, mismo país: Santa Fe y Santa Fe Capital, San José y su área, «Rio do Brasil» como Río de Janeiro. Absorbe D-VIVO-01. | #77 | 28 dic 2026 |
+| D-VIVO-04 | Fotos de comunidades en 404 y `/logo` con una URL vacía o mal formada. Se rechaza la URL rota antes de pedirla. | #78 | 28 dic 2026 |
+| D-HOWTO-02 | El alta confirma que el pin no cae al agua. Un pin en océano se rechaza; costa e islas siguen. | este corte | 28 dic 2026 |
