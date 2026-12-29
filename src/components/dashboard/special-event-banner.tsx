@@ -104,9 +104,9 @@ export function SpecialEventBanner({ event }: { event: FeaturedEvent }) {
       className="overflow-hidden rounded-[12px] border border-[#302c2e] bg-[#1a1a1d] text-[#f4f2f1] shadow-[0_12px_28px_rgba(26,26,29,0.16)]"
     >
       <div className="h-1 bg-[#da8347]" aria-hidden="true" />
-      <div className="flex flex-col gap-3 p-3 sm:flex-row sm:items-start sm:gap-4 sm:p-4">
+      <div className="flex flex-col">
         {src ? (
-          <picture className="shrink-0">
+          <picture className="block w-full bg-[#1a1a1d]">
             {avif ? <source srcSet={avif} type="image/avif" /> : null}
             {webp ? <source srcSet={webp} type="image/webp" /> : null}
             <img
@@ -114,13 +114,13 @@ export function SpecialEventBanner({ event }: { event: FeaturedEvent }) {
               alt={featuredText(event.alt, lang)}
               width={event.image.width}
               height={event.image.height}
-              className="block h-28 w-28 rounded-md object-cover sm:h-[200px] sm:w-[200px]"
+              className="mx-auto block h-auto max-h-[28rem] w-full object-contain"
               loading="lazy"
               decoding="async"
             />
           </picture>
         ) : null}
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <div className="flex min-w-0 flex-col gap-1.5 p-3 sm:p-4">
           <p id={kickerId} className="flex items-center gap-1.5 text-[11px] font-medium tracking-[0.14em] text-[#dd8f5b] uppercase">
             <span aria-hidden="true" className="inline-block h-2 w-2 rounded-full bg-[#ec7103]" />
             {t("featuredSpecialKicker")}

@@ -247,8 +247,13 @@ test("the banner is a link row, not a sponsored seal, and does not hardcode the 
   assert.match(banner, /bg-primary/);
   assert.match(banner, /text-muted-foreground/);
   assert.match(banner, /rounded-\[12px\]/);
-  assert.match(banner, /max-h-32/);
-  assert.match(banner, /sm:max-h-\[200px\]/);
+  assert.match(banner, /h-auto w-full object-contain/);
+  assert.match(banner, /sm:justify-between/);
+  assert.doesNotMatch(banner, /sm:flex-row sm:items-center">/);
+  assert.doesNotMatch(banner, /sm:max-w-\[68%\]/);
+  assert.doesNotMatch(banner, /object-left/);
+  assert.doesNotMatch(banner, /max-h-32/);
+  assert.doesNotMatch(banner, /sm:max-h-\[200px\]/);
   assert.doesNotMatch(banner, /border-2 border-foreground/);
   assert.doesNotMatch(banner, /event\.note|event\.where|featuredSource[^L]/);
   assert.ok(contrast("#ffffff", "#9a5600") >= 4.5);
@@ -382,6 +387,10 @@ test("Crypto Talks stays a special banner above BitdevsBA and hides at 22:00 Mon
   assert.match(view, /width=\{event\.image\.width\}/);
   assert.match(view, /height=\{event\.image\.height\}/);
   assert.match(view, /#2d61e6,#1f4ed5/);
+  assert.match(view, /w-full object-contain/);
+  assert.match(view, /max-h-\[28rem\]/);
+  assert.doesNotMatch(view, /sm:flex-row sm:items-start/);
+  assert.doesNotMatch(view, /sm:h-\[200px\] sm:w-\[200px\]/);
   assert.doesNotMatch(view, /#3671f5|Plus Jakarta|fontsource|https?:\/\/|utm_|Agenda<\/a>/);
 });
 
