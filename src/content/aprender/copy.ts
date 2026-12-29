@@ -106,6 +106,85 @@ export const APRENDER_COPY: Record<
     resultAria: string;
     exampleBadge: string;
     noJsNote: string;
+    quantumEntry: string;
+    lightningEntry: string;
+    walletEntry: string;
+    labsTitle: string;
+    labSource: string;
+    labSceneOf: string;
+    hashedCase: string;
+    hashedLead: string;
+    exposedCase: string;
+    exposedLead: string;
+    noPanic: string;
+    lnLifecycle: string;
+    lnOpen: string;
+    lnUpdate: string;
+    lnRoute: string;
+    lnClose: string;
+    lnOpenLead: string;
+    lnUpdateLead: string;
+    lnRouteLead: string;
+    lnCloseLead: string;
+    lnYou: string;
+    lnBridge: string;
+    lnMerchant: string;
+    lnHop: string;
+    lnSimulateFail: string;
+    lnFailSafe: string;
+    lnBefore: string;
+    lnAfter: string;
+    walletOnchain: string;
+    walletLightning: string;
+    walletSimulate: string;
+    walletNeedPreset: string;
+    walletNeedInvoice: string;
+    walletMempool: string;
+    walletConf1: string;
+    walletConf6: string;
+    walletSee1: string;
+    walletSee6: string;
+    walletPaid: string;
+    walletFailed: string;
+    walletReset: string;
+    walletQuestions: string;
+    walletNoInputs: string;
+    walletFeeAria: string;
+    walletPresetAria: string;
+    walletInvoiceAria: string;
+    walletTabAria: string;
+    fxReference: string;
+    statusIconOk: string;
+    statusIconFail: string;
+    checkAnswer: string;
+    walletNeedAnswer: string;
+    walletInsufficient: string;
+    walletFailedLocal: string;
+    walletFailedLocalLead: string;
+    walletHops: string;
+    feeEtaNote: string;
+    confirmNote: string;
+    quantumTaproot: string;
+    quantumBip360: string;
+    lnReserve: string;
+    vbytesLabel: string;
+    progressSaveFailed: string;
+    labVerifyNeed: string;
+    walletSimulateLightning: string;
+    walletExpiry: string;
+    lnCapacity: string;
+    lnNodeA: string;
+    lnNodeB: string;
+    walletAlreadyPaid: string;
+    exampleTitle: string;
+    exampleWarning: string;
+    fxRateLine: string;
+    reviewRight: string;
+    reviewWrong: string;
+    routeAria: string;
+    hopNoLiquidity: string;
+    hopNotSent: string;
+    labLoading: string;
   }
 > = {
   es: {
@@ -213,6 +292,86 @@ export const APRENDER_COPY: Record<
     resultAria: "Resultado de la verificación",
     exampleBadge: "Datos de ejemplo · Nunca ingreses tu frase real",
     noJsNote: "Sin JavaScript podés leer las unidades, las cartas y estas cuatro pantallas. El taller interactivo se activa en el navegador.",
+    quantumEntry: "Riesgos de la computación cuántica",
+    lightningEntry: "Lightning desde adentro",
+    walletEntry: "Simulador de Wallet",
+    labsTitle: "Talleres de la Fase 2",
+    labSource: "Fuente: Bitcoin Optech, resistencia cuántica",
+    labSceneOf: "Escena {n} de {total}",
+    hashedCase: "Dirección nueva, sin gastar todavía",
+    hashedLead: "Mientras no gastes desde ella, la llave pública queda oculta detrás de un hash.",
+    exposedCase: "Dirección desde la que ya gastaste",
+    exposedLead:
+      "Al gastar, la llave pública queda visible en la cadena; si después volvés a recibir en esa dirección, esos fondos quedan expuestos.",
+    noPanic: "Sin pánico · buena práctica técnica",
+    lnLifecycle: "Ciclo del canal",
+    lnOpen: "Abrir",
+    lnUpdate: "Actualizar",
+    lnRoute: "Rutear",
+    lnClose: "Cerrar",
+    lnOpenLead: "Una transacción en la capa base abre el canal.",
+    lnUpdateLead: "Los pagos se firman fuera de cadena y mueven el saldo.",
+    lnRouteLead: "Un pago puede saltar por nodos intermedios con candados HTLC.",
+    lnCloseLead: "Otra transacción on-chain cierra el canal y liquida el saldo. El cierre puede ser de común acuerdo o forzado; en el forzado, quien lo inició debe esperar un tiempo antes de poder gastar esos fondos.",
+    lnYou: "Vos",
+    lnBridge: "Nodo puente",
+    lnMerchant: "Comercio",
+    lnHop: "Salto {n}",
+    lnSimulateFail: "Probar una ruta sin liquidez",
+    lnFailSafe: "El pago falló de forma segura. No se perdieron sats.",
+    lnBefore: "Antes del pago",
+    lnAfter: "Después del pago",
+    walletOnchain: "Capa base (on-chain)",
+    walletLightning: "Lightning",
+    walletSimulate: "Simular envío",
+    walletNeedPreset: "Elegí un destinatario de ejemplo y una tarifa antes de simular.",
+    walletNeedInvoice: "Elegí una factura de ejemplo antes de simular el pago.",
+    walletMempool: "Mempool · sin confirmar",
+    walletConf1: "1 confirmación",
+    walletConf6: "6 confirmaciones",
+    walletSee1: "Ver 1 confirmación",
+    walletSee6: "Ver 6 confirmaciones",
+    walletPaid: "Pago liquidado al instante",
+    walletFailed: "Pago no enviado · sin liquidez en ruta",
+    walletReset: "Reiniciar saldos de ejemplo",
+    walletQuestions: "Preguntas de verificación",
+    walletNoInputs: "Solo hay destinatarios y facturas de ejemplo. No hay campos para frases, claves ni direcciones reales.",
+    walletFeeAria: "Prioridad de tarifa de ejemplo",
+    walletPresetAria: "Destinatarios on-chain de ejemplo",
+    walletInvoiceAria: "Facturas Lightning de ejemplo",
+    walletTabAria: "Tipo de envío de ejemplo",
+    fxReference: "1 ₿ = 100.000.000 sats",
+    statusIconOk: "Éxito",
+    statusIconFail: "Fallo seguro",
+    checkAnswer: "Comprobar respuesta",
+    walletNeedAnswer: "Elegí una opción antes de comprobar la respuesta.",
+    walletInsufficient: "El saldo de ejemplo no alcanza para este envío y su tarifa. Probá con otro destinatario o reiniciá los saldos.",
+    walletFailedLocal: "Pago no enviado · tu liquidez saliente no alcanza",
+    walletFailedLocalLead: "Esta factura supera tu liquidez saliente de ejemplo, así que el pago no sale. Tus sats siguen intactos en tu canal.",
+    walletHops: "Saltos: {n}",
+    feeEtaNote: "(ejemplo; depende de la congestión)",
+    confirmNote: "1 confirmación = tu transacción entró en un bloque. Esperar 6 es una costumbre, no una regla del protocolo.",
+    quantumTaproot: "Ojo: en Taproot (P2TR) y en P2PK la llave pública ya se ve en la salida.",
+    quantumBip360: "Hay propuestas en borrador (por ejemplo BIP-360); ninguna está activada.",
+    lnReserve: "El canal guarda una pequeña reserva que no podés gastar.",
+    vbytesLabel: "vbytes (tamaño virtual)",
+    progressSaveFailed: "No se pudo guardar el progreso en este navegador.",
+    labVerifyNeed: "Elegí una opción y qué tan seguro estás antes de verificar.",
+    walletSimulateLightning: "Simular pago Lightning",
+    walletExpiry: "expira en {time}",
+    lnCapacity: "capacidad",
+    lnNodeA: "Nodo A",
+    lnNodeB: "Nodo B",
+    walletAlreadyPaid: "Esta factura de ejemplo ya se pagó.",
+    exampleTitle: "Datos de ejemplo",
+    exampleWarning: "usá solo destinatarios y facturas prearmados; nunca ingreses tu frase, claves ni direcciones reales.",
+    fxRateLine: "{sats} sats = {local} · Tasa ilustrativa de ejemplo (1 ₿ = {btcLocal} · no es cotización de mercado)",
+    reviewRight: "Correcta",
+    reviewWrong: "Revisá esta opción",
+    routeAria: "Ruta del pago de ejemplo",
+    hopNoLiquidity: "Sin liquidez",
+    hopNotSent: "No enviado",
+    labLoading: "Cargando…",
   },
   pt: {
     notebook: "Caderno de Campo",
@@ -319,6 +478,86 @@ export const APRENDER_COPY: Record<
     resultAria: "Resultado da verificação",
     exampleBadge: "Dados de exemplo · Nunca digite sua frase real",
     noJsNote: "Sem JavaScript você pode ler as unidades, as cartas e estas quatro telas. A oficina interativa ativa no navegador.",
+    quantumEntry: "Riscos da computação quântica",
+    lightningEntry: "Lightning por dentro",
+    walletEntry: "Simulador de Carteira",
+    labsTitle: "Oficinas da Fase 2",
+    labSource: "Fonte: Bitcoin Optech, resistência quântica",
+    labSceneOf: "Cena {n} de {total}",
+    hashedCase: "Endereço novo, ainda sem gastar",
+    hashedLead: "Enquanto você não gastar a partir dele, a chave pública fica oculta atrás de um hash.",
+    exposedCase: "Endereço do qual você já gastou",
+    exposedLead:
+      "Ao gastar, a chave pública fica visível na cadeia; se depois você receber de novo nesse endereço, esses fundos ficam expostos.",
+    noPanic: "Sem pânico · boa prática técnica",
+    lnLifecycle: "Ciclo do canal",
+    lnOpen: "Abrir",
+    lnUpdate: "Atualizar",
+    lnRoute: "Rotear",
+    lnClose: "Fechar",
+    lnOpenLead: "Uma transação na camada base abre o canal.",
+    lnUpdateLead: "Os pagamentos são assinados fora da cadeia e movem o saldo.",
+    lnRouteLead: "Um pagamento pode saltar por nós intermediários com travas HTLC.",
+    lnCloseLead: "Outra transação on-chain fecha o canal e liquida o saldo. O fechamento pode ser de comum acordo ou forçado; no forçado, quem o iniciou deve esperar um tempo antes de poder gastar esses fundos.",
+    lnYou: "Você",
+    lnBridge: "Nó ponte",
+    lnMerchant: "Comércio",
+    lnHop: "Salto {n}",
+    lnSimulateFail: "Testar uma rota sem liquidez",
+    lnFailSafe: "O pagamento falhou com segurança. Nenhum sat foi perdido.",
+    lnBefore: "Antes do pagamento",
+    lnAfter: "Depois do pagamento",
+    walletOnchain: "Camada base (on-chain)",
+    walletLightning: "Lightning",
+    walletSimulate: "Simular envio",
+    walletNeedPreset: "Escolha um destinatário de exemplo e uma taxa antes de simular.",
+    walletNeedInvoice: "Escolha uma fatura de exemplo antes de simular o pagamento.",
+    walletMempool: "Mempool · sem confirmação",
+    walletConf1: "1 confirmação",
+    walletConf6: "6 confirmações",
+    walletSee1: "Ver 1 confirmação",
+    walletSee6: "Ver 6 confirmações",
+    walletPaid: "Pagamento liquidado na hora",
+    walletFailed: "Pagamento não enviado · sem liquidez na rota",
+    walletReset: "Reiniciar saldos de exemplo",
+    walletQuestions: "Perguntas de verificação",
+    walletNoInputs: "Só há destinatários e faturas de exemplo. Não há campos para frases, chaves nem endereços reais.",
+    walletFeeAria: "Prioridade de taxa de exemplo",
+    walletPresetAria: "Destinatários on-chain de exemplo",
+    walletInvoiceAria: "Faturas Lightning de exemplo",
+    walletTabAria: "Tipo de envio de exemplo",
+    fxReference: "1 ₿ = 100.000.000 sats",
+    statusIconOk: "Sucesso",
+    statusIconFail: "Falha segura",
+    checkAnswer: "Conferir resposta",
+    walletNeedAnswer: "Escolha uma opção antes de conferir a resposta.",
+    walletInsufficient: "O saldo de exemplo não é suficiente para este envio e sua taxa. Tente outro destinatário ou reinicie os saldos.",
+    walletFailedLocal: "Pagamento não enviado · sua liquidez de saída não alcança",
+    walletFailedLocalLead: "Esta fatura supera sua liquidez de saída de exemplo, então o pagamento não sai. Seus sats continuam intactos no seu canal.",
+    walletHops: "Saltos: {n}",
+    feeEtaNote: "(exemplo; depende do congestionamento)",
+    confirmNote: "1 confirmação = sua transação entrou em um bloco. Esperar 6 é um costume, não uma regra do protocolo.",
+    quantumTaproot: "Atenção: no Taproot (P2TR) e no P2PK a chave pública já aparece na saída.",
+    quantumBip360: "Há propostas em rascunho (por exemplo BIP-360); nenhuma está ativada.",
+    lnReserve: "O canal guarda uma pequena reserva que você não pode gastar.",
+    vbytesLabel: "vbytes (tamanho virtual)",
+    progressSaveFailed: "Não foi possível salvar o progresso neste navegador.",
+    labVerifyNeed: "Escolha uma opção e o quanto você está seguro antes de verificar.",
+    walletSimulateLightning: "Simular pagamento Lightning",
+    walletExpiry: "expira em {time}",
+    lnCapacity: "capacidade",
+    lnNodeA: "Nó A",
+    lnNodeB: "Nó B",
+    walletAlreadyPaid: "Esta fatura de exemplo já foi paga.",
+    exampleTitle: "Dados de exemplo",
+    exampleWarning: "use só destinatários e faturas prontos; nunca digite sua frase, chaves nem endereços reais.",
+    fxRateLine: "{sats} sats = {local} · Taxa ilustrativa de exemplo (1 ₿ = {btcLocal} · não é cotação de mercado)",
+    reviewRight: "Correta",
+    reviewWrong: "Revise esta opção",
+    routeAria: "Rota do pagamento de exemplo",
+    hopNoLiquidity: "Sem liquidez",
+    hopNotSent: "Não enviado",
+    labLoading: "Carregando…",
   },
   en: {
     notebook: "Field notebook",
@@ -423,8 +662,88 @@ export const APRENDER_COPY: Record<
     chosenDoor: "Chosen door",
     certaintyAria: "How sure you are, before verifying",
     resultAria: "Verification result",
-    exampleBadge: "Sample data · Never enter your real phrase",
+    exampleBadge: "Example data · Never enter your real phrase",
     noJsNote: "Without JavaScript you can read the units, the cards, and these four screens. The interactive workshop turns on in the browser.",
+    quantumEntry: "Quantum computing risks",
+    lightningEntry: "Lightning from the inside",
+    walletEntry: "Wallet simulator",
+    labsTitle: "Phase 2 workshops",
+    labSource: "Source: Bitcoin Optech, quantum resistance",
+    labSceneOf: "Scene {n} of {total}",
+    hashedCase: "Fresh address, not yet spent",
+    hashedLead: "Until you spend from it, the public key stays hidden behind a hash.",
+    exposedCase: "Address you already spent from",
+    exposedLead:
+      "After a spend, the public key is visible on-chain; if you later receive again to that address, those funds are exposed.",
+    noPanic: "No panic · a practical habit",
+    lnLifecycle: "Channel lifecycle",
+    lnOpen: "Open",
+    lnUpdate: "Update",
+    lnRoute: "Route",
+    lnClose: "Close",
+    lnOpenLead: "One base-layer transaction opens the channel.",
+    lnUpdateLead: "Payments are signed off-chain and move the balance.",
+    lnRouteLead: "A payment can hop through intermediate nodes with HTLC locks.",
+    lnCloseLead: "Another on-chain transaction closes the channel and settles the balance. The close can be mutual or forced; in a forced close, whoever started it must wait a while before spending those funds.",
+    lnYou: "You",
+    lnBridge: "Bridge node",
+    lnMerchant: "Merchant",
+    lnHop: "Hop {n}",
+    lnSimulateFail: "Try a route without liquidity",
+    lnFailSafe: "The payment failed safely. No sats were lost.",
+    lnBefore: "Before the payment",
+    lnAfter: "After the payment",
+    walletOnchain: "Base layer (on-chain)",
+    walletLightning: "Lightning",
+    walletSimulate: "Simulate send",
+    walletNeedPreset: "Choose an example recipient and a fee before simulating.",
+    walletNeedInvoice: "Choose an example invoice before simulating the payment.",
+    walletMempool: "Mempool · unconfirmed",
+    walletConf1: "1 confirmation",
+    walletConf6: "6 confirmations",
+    walletSee1: "See 1 confirmation",
+    walletSee6: "See 6 confirmations",
+    walletPaid: "Payment settled instantly",
+    walletFailed: "Payment not sent · no liquidity on the route",
+    walletReset: "Reset example balances",
+    walletQuestions: "Verification questions",
+    walletNoInputs: "Only example recipients and invoices are shown. There are no fields for phrases, keys, or real addresses.",
+    walletFeeAria: "Example fee priority",
+    walletPresetAria: "Example on-chain recipients",
+    walletInvoiceAria: "Example Lightning invoices",
+    walletTabAria: "Example send type",
+    fxReference: "1 ₿ = 100,000,000 sats",
+    statusIconOk: "Success",
+    statusIconFail: "Safe failure",
+    checkAnswer: "Check answer",
+    walletNeedAnswer: "Choose an option before checking the answer.",
+    walletInsufficient: "The example balance isn't enough for this send and its fee. Try another recipient or reset the example balances.",
+    walletFailedLocal: "Payment not sent · your outbound liquidity is not enough",
+    walletFailedLocalLead: "This invoice exceeds your example outbound liquidity, so the payment doesn't go out. Your sats stay safe in your channel.",
+    walletHops: "Hops: {n}",
+    feeEtaNote: "(example; depends on congestion)",
+    confirmNote: "1 confirmation = your transaction entered a block. Waiting for 6 is a custom, not a protocol rule.",
+    quantumTaproot: "Note: in Taproot (P2TR) and P2PK the public key is already visible in the output.",
+    quantumBip360: "There are draft proposals (for example BIP-360); none is activated.",
+    lnReserve: "The channel keeps a small reserve that you cannot spend.",
+    vbytesLabel: "vbytes (virtual size)",
+    progressSaveFailed: "Progress could not be saved in this browser.",
+    labVerifyNeed: "Choose an option and how sure you are before verifying.",
+    walletSimulateLightning: "Simulate Lightning payment",
+    walletExpiry: "expires in {time}",
+    lnCapacity: "capacity",
+    lnNodeA: "Node A",
+    lnNodeB: "Node B",
+    walletAlreadyPaid: "This example invoice was already paid.",
+    exampleTitle: "Example data",
+    exampleWarning: "use only the prepared recipients and invoices; never enter your phrase, keys, or real addresses.",
+    fxRateLine: "{sats} sats = {local} · Illustrative example rate (1 ₿ = {btcLocal} · not a market quote)",
+    reviewRight: "Correct",
+    reviewWrong: "Review this option",
+    routeAria: "Example payment route",
+    hopNoLiquidity: "No liquidity",
+    hopNotSent: "Not sent",
+    labLoading: "Loading…",
   },
 };
 

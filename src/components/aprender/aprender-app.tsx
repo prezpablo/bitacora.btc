@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { tCopy } from "@/content/aprender/copy";
 import { sceneById, unitsFor } from "@/content/aprender/load";
 import {
+  emptyPhase2,
   emptyProgress,
   markReviewDone,
-  readProgress,
+  readStoredProgress,
   touchVisit,
   upsertFinding,
   writeProgress,
@@ -12,6 +13,7 @@ import {
   type Certainty,
   type DoorId,
   type LearnMode,
+  type WalletCurrency,
 } from "@/domain/aprender-progress";
 import { reachedCardIds, sceneUnlocked, u1ScenesDone } from "@/domain/aprender-milestones";
 import { albumPack } from "@/content/aprender/load";
@@ -28,10 +30,11 @@ import { UnitReading } from "./unit-reading";
 import { WorkbenchSim } from "./workbench-sim";
 import "./aprender.css";
 
-function persist(next: AprenderProgress) {
-  writeProgress(next);
-  return next;
-}
+const QuantumExposureLab = lazy(() => import("./quantum-exposure-lab").then((m) => ({ default: m.QuantumExposureLab })));
+const LightningChannelLab = lazy(() =>
+  import("./lightning-channel-lab").then((m) => ({ default: m.LightningChannelLab })),
+);
+const WalletSim = lazy(() => import("./wallet-sim").then((m) => ({ default: m.WalletSim })));
 
 export function AprenderApp() {
   const lang = useAppLang();
@@ -41,14 +44,27 @@ export function AprenderApp() {
   const [replay, setReplay] = useState(false);
   const [sceneId, setSceneId] = useState<string | null>(null);
   const [showMyths, setShowMyths] = useState(false);
+  const [lab, setLab] = useState<"quantum" | "lightning" | "wallet" | null>(null);
   const [live, setLive] = useState("");
 
   useEffect(() => {
-    const loaded = touchVisit(readProgress());
+    const stored = readStoredProgress();
+    if (stored.status === "unparseable") {
+      setProgress(stored.progress);
+      setReady(true);
+      return;
+    }
+    const loaded = touchVisit(stored.progress);
     writeProgress(loaded);
     setProgress(loaded);
     setReady(true);
   }, []);
+
+  useEffect(() => {
+    if (!lab) return;
+    const id = lab === "quantum" ? "cuantica-title" : lab === "lightning" ? "lightning-lab-title" : "wallet-sim-title";
+    document.getElementById(id)?.focus();
+  }, [lab]);
 
   useEffect(() => {
     const onWiped = () => {
@@ -56,6 +72,7 @@ export function AprenderApp() {
       setReplay(false);
       setSceneId(null);
       setShowMyths(false);
+      setLab(null);
       setLive("");
     };
     window.addEventListener(USER_DATA_WIPED_EVENT, onWiped);
@@ -63,8 +80,9 @@ export function AprenderApp() {
   }, []);
 
   const save = (next: AprenderProgress) => {
-    setProgress(persist(next));
-    setLive(tCopy(lang, "progressSaved"));
+    const ok = writeProgress(next);
+    setProgress(next);
+    setLive(tCopy(lang, ok ? "progressSaved" : "progressSaveFailed"));
   };
 
   const scene = sceneId ? sceneById(lang, sceneId) : undefined;
@@ -158,6 +176,7 @@ export function AprenderApp() {
             setReplay(false);
             setSceneId(null);
             setShowMyths(false);
+            setLab(null);
           }}
           onOpenScene={(id) => {
             if (!sceneUnlocked(progress, id) && progress.findings.every((f) => f.sceneId !== id)) {
@@ -165,16 +184,37 @@ export function AprenderApp() {
             }
             setSceneId(id);
             setShowMyths(false);
+            setLab(null);
           }}
           onOpenMyths={() => {
             setShowMyths(true);
+            setLab(null);
+            setSceneId(null);
+          }}
+          onOpenQuantum={() => {
+            setLab("quantum");
+            setShowMyths(false);
+            setSceneId(null);
+          }}
+          onOpenLightning={() => {
+            setLab("lightning");
+            setShowMyths(false);
+            setSceneId(null);
+          }}
+          onOpenWallet={() => {
+            setLab("wallet");
+            setShowMyths(false);
             setSceneId(null);
           }}
           onOpenAlbum={() => {
             const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
             document.getElementById("album-21")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
           }}
-          onReview={(id) => setSceneId(id)}
+          onReview={(id) => {
+            setSceneId(id);
+            setShowMyths(false);
+            setLab(null);
+          }}
         />
       ) : null}
 
@@ -240,6 +280,95 @@ export function AprenderApp() {
             })
           }
         />
+      ) : null}
+
+      {lab === "quantum" ? (
+        <Suspense fallback={<p role="status">{tCopy(lang, "labLoading")}</p>}>
+        <QuantumExposureLab
+          lang={lang}
+          labels={labels}
+          mode={progress.mode}
+          onSealed={(sceneId, choice, accuracy, certainty) =>
+            save({
+              ...progress,
+              phase2: {
+                ...(progress.phase2 ?? emptyPhase2()),
+                quantum: {
+                  ...(progress.phase2?.quantum ?? {}),
+                  [sceneId]: { choice, certainty, accuracy, at: new Date().toISOString() },
+                },
+              },
+            })
+          }
+        />
+        </Suspense>
+      ) : null}
+
+      {lab === "lightning" ? (
+        <Suspense fallback={<p role="status">{tCopy(lang, "labLoading")}</p>}>
+        <LightningChannelLab
+          lang={lang}
+          labels={labels}
+          mode={progress.mode}
+          onSealed={(sceneId, choice, accuracy, certainty) =>
+            save({
+              ...progress,
+              phase2: {
+                ...(progress.phase2 ?? emptyPhase2()),
+                lightning: {
+                  ...(progress.phase2?.lightning ?? {}),
+                  [sceneId]: { choice, certainty, accuracy, at: new Date().toISOString() },
+                },
+              },
+            })
+          }
+        />
+        </Suspense>
+      ) : null}
+
+      {lab === "wallet" ? (
+        <Suspense fallback={<p role="status">{tCopy(lang, "labLoading")}</p>}>
+        <WalletSim
+          lang={lang}
+          currency={(progress.phase2?.wallet.currency ?? "USD") as WalletCurrency}
+          onCurrency={(currency) =>
+            save({
+              ...progress,
+              phase2: {
+                ...(progress.phase2 ?? emptyPhase2()),
+                wallet: { ...(progress.phase2?.wallet ?? emptyPhase2().wallet), currency },
+              },
+            })
+          }
+          onTried={(kind, id) => {
+            const wallet = progress.phase2?.wallet ?? emptyPhase2().wallet;
+            const key = kind === "onchain" ? "onchainTried" : "lightningTried";
+            const list = wallet[key].includes(id) ? wallet[key] : [...wallet[key], id];
+            save({
+              ...progress,
+              phase2: {
+                ...(progress.phase2 ?? emptyPhase2()),
+                wallet: { ...wallet, [key]: list },
+              },
+            });
+          }}
+          onQuestion={(id, choice, correct) =>
+            save({
+              ...progress,
+              phase2: {
+                ...(progress.phase2 ?? emptyPhase2()),
+                wallet: {
+                  ...(progress.phase2?.wallet ?? emptyPhase2().wallet),
+                  questions: {
+                    ...(progress.phase2?.wallet.questions ?? {}),
+                    [id]: { choice, correct, at: new Date().toISOString() },
+                  },
+                },
+              },
+            })
+          }
+        />
+        </Suspense>
       ) : null}
 
       <Album21

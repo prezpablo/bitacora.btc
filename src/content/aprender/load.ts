@@ -30,7 +30,6 @@ export type Scene = {
       };
 };
 export type AlbumCard = AlbumPack["cards"][number];
-
 const UNITS = { es: unitsEs, pt: unitsPt, en: unitsEn };
 const MYTHS = { es: mythsEs, pt: mythsPt, en: mythsEn };
 

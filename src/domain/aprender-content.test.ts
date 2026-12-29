@@ -56,6 +56,88 @@ test("MythsDeck ships five LATAM myths in es/pt/en", () => {
   assert.equal(es.mythsDeck.items[2].verdict, "depende");
 });
 
+test("Phase 2 modules keep es/pt/en key parity and Optech source", () => {
+  const es = readJson("modulos-nuevos-v2.es.json");
+  const pt = readJson("modulos-nuevos-v2.pt.json");
+  const en = readJson("modulos-nuevos-v2.en.json");
+  assert.deepEqual(keysOf(pt), keysOf(es));
+  assert.deepEqual(keysOf(en), keysOf(es));
+  assert.equal(es.modules.quantumExposureLab.scenes.length, 2);
+  assert.equal(es.modules.lightningChannelLab.scenes.length, 3);
+  assert.equal(es.modules.walletSim.onchainPresets.length, 3);
+  assert.equal(es.modules.walletSim.lightningInvoices.length, 4);
+  assert.equal(pt.modules.walletSim.lightningInvoices.length, 4);
+  assert.equal(en.modules.walletSim.lightningInvoices.length, 4);
+  assert.equal(es.modules.walletSim.lightningInvoices[3].label, "Compra grande (ejemplo)");
+  assert.equal(pt.modules.walletSim.lightningInvoices[3].label, "Compra grande (exemplo)");
+  assert.equal(en.modules.walletSim.lightningInvoices[3].label, "Big purchase (example)");
+  assert.equal(es.modules.walletSim.lightningInvoices[3].sats, 60000);
+  assert.match(es.modules.walletSim.lightningInvoices[3].invoice, /ejemplo/);
+  assert.match(es.modules.walletSim.lightningInvoices[3].invoice, /simulado/);
+  assert.equal(es.modules.walletSim.verificationQuestions.length, 2);
+  assert.equal(es.modules.walletSim.initialBalancesSats.onchain, 250000);
+  assert.equal(es.modules.walletSim.initialBalancesSats.lightning, 80000);
+  assert.equal(es.modules.walletSim.currencyConversion.livePriceApi, false);
+  assert.deepEqual(
+    es.modules.walletSim.currencyConversion.currencies.map((c: { id: string }) => c.id),
+    ["USD", "UYU", "ARS", "BRL", "MXN", "CLP", "COP"],
+  );
+  assert.equal(es.sources[0], "https://bitcoinops.org/en/topics/quantum-resistance/");
+  const blob = JSON.stringify(es);
+  assert.match(blob, /Datos de ejemplo/);
+  assert.doesNotMatch(blob, /BTC Map oficial|es BTC Map/);
+  assert.equal(
+    es.modules.quantumExposureLab.scenes[0].options[1].why,
+    "Si ya gastaste desde una dirección, su llave pública quedó visible; volver a usarla deja expuestos los fondos nuevos.",
+  );
+  assert.match(pt.modules.quantumExposureLab.scenes[0].options[1].why, /fundos novos/);
+  assert.match(en.modules.quantumExposureLab.scenes[0].options[1].why, /new funds exposed/);
+  assert.equal(es.modules.walletSim.noLiquidityCase.label, "Caso de ejemplo: ruta sin liquidez");
+  assert.equal(pt.modules.walletSim.noLiquidityCase.label, "Caso de exemplo: rota sem liquidez");
+  assert.equal(en.modules.walletSim.noLiquidityCase.label, "Example case: route without liquidity");
+  assert.doesNotMatch(JSON.stringify(es) + JSON.stringify(pt) + JSON.stringify(en), /Caso real|Real case/);
+});
+
+test("example-data seals exist in es, pt and en", () => {
+  const es = readFileSync(new URL("../../public/aprender/sellos/sello-datos-ejemplo.svg", import.meta.url), "utf8");
+  const pt = readFileSync(new URL("../../public/aprender/sellos/sello-datos-ejemplo-pt.svg", import.meta.url), "utf8");
+  const en = readFileSync(new URL("../../public/aprender/sellos/sello-datos-ejemplo-en.svg", import.meta.url), "utf8");
+  assert.match(es, /Datos de ejemplo/);
+  assert.match(pt, /Dados de exemplo/);
+  assert.match(pt, /Nunca digite sua frase real/);
+  assert.match(en, /Example data/);
+  assert.match(en, /Never enter your real phrase/);
+});
+
+test("example notice and illustrative rate line stay in es, pt and en", () => {
+  const copy = readFileSync(new URL("../content/aprender/copy.ts", import.meta.url), "utf8");
+  assert.match(copy, /Datos de ejemplo/);
+  assert.match(copy, /Dados de exemplo/);
+  assert.match(copy, /Example data/);
+  assert.match(copy, /no es cotización de mercado/);
+  assert.match(copy, /não é cotação de mercado/);
+  assert.match(copy, /not a market quote/);
+});
+
+test("Phase 1 workbench keeps the original fictional-example notice", () => {
+  const es = readFileSync(new URL("../content/aprender/units-u0-u3.es.json", import.meta.url), "utf8");
+  const pt = readFileSync(new URL("../content/aprender/units-u0-u3.pt.json", import.meta.url), "utf8");
+  const en = readFileSync(new URL("../content/aprender/units-u0-u3.en.json", import.meta.url), "utf8");
+  assert.match(es, /Todos los ejemplos de este taller son ficticios/);
+  assert.match(pt, /Todos os exemplos desta oficina são fictícios/);
+  assert.match(en, /All examples in this workshop are fictional/);
+});
+
+test("quantum comparison cards use the corrected es/pt/en copy", () => {
+  const copy = readFileSync(new URL("../content/aprender/copy.ts", import.meta.url), "utf8");
+  assert.match(copy, /Dirección nueva, sin gastar todavía/);
+  assert.match(copy, /Dirección desde la que ya gastaste/);
+  assert.match(copy, /Endereço novo, ainda sem gastar/);
+  assert.match(copy, /Endereço do qual você já gastou/);
+  assert.match(copy, /Fresh address, not yet spent/);
+  assert.match(copy, /Address you already spent from/);
+});
+
 test("legal cookies table lists bitacora-aprender-v1 in es pt en", () => {
   const legal = readFileSync(new URL("./legal-eu.ts", import.meta.url), "utf8");
   assert.match(legal, /\["bitacora-aprender-v1", "localStorage", "Progreso de Aprender y del álbum/);

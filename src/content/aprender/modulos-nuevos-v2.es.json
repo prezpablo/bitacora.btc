@@ -1,0 +1,424 @@
+{
+  "schemaVersion": 1,
+  "phase": "fase-0-modulos-nuevos",
+  "locale": "es",
+  "reviewStatus": "borrador_es_rioplatense",
+  "syntheticDataNotice": "Datos de ejemplo · Nunca ingreses tu frase ni direcciones reales.",
+  "sources": [
+    "https://bitcoinops.org/en/topics/quantum-resistance/"
+  ],
+  "modules": {
+    "mythsDeck": {
+      "id": "mod-mitos",
+      "title": "Mitos y verdades",
+      "targetPhase": "Fase 1 (MVP)",
+      "mechanic": "MythsDeck + CertaintyMeter",
+      "objective": "Distinguir mitos frecuentes en Latinoamérica de hechos verificables sobre Bitcoin, sin consejos de inversión.",
+      "items": [
+        {
+          "id": "myth-01",
+          "statement": "«Para usar Bitcoin tenés que comprar 1 bitcoin entero.»",
+          "verdict": "mito",
+          "why": "Cada bitcoin se divide en 100.000.000 satoshis (sats). Podés recibir o enviar fracciones chicas sin necesitar 1 BTC entero."
+        },
+        {
+          "id": "myth-02",
+          "statement": "«Bitcoin es totalmente anónimo y nadie puede rastrear pagos.»",
+          "verdict": "mito",
+          "why": "La cadena de bloques es pública. Las direcciones no llevan tu nombre, pero dejan rastro: pseudónimo no es anónimo."
+        },
+        {
+          "id": "myth-03",
+          "statement": "«Si se te rompe el celular perdés tus bitcoins para siempre.»",
+          "verdict": "depende",
+          "why": "Con tu frase de recuperación guardada aparte en papel o metal, restaurás tu billetera en otro equipo. Solo perdés el acceso sin respaldo."
+        },
+        {
+          "id": "myth-04",
+          "statement": "«La red de Bitcoin ya fue hackeada varias veces.»",
+          "verdict": "mito",
+          "why": "Lo que sufrió robos o quiebras fueron exchanges, empresas o teléfonos mal cuidados, no el protocolo base en operación cotidiana."
+        },
+        {
+          "id": "myth-05",
+          "statement": "«Bitcoin sirve solo para especular y no se puede usar en el día a día.»",
+          "verdict": "mito",
+          "why": "En Latinoamérica existen comercios, comunidades y pagos cotidianos en sats (sobre todo por Lightning), que podés explorar en el mapa propio de Bitácora.btc."
+        }
+      ]
+    },
+    "quantumExposureLab": {
+      "id": "mod-cuantica",
+      "title": "Riesgos de la computación cuántica",
+      "targetPhase": "Fase 2 (v2)",
+      "mechanic": "QuantumExposureLab + CertaintyMeter",
+      "objective": "Explicar sin alarmismo qué parte de Bitcoin tendría mayor exposición ante una computadora cuántica y qué buenas prácticas sirven hoy.",
+      "scenes": [
+        {
+          "id": "q-s1-exposicion",
+          "title": "Llave pública visible vs. dirección detrás de un hash",
+          "minutes": 4,
+          "calmIntro": "No toda la criptografía de Bitcoin reacciona igual ante una computadora cuántica idealizada. El algoritmo de Shor afectaría firmas de llave pública (ECDSA y Schnorr) si esa llave quedó visible en la cadena; en cambio, el algoritmo de Grover solo reduce SHA-256 de 256 a ~128 bits de resistencia.",
+          "stepPrompt": "Compará los dos casos y elegí cuál reduce tu exposición de largo plazo hoy:",
+          "options": [
+            {
+              "id": "a",
+              "label": "Usar una dirección nueva (P2WPKH) cada vez que recibís fondos",
+              "isCorrect": true,
+              "why": "Correcto: mientras no gastes desde esa dirección, tu llave pública queda oculta detrás de un hash."
+            },
+            {
+              "id": "b",
+              "label": "Reutilizar siempre la misma dirección para que sea más fácil recordarla",
+              "isCorrect": false,
+              "why": "Si ya gastaste desde una dirección, su llave pública quedó visible; volver a usarla deja expuestos los fondos nuevos."
+            },
+            {
+              "id": "c",
+              "label": "Publicar tu llave pública en redes para probar que es tuya",
+              "isCorrect": false,
+              "why": "Exponer llaves públicas de más aumenta el riesgo sin aportar ningún beneficio."
+            }
+          ]
+        },
+        {
+          "id": "q-s2-migracion",
+          "title": "Buenas prácticas hoy y migración poscuántica por consenso",
+          "minutes": 4,
+          "calmIntro": "Las computadoras cuánticas capaces de romper ECDSA todavía no existen en la práctica, y la comunidad técnica de Bitcoin ya estudia firmas resistentes a cuántica que podrían adoptarse por consenso (soft fork) si hiciera falta.",
+          "stepPrompt": "Elegí la afirmación más rigurosa sobre Bitcoin y la computación cuántica:",
+          "options": [
+            {
+              "id": "a",
+              "label": "Bitcoin puede migrar por acuerdo de la red a esquemas poscuánticos; hoy conviene no reutilizar direcciones",
+              "isCorrect": true,
+              "why": "Exacto: combina rigor técnico, buenas prácticas actuales y cero alarmismo."
+            },
+            {
+              "id": "b",
+              "label": "Si aparece una computadora cuántica, Bitcoin queda roto para siempre sin salida",
+              "isCorrect": false,
+              "why": "Falso: existen algoritmos de firma poscuánticos conocidos, aunque ocupan más espacio en bloque y requieren acuerdo."
+            },
+            {
+              "id": "c",
+              "label": "La computación cuántica ya rompió SHA-256 y las billeteras no sirven hoy",
+              "isCorrect": false,
+              "why": "Falso: Grover solo reduce SHA-256 a ~128 bits en un escenario idealizado y hoy no existe tal máquina."
+            }
+          ]
+        }
+      ]
+    },
+    "lightningChannelLab": {
+      "id": "mod-lightning",
+      "title": "Lightning desde adentro",
+      "targetPhase": "Fase 2 (v2)",
+      "mechanic": "LightningChannelLab + CertaintyMeter",
+      "objective": "Entender cómo funciona un canal de pago de capa 2, la liquidez entrante y saliente, y el ruteo multi-salto sin prometer que todo pago siempre llega.",
+      "scenes": [
+        {
+          "id": "ln-s1-canal",
+          "title": "Qué es un canal de pago",
+          "minutes": 4,
+          "calmIntro": "Un canal Lightning abre con una transacción en la capa base, permite intercambiar cientos de pagos firmados fuera de cadena en segundos y cierra con otra transacción on-chain cuando decidís liquidar.",
+          "stepPrompt": "¿Cuándo toca la capa base un canal Lightning?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Al abrir el canal y al cerrarlo; los pagos intermedios se firman fuera de cadena",
+              "isCorrect": true,
+              "why": "Correcto: así se evitan comisiones y esperas de bloque en cada pago chico."
+            },
+            {
+              "id": "b",
+              "label": "En cada café o pago chico que hacés dentro del canal",
+              "isCorrect": false,
+              "why": "No: si cada pago fuera on-chain no sería una segunda capa."
+            },
+            {
+              "id": "c",
+              "label": "Nunca toca la capa base, ni siquiera al abrir",
+              "isCorrect": false,
+              "why": "No: el respaldo de seguridad del canal nace de la transacción de apertura en la capa base."
+            }
+          ]
+        },
+        {
+          "id": "ln-s2-liquidez",
+          "title": "Liquidez saliente y entrante",
+          "minutes": 4,
+          "calmIntro": "Pensá un canal como un ábaco con 120.000 sats: las cuentas de tu lado son tu liquidez saliente (lo que podés enviar) y las del otro lado son tu liquidez entrante (lo que podés recibir).",
+          "stepPrompt": "Si tu canal tiene 80.000 sats de tu lado y 40.000 sats del lado remoto, ¿qué es cierto?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Podés enviar hasta ~80.000 sats y recibir hasta ~40.000 sats por ese canal",
+              "isCorrect": true,
+              "why": "Exacto: cada envío mueve saldo hacia el otro lado y libera espacio para recibir después."
+            },
+            {
+              "id": "b",
+              "label": "Podés recibir 200.000 sats por ese mismo canal sin cambios",
+              "isCorrect": false,
+              "why": "No: no podés recibir más que la liquidez entrante disponible en el canal."
+            },
+            {
+              "id": "c",
+              "label": "La liquidez del canal es infinita mientras tengas internet",
+              "isCorrect": false,
+              "why": "Falso: siempre está acotada por la capacidad total bloqueada en el canal."
+            }
+          ]
+        },
+        {
+          "id": "ln-s3-ruteo",
+          "title": "Ruteo multi-salto y qué pasa si falta liquidez",
+          "minutes": 4,
+          "calmIntro": "No necesitás un canal directo con cada comercio: tu pago puede saltar por nodos intermedios usando candados criptográficos (HTLC) que impiden que un nodo se quede con tus sats.",
+          "stepPrompt": "¿Qué pasa si un nodo intermedio no tiene liquidez suficiente para tu pago Lightning?",
+          "options": [
+            {
+              "id": "a",
+              "label": "El pago falla de forma segura sin pérdida de fondos y la billetera prueba otra ruta",
+              "isCorrect": true,
+              "why": "Correcto: los pagos son atómicos; nunca se pierden sats por una ruta sin liquidez."
+            },
+            {
+              "id": "b",
+              "label": "El nodo intermedio se queda con tus sats para siempre",
+              "isCorrect": false,
+              "why": "No: los candados HTLC impiden que un salto cobre sin entregar el pago al destino."
+            },
+            {
+              "id": "c",
+              "label": "En Lightning los pagos nunca fallan bajo ninguna circunstancia",
+              "isCorrect": false,
+              "why": "Impreciso: un pago puede fallar por liquidez o nodos desconectados y luego reintentarse."
+            }
+          ]
+        }
+      ]
+    },
+    "walletSim": {
+      "id": "mod-wallet",
+      "title": "Simulador de Wallet (On-chain vs. Lightning)",
+      "targetPhase": "Fase 2 (v2)",
+      "mechanic": "WalletSim",
+      "objective": "Practicar envíos ficticios por la capa base (UTXO, vuelto, vbytes, confirmaciones) y por Lightning (facturas, saltos y ruta sin liquidez) sin riesgo real.",
+      "initialBalancesSats": {
+        "onchain": 250000,
+        "lightning": 80000
+      },
+      "onchainPresets": [
+        {
+          "id": "oc-mvd",
+          "label": "Comunidad Montevideo (ejemplo)",
+          "address": "bc1qejemplo000montevideo000simulado",
+          "suggestedSats": 25000,
+          "vbytes": 141
+        },
+        {
+          "id": "oc-ba",
+          "label": "Taller Buenos Aires (ejemplo)",
+          "address": "bc1qejemplo000buenosaires00simulado",
+          "suggestedSats": 60000,
+          "vbytes": 141
+        },
+        {
+          "id": "oc-med",
+          "label": "Meetup Medellín (ejemplo)",
+          "address": "bc1qejemplo000medellin00000simulado",
+          "suggestedSats": 120000,
+          "vbytes": 141
+        }
+      ],
+      "feeTiers": [
+        {
+          "id": "baja",
+          "label": "Baja",
+          "satPerVb": 2,
+          "eta": "~6 bloques (~60 min)"
+        },
+        {
+          "id": "media",
+          "label": "Media",
+          "satPerVb": 8,
+          "eta": "~2 bloques (~20 min)"
+        },
+        {
+          "id": "alta",
+          "label": "Alta",
+          "satPerVb": 20,
+          "eta": "~1 bloque (~10 min)"
+        }
+      ],
+      "lightningInvoices": [
+        {
+          "id": "ln-cafe",
+          "label": "Café en Montevideo",
+          "sats": 12500,
+          "expiry": "15 min",
+          "hops": 2,
+          "feeSats": 2,
+          "invoice": "lnbc125u1p0ejemplo00montevideo00simulado"
+        },
+        {
+          "id": "ln-libros",
+          "label": "Librería en Córdoba",
+          "sats": 28000,
+          "expiry": "10 min",
+          "hops": 3,
+          "feeSats": 3,
+          "invoice": "lnbc280u1p0ejemplo00cordoba00000simulado"
+        },
+        {
+          "id": "ln-bogota",
+          "label": "Envío chico a Bogotá",
+          "sats": 9000,
+          "expiry": "20 min",
+          "hops": 2,
+          "feeSats": 1,
+          "invoice": "lnbc90u1p0ejemplo000bogota000000simulado"
+        },
+        {
+          "id": "ln-compra",
+          "label": "Compra grande (ejemplo)",
+          "sats": 60000,
+          "expiry": "10 min",
+          "hops": 3,
+          "feeSats": 3,
+          "invoice": "lnbc600u1p0ejemplo00compra000000simulado"
+        }
+      ],
+      "noLiquidityCase": {
+        "id": "ln-sin-liquidez",
+        "label": "Caso de ejemplo: ruta sin liquidez",
+        "explanation": "Un nodo intermedio no tiene saldo suficiente en esa dirección. El pago se cancela sin pérdida de sats y podés reintentar otra ruta."
+      },
+      "verificationQuestions": [
+        {
+          "id": "ws-q1",
+          "prompt": "¿De qué depende principalmente la comisión de un envío en la capa base (on-chain)?",
+          "options": [
+            "Del tamaño en vbytes (tamaño virtual) de la transacción y la congestión.",
+            "De un porcentaje fijo sobre el monto enviado.",
+            "Del país desde donde enviás el pago."
+          ],
+          "correct": 0,
+          "why": "En on-chain pagás por espacio en el bloque (vbytes, tamaño virtual), no un porcentaje del monto."
+        },
+        {
+          "id": "ws-q2",
+          "prompt": "Si falla un pago Lightning porque faltó liquidez en un nodo intermedio, ¿qué pasa con tus sats?",
+          "options": [
+            "Se pierden para siempre.",
+            "Siguen intactos en tu canal y podés probar otra ruta.",
+            "Se convierten automáticamente en deuda bancaria."
+          ],
+          "correct": 1,
+          "why": "El pago es atómico: si no completa toda la ruta, tus sats no salen de tu canal."
+        }
+      ],
+      "currencyConversion": {
+        "id": "ws-fx",
+        "satsPerBtc": 100000000,
+        "btcDecimals": 8,
+        "rateLabel": "Tasa ilustrativa de ejemplo — no es cotización en vivo",
+        "disclaimer": "Números redondos inventados para que la cuenta sea transparente: 1 ₿ = 100.000.000 sats. No consulta ningún precio externo y no es un consejo de inversión.",
+        "selectorLabel": "Moneda local de ejemplo (Latinoamérica)",
+        "defaultCurrency": "USD",
+        "livePriceApi": false,
+        "displayFormat": "{sats} sats · {btc} ₿ · ≈ {symbol} {local}",
+        "currencies": [
+          {
+            "id": "USD",
+            "code": "USD",
+            "symbol": "US$",
+            "illustrativePerBtc": 100000,
+            "label": "USD · dólar (ejemplo)"
+          },
+          {
+            "id": "UYU",
+            "code": "UYU",
+            "symbol": "$U",
+            "illustrativePerBtc": 4000000,
+            "label": "UYU · peso uruguayo (ejemplo)"
+          },
+          {
+            "id": "ARS",
+            "code": "ARS",
+            "symbol": "AR$",
+            "illustrativePerBtc": 100000000,
+            "label": "ARS · peso argentino (ejemplo)"
+          },
+          {
+            "id": "BRL",
+            "code": "BRL",
+            "symbol": "R$",
+            "illustrativePerBtc": 500000,
+            "label": "BRL · real (ejemplo)"
+          },
+          {
+            "id": "MXN",
+            "code": "MXN",
+            "symbol": "MX$",
+            "illustrativePerBtc": 2000000,
+            "label": "MXN · peso mexicano (ejemplo)"
+          },
+          {
+            "id": "CLP",
+            "code": "CLP",
+            "symbol": "CLP$",
+            "illustrativePerBtc": 100000000,
+            "label": "CLP · peso chileno (ejemplo)"
+          },
+          {
+            "id": "COP",
+            "code": "COP",
+            "symbol": "COL$",
+            "illustrativePerBtc": 400000000,
+            "label": "COP · peso colombiano (ejemplo)"
+          }
+        ],
+        "lightningChannelExample": {
+          "capacitySats": 120000,
+          "initialOutboundSats": 80000,
+          "initialInboundSats": 40000
+        },
+        "showEquivalentOn": [
+          "onchainBalance",
+          "channelCapacity",
+          "outboundLiquidity",
+          "inboundLiquidity",
+          "presetAmount",
+          "invoiceAmount",
+          "utxoInput",
+          "payment",
+          "estimatedFee",
+          "change",
+          "updatedBalance",
+          "routingFee",
+          "totalDebit",
+          "updatedChannelBalance"
+        ],
+        "labels": {
+          "onchainBalance": "Saldo ficticio en la capa base (on-chain)",
+          "channelCapacity": "Capacidad ficticia del canal Lightning",
+          "outboundLiquidity": "Liquidez saliente ficticia (lo que podés enviar)",
+          "inboundLiquidity": "Liquidez entrante ficticia (lo que podés recibir)",
+          "presetAmount": "Monto predefinido",
+          "invoiceAmount": "Monto de la factura",
+          "utxoInput": "UTXO de entrada ficticio",
+          "payment": "Monto que enviás",
+          "estimatedFee": "Comisión estimada",
+          "change": "Vuelto a una dirección nueva tuya",
+          "updatedBalance": "Saldo actualizado después del envío",
+          "routingFee": "Comisión de ruteo estimada",
+          "totalDebit": "Total a debitar (monto + comisión)",
+          "updatedChannelBalance": "Saldo saliente actualizado del canal"
+        }
+      }
+    }
+  }
+}

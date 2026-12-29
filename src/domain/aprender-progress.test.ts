@@ -10,6 +10,7 @@ import {
   leitnerIntervalDays,
   nextLeitner,
   readProgress,
+  readStoredProgress,
   recordConstancy,
   upsertFinding,
   writeProgress,
@@ -127,6 +128,75 @@ test("USER_DATA is separate from EXTRA and wipe rules", () => {
   assert.equal(mem.getItem("bitacora-repaso-counted"), "1");
   assert.deepEqual(wiped, [USER_DATA_WIPED_EVENT, USER_DATA_WIPED_EVENT]);
   if (previous) Object.defineProperty(globalThis, "localStorage", { configurable: true, value: previous });
+});
+
+test("phase 1 exports without phase2 still import and gain defaults", () => {
+  const legacy = emptyProgress();
+  const raw = JSON.parse(exportProgressJson(legacy)) as Record<string, unknown>;
+  delete raw.phase2;
+  const imported = importProgressJson(JSON.stringify(raw), "es");
+  assert.equal(imported.ok, true);
+  if (!imported.ok) return;
+  assert.equal(imported.progress.phase2, undefined);
+  assert.equal(imported.progress.onboarding.hashSeen, false);
+  const withMyth = {
+    ...raw,
+    myths: { "myth-01": { verdict: "mito", certainty: "sure", at: "2026-12-28T12:00:00.000Z" } },
+  };
+  const again = importProgressJson(JSON.stringify(withMyth), "pt");
+  assert.equal(again.ok, true);
+});
+
+test("a real Phase 1 localStorage record stays without phase2 until a Phase 2 action", () => {
+  const phase1 = emptyProgress();
+  phase1.onboarding.hashSeen = true;
+  phase1.onboarding.hashSeenAt = "2026-12-28T12:00:00.000Z";
+  const raw = JSON.parse(JSON.stringify(phase1)) as Record<string, unknown>;
+  delete raw.phase2;
+  const store = memoryStore({ "bitacora-aprender-v1": JSON.stringify(raw) });
+  const read = readProgress(store);
+  assert.equal(read.onboarding.hashSeen, true);
+  assert.equal(writeProgress(read, store), true);
+  const saved = JSON.parse(store.getItem("bitacora-aprender-v1")!) as Record<string, unknown>;
+  assert.equal("phase2" in saved, false);
+});
+
+test("corrupt phase2 falls back and keeps valid Phase 1 data", () => {
+  const phase1 = emptyProgress();
+  phase1.onboarding.hashSeen = true;
+  phase1.onboarding.hashSeenAt = "2026-12-28T12:00:00.000Z";
+  const raw = { ...JSON.parse(JSON.stringify(phase1)), phase2: { wallet: { currency: "XXX" }, extra: true } };
+  const parsed = importProgressJson(JSON.stringify(raw), "es");
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  assert.equal(parsed.progress.onboarding.hashSeen, true);
+  assert.equal(parsed.progress.phase2?.wallet.currency, "USD");
+});
+
+test("an unparseable stored record is not overwritten on read", () => {
+  const store = memoryStore({ "bitacora-aprender-v1": "{nope" });
+  const stored = readStoredProgress(store);
+  assert.equal(stored.status, "unparseable");
+  assert.equal(store.getItem("bitacora-aprender-v1"), "{nope");
+});
+
+test("unknown phase2 ids are dropped and oversized records are capped", () => {
+  const phase1 = emptyProgress();
+  const raw = {
+    ...JSON.parse(JSON.stringify(phase1)),
+    phase2: {
+      quantum: {
+        "q-s1-exposicion": { choice: "a", certainty: "sure", accuracy: true, at: "2026-12-28T12:00:00.000Z" },
+        "not-a-scene": { choice: "a", certainty: "sure", accuracy: true, at: "2026-12-28T12:00:00.000Z" },
+      },
+      lightning: {},
+      wallet: { currency: "USD", questions: {}, onchainTried: [], lightningTried: [] },
+    },
+  };
+  const parsed = importProgressJson(JSON.stringify(raw), "en");
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  assert.deepEqual(Object.keys(parsed.progress.phase2?.quantum ?? {}), ["q-s1-exposicion"]);
 });
 
 test("wipe leaves bitacora-aprender-v1 absent until a later write", () => {
