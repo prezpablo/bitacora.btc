@@ -57,6 +57,12 @@ export function AprenderApp() {
   }, []);
 
   useEffect(() => {
+    if (!lab) return;
+    const id = lab === "quantum" ? "cuantica-title" : lab === "lightning" ? "lightning-lab-title" : "wallet-sim-title";
+    document.getElementById(id)?.focus();
+  }, [lab]);
+
+  useEffect(() => {
     const onWiped = () => {
       setProgress(emptyProgress());
       setReplay(false);

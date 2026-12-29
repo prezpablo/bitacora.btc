@@ -51,7 +51,7 @@ export function WorkbenchSim({
   return (
     <div className="space-y-4">
       <p className="inline-flex items-center gap-2">
-        <SealImg name="sello-datos-ejemplo" alt={tCopy(lang, "exampleBadge")} />
+        <SealImg name="sello-datos-ejemplo" alt={tCopy(lang, "exampleBadge")} lang={lang} />
         <span className="sr-only">{fakeNotice}</span>
       </p>
       <p className="ap-muted text-sm">{fakeNotice}</p>

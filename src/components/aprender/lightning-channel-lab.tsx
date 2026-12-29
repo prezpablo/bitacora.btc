@@ -3,11 +3,7 @@ import { tCopy } from "@/content/aprender/copy";
 import { modulesFor } from "@/content/aprender/load";
 import { formatSats } from "@/domain/aprender-fx";
 import type { Certainty } from "@/domain/aprender-progress";
-import {
-  CHANNEL_CAPACITY_SATS,
-  INITIAL_INBOUND_SATS,
-  INITIAL_OUTBOUND_SATS,
-} from "@/domain/wallet-sim";
+import { CHANNEL_CAPACITY_SATS, INITIAL_OUTBOUND_SATS } from "@/domain/wallet-sim";
 import type { AppLang } from "@/lib/locale";
 import { ExampleNotice } from "./example-notice";
 import { LabChoice } from "./lab-choice";
@@ -52,7 +48,7 @@ export function LightningChannelLab({
 
   return (
     <section className="ap-card space-y-4" id="lightning-lab" aria-labelledby="lightning-lab-title">
-      <h3 id="lightning-lab-title" className="font-display text-lg font-bold">
+      <h3 id="lightning-lab-title" tabIndex={-1} className="font-display text-lg font-bold">
         {lab.title}
       </h3>
       <p className="ap-measure">{lab.objective}</p>
@@ -101,9 +97,6 @@ export function LightningChannelLab({
           <p>
             {tCopy(lang, "lnYou")}: {formatSats(outbound, lang)} sats · {tCopy(lang, "lnMerchant")}:{" "}
             {formatSats(inbound, lang)} sats · {formatSats(CHANNEL_CAPACITY_SATS, lang)} sats
-          </p>
-          <p className="sr-only">
-            {formatSats(INITIAL_OUTBOUND_SATS, lang)} / {formatSats(INITIAL_INBOUND_SATS, lang)}
           </p>
         </div>
       ) : null}

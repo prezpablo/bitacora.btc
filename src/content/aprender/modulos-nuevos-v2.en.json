@@ -71,7 +71,7 @@
               "id": "b",
               "label": "Always reuse the same address so it is easier to remember",
               "isCorrect": false,
-              "why": "Reusing addresses leaves your public key permanently visible on-chain and also harms privacy."
+              "why": "If you already spent from an address, its public key became visible; using it again leaves the new funds exposed."
             },
             {
               "id": "c",
@@ -284,7 +284,7 @@
       ],
       "noLiquidityCase": {
         "id": "ln-sin-liquidez",
-        "label": "Real case: route without liquidity",
+        "label": "Example case: route without liquidity",
         "explanation": "An intermediate node lacks enough balance in that direction. The payment cancels atomically with zero lost sats, and you can retry another route."
       },
       "verificationQuestions": [

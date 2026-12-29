@@ -71,7 +71,7 @@
               "id": "b",
               "label": "Reutilizar sempre o mesmo endereço para ficar mais fácil de lembrar",
               "isCorrect": false,
-              "why": "Reutilizar endereços deixa sua chave pública visível permanentemente na cadeia e ainda reduz sua privacidade."
+              "why": "Se você já gastou a partir de um endereço, sua chave pública ficou visível; usá-lo de novo deixa expostos os fundos novos."
             },
             {
               "id": "c",
@@ -284,7 +284,7 @@
       ],
       "noLiquidityCase": {
         "id": "ln-sin-liquidez",
-        "label": "Caso real: rota sem liquidez",
+        "label": "Caso de exemplo: rota sem liquidez",
         "explanation": "Um nó intermediário não tem saldo suficiente nessa direção. O pagamento é cancelado sem perda de sats e você pode tentar outra rota."
       },
       "verificationQuestions": [

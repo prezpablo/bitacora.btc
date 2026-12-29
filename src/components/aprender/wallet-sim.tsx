@@ -49,6 +49,7 @@ export function WalletSim({
   const [live, setLive] = useState("");
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [checked, setChecked] = useState<Record<string, boolean>>({});
+  const [answerHint, setAnswerHint] = useState<Record<string, string>>({});
 
   const preset = sim.onchainPresets.find((row) => row.id === state.selectedPresetId);
   const tier = sim.feeTiers.find((row) => row.id === state.feeTier)!;
@@ -108,7 +109,7 @@ export function WalletSim({
 
   return (
     <section className="ap-card space-y-4" id="wallet-sim" aria-labelledby="wallet-sim-title">
-      <h3 id="wallet-sim-title" className="font-display text-lg font-bold">
+      <h3 id="wallet-sim-title" tabIndex={-1} className="font-display text-lg font-bold">
         {sim.title}
       </h3>
       <p className="ap-measure">{sim.objective}</p>
@@ -134,21 +135,19 @@ export function WalletSim({
         <AmountEquiv lang={lang} sats={state.inboundSats} currency={selected} label={labels.inboundLiquidity} />
       </div>
 
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label={tCopy(lang, "walletTabAria")}>
+      <div className="flex flex-wrap gap-2" role="group" aria-label={tCopy(lang, "walletTabAria")}>
         <button
           type="button"
-          role="tab"
           className="ap-btn"
-          aria-selected={state.tab === "onchain"}
+          aria-pressed={state.tab === "onchain"}
           onClick={() => setState((cur) => ({ ...cur, tab: "onchain" }))}
         >
           {tCopy(lang, "walletOnchain")}
         </button>
         <button
           type="button"
-          role="tab"
           className="ap-btn"
-          aria-selected={state.tab === "lightning"}
+          aria-pressed={state.tab === "lightning"}
           onClick={() => setState((cur) => ({ ...cur, tab: "lightning" }))}
         >
           {tCopy(lang, "walletLightning")}
@@ -216,10 +215,7 @@ export function WalletSim({
           </button>
           {state.tx ? (
             <div className="space-y-2">
-              <p
-                className={state.tx.confirmations === 0 ? "ap-warn rounded-md p-3" : "ap-ok rounded-md p-3"}
-                aria-live="polite"
-              >
+              <p className={state.tx.confirmations === 0 ? "ap-warn rounded-md p-3" : "ap-ok rounded-md p-3"}>
                 <span aria-hidden="true">{state.tx.confirmations === 0 ? "… " : "✓ "}</span>
                 {state.tx.confirmations === 0
                   ? tCopy(lang, "walletMempool")
@@ -330,7 +326,7 @@ export function WalletSim({
             </button>
           </div>
           {state.lightningResult?.kind === "paid" ? (
-            <div className="ap-ok space-y-2 rounded-md p-3" aria-live="polite">
+            <div className="ap-ok space-y-2 rounded-md p-3">
               <p>
                 <span aria-hidden="true">✓ </span>
                 <strong>{tCopy(lang, "statusIconOk")}: </strong>
@@ -345,7 +341,7 @@ export function WalletSim({
             </div>
           ) : null}
           {state.lightningResult?.kind === "failed" ? (
-            <div className="ap-risk space-y-2 rounded-md p-3" aria-live="polite">
+            <div className="ap-risk space-y-2 rounded-md p-3">
               <p>
                 <span aria-hidden="true">✕ </span>
                 <strong>{tCopy(lang, "statusIconFail")}: </strong>
@@ -389,8 +385,12 @@ export function WalletSim({
               className="ap-btn"
               onClick={() => {
                 const choice = answers[q.id];
-                if (choice === undefined) return;
+                if (choice === undefined) {
+                  setAnswerHint((cur) => ({ ...cur, [q.id]: tCopy(lang, "walletNeedAnswer") }));
+                  return;
+                }
                 const correct = choice === q.correct;
+                setAnswerHint((cur) => ({ ...cur, [q.id]: "" }));
                 setChecked((cur) => ({ ...cur, [q.id]: true }));
                 onQuestion(q.id, choice, correct);
                 setLive(q.why);
@@ -398,8 +398,13 @@ export function WalletSim({
             >
               {tCopy(lang, "checkAnswer")}
             </button>
+            {answerHint[q.id] ? (
+              <p className="ap-warn rounded-md p-3" role="status">
+                {answerHint[q.id]}
+              </p>
+            ) : null}
             {checked[q.id] ? (
-              <p className={answers[q.id] === q.correct ? "ap-ok rounded-md p-3" : "ap-warn rounded-md p-3"} aria-live="polite">
+              <p className={answers[q.id] === q.correct ? "ap-ok rounded-md p-3" : "ap-warn rounded-md p-3"}>
                 {answers[q.id] === q.correct ? "✓ " : "! "}
                 {q.why}
               </p>

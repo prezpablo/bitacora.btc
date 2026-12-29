@@ -78,6 +78,37 @@ test("Phase 2 modules keep es/pt/en key parity and Optech source", () => {
   const blob = JSON.stringify(es);
   assert.match(blob, /Datos de ejemplo/);
   assert.doesNotMatch(blob, /BTC Map oficial|es BTC Map/);
+  assert.equal(
+    es.modules.quantumExposureLab.scenes[0].options[1].why,
+    "Si ya gastaste desde una dirección, su llave pública quedó visible; volver a usarla deja expuestos los fondos nuevos.",
+  );
+  assert.match(pt.modules.quantumExposureLab.scenes[0].options[1].why, /fundos novos/);
+  assert.match(en.modules.quantumExposureLab.scenes[0].options[1].why, /new funds exposed/);
+  assert.equal(es.modules.walletSim.noLiquidityCase.label, "Caso de ejemplo: ruta sin liquidez");
+  assert.equal(pt.modules.walletSim.noLiquidityCase.label, "Caso de exemplo: rota sem liquidez");
+  assert.equal(en.modules.walletSim.noLiquidityCase.label, "Example case: route without liquidity");
+  assert.doesNotMatch(JSON.stringify(es) + JSON.stringify(pt) + JSON.stringify(en), /Caso real|Real case/);
+});
+
+test("example-data seals exist in es, pt and en", () => {
+  const es = readFileSync(new URL("../../public/aprender/sellos/sello-datos-ejemplo.svg", import.meta.url), "utf8");
+  const pt = readFileSync(new URL("../../public/aprender/sellos/sello-datos-ejemplo-pt.svg", import.meta.url), "utf8");
+  const en = readFileSync(new URL("../../public/aprender/sellos/sello-datos-ejemplo-en.svg", import.meta.url), "utf8");
+  assert.match(es, /Datos de ejemplo/);
+  assert.match(pt, /Dados de exemplo/);
+  assert.match(pt, /Nunca digite sua frase real/);
+  assert.match(en, /Example data/);
+  assert.match(en, /Never enter your real phrase/);
+});
+
+test("quantum comparison cards use the corrected es/pt/en copy", () => {
+  const copy = readFileSync(new URL("../content/aprender/copy.ts", import.meta.url), "utf8");
+  assert.match(copy, /Dirección nueva, sin gastar todavía/);
+  assert.match(copy, /Dirección ya gastada o reutilizada/);
+  assert.match(copy, /Endereço novo, ainda sem gastar/);
+  assert.match(copy, /Endereço já gasto ou reutilizado/);
+  assert.match(copy, /Fresh address, not yet spent/);
+  assert.match(copy, /Address already spent or reused/);
 });
 
 test("legal cookies table lists bitacora-aprender-v1 in es pt en", () => {

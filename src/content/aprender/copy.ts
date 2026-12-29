@@ -157,6 +157,7 @@ export const APRENDER_COPY: Record<
     statusIconOk: string;
     statusIconFail: string;
     checkAnswer: string;
+    walletNeedAnswer: string;
   }
 > = {
   es: {
@@ -270,10 +271,11 @@ export const APRENDER_COPY: Record<
     labsTitle: "Talleres de la Fase 2",
     labSource: "Fuente: Bitcoin Optech, resistencia cuántica",
     labSceneOf: "Escena {n} de {total}",
-    hashedCase: "Dirección sin reutilizar",
-    hashedLead: "Mientras no gastes, la llave pública queda detrás de un hash.",
-    exposedCase: "Dirección reutilizada",
-    exposedLead: "Al gastar, la llave pública queda visible en la cadena.",
+    hashedCase: "Dirección nueva, sin gastar todavía",
+    hashedLead: "Mientras no gastes desde ella, la llave pública queda oculta detrás de un hash.",
+    exposedCase: "Dirección ya gastada o reutilizada",
+    exposedLead:
+      "Al gastar, la llave pública queda visible en la cadena; si después volvés a recibir en esa dirección, esos fondos quedan expuestos.",
     noPanic: "Sin pánico · buena práctica técnica",
     lnLifecycle: "Ciclo del canal",
     lnOpen: "Abrir",
@@ -315,6 +317,7 @@ export const APRENDER_COPY: Record<
     statusIconOk: "Éxito",
     statusIconFail: "Fallo seguro",
     checkAnswer: "Comprobar respuesta",
+    walletNeedAnswer: "Elegí una opción antes de comprobar la respuesta.",
   },
   pt: {
     notebook: "Caderno de Campo",
@@ -427,10 +430,11 @@ export const APRENDER_COPY: Record<
     labsTitle: "Oficinas da Fase 2",
     labSource: "Fonte: Bitcoin Optech, resistência quântica",
     labSceneOf: "Cena {n} de {total}",
-    hashedCase: "Endereço sem reutilizar",
-    hashedLead: "Enquanto você não gastar, a chave pública fica atrás de um hash.",
-    exposedCase: "Endereço reutilizado",
-    exposedLead: "Ao gastar, a chave pública fica visível na cadeia.",
+    hashedCase: "Endereço novo, ainda sem gastar",
+    hashedLead: "Enquanto você não gastar a partir dele, a chave pública fica oculta atrás de um hash.",
+    exposedCase: "Endereço já gasto ou reutilizado",
+    exposedLead:
+      "Ao gastar, a chave pública fica visível na cadeia; se depois você receber de novo nesse endereço, esses fundos ficam expostos.",
     noPanic: "Sem pânico · boa prática técnica",
     lnLifecycle: "Ciclo do canal",
     lnOpen: "Abrir",
@@ -472,6 +476,7 @@ export const APRENDER_COPY: Record<
     statusIconOk: "Sucesso",
     statusIconFail: "Falha segura",
     checkAnswer: "Conferir resposta",
+    walletNeedAnswer: "Escolha uma opção antes de conferir a resposta.",
   },
   en: {
     notebook: "Field notebook",
@@ -576,7 +581,7 @@ export const APRENDER_COPY: Record<
     chosenDoor: "Chosen door",
     certaintyAria: "How sure you are, before verifying",
     resultAria: "Verification result",
-    exampleBadge: "Sample data · Never enter your real phrase",
+    exampleBadge: "Example data · Never enter your real phrase",
     noJsNote: "Without JavaScript you can read the units, the cards, and these four screens. The interactive workshop turns on in the browser.",
     quantumEntry: "Quantum computing risks",
     lightningEntry: "Lightning from the inside",
@@ -584,10 +589,11 @@ export const APRENDER_COPY: Record<
     labsTitle: "Phase 2 workshops",
     labSource: "Source: Bitcoin Optech, quantum resistance",
     labSceneOf: "Scene {n} of {total}",
-    hashedCase: "Address not reused",
-    hashedLead: "Until you spend, the public key stays behind a hash.",
-    exposedCase: "Reused address",
-    exposedLead: "After a spend, the public key is visible on-chain.",
+    hashedCase: "Fresh address, not yet spent",
+    hashedLead: "Until you spend from it, the public key stays hidden behind a hash.",
+    exposedCase: "Address already spent or reused",
+    exposedLead:
+      "After a spend, the public key is visible on-chain; if you later receive again to that address, those funds are exposed.",
     noPanic: "No panic · a practical habit",
     lnLifecycle: "Channel lifecycle",
     lnOpen: "Open",
@@ -629,6 +635,7 @@ export const APRENDER_COPY: Record<
     statusIconOk: "Success",
     statusIconFail: "Safe failure",
     checkAnswer: "Check answer",
+    walletNeedAnswer: "Choose an option before checking the answer.",
   },
 };
 

@@ -25,7 +25,7 @@ export function QuantumExposureLab({
 
   return (
     <section className="ap-card space-y-4" id="cuantica" aria-labelledby="cuantica-title">
-      <h3 id="cuantica-title" className="font-display text-lg font-bold">
+      <h3 id="cuantica-title" tabIndex={-1} className="font-display text-lg font-bold">
         {lab.title}
       </h3>
       <p className="ap-measure">{lab.objective}</p>

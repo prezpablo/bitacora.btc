@@ -20,7 +20,7 @@ export function CurrencySelector({
           return (
             <label
               key={row.id}
-              className="ap-touch ap-currency-opt inline-flex cursor-pointer items-center justify-center px-3 font-bold"
+              className="ap-touch ap-currency-opt inline-flex cursor-pointer items-center justify-center gap-1 px-3 font-bold"
               data-checked={checked ? "true" : "false"}
             >
               <input
@@ -31,6 +31,7 @@ export function CurrencySelector({
                 checked={checked}
                 onChange={() => onChange(row.id)}
               />
+              {checked ? <span aria-hidden="true">✓</span> : null}
               {row.code}
             </label>
           );
