@@ -1084,10 +1084,9 @@
     {
       "id": "D-REV15-01",
       "pri": "P2",
-      "open": true,
+      "open": false,
       "kind": "manual",
-      "phase": "otros",
-      "done": "15 dic 2026, revisión BitDude/Mercado, main 3e45e48. La lista de terceros de /legal (THIRD_PARTIES, igual en es/pt/en) no nombra alternative.me, bitbo.io, Polymarket, CoinGecko, bitcoiner.live, CryptoCompare, los RSS de noticias ni Stacker News, que el servidor consulta. L-THIRD cerrado cubre solo hosts de la CSP. Revisar con Valeria; /legal no se toca sin la dirección acordada."
+      "done": "Cerrado el 29 dic 2026. THIRD_PARTIES nombra Indicadores de mercado, Noticias y Stacker News, y Datos on-chain incluye bitcoiner.live. /legal pasa a 2.19."
     },
     {
       "id": "D-REV15-02",
