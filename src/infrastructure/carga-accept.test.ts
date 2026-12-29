@@ -13,6 +13,15 @@ test("comercio, comunidad y anuncio devuelven CARGA sin gastar el captcha al rec
   assert.match(run.stdout || "", /SHOP CARGA-/);
   assert.match(run.stdout || "", /COMM CARGA-/);
   assert.match(run.stdout || "", /PIN CARGA-/);
+  assert.match(run.stdout || "", /WATER water/);
+});
+
+test("D-HOWTO-02 el alta del servidor rechaza un pin en el agua", () => {
+  const accept = readFileSync(new URL("./carga-accept.ts", import.meta.url), "utf8");
+  const waterAt = accept.indexOf("listingOnLand(lat, lon)");
+  const capAt = accept.indexOf("consumeCaptchaTicket", waterAt);
+  assert.ok(waterAt > 0 && capAt > waterAt);
+  assert.match(accept, /error: "water"/);
 });
 
 test("el mapa enseña el código y el pin nuevo no lo tapa una comunidad", () => {

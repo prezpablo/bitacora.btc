@@ -62,6 +62,7 @@ export function MapComposeForm({
   onPublish,
   onCancel,
   shopGate = null,
+  pinOnWater = false,
 }: {
   kind: "comercio" | "comunidad";
   lang: AppLang;
@@ -99,6 +100,7 @@ export function MapComposeForm({
   onPublish: () => void;
   onCancel: () => void;
   shopGate?: ReactNode;
+  pinOnWater?: boolean;
 }) {
   const t = useT();
   const errId = useId();
@@ -109,11 +111,15 @@ export function MapComposeForm({
   const privacyBad = formErr === t("privacyAcceptNeed");
   const socialOk = linksFromPicked(picked, handles).length > 0;
   // Comercio: pin + nombre + una red + captcha + privacidad + vínculo. Comunidad no pide vínculo. La dirección es opcional.
-  const shopReady = Boolean(shopName.trim()) && captchaOk && privacyOk && linkOk && socialOk;
-  const commReady = Boolean(form.name.trim()) && captchaOk && privacyOk && socialOk;
+  const shopReady = Boolean(shopName.trim()) && captchaOk && privacyOk && linkOk && socialOk && !pinOnWater;
+  const commReady = Boolean(form.name.trim()) && captchaOk && privacyOk && socialOk && !pinOnWater;
   const named = kind === "comunidad" ? Boolean(form.name.trim()) : Boolean(shopName.trim());
   const ready = kind === "comunidad" ? commReady : shopReady;
-  const blockedTitle = !socialOk && named && captchaOk && privacyOk && (kind === "comunidad" || linkOk) ? t("needSocial") : t("reqHint");
+  const blockedTitle = pinOnWater
+    ? t("pinOnWater")
+    : !socialOk && named && captchaOk && privacyOk && (kind === "comunidad" || linkOk)
+      ? t("needSocial")
+      : t("reqHint");
   const submitWhy = ready ? "" : blockedTitle;
   if (kind === "comercio") {
     return (
@@ -132,6 +138,11 @@ export function MapComposeForm({
         <p className="text-sm text-pretty text-muted-foreground">{t("composeHow")}</p>
         <p className="text-xs text-pretty text-muted-foreground">{t("shopKeeper")}</p>
         <p className="text-xs text-muted-foreground">{t("reqHint")}</p>
+        {pinOnWater ? (
+          <p role="alert" className="text-sm text-short">
+            {t("pinOnWater")}
+          </p>
+        ) : null}
         <label className="block text-sm">
           {t("fldName")}{" "}
           <span className="text-primary" aria-hidden="true">
@@ -217,6 +228,11 @@ export function MapComposeForm({
       <p className="text-sm font-medium text-foreground">{t("cargaStep1")}</p>
       <p className="text-sm text-pretty text-muted-foreground">{t("composeHow")}</p>
       <p className="text-xs text-muted-foreground">{t("reqHint")}</p>
+      {pinOnWater ? (
+        <p role="alert" className="text-sm text-short">
+          {t("pinOnWater")}
+        </p>
+      ) : null}
       <label className="block text-sm">
         {t("fldName")}{" "}
         <span className="text-primary" aria-hidden="true">
