@@ -14,6 +14,7 @@ import { PayRow } from "./pay-row";
 import { SocialRow } from "./social-row";
 import { VerifiedStar } from "./verified-star";
 import { CargaProofStep } from "./carga-proof-step";
+import { VouchNote } from "./vouch-note";
 
 export function CircularCard({ pin, onClose }: { pin: CircularPin; onClose: () => void }) {
   const t = useT();
@@ -203,7 +204,7 @@ export function PlaceCard({
           </p>
         </div>
       ) : null}
-      {local?.vouchedBy ? <p className="text-sm text-pretty text-foreground">{t("patchVouchedBy", { name: local.vouchedBy })}</p> : null}
+      {local?.vouchedBy ? <VouchNote name={local.vouchedBy} meta={local.vouchMeta} /> : null}
       {description ? <p className="text-sm text-pretty text-foreground">{description}</p> : null}
       {local?.notes ? (
         <p className="text-sm text-pretty text-muted-foreground">

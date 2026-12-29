@@ -47,7 +47,8 @@ CREATE TABLE IF NOT EXISTS map_rows (
   token TEXT NOT NULL DEFAULT '',
   verified_at INTEGER NOT NULL DEFAULT 0,
   vouch_community_id TEXT NOT NULL DEFAULT '',
-  vouched_by TEXT NOT NULL DEFAULT ''
+  vouched_by TEXT NOT NULL DEFAULT '',
+  vouch_meta TEXT NOT NULL DEFAULT ''
 );
 CREATE TABLE IF NOT EXISTS meta (
   key TEXT PRIMARY KEY,
@@ -171,6 +172,11 @@ export function openSqlite(): SqliteDb {
   }
   try {
     opened.exec("ALTER TABLE map_rows ADD COLUMN vouched_by TEXT NOT NULL DEFAULT ''");
+  } catch {
+    /* exists */
+  }
+  try {
+    opened.exec("ALTER TABLE map_rows ADD COLUMN vouch_meta TEXT NOT NULL DEFAULT ''");
   } catch {
     /* exists */
   }

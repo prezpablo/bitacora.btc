@@ -83,6 +83,35 @@ test("a vouched patch writes the community onto the listing and older rows stay 
   assert.equal(later.vouchedBy, "Bitcoin Dominicana");
 });
 
+test("a vouched patch stores field keys and the verification instant, never the values", () => {
+  const before = row({ id: "node:13424595224", socials: "", hours: "", address: "Calle 1" });
+  const made = proposePatch(before, { hours: "lun09001800", address: "Calle 2" }, "");
+  assert.equal("patch" in made, true);
+  if (!("patch" in made)) return;
+  made.patch.vouchCommunityId = "btcmap:bitcoin-dominicana";
+  made.patch.vouchedBy = "Bitcoin Dominicana";
+  const at = Date.parse("2026-05-12T15:00:00.000Z");
+  const next = applyPatchToRow(before, made.patch, at);
+  assert.equal(next.hours, "lun09001800");
+  assert.equal(next.address, "Calle 2");
+  const meta = JSON.parse(next.vouchMeta || "[]") as { at: number; fields: string[] }[];
+  assert.equal(meta.length, 1);
+  assert.equal(meta[0]?.at, at);
+  assert.deepEqual(meta[0]?.fields, ["address", "hours"]);
+  assert.equal(JSON.stringify(meta).includes("Calle"), false);
+  assert.equal(JSON.stringify(meta).includes("lun09001800"), false);
+  const again = proposePatch(next, { name: "Roderich Casa" }, "");
+  assert.equal("patch" in again, true);
+  if (!("patch" in again)) return;
+  again.patch.vouchCommunityId = "btcmap:bitcoin-dominicana";
+  again.patch.vouchedBy = "Bitcoin Dominicana";
+  const later = applyPatchToRow(next, again.patch, at + 86_400_000);
+  const history = JSON.parse(later.vouchMeta || "[]") as { at: number; fields: string[] }[];
+  assert.equal(history.length, 2);
+  assert.deepEqual(history[0]?.fields, ["name"]);
+  assert.deepEqual(history[1]?.fields, ["address", "hours"]);
+});
+
 test("a BTC Map pin is saved as a Bitácora overlay, not rejected", () => {
   const foreign = proposePatch(row({ id: "node:13424595224", name: "Roderich" }), { name: "Roderich Casa" }, "");
   assert.equal("patch" in foreign, true);
