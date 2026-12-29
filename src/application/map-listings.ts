@@ -103,28 +103,30 @@ export function proposeListingPatch(
 export function applyListingPatch(rows: MapCsvRow[], patch: ListingPatch, now = Date.now()): MapCsvRow[] {
   const hit = rows.some((r) => r.id === patch.listingId);
   if (!hit) {
-    const seed: MapCsvRow = {
+    const before: MapCsvRow = {
       id: patch.listingId,
       tipo: patch.tipo,
-      name: patch.fields.name || patch.listingId,
-      lat: patch.lat,
-      lon: patch.lon,
-      address: patch.fields.address || "",
-      description: patch.fields.description || "",
-      notes: patch.fields.notes || "",
+      name: "",
+      lat: 0,
+      lon: 0,
+      address: "",
+      description: "",
+      notes: "",
       score: 0,
       votes: 0,
-      logo: patch.fields.logo || "",
-      socials: patch.fields.socials || "",
-      hours: patch.fields.hours || "",
-      pays: patch.fields.pays || "",
+      logo: "",
+      socials: "",
+      hours: "",
+      pays: "",
       created: now,
       token: patch.token,
-      verifiedAt: now,
-      vouchCommunityId: patch.vouchCommunityId || "",
-      vouchedBy: patch.vouchedBy || "",
+      verifiedAt: 0,
     };
-    return [...rows, applyPatchToRow(seed, patch, now)];
+    const next = applyPatchToRow(before, patch, now);
+    if (!next.name) next.name = patch.listingId;
+    next.created = now;
+    next.token = patch.token;
+    return [...rows, next];
   }
   return rows.map((r) => (r.id === patch.listingId ? applyPatchToRow(r, patch, now) : r));
 }

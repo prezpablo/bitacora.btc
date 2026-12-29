@@ -25,6 +25,7 @@ export const MAP_CSV_HEADERS = [
   "verifiedAt",
   "vouchCommunityId",
   "vouchedBy",
+  "vouchMeta",
 ] as const;
 
 export type MapTipo = "shop" | "community" | "circular";
@@ -49,6 +50,8 @@ export type MapCsvRow = {
   verifiedAt: number;
   vouchCommunityId?: string;
   vouchedBy?: string;
+  /** JSON history of vouched edits: UTC `at` plus field keys. Absent on older rows. */
+  vouchMeta?: string;
 };
 
 const DAY_RE = /(lun|mar|mie|jue|vie|sab|dom)/g;
@@ -310,6 +313,7 @@ export function stringifyMapCsv(rows: MapCsvRow[]): string {
       r.verifiedAt || "",
       r.vouchCommunityId || "",
       r.vouchedBy || "",
+      r.vouchMeta || "",
     ]
       .map(cell)
       .join(","),
@@ -374,6 +378,7 @@ export function parseMapCsv(text: string): MapCsvRow[] {
       verifiedAt: plainNum(get("verifiedat") || get("verifiedAt")) || 0,
       vouchCommunityId: get("vouchcommunityid") || get("vouchCommunityId"),
       vouchedBy: get("vouchedby") || get("vouchedBy"),
+      vouchMeta: get("vouchmeta") || get("vouchMeta"),
     });
   }
   return rows;
@@ -400,6 +405,7 @@ export function shopToRow(id: string, place: Partial<MerchantPlace>, local: Merc
     verifiedAt: local.verifiedAt || 0,
     vouchCommunityId: local.vouchCommunityId || "",
     vouchedBy: local.vouchedBy || "",
+    vouchMeta: local.vouchMeta || "",
   };
 }
 
@@ -449,6 +455,7 @@ export function rowToLocal(row: MapCsvRow): MerchantLocal {
     verifiedAt: row.verifiedAt || undefined,
     vouchCommunityId: row.vouchCommunityId || undefined,
     vouchedBy: row.vouchedBy || undefined,
+    vouchMeta: row.vouchMeta || undefined,
   };
 }
 
@@ -605,6 +612,7 @@ export function mergeMapRows(base: MapCsvRow[], incoming: MapCsvRow[]) {
     if ((prev.verifiedAt || 0) > (next.verifiedAt || 0)) next.verifiedAt = prev.verifiedAt;
     if (!next.vouchCommunityId) next.vouchCommunityId = prev.vouchCommunityId;
     if (!next.vouchedBy) next.vouchedBy = prev.vouchedBy;
+    if (!next.vouchMeta) next.vouchMeta = prev.vouchMeta;
     if ((prev.votes || 0) > (next.votes || 0)) {
       next.score = prev.score;
       next.votes = prev.votes;
@@ -651,6 +659,7 @@ function sanitizeNewRow(r: MapCsvRow): MapCsvRow | null {
     verifiedAt: 0,
     vouchCommunityId: "",
     vouchedBy: "",
+    vouchMeta: "",
   };
 }
 

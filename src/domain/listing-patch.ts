@@ -1,5 +1,6 @@
 import { makePinToken } from "./community-pins.ts";
 import type { MapCsvRow } from "./map-csv.ts";
+import { changedVouchFields, prependVouchMeta } from "./vouch-meta.ts";
 
 export const PATCH_TTL_MS = 7 * 86_400_000;
 export const PATCH_MAX_MOVE_M = 80;
@@ -147,6 +148,9 @@ export function applyPatchToRow(row: MapCsvRow, patch: ListingPatch, now = Date.
     verifiedAt: now,
     vouchCommunityId: patch.vouchCommunityId || row.vouchCommunityId,
     vouchedBy: patch.vouchedBy || row.vouchedBy,
+    vouchMeta: patch.vouchCommunityId
+      ? prependVouchMeta(row.vouchMeta, { at: now, fields: changedVouchFields(row, patch) })
+      : row.vouchMeta,
   };
 }
 

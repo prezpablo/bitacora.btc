@@ -295,6 +295,7 @@ export type MerchantLocal = {
   verifiedAt?: number;
   vouchCommunityId?: string;
   vouchedBy?: string;
+  vouchMeta?: string;
 };
 
 export type CommunityLink = { key?: string; label: string; url: string };
