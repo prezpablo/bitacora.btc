@@ -33,7 +33,7 @@
         "phase": "MVP",
         "label": {
           "es": "Terminar U0 (chequeo de ubicación o salteo)",
-          "pt": "Concluir U0 (checagem de nível ou pular)",
+          "pt": "Concluir U0 (checagem de ponto de partida ou pular)",
           "en": "Complete U0 (placement check or skip)"
         }
       },
@@ -511,7 +511,7 @@
             "correct": 2,
             "feedback": {
               "ok": "Exato. O registro é público: serve para verificar, mas também deixa rastro.",
-              "retry": "É o contrário: o registro é público e qualquer pessoa pode consultar."
+              "retry": "É o contrário: o registro é público e qualquer pessoa pode consultar. Por isso importa cuidar da privacidade."
             }
           }
         },
@@ -532,7 +532,7 @@
             "correct": 2,
             "feedback": {
               "ok": "Right. The ledger is public: great for verification, and it also leaves a trail.",
-              "retry": "It is the opposite: the ledger is public and anyone can inspect it."
+              "retry": "It is the opposite: the ledger is public and anyone can inspect it. That is why privacy matters."
             }
           }
         }
@@ -642,7 +642,7 @@
         "phase": "MVP",
         "label": {
           "es": "U1 · Escena 4 completa (qué NO es Bitácora)",
-          "pt": "U1 · Cena 4 concluída (o que o Bitácora NÃO é)",
+          "pt": "U1 · Cena 4 concluída (o que a Bitácora NÃO é)",
           "en": "U1 · Scene 4 completed (what Bitácora is NOT)"
         }
       },
@@ -672,11 +672,11 @@
           "title": "O farol",
           "phrase": "O farol não guarda o seu barco. Mostra por onde seguir.",
           "why": [
-            "O Bitácora é um mapa próprio da América Latina e um espaço para aprender: não guarda fundos nem chaves.",
+            "A Bitácora é um mapa próprio da América Latina e um espaço para aprender: não guarda fundos nem chaves.",
             "Ele orienta; as decisões e as chaves continuam com você."
           ],
           "question": {
-            "prompt": "O que o Bitácora.btc NÃO faz?",
+            "prompt": "O que a Bitácora.btc NÃO faz?",
             "options": [
               "Mostrar comunidades e comércios em um mapa.",
               "Oferecer material para aprender sobre Bitcoin.",
@@ -684,8 +684,8 @@
             ],
             "correct": 2,
             "feedback": {
-              "ok": "Exato. O Bitácora não faz custódia: é um mapa próprio e um espaço educativo.",
-              "retry": "Mostrar o mapa e ensinar ele faz. O que não faz é guardar chaves ou fundos."
+              "ok": "Exato. A Bitácora não faz custódia: é um mapa próprio e um espaço educativo.",
+              "retry": "Mostrar o mapa e ensinar, isso ela faz. O que não faz é guardar chaves ou fundos."
             }
           }
         },
@@ -701,11 +701,11 @@
             "options": [
               "Show communities and merchants on a map.",
               "Offer material to learn about Bitcoin.",
-              "Hold your keys or custody your funds."
+              "Hold your keys or take custody of your funds."
             ],
             "correct": 2,
             "feedback": {
-              "ok": "Right. Bitácora never custodies: it is an independent map and learning space.",
+              "ok": "Right. Bitácora never takes custody: it is an independent map and learning space.",
               "retry": "It does show the map and teach. What it never does is hold keys or funds."
             }
           }
@@ -850,7 +850,7 @@
             "Seu aprendizado também não: se você fizer uma pausa, seus achados continuam salvos."
           ],
           "question": {
-            "prompt": "Se um nó desliga, o que acontece com a rede?",
+            "prompt": "Se um nó é desligado, o que acontece com a rede?",
             "options": [
               "Para até esse nó ser ligado de novo.",
               "Perde os dados que esse nó tinha guardado.",
@@ -939,7 +939,7 @@
           "question": {
             "prompt": "O que significa «se não são suas chaves, não são seus bitcoins»?",
             "options": [
-              "Que se outro guarda suas chaves, ele controla o acesso.",
+              "Que se outra pessoa guarda suas chaves, ela controla o acesso.",
               "Que as chaves são um enfeite que não muda nada.",
               "Que os bitcoins só existem enquanto você tiver celular."
             ],
@@ -1165,7 +1165,7 @@
         "label": {
           "es": "Constancia calma: volver en 3 días distintos (sin castigo por pausar)",
           "pt": "Constância calma: voltar em 3 dias diferentes (sem punição por pausar)",
-          "en": "Calm constancy: return on 3 different days (no penalty for pausing)"
+          "en": "Calm consistency: return on 3 different days (no penalty for pausing)"
         }
       },
       "copy": {
@@ -1192,7 +1192,7 @@
         },
         "pt": {
           "title": "No mesmo ritmo",
-          "phrase": "Sai um bloco perto de a cada dez minutos, em média.",
+          "phrase": "Sai um bloco a cada dez minutos, em média.",
           "why": [
             "Em média, a rede encontra um novo bloco a cada dez minutos.",
             "Alguns demoram mais e outros menos; ao aprender, voltar com calma também constrói ritmo."
@@ -1201,7 +1201,7 @@
             "prompt": "Com que frequência sai um bloco, em média?",
             "options": [
               "A cada segundo, sem pausas.",
-              "Perto de a cada dez minutos.",
+              "Cerca de a cada dez minutos.",
               "Uma vez por dia, na mesma hora."
             ],
             "correct": 1,

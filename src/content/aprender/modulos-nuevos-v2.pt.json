@@ -43,7 +43,7 @@
           "id": "myth-05",
           "statement": "«O Bitcoin serve só para especular e não pode ser usado no dia a dia.»",
           "verdict": "mito",
-          "why": "Na América Latina existem comércios, comunidades e pagamentos diários em sats (principalmente via Lightning), que você pode explorar no mapa próprio do Bitácora.btc."
+          "why": "Na América Latina existem comércios, comunidades e pagamentos diários em sats (principalmente via Lightning), que você pode explorar no mapa próprio da Bitácora.btc."
         }
       ]
     },
@@ -58,7 +58,7 @@
           "id": "q-s1-exposicion",
           "title": "Chave pública visível vs. endereço protegido por hash",
           "minutes": 4,
-          "calmIntro": "Um computador quântico muito potente poderia, algum dia, descobrir uma chave privada a partir da sua chave pública. Isso só importa se a chave pública já aparece na blockchain. Se você nunca gastou a partir de um endereço, a chave pública dele continua escondida atrás de um hash (uma impressão digital). Os detalhes técnicos estão em «Para se aprofundar».",
+          "calmIntro": "Um computador quântico muito potente poderia, algum dia, descobrir uma chave privada a partir da sua chave pública. Isso só importa se a chave pública já aparece na cadeia. Se você nunca gastou a partir de um endereço, a chave pública dele continua escondida atrás de um hash (uma impressão digital). Os detalhes técnicos estão em «Para se aprofundar».",
           "stepPrompt": "Compare os dois casos e escolha qual reduz sua exposição de longo prazo hoje:",
           "options": [
             {
@@ -121,7 +121,7 @@
           "id": "ln-s1-canal",
           "title": "O que é um canal de pagamento",
           "minutes": 4,
-          "calmIntro": "Um canal Lightning é como uma conta compartilhada entre duas partes. Ele abre com uma transação na camada base (a blockchain do Bitcoin). Depois, os pagamentos vão e voltam em segundos sem serem registrados um a um na blockchain. Ao fechar, outra transação deixa o saldo final na blockchain.",
+          "calmIntro": "Um canal Lightning é como uma conta compartilhada entre duas partes. Ele abre com uma transação na camada base (a cadeia do Bitcoin). Depois, os pagamentos vão e voltam em segundos sem serem registrados um a um na cadeia. Ao fechar, outra transação deixa o saldo final na cadeia.",
           "stepPrompt": "Quando um canal Lightning toca a camada base?",
           "options": [
             {
@@ -188,7 +188,7 @@
               "id": "b",
               "label": "O nó intermediário fica com os seus sats para sempre",
               "isCorrect": false,
-              "why": "Não: as travas HTLC impedem que um salto receba sem entregar o pagamento ao destino."
+              "why": "Não: os cadeados HTLC impedem que um salto receba sem entregar o pagamento ao destino."
             },
             {
               "id": "c",

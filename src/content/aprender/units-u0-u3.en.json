@@ -72,7 +72,7 @@
           "Sets the daily price."
         ],
         "correct": 1,
-        "why": "A node verifies rules and blocks; it never custodies anyone's funds."
+        "why": "A node verifies rules and blocks; it never holds anyone else's funds."
       },
       {
         "id": "u0-q4",
@@ -105,7 +105,7 @@
           "The official BTC Map website."
         ],
         "correct": 1,
-        "why": "Bitácora.btc is its own map (federating BTC Map data plus its own entries) and learning space; it never custodies funds."
+        "why": "Bitácora.btc is its own map (federating BTC Map data plus its own entries) and learning space; it never takes custody of funds."
       }
     ]
   },
@@ -251,7 +251,7 @@
             "items": [
               {
                 "id": "a",
-                "text": "It does not custody funds, never asks for keys, and does not sell bitcoin.",
+                "text": "It does not take custody of funds, never asks for keys, and does not sell bitcoin.",
                 "isTarget": true,
                 "why": "Right: Bitácora will never ask for sats, seeds, or passwords."
               },
@@ -271,12 +271,12 @@
                 "id": "d",
                 "text": "It can recover your wallet if you lose your phrase.",
                 "isTarget": false,
-                "why": "No: because it custodies nothing, it never has access to your wallets."
+                "why": "No: because it holds nothing in custody, it never has access to your wallets."
               }
             ]
           },
           "certaintyPrompt": "How sure are you about what Bitácora does and does not do?",
-          "summaryWhy": "Knowing that Bitácora.btc never custodies funds or asks for keys also protects you if anyone impersonates the site."
+          "summaryWhy": "Knowing that Bitácora.btc never takes custody of funds or asks for keys also protects you if anyone impersonates the site."
         }
       ]
     },
@@ -304,7 +304,7 @@
                 "label": "If my phone breaks but I have my backup",
                 "effect": "I can restore access on another device using the saved phrase.",
                 "isCorrect": true,
-                "why": "Exactly: what matters is the key backup, not the handset."
+                "why": "Exactly: what matters is the key backup, not the phone."
               },
               {
                 "id": "b",
@@ -584,7 +584,7 @@
           "mechanic": "WorkbenchSim + CertaintyMeter",
           "objective": "Know how to act calmly if you suspect a phrase or account was exposed.",
           "albumMilestone": "c16",
-          "calmIntro": "If you ever make a mistake, guilt does not help—acting calmly and in order does. Let's practice what makes sense in each case.",
+          "calmIntro": "If you ever make a mistake, guilt does not help. Acting calmly, step by step, does. Let's practice what makes sense in each case.",
           "stepPrompt": "Pick the safest response if you suspect your recovery phrase was exposed:",
           "interactive": {
             "type": "workbench_options",

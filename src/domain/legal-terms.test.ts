@@ -44,7 +44,13 @@ test("the legal title names the texts and a bracket date stays hidden", () => {
   assert.match(src, /legalTitle: "Textos legales"/);
   assert.match(src, /legalTitle: "Legal"/);
   assert.match(src, /legalTitle: "Textos legais"/);
-  assert.match(src, /Versiones anteriores: 2\.0, 2\.2 y 2\.4/);
+  assert.match(src, /Esta versión reemplaza a las anteriores\. Si necesitás el texto de una versión anterior, pedilo a privacidad@bitacorabtc\.org\./);
+  assert.match(src, /This version replaces earlier ones\. If you need the text of an earlier version, ask privacidad@bitacorabtc\.org\./);
+  assert.match(src, /Esta versão substitui as anteriores\. Se você precisar do texto de uma versão anterior, peça a privacidad@bitacorabtc\.org\./);
+  assert.doesNotMatch(src, /Versiones anteriores: 2\.0, 2\.2 y 2\.4|Earlier versions: 2\.0, 2\.2 and 2\.4|Versões anteriores: 2\.0, 2\.2 e 2\.4/);
+  assert.match(src, /legalUpdated: "Última actualización: 29 de diciembre de 2026\."/);
+  assert.match(src, /legalUpdated: "Last updated: 29 December 2026\."/);
+  assert.match(src, /legalUpdated: "Última atualização: 29 de dezembro de 2026\."/);
   const page = readFileSync(new URL("../components/dashboard/legal-eu.tsx", import.meta.url), "utf8");
   assert.match(page, /legalFilled\(LEGAL\.vigencia\)/);
   assert.doesNotMatch(page, /FECHA_VIGENCIA/);
