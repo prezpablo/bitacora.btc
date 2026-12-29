@@ -34,10 +34,10 @@ export function QuantumExposureLab({
       </h3>
       <p className="ap-measure">{lab.objective}</p>
       <p className="ap-warn inline-flex rounded-md px-3 py-2 text-sm font-bold">{tCopy(lang, "noPanic")}</p>
-      <ExampleNotice lang={lang} notice={pack.syntheticDataNotice} />
+      <ExampleNotice lang={lang} />
       {sourceOk ? (
         <p>
-          <a href={source} rel="noopener noreferrer">
+          <a className="inline-flex min-h-11 items-center underline underline-offset-4" href={source} rel="noopener noreferrer">
             {tCopy(lang, "labSource")}
           </a>
         </p>
@@ -70,10 +70,26 @@ export function QuantumExposureLab({
         onSealed={(result) => onSealed(scene.id, result.choice, result.accuracy, result.certainty)}
       />
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="ap-btn" onClick={() => setI((n) => Math.max(0, n - 1))}>
+        <button
+          type="button"
+          className="ap-btn"
+          aria-disabled={i === 0}
+          onClick={() => {
+            if (i === 0) return;
+            setI((n) => Math.max(0, n - 1));
+          }}
+        >
           {tCopy(lang, "prev")}
         </button>
-        <button type="button" className="ap-btn" onClick={() => setI((n) => Math.min(lab.scenes.length - 1, n + 1))}>
+        <button
+          type="button"
+          className="ap-btn"
+          aria-disabled={i === lab.scenes.length - 1}
+          onClick={() => {
+            if (i === lab.scenes.length - 1) return;
+            setI((n) => Math.min(lab.scenes.length - 1, n + 1));
+          }}
+        >
           {tCopy(lang, "next")}
         </button>
       </div>

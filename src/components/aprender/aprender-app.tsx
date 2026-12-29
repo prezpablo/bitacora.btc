@@ -248,7 +248,6 @@ export function AprenderApp() {
                 }
               }
               labels={labels}
-              fakeNotice={pack.ui.fakeDataNotice}
               mode={progress.mode}
               onSealed={(result) => {
                 const reviewing = progress.findings.some((f) => f.sceneId === scene.id) && dueNow(progress, scene.id);

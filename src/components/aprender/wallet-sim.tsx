@@ -7,6 +7,7 @@ import {
   formatLocal,
   formatSats,
   isCurrencyId,
+  SATS_PER_BTC,
   type CurrencyId,
   type FxCurrency,
 } from "@/domain/aprender-fx";
@@ -57,6 +58,8 @@ export function WalletSim({
   const preset = sim.onchainPresets.find((row) => row.id === state.selectedPresetId);
   const tier = sim.feeTiers.find((row) => row.id === state.feeTier)!;
   const invoice = sim.lightningInvoices.find((row) => row.id === state.selectedInvoiceId);
+  const routeFailed = state.lightningResult?.kind === "failed" && state.lightningResult.reason === "route";
+  const routeHops = invoice?.hops ?? (routeFailed ? 3 : null);
   const plan = useMemo(() => {
     if (state.tx) return state.tx;
     if (!preset) return null;
@@ -123,19 +126,24 @@ export function WalletSim({
         {sim.title}
       </h3>
       <p className="ap-measure">{sim.objective}</p>
-      <ExampleNotice lang={lang} notice={pack.syntheticDataNotice} />
-      <p className="ap-measure text-sm">{tCopy(lang, "walletNoInputs")}</p>
+      <ExampleNotice lang={lang} />
 
       <CurrencySelector
         label={fx.selectorLabel}
         currencies={currencies}
         value={currency}
+        describedBy="wallet-fx-rate"
         onChange={(id) => {
           if (isCurrencyId(id)) onCurrency(id);
         }}
       />
-      <p className="ap-fx">{tCopy(lang, "fxReference")}</p>
-      <p className="font-medium">{fx.rateLabel}</p>
+      <p id="wallet-fx-rate" className="ap-fx">
+        {tCopy(lang, "fxRateLine", {
+          sats: formatSats(1_000, lang),
+          local: formatLocal(1_000, selected, lang),
+          btcLocal: formatLocal(SATS_PER_BTC, selected, lang),
+        })}
+      </p>
       <p className="ap-measure text-sm">{fx.disclaimer}</p>
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -152,6 +160,7 @@ export function WalletSim({
           aria-pressed={state.tab === "onchain"}
           onClick={() => setState((cur) => ({ ...cur, tab: "onchain" }))}
         >
+          {state.tab === "onchain" ? <span aria-hidden="true">✓ </span> : null}
           {tCopy(lang, "walletOnchain")}
         </button>
         <button
@@ -160,6 +169,7 @@ export function WalletSim({
           aria-pressed={state.tab === "lightning"}
           onClick={() => setState((cur) => ({ ...cur, tab: "lightning" }))}
         >
+          {state.tab === "lightning" ? <span aria-hidden="true">✓ </span> : null}
           {tCopy(lang, "walletLightning")}
         </button>
       </div>
@@ -168,20 +178,23 @@ export function WalletSim({
         <div className="space-y-3">
           <div role="radiogroup" aria-label={tCopy(lang, "walletPresetAria")} className="space-y-2">
             {sim.onchainPresets.map((row) => (
-              <label
-                key={row.id}
-                className="ap-touch flex min-h-14 cursor-pointer items-start gap-3 rounded-md border border-[#8a847c] bg-white p-3"
-              >
+              <label key={row.id} className="ap-touch ap-choice min-h-14 cursor-pointer">
                 <input
                   type="radio"
                   name="wallet-preset"
                   checked={state.selectedPresetId === row.id}
                   onChange={() => setState((cur) => ({ ...cur, selectedPresetId: row.id, tx: null }))}
                 />
-                <span>
-                  <span className="font-medium">{row.label}</span>
-                  <span className="mt-1 block ap-hash text-sm">{row.address}</span>
-                  <AmountEquiv lang={lang} sats={row.suggestedSats} currency={selected} label={labels.presetAmount} />
+                <span className="font-bold">{row.label}</span>
+                <span className="ap-choice-details">
+                  <span className="ap-hash block text-sm">{row.address}</span>
+                  <AmountEquiv
+                    lang={lang}
+                    sats={row.suggestedSats}
+                    currency={selected}
+                    label={labels.presetAmount}
+                    hideLabel
+                  />
                 </span>
               </label>
             ))}
@@ -279,19 +292,16 @@ export function WalletSim({
           </div>
           <div role="radiogroup" aria-label={tCopy(lang, "walletInvoiceAria")} className="space-y-2">
             {sim.lightningInvoices.map((row) => (
-              <label
-                key={row.id}
-                className="ap-touch flex min-h-14 cursor-pointer items-start gap-3 rounded-md border border-[#8a847c] bg-white p-3"
-              >
+              <label key={row.id} className="ap-touch ap-choice min-h-14 cursor-pointer">
                 <input
                   type="radio"
                   name="wallet-invoice"
                   checked={state.selectedInvoiceId === row.id}
                   onChange={() => setState((cur) => ({ ...cur, selectedInvoiceId: row.id, lightningResult: null }))}
                 />
-                <span>
-                  <span className="font-medium">{row.label}</span>
-                  <span className="mt-1 block ap-hash text-sm">{row.invoice}</span>
+                <span className="font-bold">{row.label}</span>
+                <span className="ap-choice-details">
+                  <span className="ap-hash block text-sm">{row.invoice}</span>
                   <AmountEquiv lang={lang} sats={row.sats} currency={selected} label={labels.invoiceAmount} />
                   <AmountEquiv lang={lang} sats={row.feeSats} currency={selected} label={labels.routingFee} />
                   <span className="mt-1 block text-sm">
@@ -301,19 +311,32 @@ export function WalletSim({
               </label>
             ))}
           </div>
-          {invoice ? (
+          {invoice || routeHops ? (
             <div className="space-y-2 rounded-md bg-[#efece7] p-3">
-              <AmountEquiv
-                lang={lang}
-                sats={invoice.sats + invoice.feeSats}
-                currency={selected}
-                label={labels.totalDebit}
-              />
-              <ol className="ap-hops">
+              {invoice ? (
+                <AmountEquiv
+                  lang={lang}
+                  sats={invoice.sats + invoice.feeSats}
+                  currency={selected}
+                  label={labels.totalDebit}
+                />
+              ) : null}
+              <ol className="ap-hops" aria-label={tCopy(lang, "routeAria")}>
                 <li>{tCopy(lang, "lnYou")}</li>
-                <li>{tCopy(lang, "lnNodeA")}</li>
-                {invoice.hops > 2 ? <li>{tCopy(lang, "lnNodeB")}</li> : null}
-                <li>{tCopy(lang, "lnMerchant")}</li>
+                <li data-state={routeFailed ? "failed" : undefined}>
+                  {tCopy(lang, "lnNodeA")}
+                  {routeFailed ? ` · ✕ ${tCopy(lang, "hopNoLiquidity")}` : null}
+                </li>
+                {(routeHops ?? 0) > 2 ? (
+                  <li data-state={routeFailed ? "unsent" : undefined}>
+                    {tCopy(lang, "lnNodeB")}
+                    {routeFailed ? ` · ${tCopy(lang, "hopNotSent")}` : null}
+                  </li>
+                ) : null}
+                <li data-state={routeFailed ? "unsent" : undefined}>
+                  {tCopy(lang, "lnMerchant")}
+                  {routeFailed ? ` · ${tCopy(lang, "hopNotSent")}` : null}
+                </li>
               </ol>
             </div>
           ) : null}
@@ -388,7 +411,7 @@ export function WalletSim({
           <fieldset key={q.id} className="space-y-2">
             <legend className="font-medium">{q.prompt}</legend>
             {q.options.map((opt, idx) => (
-              <label key={opt} className="ap-touch flex cursor-pointer items-start gap-2">
+              <label key={opt} className="ap-touch ap-choice cursor-pointer">
                 <input
                   type="radio"
                   name={q.id}
@@ -423,7 +446,7 @@ export function WalletSim({
             ) : null}
             {checked[q.id] ? (
               <p className={answers[q.id] === q.correct ? "ap-ok rounded-md p-3" : "ap-warn rounded-md p-3"}>
-                {answers[q.id] === q.correct ? "✓ " : "! "}
+                {answers[q.id] === q.correct ? `✓ ${tCopy(lang, "reviewRight")}. ` : `${tCopy(lang, "reviewWrong")}. `}
                 {q.why}
               </p>
             ) : null}

@@ -65,7 +65,15 @@ test("Phase 2 modules keep es/pt/en key parity and Optech source", () => {
   assert.equal(es.modules.quantumExposureLab.scenes.length, 2);
   assert.equal(es.modules.lightningChannelLab.scenes.length, 3);
   assert.equal(es.modules.walletSim.onchainPresets.length, 3);
-  assert.equal(es.modules.walletSim.lightningInvoices.length, 3);
+  assert.equal(es.modules.walletSim.lightningInvoices.length, 4);
+  assert.equal(pt.modules.walletSim.lightningInvoices.length, 4);
+  assert.equal(en.modules.walletSim.lightningInvoices.length, 4);
+  assert.equal(es.modules.walletSim.lightningInvoices[3].label, "Compra grande (ejemplo)");
+  assert.equal(pt.modules.walletSim.lightningInvoices[3].label, "Compra grande (exemplo)");
+  assert.equal(en.modules.walletSim.lightningInvoices[3].label, "Big purchase (example)");
+  assert.equal(es.modules.walletSim.lightningInvoices[3].sats, 60000);
+  assert.match(es.modules.walletSim.lightningInvoices[3].invoice, /ejemplo/);
+  assert.match(es.modules.walletSim.lightningInvoices[3].invoice, /simulado/);
   assert.equal(es.modules.walletSim.verificationQuestions.length, 2);
   assert.equal(es.modules.walletSim.initialBalancesSats.onchain, 250000);
   assert.equal(es.modules.walletSim.initialBalancesSats.lightning, 80000);
@@ -99,6 +107,16 @@ test("example-data seals exist in es, pt and en", () => {
   assert.match(pt, /Nunca digite sua frase real/);
   assert.match(en, /Example data/);
   assert.match(en, /Never enter your real phrase/);
+});
+
+test("example notice and illustrative rate line stay in es, pt and en", () => {
+  const copy = readFileSync(new URL("../content/aprender/copy.ts", import.meta.url), "utf8");
+  assert.match(copy, /Datos de ejemplo/);
+  assert.match(copy, /Dados de exemplo/);
+  assert.match(copy, /Example data/);
+  assert.match(copy, /no es cotización de mercado/);
+  assert.match(copy, /não é cotação de mercado/);
+  assert.match(copy, /not a market quote/);
 });
 
 test("quantum comparison cards use the corrected es/pt/en copy", () => {

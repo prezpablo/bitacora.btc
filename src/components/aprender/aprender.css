@@ -29,8 +29,8 @@
 }
 
 .aprender-root :where(a, button, input, select, textarea, summary, [tabindex], [id]) {
-  scroll-margin-top: calc(var(--header-offset, 8.5rem) + 16px);
-  scroll-margin-bottom: calc(var(--storage-pad, 0px) + 16px);
+  scroll-margin-top: calc(var(--header-offset, 8.5rem) + 32px);
+  scroll-margin-bottom: calc(var(--storage-pad, 0px) + 32px);
 }
 
 .aprender-root :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
@@ -69,8 +69,18 @@
 
 .ap-hash {
   font-family: "Ubuntu Mono", ui-monospace, monospace;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   word-break: normal;
+}
+
+@media (max-width: 639px) {
+  #cuaderno.aprender-root {
+    padding: 8px;
+  }
+
+  #cuaderno :is(#wallet-sim, #lightning-lab, #cuantica) {
+    padding: 12px;
+  }
 }
 
 .aprender-root [aria-disabled="true"] {
@@ -307,8 +317,110 @@
 }
 
 .ap-hops li:not(:last-child)::after {
-  content: "→";
+  content: "→" / "";
   margin-left: 0.5rem;
+}
+
+.aprender-root .ap-btn[aria-pressed="true"] {
+  background: var(--ap-primary);
+  color: var(--ap-primary-fg);
+  border-color: var(--ap-text);
+}
+
+.ap-example-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  border: 1px dashed var(--ap-warn);
+  border-radius: 8px;
+  background: var(--ap-warn-bg);
+  color: var(--ap-warn);
+  font: 400 14px/1.45 Ubuntu, sans-serif;
+}
+
+.ap-example-notice svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.ap-example-notice p {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ap-choice {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 4px 8px;
+  padding: 12px;
+  border: 1px solid var(--ap-border-control);
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+.ap-choice > .ap-choice-details {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.ap-btn:has(input:checked) {
+  background: var(--ap-warn-bg);
+  border-color: var(--ap-primary);
+  box-shadow: inset 0 0 0 1px var(--ap-primary);
+}
+
+.ap-choice:has(input:checked) {
+  background: var(--ap-warn-bg);
+  border-color: var(--ap-primary);
+  box-shadow: inset 0 0 0 1px var(--ap-primary);
+}
+
+.ap-choice:has(input:focus-visible) {
+  outline: 2px solid var(--ap-spark);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--ap-focus-companion);
+}
+
+.aprender-root input[type="radio"] {
+  accent-color: var(--ap-primary);
+  flex-shrink: 0;
+}
+
+.ap-hops li[data-state="failed"] {
+  border: 2px dashed #b42318;
+  background: #fef3f2;
+  color: #b42318;
+}
+
+.ap-hops li[data-state="unsent"] {
+  border-style: dashed;
+  color: var(--ap-text-muted);
+}
+
+@media (max-width: 639px) {
+  .ap-hops {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+  }
+
+  .ap-hops li {
+    position: relative;
+    min-height: 0;
+    padding: 8px 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .ap-hops li:not(:last-child)::after {
+    content: "↓" / "";
+    position: absolute;
+    left: 16px;
+    bottom: -20px;
+    margin: 0;
+    line-height: 20px;
+    color: var(--ap-text);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

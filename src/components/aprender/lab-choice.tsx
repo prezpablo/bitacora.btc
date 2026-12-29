@@ -47,7 +47,7 @@ export function LabChoice({
         {scene.options.map((opt) => (
           <label
             key={opt.id}
-            className="ap-touch flex min-h-14 cursor-pointer items-start gap-3 rounded-md border border-[#8a847c] bg-white p-3"
+            className="ap-touch ap-choice min-h-14 cursor-pointer"
           >
             <input
               type="radio"
@@ -72,8 +72,8 @@ export function LabChoice({
         <div className="space-y-2" aria-live="polite" aria-label={tCopy(lang, "resultAria")}>
           {scene.options.map((opt) => (
             <p key={opt.id} className={`rounded-md p-3 ${opt.isCorrect ? "ap-ok" : "ap-warn"}`}>
-              {opt.isCorrect ? <SealImg name="sello-verificado" alt="" size={24} /> : "! "}
-              {opt.label}: {opt.why}
+              {opt.isCorrect ? <SealImg name="sello-verificado" alt="" size={24} /> : null}
+              {opt.isCorrect ? tCopy(lang, "reviewRight") : tCopy(lang, "reviewWrong")}: {opt.label}: {opt.why}
             </p>
           ))}
         </div>

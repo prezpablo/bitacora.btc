@@ -6,20 +6,22 @@ export function AmountEquiv({
   sats,
   currency,
   label,
+  hideLabel = false,
 }: {
   lang: AppLang;
   sats: number;
   currency: FxCurrency;
   label: string;
+  hideLabel?: boolean;
 }) {
   const eq = formatEquivalent(sats, currency, lang);
   return (
-    <div className="space-y-0.5">
-      <p className="font-medium">{label}</p>
-      <p>
+    <span className="block space-y-0.5">
+      <span className={hideLabel ? "sr-only" : "block font-medium"}>{label}</span>
+      <span className="block">
         {eq.sats} sats · <span className="ap-btc">{eq.btc} ₿</span>
-      </p>
-      <p className="ap-fx">≈ {eq.local}</p>
-    </div>
+      </span>
+      <span className="ap-fx block">≈ {eq.local}</span>
+    </span>
   );
 }

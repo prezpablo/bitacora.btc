@@ -302,7 +302,7 @@ export function sanitizePhase2(raw: unknown): Phase2Progress {
         ["oc-mvd", "oc-ba", "oc-med"].includes(id),
       ),
       lightningTried: parsed.data.wallet.lightningTried.filter((id) =>
-        ["ln-cafe", "ln-libros", "ln-bogota", "ln-sin-liquidez"].includes(id),
+        ["ln-cafe", "ln-libros", "ln-bogota", "ln-compra", "ln-sin-liquidez"].includes(id),
       ),
     },
   };

@@ -187,7 +187,7 @@ export function applyLightningPay(
 export function applyLightningNoLiquidity(state: WalletSimState, caseId: string): WalletSimState {
   return {
     ...state,
-    selectedInvoiceId: caseId,
+    selectedInvoiceId: state.selectedInvoiceId ?? caseId,
     lightningResult: {
       kind: "failed",
       reason: "route",

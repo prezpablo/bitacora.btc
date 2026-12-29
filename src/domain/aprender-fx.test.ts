@@ -48,19 +48,22 @@ test("number formatting follows es, pt and en locales", () => {
   assert.equal(formatSats(250_000, "en"), "250,000");
   assert.equal(formatBtc(250_000, "es"), "0,00250000");
   assert.equal(formatBtc(250_000, "en"), "0.00250000");
-  assert.match(formatLocal(250_000, USD, "es"), /250/);
+  assert.equal(formatLocal(250_000, USD, "es"), "US$ 250");
+  assert.equal(formatLocal(1_000, UYU, "es"), "$U 40");
+  assert.equal(formatLocal(250_000, UYU, "es"), "$U 10.000");
+  assert.match(formatLocal(2, USD, "en"), /^US\$ less than /);
+  assert.match(formatLocal(2, USD, "es"), /^US\$ menos de /);
   assert.doesNotMatch(formatLocal(2, USD, "en"), /\d\.\d{3}/);
   assert.doesNotMatch(formatLocal(2, USD, "es"), /\d,\d{3}/);
-  assert.match(formatLocal(250_000, UYU, "es"), /10\.000/);
-  assert.match(formatLocal(250_000, ARS, "en"), /250,000/);
+  assert.equal(formatLocal(250_000, ARS, "en"), "AR$ 250,000");
 });
 
 test("equivalent line always shows sats, bitcoin and local example amount", () => {
   const es = formatEquivalent(250_000, USD, "es");
   assert.match(es.line, /^250\.000 sats · 0,00250000 ₿ · ≈ /);
-  assert.match(es.local, /250/);
+  assert.equal(es.local, "US$ 250");
   const en = formatEquivalent(80_000, UYU, "en");
   assert.match(en.line, /^80,000 sats · 0\.00080000 ₿ · ≈ /);
-  assert.match(en.local, /3,200/);
+  assert.equal(en.local, "$U 3,200");
   assert.equal(currencyById([USD, UYU], "UYU").symbol, "$U");
 });

@@ -55,7 +55,7 @@ export function LightningChannelLab({
         {lab.title}
       </h3>
       <p className="ap-measure">{lab.objective}</p>
-      <ExampleNotice lang={lang} notice={pack.syntheticDataNotice} />
+      <ExampleNotice lang={lang} />
 
       {scene.id === "ln-s1-canal" ? (
         <div className="space-y-3">
@@ -69,6 +69,7 @@ export function LightningChannelLab({
                 aria-pressed={life === step}
                 onClick={() => setLife(step)}
               >
+                {life === step ? <span aria-hidden="true">✓ </span> : null}
                 {stepLabel[step]}
               </button>
             ))}
@@ -83,9 +84,11 @@ export function LightningChannelLab({
         <div className="space-y-3">
           <div className="flex flex-wrap gap-2">
             <button type="button" className="ap-btn" aria-pressed={!shifted} onClick={() => setShifted(false)}>
+              {!shifted ? <span aria-hidden="true">✓ </span> : null}
               {tCopy(lang, "lnBefore")}
             </button>
             <button type="button" className="ap-btn" aria-pressed={shifted} onClick={() => setShifted(true)}>
+              {shifted ? <span aria-hidden="true">✓ </span> : null}
               {tCopy(lang, "lnAfter")} (−{formatSats(15_000, lang)} sats)
             </button>
           </div>
@@ -107,11 +110,17 @@ export function LightningChannelLab({
 
       {scene.id === "ln-s3-ruteo" ? (
         <div className="space-y-3">
-          <ol className="ap-hops">
+          <ol className="ap-hops" aria-label={tCopy(lang, "routeAria")}>
             <li>{tCopy(lang, "lnYou")}</li>
-            <li>{tCopy(lang, "lnHop", { n: 1 })}</li>
-            <li>{tCopy(lang, "lnBridge")}</li>
-            <li>{tCopy(lang, "lnMerchant")}</li>
+            <li>{tCopy(lang, "lnNodeA")}</li>
+            <li data-state={routeFail ? "failed" : undefined}>
+              {tCopy(lang, "lnBridge")}
+              {routeFail ? ` · ✕ ${tCopy(lang, "hopNoLiquidity")}` : null}
+            </li>
+            <li data-state={routeFail ? "unsent" : undefined}>
+              {tCopy(lang, "lnMerchant")}
+              {routeFail ? ` · ${tCopy(lang, "hopNotSent")}` : null}
+            </li>
           </ol>
           <button
             type="button"
@@ -145,7 +154,9 @@ export function LightningChannelLab({
         <button
           type="button"
           className="ap-btn"
+          aria-disabled={i === 0}
           onClick={() => {
+            if (i === 0) return;
             setI((n) => Math.max(0, n - 1));
             setRouteFail(false);
           }}
@@ -155,7 +166,9 @@ export function LightningChannelLab({
         <button
           type="button"
           className="ap-btn"
+          aria-disabled={i === lab.scenes.length - 1}
           onClick={() => {
+            if (i === lab.scenes.length - 1) return;
             setI((n) => Math.min(lab.scenes.length - 1, n + 1));
             setRouteFail(false);
           }}

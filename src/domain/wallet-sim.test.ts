@@ -71,6 +71,22 @@ test("the same Lightning invoice cannot be paid twice", () => {
   assert.deepEqual(twice.paidInvoiceIds, ["ln-cafe"]);
 });
 
+test("a 60.000-sat purchase succeeds on a fresh channel and fails after Córdoba", () => {
+  const cordoba = { id: "ln-libros", sats: 28_000, feeSats: 3, hops: 3 };
+  const compra = { id: "ln-compra", sats: 60_000, feeSats: 3, hops: 3 };
+  const fresh = applyLightningPay(initialWalletState(), compra);
+  assert.equal(fresh.lightningResult?.kind, "paid");
+  assert.equal(fresh.outboundSats, 19_997);
+
+  const afterCordoba = applyLightningPay(initialWalletState(), cordoba);
+  assert.equal(afterCordoba.outboundSats, 51_997);
+  const failed = applyLightningPay(afterCordoba, compra);
+  assert.equal(failed.lightningResult?.kind, "failed");
+  if (failed.lightningResult?.kind === "failed") assert.equal(failed.lightningResult.reason, "local_outbound");
+  assert.equal(failed.outboundSats, 51_997);
+  assert.equal(failed.inboundSats, afterCordoba.inboundSats);
+});
+
 test("a settled Lightning invoice moves outbound liquidity by amount plus fee", () => {
   const paid = applyLightningPay(initialWalletState(), {
     id: "ln-cafe",

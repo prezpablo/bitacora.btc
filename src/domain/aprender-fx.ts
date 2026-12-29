@@ -46,11 +46,21 @@ export function formatBtc(sats: number, lang: AppLang): string {
 
 export function formatLocal(sats: number, currency: FxCurrency, lang: AppLang): string {
   const amount = satsToLocal(sats, currency.illustrativePerBtc);
-  return new Intl.NumberFormat(localeTag(lang), {
-    style: "currency",
-    currency: currency.code,
-    currencyDisplay: "narrowSymbol",
+  const locale = localeTag(lang);
+  if (amount !== 0 && Math.abs(amount) < 0.01) {
+    const floor = new Intl.NumberFormat(locale, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(0.01);
+    const less = lang === "en" ? "less than" : "menos de";
+    return `${currency.symbol} ${less} ${floor}`;
+  }
+  const digits = Number.isInteger(amount) ? 0 : 2;
+  const number = new Intl.NumberFormat(locale, {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
   }).format(amount);
+  return `${currency.symbol} ${number}`;
 }
 
 export function formatEquivalent(

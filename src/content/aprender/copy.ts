@@ -176,6 +176,14 @@ export const APRENDER_COPY: Record<
     lnNodeA: string;
     lnNodeB: string;
     walletAlreadyPaid: string;
+    exampleTitle: string;
+    exampleWarning: string;
+    fxRateLine: string;
+    reviewRight: string;
+    reviewWrong: string;
+    routeAria: string;
+    hopNoLiquidity: string;
+    hopNotSent: string;
   }
 > = {
   es: {
@@ -354,6 +362,14 @@ export const APRENDER_COPY: Record<
     lnNodeA: "Nodo A",
     lnNodeB: "Nodo B",
     walletAlreadyPaid: "Esta factura de ejemplo ya se pagó.",
+    exampleTitle: "Datos de ejemplo",
+    exampleWarning: "usá solo destinatarios y facturas prearmados; nunca ingreses tu frase, claves ni direcciones reales.",
+    fxRateLine: "{sats} sats = {local} · Tasa ilustrativa de ejemplo (1 ₿ = {btcLocal} · no es cotización de mercado)",
+    reviewRight: "Correcta",
+    reviewWrong: "Revisá esta opción",
+    routeAria: "Ruta del pago de ejemplo",
+    hopNoLiquidity: "Sin liquidez",
+    hopNotSent: "No enviado",
   },
   pt: {
     notebook: "Caderno de Campo",
@@ -531,6 +547,14 @@ export const APRENDER_COPY: Record<
     lnNodeA: "Nó A",
     lnNodeB: "Nó B",
     walletAlreadyPaid: "Esta fatura de exemplo já foi paga.",
+    exampleTitle: "Dados de exemplo",
+    exampleWarning: "use só destinatários e faturas prontos; nunca digite sua frase, chaves nem endereços reais.",
+    fxRateLine: "{sats} sats = {local} · Taxa ilustrativa de exemplo (1 ₿ = {btcLocal} · não é cotação de mercado)",
+    reviewRight: "Correta",
+    reviewWrong: "Revise esta opção",
+    routeAria: "Rota do pagamento de exemplo",
+    hopNoLiquidity: "Sem liquidez",
+    hopNotSent: "Não enviado",
   },
   en: {
     notebook: "Field notebook",
@@ -708,6 +732,14 @@ export const APRENDER_COPY: Record<
     lnNodeA: "Node A",
     lnNodeB: "Node B",
     walletAlreadyPaid: "This example invoice was already paid.",
+    exampleTitle: "Example data",
+    exampleWarning: "use only the prepared recipients and invoices; never enter your phrase, keys, or real addresses.",
+    fxRateLine: "{sats} sats = {local} · Illustrative example rate (1 ₿ = {btcLocal} · not a market quote)",
+    reviewRight: "Correct",
+    reviewWrong: "Review this option",
+    routeAria: "Example payment route",
+    hopNoLiquidity: "No liquidity",
+    hopNotSent: "Not sent",
   },
 };
 

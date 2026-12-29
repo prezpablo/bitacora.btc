@@ -5,16 +5,18 @@ export function CurrencySelector({
   currencies,
   value,
   onChange,
+  describedBy,
 }: {
   label: string;
   currencies: readonly FxCurrency[];
   value: CurrencyId;
   onChange: (id: CurrencyId) => void;
+  describedBy?: string;
 }) {
   return (
-    <fieldset className="space-y-2">
+    <fieldset className="space-y-2" aria-describedby={describedBy}>
       <legend className="font-medium">{label}</legend>
-      <div className="ap-currency flex flex-wrap gap-2" role="radiogroup" aria-label={label}>
+      <div className="ap-currency flex flex-wrap gap-2">
         {currencies.map((row) => {
           const checked = value === row.id;
           return (

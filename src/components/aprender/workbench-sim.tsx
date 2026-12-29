@@ -4,6 +4,7 @@ import type { Scene } from "@/content/aprender/load";
 import type { Certainty } from "@/domain/aprender-progress";
 import type { AppLang } from "@/lib/locale";
 import { CertaintyMeter } from "./certainty-meter";
+import { ExampleNotice } from "./example-notice";
 import { SealImg } from "./seals";
 
 type BenchScene = Scene & {
@@ -17,14 +18,12 @@ export function WorkbenchSim({
   lang,
   scene,
   labels,
-  fakeNotice,
   mode,
   onSealed,
 }: {
   lang: AppLang;
   scene: BenchScene;
   labels: { sure: string; hunch: string; try: string };
-  fakeNotice: string;
   mode: "step" | "calm";
   onSealed: (result: { accuracy: boolean; perfect: boolean; certainty: Certainty }) => void;
 }) {
@@ -50,11 +49,7 @@ export function WorkbenchSim({
 
   return (
     <div className="space-y-4">
-      <p className="inline-flex items-center gap-2">
-        <SealImg name="sello-datos-ejemplo" alt={tCopy(lang, "exampleBadge")} lang={lang} />
-        <span className="sr-only">{fakeNotice}</span>
-      </p>
-      <p className="ap-muted text-sm">{fakeNotice}</p>
+      <ExampleNotice lang={lang} />
       {mode === "calm" ? <p className="ap-measure text-[1.125rem]">{scene.calmIntro}</p> : <p className="ap-measure">{scene.calmIntro}</p>}
       <p className="font-medium">{tCopy(lang, "workbench")}</p>
       <p className="font-medium">{scene.stepPrompt}</p>

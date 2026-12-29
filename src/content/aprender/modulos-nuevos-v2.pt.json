@@ -280,6 +280,15 @@
           "hops": 2,
           "feeSats": 1,
           "invoice": "lnbc90u1p0ejemplo000bogota000000simulado"
+        },
+        {
+          "id": "ln-compra",
+          "label": "Compra grande (exemplo)",
+          "sats": 60000,
+          "expiry": "10 min",
+          "hops": 3,
+          "feeSats": 3,
+          "invoice": "lnbc600u1p0ejemplo00compra000000simulado"
         }
       ],
       "noLiquidityCase": {
