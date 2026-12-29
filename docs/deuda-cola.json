@@ -1103,10 +1103,9 @@
     {
       "id": "D-REV15-03",
       "pri": "P3",
-      "open": true,
+      "open": false,
       "kind": "manual",
-      "phase": "otros",
-      "done": "15 dic 2026, pedido del dueño: nombrar las páginas de donde sale la información. Con crédito visible: precio (Hyperliquid/Binance/OKX), miedo y codicia (Alternative.me, enlace), ETF (Bitbo, sin enlace), CLARITY (Polymarket, enlace), red (mempool.space), liquidez (OKX), titulares (su medio), Comunidad (Stacker News), eventos (fuentes). Sin crédito: «Tendencias» de Pulso (CoinGecko) y el mapa de calor de liquidaciones. Poner el nombre de la página de origen junto a cada dato. Si toca /legal, lo revisa Valeria."
+      "done": "Cerrado por #84 el 28 dic 2026. Cada dato de Mercado, Pulso y Comunidad nombra la página de origen, con enlace https. /legal no se tocó."
     }
   ],
   "guards": [
