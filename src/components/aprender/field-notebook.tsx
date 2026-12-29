@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { tCopy } from "@/content/aprender/copy";
+import { TECH_DOCS_INDEX, isHttpsUrl } from "@/content/aprender/deep-dive";
 import { unitsFor } from "@/content/aprender/load";
+import { formatDay, sceneTitle } from "@/content/aprender/scene-nav";
 import {
   dueFindings,
   exportProgressJson,
@@ -128,13 +130,13 @@ export function FieldNotebook({
       <div>
         <h4 className="font-bold">{tCopy(lang, "findings")}</h4>
         {progress.findings.length === 0 ? (
-          <p className="ap-muted">{tCopy(lang, "reviewsEmpty")}</p>
+          <p className="ap-muted">{tCopy(lang, "findingsEmpty")}</p>
         ) : (
           <ul className="space-y-1">
             {progress.findings.map((f) => (
               <li key={f.sceneId} className="flex items-center gap-2">
                 <SealImg name="sello-hallazgo" alt="" size={22} />
-                {f.sceneId}
+                {sceneTitle(lang, f.sceneId)}
               </li>
             ))}
           </ul>
@@ -144,7 +146,10 @@ export function FieldNotebook({
         <h4 className="font-bold">{tCopy(lang, "constancy")}</h4>
         <p className="ap-measure">{tCopy(lang, "constancyLead")}</p>
         <p>
-          {progress.constancyDays.length} · {progress.constancyDays.join(", ") || "—"}
+          {tCopy(lang, "constancyDays", { n: progress.constancyDays.length })}
+          {progress.constancyDays.length
+            ? ` · ${progress.constancyDays.map((day) => formatDay(day, lang)).join(", ")}`
+            : ""}
         </p>
       </div>
       <div>
@@ -156,7 +161,7 @@ export function FieldNotebook({
             {due.map((f) => (
               <li key={f.sceneId}>
                 <button type="button" className="ap-btn" onClick={() => onReview(f.sceneId)}>
-                  {tCopy(lang, "reviewNow")}: {f.sceneId}
+                  {tCopy(lang, "reviewNow")}: {sceneTitle(lang, f.sceneId)}
                 </button>
               </li>
             ))}
@@ -180,6 +185,21 @@ export function FieldNotebook({
           {tCopy(lang, "albumEntry")}
         </button>
       </div>
+      {isHttpsUrl(TECH_DOCS_INDEX) ? (
+        <p>
+          <a
+            className="ap-deep-link"
+            href={TECH_DOCS_INDEX}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {tCopy(lang, "techDocsLink")}
+          </a>
+          <span className="ap-muted mt-1 block text-sm">
+            {tCopy(lang, "techDocsNote")} {tCopy(lang, "opensNewTab")}
+          </span>
+        </p>
+      ) : null}
       <p className="ap-measure text-sm">{tCopy(lang, "exportNotice")}</p>
       <div className="flex flex-wrap gap-2">
         <button type="button" className="ap-btn" onClick={exportNow}>

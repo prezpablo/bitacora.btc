@@ -13,7 +13,7 @@
       "title": "Myths and facts",
       "targetPhase": "Fase 1 (MVP)",
       "mechanic": "MythsDeck + CertaintyMeter",
-      "objective": "Separate common Latin American myths from verifiable facts about Bitcoin, with zero investment advice.",
+      "objective": "Read each sentence and decide: myth, truth, or it depends? Then check.",
       "items": [
         {
           "id": "myth-01",
@@ -52,13 +52,13 @@
       "title": "Quantum computing risks",
       "targetPhase": "Fase 2 (v2)",
       "mechanic": "QuantumExposureLab + CertaintyMeter",
-      "objective": "Explain without alarmism which parts of Bitcoin face greater exposure from a future quantum computer and which habits help today.",
+      "objective": "See which addresses would be more exposed to a future quantum computer, and what you can do today, calmly.",
       "scenes": [
         {
           "id": "q-s1-exposicion",
           "title": "Exposed public key vs. hashed address",
           "minutes": 4,
-          "calmIntro": "Not all cryptography in Bitcoin reacts the same way to an idealized quantum computer. Shor's algorithm would threaten public-key signatures (ECDSA and Schnorr) if the public key is visible on-chain; by contrast, Grover's algorithm only reduces SHA-256 from 256 to ~128 bits of resistance.",
+          "calmIntro": "A very powerful quantum computer could, one day, work out a private key from its public key. That only matters if the public key is already visible on the chain. If you never spent from an address, its public key stays hidden behind a hash (a fingerprint). The technical details are in “Go deeper”.",
           "stepPrompt": "Compare the two cases and pick which one lowers your long-term exposure today:",
           "options": [
             {
@@ -85,7 +85,7 @@
           "id": "q-s2-migracion",
           "title": "Good practices today and post-quantum migration by consensus",
           "minutes": 4,
-          "calmIntro": "Quantum computers capable of breaking ECDSA do not exist in practice today, and Bitcoin's technical community is already studying post-quantum signature schemes that could be adopted by consensus (soft fork) if needed.",
+          "calmIntro": "Today there is no quantum computer able to break Bitcoin's signatures. The technical community is already studying resistant signatures. If it were ever needed, Bitcoin could adopt them if the network agrees (this is called a soft fork).",
           "stepPrompt": "Pick the most accurate statement about Bitcoin and quantum computing:",
           "options": [
             {
@@ -115,13 +115,13 @@
       "title": "Lightning from the inside",
       "targetPhase": "Fase 2 (v2)",
       "mechanic": "LightningChannelLab + CertaintyMeter",
-      "objective": "Understand how a layer-2 payment channel works, inbound vs. outbound liquidity, and multi-hop routing without claiming every payment always succeeds.",
+      "objective": "Discover how a Lightning payment travels: channels, the balance on each side, and hops between nodes.",
       "scenes": [
         {
           "id": "ln-s1-canal",
           "title": "What a payment channel is",
           "minutes": 4,
-          "calmIntro": "A Lightning channel opens with one base-layer transaction, lets two nodes exchange hundreds of signed off-chain balance updates in seconds, and closes with one on-chain transaction when you settle.",
+          "calmIntro": "A Lightning channel is like a shared tab between two parties. It opens with a transaction on the base layer (the Bitcoin chain). After that, payments go back and forth in seconds without being recorded one by one on the chain. When it closes, another transaction writes the final balance to the chain.",
           "stepPrompt": "When does a Lightning channel touch the base layer?",
           "options": [
             {
@@ -148,7 +148,7 @@
           "id": "ln-s2-liquidez",
           "title": "Outbound and inbound liquidity",
           "minutes": 4,
-          "calmIntro": "Picture a channel as an abacus with 120,000 sats: beads on your side are outbound liquidity (what you can send), and beads on the remote side are inbound liquidity (what you can receive).",
+          "calmIntro": "Think of the channel as a tube holding 120,000 example sats. What's on your side is what you can send. What's on the other side is what you can receive. Each payment moves sats from one side to the other.",
           "stepPrompt": "If your channel has 80,000 sats on your side and 40,000 sats on the remote side, what is true?",
           "options": [
             {
@@ -175,7 +175,7 @@
           "id": "ln-s3-ruteo",
           "title": "Multi-hop routing and missing liquidity",
           "minutes": 4,
-          "calmIntro": "You do not need a direct channel with every merchant: your payment can hop across intermediate nodes using cryptographic locks (HTLCs) so no middle node can steal your sats.",
+          "calmIntro": "You don't need a direct channel with every shop. Your payment can pass through intermediate nodes. Each hop uses a lock with a deadline (HTLC): the node only gets paid if it delivers the payment. If something fails, your sats come back to you.",
           "stepPrompt": "What happens if an intermediate node lacks enough liquidity for your Lightning payment?",
           "options": [
             {
@@ -205,7 +205,7 @@
       "title": "Wallet Simulator (On-chain vs. Lightning)",
       "targetPhase": "Fase 2 (v2)",
       "mechanic": "WalletSim",
-      "objective": "Practice fictional transfers on the base layer (UTXO, change, vbytes, confirmations) and Lightning (invoices, hops, no-liquidity route) with zero real risk.",
+      "objective": "Try example sends on the base layer and on Lightning. You'll see the fee, the change, and the confirmations.",
       "initialBalancesSats": {
         "onchain": 250000,
         "lightning": 80000

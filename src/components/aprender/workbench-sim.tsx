@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { tCopy } from "@/content/aprender/copy";
+import { unitsFor } from "@/content/aprender/load";
 import type { Scene } from "@/content/aprender/load";
-import type { Certainty } from "@/domain/aprender-progress";
+import { calibrationKey, type Certainty } from "@/domain/aprender-progress";
 import type { AppLang } from "@/lib/locale";
+import { AfterVerify, type AfterVerifyInfo } from "./after-verify";
 import { CertaintyMeter } from "./certainty-meter";
 import { ExampleNotice } from "./example-notice";
 import { SealImg } from "./seals";
@@ -21,6 +23,7 @@ export function WorkbenchSim({
   fakeNotice,
   mode,
   onSealed,
+  after,
 }: {
   lang: AppLang;
   scene: BenchScene;
@@ -28,14 +31,15 @@ export function WorkbenchSim({
   fakeNotice: string;
   mode: "step" | "calm";
   onSealed: (result: { accuracy: boolean; perfect: boolean; certainty: Certainty }) => void;
+  after?: AfterVerifyInfo;
 }) {
   const options = scene.interactive.options;
-  const [idx, setIdx] = useState(0);
   const [choice, setChoice] = useState<string | null>(null);
   const [certainty, setCertainty] = useState<Certainty | null>(null);
   const [review, setReview] = useState(false);
   const [hint, setHint] = useState("");
-  const current = options[idx]!;
+  const [accuracy, setAccuracy] = useState(false);
+  const picked = options.find((o) => o.id === choice) ?? null;
 
   const verify = () => {
     if (!choice || !certainty) {
@@ -44,10 +48,13 @@ export function WorkbenchSim({
     }
     setHint("");
     setReview(true);
-    const picked = options.find((o) => o.id === choice);
-    const accuracy = Boolean(picked?.isCorrect);
-    onSealed({ accuracy, perfect: accuracy, certainty });
+    const ok = Boolean(picked?.isCorrect);
+    setAccuracy(ok);
+    onSealed({ accuracy: ok, perfect: ok, certainty });
   };
+
+  const calibration =
+    review && certainty ? unitsFor(lang).ui.calibration[calibrationKey(accuracy, certainty)] : undefined;
 
   return (
     <div className="space-y-4">
@@ -55,27 +62,6 @@ export function WorkbenchSim({
       {mode === "calm" ? <p className="ap-measure text-[1.125rem]">{scene.calmIntro}</p> : <p className="ap-measure">{scene.calmIntro}</p>}
       <p className="font-medium">{tCopy(lang, "workbench")}</p>
       <p className="font-medium">{scene.stepPrompt}</p>
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          className="ap-btn"
-          aria-label={tCopy(lang, "minus")}
-          onClick={() => setIdx((n) => Math.max(0, n - 1))}
-        >
-          −
-        </button>
-        <p className="ap-touch inline-flex items-center px-3 font-medium">
-          {idx + 1} / {options.length}: {current.label}
-        </p>
-        <button
-          type="button"
-          className="ap-btn"
-          aria-label={tCopy(lang, "plus")}
-          onClick={() => setIdx((n) => Math.min(options.length - 1, n + 1))}
-        >
-          +
-        </button>
-      </div>
       <div role="radiogroup" aria-label={scene.stepPrompt} className="space-y-2">
         {options.map((opt) => (
           <label key={opt.id} className="ap-touch flex min-h-14 cursor-pointer items-start gap-3 rounded-md border border-[#8a847c] bg-white p-3">
@@ -83,10 +69,7 @@ export function WorkbenchSim({
               type="radio"
               name={`bench-${scene.id}`}
               checked={choice === opt.id}
-              onChange={() => {
-                setChoice(opt.id);
-                setIdx(options.findIndex((o) => o.id === opt.id));
-              }}
+              onChange={() => setChoice(opt.id)}
             />
             <span>
               <span className="font-medium">{opt.label}</span>
@@ -95,9 +78,11 @@ export function WorkbenchSim({
           </label>
         ))}
       </div>
-      <div aria-live="polite" className="rounded-md bg-[#efece7] p-3">
-        {current.effect}
-      </div>
+      {picked ? (
+        <div aria-live="polite" className="rounded-md bg-[#efece7] p-3">
+          {picked.effect}
+        </div>
+      ) : null}
       <CertaintyMeter lang={lang} labels={labels} value={certainty} onChange={setCertainty} name={`cert-${scene.id}`} />
       {hint ? (
         <p className="ap-warn rounded-md p-3" role="status">
@@ -111,13 +96,12 @@ export function WorkbenchSim({
         <div className="space-y-2" aria-live="polite" aria-label={tCopy(lang, "resultAria")}>
           {options.map((opt) => (
             <p key={opt.id} className={`rounded-md p-3 ${opt.isCorrect ? "ap-ok" : "ap-warn"}`}>
-              {opt.isCorrect ? (
-                <SealImg name="sello-verificado" alt="" size={24} />
-              ) : null}{" "}
-              {opt.label}: {opt.why}
+              {opt.isCorrect ? <SealImg name="sello-verificado" alt="" size={24} /> : null}{" "}
+              {opt.isCorrect ? tCopy(lang, "reviewRight") : tCopy(lang, "reviewWrong")}: {opt.label}: {opt.why}
             </p>
           ))}
           <p className="ap-measure">{scene.summaryWhy}</p>
+          <AfterVerify lang={lang} info={{ ...after, calibration }} />
         </div>
       ) : null}
     </div>

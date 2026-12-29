@@ -138,6 +138,64 @@ test("quantum comparison cards use the corrected es/pt/en copy", () => {
   assert.match(copy, /Address you already spent from/);
 });
 
+test("workbench effects stay neutral before verify in es pt en", () => {
+  for (const lang of ["es", "pt", "en"]) {
+    const blob = readFileSync(new URL(`../content/aprender/units-u0-u3.${lang}.json`, import.meta.url), "utf8");
+    assert.doesNotMatch(blob, /"effect": "(Incorrecto|Incorreto|Incorrect|Error frecuente|Erro comum|Common myth):/);
+  }
+  const es = readJson("units-u0-u3.es.json");
+  const effects = es.units.flatMap((unit: { scenes: { interactive: { options?: { effect: string }[] } }[] }) =>
+    unit.scenes.flatMap((scene) => scene.interactive.options?.map((opt) => opt.effect) ?? []),
+  );
+  assert.ok(effects.includes("El protocolo mantiene el techo de 21 millones sin cambios."));
+  assert.ok(effects.includes("Quien tiene las llaves controla el acceso."));
+});
+
+test("album lead and later-card labels no longer say Phase 2", () => {
+  const copy = readFileSync(new URL("../content/aprender/copy.ts", import.meta.url), "utf8");
+  assert.match(copy, /Las cartas 17 a 21 llegan más adelante/);
+  assert.match(copy, /As cartas 17 a 21 chegam mais adiante/);
+  assert.match(copy, /Cards 17 to 21 come later/);
+  assert.match(copy, /phase2: "Más adelante"/);
+  assert.match(copy, /phase2: "Mais adiante"/);
+  assert.match(copy, /phase2: "Coming later"/);
+  const album = readJson("album-cards-01-16.json");
+  assert.equal(album.cards.find((card: { id: string }) => card.id === "c13").milestone.label.es, "U2 completa (sus 4 escenas)");
+  assert.equal(album.cards.find((card: { id: string }) => card.id === "c16").milestone.label.es, "U3 completa (sus 4 escenas)");
+});
+
+test("quantum scene 1 opens in plain language in es pt en", () => {
+  const es = readJson("modulos-nuevos-v2.es.json");
+  const pt = readJson("modulos-nuevos-v2.pt.json");
+  const en = readJson("modulos-nuevos-v2.en.json");
+  assert.match(es.modules.quantumExposureLab.scenes[0].calmIntro, /llave pública sigue escondida detrás de un hash/);
+  assert.doesNotMatch(es.modules.quantumExposureLab.scenes[0].calmIntro, /Shor|Grover|ECDSA|Schnorr/);
+  assert.match(pt.modules.quantumExposureLab.scenes[0].calmIntro, /chave pública dele continua escondida/);
+  assert.match(en.modules.quantumExposureLab.scenes[0].calmIntro, /public key stays hidden behind a hash/);
+});
+
+test("Aprender copy keeps es/pt/en keys for the new notebook and check strings", () => {
+  const copy = readFileSync(new URL("../content/aprender/copy.ts", import.meta.url), "utf8");
+  for (const key of [
+    "findingsEmpty",
+    "techDocsLink",
+    "deepDiveTitle",
+    "nextScene",
+    "cardUnlocked",
+    "u1Passed",
+    "u1Almost",
+  ]) {
+    const hits = copy.match(new RegExp(`${key}:`, "g")) ?? [];
+    assert.equal(hits.length, 4, key);
+  }
+  assert.match(copy, /Textos técnicos en el repositorio/);
+  assert.match(copy, /Textos técnicos no repositório/);
+  assert.match(copy, /Technical texts in the repository/);
+  assert.match(copy, /Para profundizar/);
+  assert.match(copy, /Para se aprofundar/);
+  assert.match(copy, /Go deeper/);
+});
+
 test("legal cookies table lists bitacora-aprender-v1 in es pt en", () => {
   const legal = readFileSync(new URL("./legal-eu.ts", import.meta.url), "utf8");
   assert.match(legal, /\["bitacora-aprender-v1", "localStorage", "Progreso de Aprender y del álbum/);

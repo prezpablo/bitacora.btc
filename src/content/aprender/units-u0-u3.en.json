@@ -13,8 +13,8 @@
   },
   "ui": {
     "modes": {
-      "step": "Step by step",
-      "calm": "Calm reading"
+      "step": "Normal text",
+      "calm": "Large text"
     },
     "doors": {
       "cuidar": "Protect what is mine",
@@ -182,21 +182,21 @@
               {
                 "id": "b",
                 "label": "Using sats increases the total cap",
-                "effect": "Incorrect: the protocol keeps the 21 million ceiling unchanged.",
+                "effect": "The protocol keeps the 21 million cap unchanged.",
                 "isCorrect": false,
                 "why": "Dividing a unit into smaller fractions never issues new coins."
               },
               {
                 "id": "c",
                 "label": "You can only pay with 1 whole BTC",
-                "effect": "Incorrect: you can pay small everyday amounts in sats.",
+                "effect": "You can pay small amounts in sats.",
                 "isCorrect": false,
                 "why": "Sats exist precisely to handle small everyday amounts."
               }
             ]
           },
           "certaintyPrompt": "How sure are you about how the cap works?",
-          "summaryWhy": "The 21 million ceiling lives in the rules every node checks; splitting the coin into sats helps daily use without altering that limit."
+          "summaryWhy": "The 21 million cap lives in the rules every node checks. Splitting into sats helps daily use and does not change that cap."
         },
         {
           "id": "u1-s3-cadena-y-nodos",
@@ -221,14 +221,14 @@
               {
                 "id": "b",
                 "label": "A node holds my bitcoin",
-                "effect": "Common myth: a node stores the public ledger, not your funds.",
+                "effect": "A node keeps a copy of the public record, not your funds.",
                 "isCorrect": false,
                 "why": "Access to your funds lives in your keys, not on someone else's node."
               },
               {
                 "id": "c",
                 "label": "The chain erases history every month",
-                "effect": "Incorrect: whatever enters the chain stays in plain sight.",
+                "effect": "Whatever enters the chain stays visible to anyone.",
                 "isCorrect": false,
                 "why": "That is why privacy matters: pseudonymous is not anonymous."
               }
@@ -309,14 +309,14 @@
               {
                 "id": "b",
                 "label": "If my phone breaks, my bitcoin is destroyed",
-                "effect": "Incorrect: the records remain on the network.",
+                "effect": "The records stay on the network even if the phone breaks.",
                 "isCorrect": false,
                 "why": "Access is only lost if you kept no backup at all."
               },
               {
                 "id": "c",
                 "label": "If someone else holds my keys, they are still only mine",
-                "effect": "Incorrect: whoever holds the keys controls access.",
+                "effect": "Whoever holds the keys controls access.",
                 "isCorrect": false,
                 "why": "That is why people say “not your keys, not your coins”."
               }
@@ -364,7 +364,7 @@
             ]
           },
           "certaintyPrompt": "How sure are you about these habits?",
-          "summaryWhy": "The network keeps running even if your device breaks; keeping your paper or metal backup offline is up to you."
+          "summaryWhy": "Your recovery phrase is your backup key. Keep it on paper or metal, offline and away from cameras."
         },
         {
           "id": "u2-s3-donde-guardar",
@@ -502,7 +502,7 @@
           "mechanic": "DecisionScene + CertaintyMeter",
           "objective": "Verify web addresses and official channels before clicking a link.",
           "albumMilestone": null,
-          "calmIntro": "Many scams across Latin America copy a site's name by changing a single letter in the address, or buy search ads to appear at the top.",
+          "calmIntro": "Many scams copy a site name and change a single letter. Others buy ads to appear first in search.",
           "stepPrompt": "Select which habits protect you against fake links:",
           "interactive": {
             "type": "decision_clues",

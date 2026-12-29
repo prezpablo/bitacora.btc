@@ -1,0 +1,59 @@
+{
+  "questions": [
+    {
+      "id": "u1c-sats",
+      "sceneId": "u1-s2-tope-y-sats",
+      "prompt": "¿Qué pasa con el tope de 21 millones si dividís 1 bitcoin en sats?",
+      "correctId": "a",
+      "options": [
+        { "id": "a", "text": "Sigue igual: solo cambia la unidad con la que medís." },
+        { "id": "b", "text": "Aumenta, porque hay más partes." },
+        { "id": "c", "text": "Baja, porque los sats valen menos." }
+      ]
+    },
+    {
+      "id": "u1c-directo",
+      "sceneId": "u1-s1-entre-personas",
+      "prompt": "¿Qué describe un pago directo en Bitcoin?",
+      "correctId": "b",
+      "options": [
+        { "id": "a", "text": "Un banco tiene que aprobar cada envío." },
+        { "id": "b", "text": "La red revisa las reglas, sin un banco en el medio." },
+        { "id": "c", "text": "Solo funciona en horario bancario." }
+      ]
+    },
+    {
+      "id": "u1c-nodo",
+      "sceneId": "u1-s3-cadena-y-nodos",
+      "prompt": "¿Qué hace un nodo de Bitcoin?",
+      "correctId": "c",
+      "options": [
+        { "id": "a", "text": "Guarda tus bitcoin por vos." },
+        { "id": "b", "text": "Elige qué transacciones borrar de la cadena." },
+        { "id": "c", "text": "Guarda una copia del registro y revisa las reglas." }
+      ]
+    },
+    {
+      "id": "u1c-bitacora",
+      "sceneId": "u1-s4-que-no-es-bitacora",
+      "prompt": "¿Qué es Bitácora.btc?",
+      "correctId": "a",
+      "options": [
+        { "id": "a", "text": "Un mapa propio y un espacio para aprender, sin custodiar fondos." },
+        { "id": "b", "text": "Un banco para comprar bitcoin." },
+        { "id": "c", "text": "El sitio oficial de BTC Map." }
+      ]
+    },
+    {
+      "id": "u1c-publico",
+      "sceneId": "u1-s3-cadena-y-nodos",
+      "prompt": "¿Las transacciones en la cadena son privadas por defecto?",
+      "correctId": "b",
+      "options": [
+        { "id": "a", "text": "Sí: nadie puede verlas." },
+        { "id": "b", "text": "No: el registro es público, aunque no lleve tu nombre." },
+        { "id": "c", "text": "Solo las ven los bancos." }
+      ]
+    }
+  ]
+}

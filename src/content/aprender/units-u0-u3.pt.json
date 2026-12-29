@@ -13,8 +13,8 @@
   },
   "ui": {
     "modes": {
-      "step": "Passo a passo",
-      "calm": "Leitura calma"
+      "step": "Texto normal",
+      "calm": "Texto grande"
     },
     "doors": {
       "cuidar": "Cuidar do que é meu",
@@ -182,21 +182,21 @@
               {
                 "id": "b",
                 "label": "Usar sats aumenta o teto total",
-                "effect": "Incorreto: o protocolo mantém o teto de 21 milhões inalterado.",
+                "effect": "O protocolo mantém o teto de 21 milhões sem mudanças.",
                 "isCorrect": false,
                 "why": "Dividir uma unidade em frações menores não emite moedas novas."
               },
               {
                 "id": "c",
                 "label": "Só dá para pagar com 1 BTC inteiro",
-                "effect": "Incorreto: você pode pagar valores pequenos em sats.",
+                "effect": "Você pode pagar valores pequenos em sats.",
                 "isCorrect": false,
                 "why": "Os sats existem justamente para lidar com quantias do dia a dia."
               }
             ]
           },
           "certaintyPrompt": "Quanta certeza você tem sobre como funciona o limite?",
-          "summaryWhy": "O teto de 21 milhões está nas regras que cada nó verifica; dividir a moeda em sats facilita o uso diário sem alterar esse limite."
+          "summaryWhy": "O teto de 21 milhões está nas regras que cada nó verifica. Dividir em sats facilita o uso diário e não muda esse teto."
         },
         {
           "id": "u1-s3-cadena-y-nodos",
@@ -221,14 +221,14 @@
               {
                 "id": "b",
                 "label": "Um nó guarda os meus bitcoins",
-                "effect": "Erro comum: um nó guarda o registro público, não os seus fundos.",
+                "effect": "Um nó guarda uma cópia do registro público, não os seus fundos.",
                 "isCorrect": false,
                 "why": "O acesso aos seus fundos está nas suas chaves, não em um nó alheio."
               },
               {
                 "id": "c",
                 "label": "A cadeia apaga o histórico todo mês",
-                "effect": "Incorreto: o que entra na cadeia fica à vista de qualquer pessoa.",
+                "effect": "O que entra na blockchain fica à vista de qualquer pessoa.",
                 "isCorrect": false,
                 "why": "Por isso vale cuidar da privacidade: pseudônimo não é anônimo."
               }
@@ -309,14 +309,14 @@
               {
                 "id": "b",
                 "label": "Se o celular quebrar, meus bitcoins são destruídos",
-                "effect": "Incorreto: os registros continuam na rede.",
+                "effect": "Os registros continuam na rede mesmo se o telefone quebrar.",
                 "isCorrect": false,
                 "why": "Só se perde o acesso se você não guardou nenhum backup."
               },
               {
                 "id": "c",
                 "label": "Se outra pessoa guarda minhas chaves, continuam só minhas",
-                "effect": "Incorreto: quem tem as chaves controla o acesso.",
+                "effect": "Quem tem as chaves controla o acesso.",
                 "isCorrect": false,
                 "why": "Por isso se diz «se não são suas chaves, não são seus bitcoins»."
               }
@@ -364,7 +364,7 @@
             ]
           },
           "certaintyPrompt": "Quanta certeza você tem sobre esses hábitos?",
-          "summaryWhy": "A rede continua funcionando mesmo se o aparelho quebrar; cuidar do backup em papel ou metal fora da internet é sua responsabilidade."
+          "summaryWhy": "Sua frase de recuperação é a chave de reserva. Guarde-a em papel ou metal, fora da internet e longe de câmeras."
         },
         {
           "id": "u2-s3-donde-guardar",
@@ -502,7 +502,7 @@
           "mechanic": "DecisionScene + CertaintyMeter",
           "objective": "Revisar endereços web e canais oficiais antes de clicar em um link.",
           "albumMilestone": null,
-          "calmIntro": "Muitos golpes na América Latina copiam o nome de um site trocando uma única letra no endereço, ou pagam anúncios para aparecer primeiro na busca.",
+          "calmIntro": "Muitos golpes copiam o nome de um site e trocam uma única letra. Outros pagam anúncios para aparecer primeiro na busca.",
           "stepPrompt": "Marque quais práticas protegem você contra links falsos:",
           "interactive": {
             "type": "decision_clues",

@@ -1,0 +1,357 @@
+{
+  "repoBase": "https://github.com/prezpablo/bitacora.btc/blob/main/docs/aprender/",
+  "modules": [
+    {
+      "moduleId": "u1",
+      "doc": "bitcoin-por-dentro.md",
+      "links": [
+        {
+          "title": { "es": "¿Cómo funciona Bitcoin?", "pt": "Como o Bitcoin funciona?", "en": "How does Bitcoin work?" },
+          "url": {
+            "es": "https://bitcoin.org/es/como-funciona",
+            "pt": "https://bitcoin.org/pt_BR/como-funciona",
+            "en": "https://bitcoin.org/es/como-funciona"
+          },
+          "lang": { "es": "ES", "pt": "PT", "en": "ES" },
+          "note": {
+            "es": "Explica en lenguaje simple la cadena de bloques, las llaves y la minería.",
+            "pt": "Explica em linguagem simples a cadeia de blocos, as chaves e a mineração.",
+            "en": "A plain explanation of the blockchain, keys, and mining."
+          }
+        },
+        {
+          "title": {
+            "es": "Bitcoin: A Peer-to-Peer Electronic Cash System (whitepaper)",
+            "pt": "Bitcoin: A Peer-to-Peer Electronic Cash System (whitepaper)",
+            "en": "Bitcoin: A Peer-to-Peer Electronic Cash System (whitepaper)"
+          },
+          "url": {
+            "es": "https://bitcoin.org/bitcoin.pdf",
+            "pt": "https://bitcoin.org/bitcoin.pdf",
+            "en": "https://bitcoin.org/bitcoin.pdf"
+          },
+          "lang": { "es": "EN", "pt": "EN", "en": "EN" },
+          "note": {
+            "es": "El documento original de Satoshi Nakamoto. Es técnico.",
+            "pt": "O documento original de Satoshi Nakamoto. É técnico.",
+            "en": "Satoshi Nakamoto’s original paper. It is technical."
+          }
+        },
+        {
+          "title": { "es": "Vocabulario", "pt": "Vocabulário", "en": "Vocabulary" },
+          "url": {
+            "es": "https://bitcoin.org/es/vocabulario",
+            "pt": "https://bitcoin.org/es/vocabulario",
+            "en": "https://bitcoin.org/es/vocabulario"
+          },
+          "lang": { "es": "ES", "pt": "ES", "en": "ES" },
+          "note": {
+            "es": "Glosario: satoshi, dirección, UTXO, comisión, confirmación.",
+            "pt": "Glossário: satoshi, endereço, UTXO, taxa, confirmação.",
+            "en": "Glossary: satoshi, address, UTXO, fee, confirmation."
+          }
+        }
+      ]
+    },
+    {
+      "moduleId": "u2",
+      "doc": "autocustodia-y-seguridad.md",
+      "links": [
+        {
+          "title": { "es": "Securing your wallet", "pt": "Securing your wallet", "en": "Securing your wallet" },
+          "url": {
+            "es": "https://bitcoin.org/en/secure-your-wallet",
+            "pt": "https://bitcoin.org/en/secure-your-wallet",
+            "en": "https://bitcoin.org/en/secure-your-wallet"
+          },
+          "lang": { "es": "EN", "pt": "EN", "en": "EN" },
+          "note": {
+            "es": "Buenas prácticas para cuidar la billetera y el respaldo.",
+            "pt": "Boas práticas para cuidar da carteira e do backup.",
+            "en": "Good habits for looking after a wallet and its backup."
+          }
+        },
+        {
+          "title": { "es": "BIP 39: Mnemonic code", "pt": "BIP 39: Mnemonic code", "en": "BIP 39: Mnemonic code" },
+          "url": {
+            "es": "https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki",
+            "pt": "https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki",
+            "en": "https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki"
+          },
+          "lang": { "es": "EN", "pt": "EN", "en": "EN" },
+          "note": {
+            "es": "Cómo una frase de 12 o 24 palabras genera las llaves.",
+            "pt": "Como uma frase de 12 ou 24 palavras gera as chaves.",
+            "en": "How a 12- or 24-word phrase generates the keys."
+          }
+        },
+        {
+          "title": {
+            "es": "Wallets — Bitcoin Developer Guide",
+            "pt": "Wallets — Bitcoin Developer Guide",
+            "en": "Wallets — Bitcoin Developer Guide"
+          },
+          "url": {
+            "es": "https://developer.bitcoin.org/devguide/wallets.html",
+            "pt": "https://developer.bitcoin.org/devguide/wallets.html",
+            "en": "https://developer.bitcoin.org/devguide/wallets.html"
+          },
+          "lang": { "es": "EN", "pt": "EN", "en": "EN" },
+          "note": {
+            "es": "Qué guarda una billetera y cómo se derivan llaves desde una semilla.",
+            "pt": "O que uma carteira guarda e como as chaves saem de uma semente.",
+            "en": "What a wallet stores and how keys are derived from a seed."
+          }
+        }
+      ]
+    },
+    {
+      "moduleId": "u3",
+      "doc": "autocustodia-y-seguridad.md",
+      "links": [
+        {
+          "title": { "es": "Securing your wallet", "pt": "Securing your wallet", "en": "Securing your wallet" },
+          "url": {
+            "es": "https://bitcoin.org/en/secure-your-wallet",
+            "pt": "https://bitcoin.org/en/secure-your-wallet",
+            "en": "https://bitcoin.org/en/secure-your-wallet"
+          },
+          "lang": { "es": "EN", "pt": "EN", "en": "EN" },
+          "note": {
+            "es": "Buenas prácticas para cuidar la billetera y el respaldo.",
+            "pt": "Boas práticas para cuidar da carteira e do backup.",
+            "en": "Good habits for looking after a wallet and its backup."
+          }
+        },
+        {
+          "title": {
+            "es": "Preguntas más frecuentes",
+            "pt": "Perguntas frequentes",
+            "en": "Frequently asked questions"
+          },
+          "url": {
+            "es": "https://bitcoin.org/es/faq",
+            "pt": "https://bitcoin.org/es/faq",
+            "en": "https://bitcoin.org/es/faq"
+          },
+          "lang": { "es": "ES", "pt": "ES", "en": "ES" },
+          "note": {
+            "es": "Incluye cómo protegerte de estafas y cuidar la autocustodia.",
+            "pt": "Inclui como se proteger de golpes e cuidar da autocustódia.",
+            "en": "Includes how to avoid scams and look after self-custody."
+          }
+        }
+      ]
+    },
+    {
+      "moduleId": "myths",
+      "doc": "mitos-y-verdades.md",
+      "links": [
+        {
+          "title": {
+            "es": "Preguntas más frecuentes (¿Bitcoin no fue hackeado anteriormente?)",
+            "pt": "Perguntas frequentes (o Bitcoin já foi hackeado?)",
+            "en": "Frequently asked questions (Has Bitcoin been hacked?)"
+          },
+          "url": {
+            "es": "https://bitcoin.org/es/faq",
+            "pt": "https://bitcoin.org/es/faq",
+            "en": "https://bitcoin.org/es/faq"
+          },
+          "lang": { "es": "ES", "pt": "ES", "en": "ES" },
+          "note": {
+            "es": "Aclara que los robos fueron en exchanges o servicios, no en el protocolo.",
+            "pt": "Esclarece que os roubos foram em exchanges ou serviços, não no protocolo.",
+            "en": "Explains that thefts hit exchanges or services, not the protocol."
+          }
+        },
+        {
+          "title": {
+            "es": "Output linking / Address reuse",
+            "pt": "Output linking / Address reuse",
+            "en": "Output linking / Address reuse"
+          },
+          "url": {
+            "es": "https://bitcoinops.org/en/topics/output-linking/",
+            "pt": "https://bitcoinops.org/en/topics/output-linking/",
+            "en": "https://bitcoinops.org/en/topics/output-linking/"
+          },
+          "lang": { "es": "EN", "pt": "EN", "en": "EN" },
+          "note": {
+            "es": "Por qué reutilizar direcciones reduce la privacidad: pseudónimo no es anónimo.",
+            "pt": "Por que reutilizar endereços reduz a privacidade: pseudônimo não é anônimo.",
+            "en": "Why reusing addresses reduces privacy: a pseudonym is not anonymity."
+          }
+        }
+      ]
+    },
+    {
+      "moduleId": "quantum",
+      "doc": "computacion-cuantica.md",
+      "links": [
+        {
+          "title": { "es": "Quantum resistance", "pt": "Quantum resistance", "en": "Quantum resistance" },
+          "url": {
+            "es": "https://bitcoinops.org/en/topics/quantum-resistance/",
+            "pt": "https://bitcoinops.org/en/topics/quantum-resistance/",
+            "en": "https://bitcoinops.org/en/topics/quantum-resistance/"
+          },
+          "lang": { "es": "EN", "pt": "EN", "en": "EN" },
+          "note": {
+            "es": "Qué partes de Bitcoin son más vulnerables y por qué se puede migrar con tiempo.",
+            "pt": "Quais partes do Bitcoin são mais vulneráveis e por que dá para migrar com tempo.",
+            "en": "Which parts of Bitcoin are more exposed, and why there is time to migrate."
+          }
+        },
+        {
+          "title": {
+            "es": "Preguntas más frecuentes (¿Bitcoin es vulnerable a la computación cuántica?)",
+            "pt": "Perguntas frequentes (o Bitcoin é vulnerável à computação quântica?)",
+            "en": "Frequently asked questions (Is Bitcoin vulnerable to quantum computing?)"
+          },
+          "url": {
+            "es": "https://bitcoin.org/es/faq",
+            "pt": "https://bitcoin.org/es/faq",
+            "en": "https://bitcoin.org/es/faq"
+          },
+          "lang": { "es": "ES", "pt": "ES", "en": "ES" },
+          "note": {
+            "es": "Respuesta breve y calma.",
+            "pt": "Resposta breve e calma.",
+            "en": "A short, calm answer."
+          }
+        },
+        {
+          "title": {
+            "es": "BIP 360: Pay-to-Merkle-Root (P2MR)",
+            "pt": "BIP 360: Pay-to-Merkle-Root (P2MR)",
+            "en": "BIP 360: Pay-to-Merkle-Root (P2MR)"
+          },
+          "url": {
+            "es": "https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki",
+            "pt": "https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki",
+            "en": "https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki"
+          },
+          "lang": { "es": "EN", "pt": "EN", "en": "EN" },
+          "note": {
+            "es": "Propuesta en borrador (estado «Draft») relacionada con la resistencia cuántica.",
+            "pt": "Proposta em rascunho (estado «Draft») ligada à resistência quântica.",
+            "en": "A draft proposal related to quantum resistance."
+          }
+        }
+      ]
+    },
+    {
+      "moduleId": "lightning",
+      "doc": "lightning.md",
+      "links": [
+        {
+          "title": {
+            "es": "BOLT #0: Introduction and Index",
+            "pt": "BOLT #0: Introduction and Index",
+            "en": "BOLT #0: Introduction and Index"
+          },
+          "url": {
+            "es": "https://github.com/lightning/bolts/blob/master/00-introduction.md",
+            "pt": "https://github.com/lightning/bolts/blob/master/00-introduction.md",
+            "en": "https://github.com/lightning/bolts/blob/master/00-introduction.md"
+          },
+          "lang": { "es": "EN", "pt": "EN", "en": "EN" },
+          "note": {
+            "es": "La especificación de Lightning: capa 2 que usa la cadena para hacer cumplir las reglas.",
+            "pt": "A especificação da Lightning: camada 2 que usa a cadeia para fazer valer as regras.",
+            "en": "The Lightning spec: a layer 2 that uses the chain to enforce the rules."
+          }
+        },
+        {
+          "title": {
+            "es": "Hash Time Locked Contract (HTLC)",
+            "pt": "Hash Time Locked Contract (HTLC)",
+            "en": "Hash Time Locked Contract (HTLC)"
+          },
+          "url": {
+            "es": "https://bitcoinops.org/en/topics/htlc/",
+            "pt": "https://bitcoinops.org/en/topics/htlc/",
+            "en": "https://bitcoinops.org/en/topics/htlc/"
+          },
+          "lang": { "es": "EN", "pt": "EN", "en": "EN" },
+          "note": {
+            "es": "El «candado con vencimiento» que protege cada salto.",
+            "pt": "O «cadeado com prazo» que protege cada salto.",
+            "en": "The lock with a deadline that protects each hop."
+          }
+        },
+        {
+          "title": {
+            "es": "BOLT #2: Peer Protocol for Channel Management",
+            "pt": "BOLT #2: Peer Protocol for Channel Management",
+            "en": "BOLT #2: Peer Protocol for Channel Management"
+          },
+          "url": {
+            "es": "https://github.com/lightning/bolts/blob/master/02-peer-protocol.md",
+            "pt": "https://github.com/lightning/bolts/blob/master/02-peer-protocol.md",
+            "en": "https://github.com/lightning/bolts/blob/master/02-peer-protocol.md"
+          },
+          "lang": { "es": "EN", "pt": "EN", "en": "EN" },
+          "note": {
+            "es": "Apertura, uso normal y cierre de un canal.",
+            "pt": "Abertura, uso normal e fechamento de um canal.",
+            "en": "Opening, normal use, and closing a channel."
+          }
+        }
+      ]
+    },
+    {
+      "moduleId": "wallet",
+      "doc": "onchain-utxo-y-comisiones.md",
+      "links": [
+        {
+          "title": {
+            "es": "Transactions — Bitcoin Developer Guide",
+            "pt": "Transactions — Bitcoin Developer Guide",
+            "en": "Transactions — Bitcoin Developer Guide"
+          },
+          "url": {
+            "es": "https://developer.bitcoin.org/devguide/transactions.html",
+            "pt": "https://developer.bitcoin.org/devguide/transactions.html",
+            "en": "https://developer.bitcoin.org/devguide/transactions.html"
+          },
+          "lang": { "es": "EN", "pt": "EN", "en": "EN" },
+          "note": {
+            "es": "Qué es un UTXO, cómo se calcula la comisión por tamaño y el vuelto.",
+            "pt": "O que é um UTXO, como a taxa é calculada pelo tamanho e o troco.",
+            "en": "What a UTXO is, how the fee follows size, and how change works."
+          }
+        },
+        {
+          "title": { "es": "Coin selection", "pt": "Coin selection", "en": "Coin selection" },
+          "url": {
+            "es": "https://bitcoinops.org/en/topics/coin-selection/",
+            "pt": "https://bitcoinops.org/en/topics/coin-selection/",
+            "en": "https://bitcoinops.org/en/topics/coin-selection/"
+          },
+          "lang": { "es": "EN", "pt": "EN", "en": "EN" },
+          "note": {
+            "es": "Cómo la billetera elige qué UTXO gastar.",
+            "pt": "Como a carteira escolhe qual UTXO gastar.",
+            "en": "How the wallet chooses which UTXO to spend."
+          }
+        },
+        {
+          "title": { "es": "Fee estimation", "pt": "Fee estimation", "en": "Fee estimation" },
+          "url": {
+            "es": "https://bitcoinops.org/en/topics/fee-estimation/",
+            "pt": "https://bitcoinops.org/en/topics/fee-estimation/",
+            "en": "https://bitcoinops.org/en/topics/fee-estimation/"
+          },
+          "lang": { "es": "EN", "pt": "EN", "en": "EN" },
+          "note": {
+            "es": "Cómo se estima la tarifa para confirmar en cierta cantidad de bloques.",
+            "pt": "Como se estima a taxa para confirmar em certa quantidade de blocos.",
+            "en": "How a fee is estimated to confirm within a chosen number of blocks."
+          }
+        }
+      ]
+    }
+  ]
+}

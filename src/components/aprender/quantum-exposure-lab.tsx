@@ -3,8 +3,10 @@ import { tCopy } from "@/content/aprender/copy";
 import { modulesFor } from "@/content/aprender/modules-load";
 import type { Certainty } from "@/domain/aprender-progress";
 import type { AppLang } from "@/lib/locale";
+import { DeepDive } from "./deep-dive";
 import { ExampleNotice } from "./example-notice";
 import { LabChoice } from "./lab-choice";
+import type { AfterVerifyInfo } from "./after-verify";
 
 export function QuantumExposureLab({
   lang,
@@ -20,7 +22,18 @@ export function QuantumExposureLab({
   const pack = modulesFor(lang);
   const lab = pack.modules.quantumExposureLab;
   const [i, setI] = useState(0);
+  const [reveal, setReveal] = useState<"fresh" | "used" | null>(null);
   const scene = lab.scenes[i]!;
+  const next = lab.scenes[i + 1];
+  const after: AfterVerifyInfo = {
+    nextTitle: next?.title ?? null,
+    onNext: next
+      ? () => {
+          setI((n) => n + 1);
+          setReveal(null);
+        }
+      : undefined,
+  };
   const source = pack.sources[0] ?? "";
   const sourceOk = source.startsWith("https://");
   useEffect(() => {
@@ -44,15 +57,28 @@ export function QuantumExposureLab({
       ) : null}
       {scene.id === "q-s1-exposicion" ? (
         <div className="space-y-3">
+          <p className="ap-measure text-sm">{tCopy(lang, "quantumTapHint")}</p>
           <div className="grid gap-3 sm:grid-cols-2">
-            <article className="ap-ok space-y-2 rounded-md p-3">
+            <button
+              type="button"
+              className="ap-ok ap-touch space-y-2 rounded-md p-3 text-left"
+              aria-pressed={reveal === "fresh"}
+              onClick={() => setReveal("fresh")}
+            >
               <h4 className="font-bold">✓ {tCopy(lang, "hashedCase")}</h4>
               <p>{tCopy(lang, "hashedLead")}</p>
-            </article>
-            <article className="ap-warn space-y-2 rounded-md p-3">
+              {reveal === "fresh" ? <p className="font-medium">{tCopy(lang, "quantumRevealHidden")}</p> : null}
+            </button>
+            <button
+              type="button"
+              className="ap-warn ap-touch space-y-2 rounded-md p-3 text-left"
+              aria-pressed={reveal === "used"}
+              onClick={() => setReveal("used")}
+            >
               <h4 className="font-bold">! {tCopy(lang, "exposedCase")}</h4>
               <p>{tCopy(lang, "exposedLead")}</p>
-            </article>
+              {reveal === "used" ? <p className="font-medium">{tCopy(lang, "quantumRevealVisible")}</p> : null}
+            </button>
           </div>
           <p className="ap-measure text-sm">{tCopy(lang, "quantumTaproot")}</p>
         </div>
@@ -68,6 +94,7 @@ export function QuantumExposureLab({
         labels={labels}
         mode={mode}
         onSealed={(result) => onSealed(scene.id, result.choice, result.accuracy, result.certainty)}
+        after={after}
       />
       <div className="flex flex-wrap gap-2">
         <button
@@ -93,6 +120,7 @@ export function QuantumExposureLab({
           {tCopy(lang, "next")}
         </button>
       </div>
+      <DeepDive lang={lang} moduleId="quantum" />
     </section>
   );
 }
