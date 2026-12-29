@@ -7,6 +7,7 @@ import Locate from "lucide-react/icons/locate";
 import MapPin from "lucide-react/icons/map-pin";
 import type { ContinentId, EventBoardQuery, EventKind, NetworkEvent } from "@/domain";
 import { EVENT_PAGE, EVENT_PAGE_MOBILE, eventFlyerSrc } from "@/domain";
+import { eventPlatformSources } from "@/domain/data-sources";
 import { continentOf, eventQueryFromSearch } from "@/domain";
 import { pinDeskScroll } from "@/lib/desk-scroll";
 import { getCityFrame } from "@/infrastructure/server-fns";
@@ -17,6 +18,7 @@ import { type AppLang } from "@/lib/locale";
 import { useAppLang, useT, type CopyKey } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { SourceCredit } from "./source-credit";
 import { StaleStamp } from "./stale-stamp";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -602,9 +604,7 @@ export function NetworkEvents() {
       )}
       <p className="mt-4 flex items-center gap-1 text-xs text-muted-foreground">
         <MapPin className="size-3.5" />
-        {q.data?.sources?.length
-          ? t("netSources", { s: q.data.sources.join(" · ") })
-          : t("netPlatforms")}
+        <SourceCredit sources={eventPlatformSources(q.data?.sources)} />
       </p>
     </section>
   );

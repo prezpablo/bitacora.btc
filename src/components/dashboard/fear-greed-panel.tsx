@@ -1,6 +1,8 @@
 import type { FearGreedPayload } from "@/domain";
+import { DATA_SOURCES } from "@/domain/data-sources";
 import { cn } from "@/lib/utils";
 import { useT, type CopyKey } from "@/lib/i18n";
+import { SourceCredit } from "./source-credit";
 import { Sparkline } from "./spark";
 import { StaleStamp } from "./stale-stamp";
 
@@ -75,14 +77,9 @@ export function FearGreedPanel({ data }: { data: FearGreedPayload | null }) {
       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
         <span>{t("fg30d")}</span>
         {data ? (
-          <a
-            href={data.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-foreground underline-offset-2 hover:underline"
-          >
-            Alternative.me
-          </a>
+          <SourceCredit
+            sources={data.url.startsWith("https://") ? { name: "Alternative.me", href: data.url } : DATA_SOURCES.alternativeMe}
+          />
         ) : (
           <span>{t("fgNone")}</span>
         )}

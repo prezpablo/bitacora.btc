@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import ExternalLink from "lucide-react/icons/external-link";
 import Radio from "lucide-react/icons/radio";
 import type { NewsItem, PulsePayload } from "@/domain";
+import { DATA_SOURCES, PULSE_FEED_SOURCES, newsSourceRef } from "@/domain/data-sources";
 import { onlyBtcTrends, stripFeedAds } from "@/domain/pulse-copy";
 import { formatAgo, useAppLang, useT } from "@/lib/i18n";
 import { usePrefersReducedMotion } from "@/lib/motion";
+import { SourceCredit } from "./source-credit";
 import { StaleStamp } from "./stale-stamp";
 import { LANGS, useLocale } from "@/lib/locale";
 import { cn } from "@/lib/utils";
@@ -14,6 +16,11 @@ const PULSE_MS = 8_000;
 function headline(item: { title: string; sourceLang?: string }) {
   const lang = item.sourceLang?.toUpperCase();
   return lang ? `${item.title} (${lang})` : item.title;
+}
+
+function NewsSourceCredit({ name, url }: { name: string; url: string }) {
+  const credit = newsSourceRef(name, url);
+  return credit ? <SourceCredit sources={credit} className="mt-1" /> : null;
 }
 
 export function NewsCycle({ data, fetching = false }: { data: PulsePayload | null; fetching?: boolean }) {
@@ -69,6 +76,7 @@ export function NewsCycle({ data, fetching = false }: { data: PulsePayload | nul
             {t("pulseLead")}
           </p>
           <p className="text-sm text-pretty text-muted-foreground">{t("pulseNote")}</p>
+          <SourceCredit sources={PULSE_FEED_SOURCES} className="mt-1" />
           <StaleStamp asOf={asOf} />
           <div role="group" aria-label={t("langAria")} className="mt-2 inline-flex rounded-md bg-elevated p-0.5 shadow-[var(--shadow-border)]">
             {LANGS.map((l) => (
@@ -115,26 +123,29 @@ export function NewsCycle({ data, fetching = false }: { data: PulsePayload | nul
       ) : null}
 
       {featured ? (
-        <a
-          key={featured.id}
-          href={featured.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="velar-news-in mt-4 block rounded-xl bg-elevated px-4 py-3 shadow-[var(--shadow-border)] hover:bg-subtle"
-        >
-          <p className="text-pulse-kicker text-xs font-medium tracking-wide uppercase">
-            {t("featured")} · {featured.tag}
-          </p>
-          <p className="mt-1 text-base font-medium text-pretty text-foreground">{headline(featured)}</p>
-          {featured.summary ? (
-            <p className="mt-2 text-sm text-pretty text-muted-foreground">{featured.summary}</p>
-          ) : null}
-          <p className="mt-1 flex items-center gap-2 font-mono text-xs text-muted-foreground">
-            {featured.source}
-            {featured.published ? ` · ${formatAgo(featured.published, t)}` : ""}
-            <ExternalLink className="size-3.5" aria-hidden="true" />
-          </p>
-        </a>
+        <div className="velar-news-in mt-4 rounded-xl bg-elevated px-4 py-3 shadow-[var(--shadow-border)]">
+          <a
+            key={featured.id}
+            href={featured.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block hover:bg-subtle"
+          >
+            <p className="text-pulse-kicker text-xs font-medium tracking-wide uppercase">
+              {t("featured")} · {featured.tag}
+            </p>
+            <p className="mt-1 text-base font-medium text-pretty text-foreground">{headline(featured)}</p>
+            {featured.summary ? (
+              <p className="mt-2 text-sm text-pretty text-muted-foreground">{featured.summary}</p>
+            ) : null}
+            <p className="mt-1 flex items-center gap-2 font-mono text-xs text-muted-foreground">
+              {featured.source}
+              {featured.published ? ` · ${formatAgo(featured.published, t)}` : ""}
+              <ExternalLink className="size-3.5" aria-hidden="true" />
+            </p>
+          </a>
+          <NewsSourceCredit name={featured.source} url={featured.url} />
+        </div>
       ) : (
         <p className="mt-4 text-sm text-muted-foreground">
           {data == null ? t("loading") : t("noHits")}
@@ -144,12 +155,12 @@ export function NewsCycle({ data, fetching = false }: { data: PulsePayload | nul
       {rest.length ? (
         <ul className="mt-3 divide-y divide-border">
           {rest.map((row) => (
-            <li key={row.id}>
+            <li key={row.id} className="py-2.5">
               <a
                 href={row.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-start justify-between gap-3 py-2.5 hover:text-foreground"
+                className="flex items-start justify-between gap-3 hover:text-foreground"
               >
                 <div className="min-w-0">
                   <p className="text-sm text-pretty text-foreground">{headline(row)}</p>
@@ -163,6 +174,7 @@ export function NewsCycle({ data, fetching = false }: { data: PulsePayload | nul
                 </div>
                 <ExternalLink className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               </a>
+              <NewsSourceCredit name={row.source} url={row.url} />
             </li>
           ))}
         </ul>
@@ -186,27 +198,30 @@ export function NewsCycle({ data, fetching = false }: { data: PulsePayload | nul
       ) : null}
 
       {trends.length ? (
-        <div className="mt-4 flex flex-wrap items-center gap-1.5">
-          <span className="text-xs tracking-wide text-muted-foreground uppercase">{t("trends")}</span>
-          {trends.map((t) => {
-            const up = (t.change24h ?? 0) >= 0;
-            return (
-              <span
-                key={t.id}
-                className="inline-flex items-center gap-1 rounded-full bg-elevated px-2 py-1 font-mono text-xs tabular-nums shadow-[var(--shadow-border)]"
-              >
-                <span className="text-foreground">{t.symbol}</span>
-                {t.change24h != null ? (
-                  <span className={up ? "text-long" : "text-short"}>
-                    {up ? "+" : ""}
-                    {t.change24h.toFixed(1)}%
-                  </span>
-                ) : t.rank != null ? (
-                  <span className="text-muted-foreground">#{t.rank}</span>
-                ) : null}
-              </span>
-            );
-          })}
+        <div className="mt-4 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-xs tracking-wide text-muted-foreground uppercase">{t("trends")}</span>
+            {trends.map((row) => {
+              const up = (row.change24h ?? 0) >= 0;
+              return (
+                <span
+                  key={row.id}
+                  className="inline-flex items-center gap-1 rounded-full bg-elevated px-2 py-1 font-mono text-xs tabular-nums shadow-[var(--shadow-border)]"
+                >
+                  <span className="text-foreground">{row.symbol}</span>
+                  {row.change24h != null ? (
+                    <span className={up ? "text-long" : "text-short"}>
+                      {up ? "+" : ""}
+                      {row.change24h.toFixed(1)}%
+                    </span>
+                  ) : row.rank != null ? (
+                    <span className="text-muted-foreground">#{row.rank}</span>
+                  ) : null}
+                </span>
+              );
+            })}
+          </div>
+          <SourceCredit sources={DATA_SOURCES.coingecko} />
         </div>
       ) : null}
     </section>

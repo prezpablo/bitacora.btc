@@ -1,6 +1,8 @@
 import type { OnchainPayload } from "@/domain";
+import { ONCHAIN_PANEL_SOURCES } from "@/domain/data-sources";
 import { cn, formatCompact, formatPct } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
+import { SourceCredit } from "./source-credit";
 import { Sparkline } from "./spark";
 
 function ehLabel(eh: number) {
@@ -76,6 +78,7 @@ export function OnchainPanel({
         <div>
           <h2 className="text-base font-medium text-foreground">{t("ocTitle")}</h2>
           <p className="text-sm text-muted-foreground">{t("ocLead")}</p>
+          <SourceCredit sources={ONCHAIN_PANEL_SOURCES} className="mt-1" />
         </div>
         {data ? (
           <Sparkline

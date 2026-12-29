@@ -1,6 +1,13 @@
 import { lazy, Suspense, type RefObject } from "react";
 import RefreshCw from "lucide-react/icons/refresh-cw";
 import type { ChartRange, MaKey } from "@/domain";
+import {
+  DATA_SOURCES,
+  heatSources,
+  livePriceSource,
+  longShortSources,
+  priceSources,
+} from "@/domain/data-sources";
 import { MARKET_HUB, roomHub } from "@/domain/nav";
 import { formatMarketClock } from "@/domain/market-clock";
 import { cn, formatPct, formatUsd } from "@/lib/utils";
@@ -17,6 +24,7 @@ import { LazyMount } from "@/components/lazy-mount";
 import { useT } from "@/lib/i18n";
 import { MaToggles, Segmented, HeatToggle } from "./segmented";
 import { fgLabel, LongShortBar, PocCallout, Stat } from "./market-widgets";
+import { SourceCredit } from "./source-credit";
 import type { useDeskMarket } from "./use-desk-market";
 
 const EtfFlowPanel = lazy(() => import("./etf-flow").then((m) => ({ default: m.EtfFlowPanel })));
@@ -68,6 +76,10 @@ export function DeskMercado({
     showRed,
     rangePending,
   } = data;
+  const livePx = livePriceSource(market.source);
+  const chartPx = priceSources(market.source);
+  const heatPx = heatSources(market.source, market.liqVenues);
+  const lsPx = longShortSources(market.source, market.liqVenues);
 
   return (
     <>
@@ -98,6 +110,7 @@ export function DeskMercado({
                   {query.isFetching ? t("updating") : t("marketAct", { when: formatMarketClock(updatedAt) })}
                 </p>
               ) : null}
+              <SourceCredit sources={livePx} className="mt-1" />
             </div>
             <Button
               variant="ghost"
@@ -122,35 +135,40 @@ export function DeskMercado({
             flashKey={pricePulse?.at}
             hint={market.source === "modelo" ? t("notQuote") : formatPct(market.change24h)}
             hintClass={market.source === "modelo" ? undefined : up ? "ink-up" : "ink-down"}
+            credit={<SourceCredit sources={chartPx} className="mt-1" />}
           />
           <Stat
             label={t("statEma")}
             value={market.emaNow.ema6m ? formatUsd(market.emaNow.ema6m, 0) : "—"}
             hint={dist6m != null ? `${formatPct(dist6m)} ${t("vsPrice")}` : ""}
+            credit={<SourceCredit sources={chartPx} className="mt-1" />}
           />
           <Stat
             label={t("statLs")}
             value={`${market.longPct.toFixed(1)}%`}
             hint={`${t("short")} ${market.shortPct.toFixed(1)}%`}
+            credit={<SourceCredit sources={lsPx} className="mt-1" />}
           />
           <Stat
             label={t("statFg")}
             value={fg ? String(fg.value) : "—"}
             hint={fg ? fgLabel(fg.classification, t) : "Alternative.me"}
             hintClass={fg ? (fgUp ? "ink-up" : "ink-down") : undefined}
+            credit={<SourceCredit sources={DATA_SOURCES.alternativeMe} className="mt-1" />}
           />
           <Stat
             label={t("statLiq")}
             value={liqData ? String(liqData.score) : "—"}
             hint={liqData ? `${liqData.spreadBps.toFixed(2)} ${t("spread")}` : t("okxBook")}
+            credit={<SourceCredit sources={DATA_SOURCES.okx} className="mt-1" />}
           />
         </section>
 
-        <PocCallout poc={poc} price={market.price} />
+        <PocCallout poc={poc} price={market.price} sources={heatPx} />
 
         <OnchainLiveBar data={onchainLive.data ?? extras.data?.onchain ?? null} />
 
-        <LongShortBar longPct={market.longPct} shortPct={market.shortPct} />
+        <LongShortBar longPct={market.longPct} shortPct={market.shortPct} sources={lsPx} />
 
         <section className="overflow-hidden rounded-lg bg-card shadow-[var(--shadow-border)]">
           <div className="flex flex-col gap-1.5 border-b border-border px-2 py-2 sm:flex-row sm:items-center sm:justify-between sm:px-3">
@@ -184,10 +202,14 @@ export function DeskMercado({
               </ClientOnly>
             </LazyMount>
           </div>
-          <p className="border-t border-border px-3 py-2 text-xs text-pretty text-muted-foreground">
-            <span className="text-foreground">{priceSum}</span> {t("chartDisclaimer")}
-            {heatOn ? ` ${t("heatLegend")}` : ""}
-          </p>
+          <div className="space-y-1 border-t border-border px-3 py-2">
+            <p className="text-xs text-pretty text-muted-foreground">
+              <span className="text-foreground">{priceSum}</span> {t("chartDisclaimer")}
+              {heatOn ? ` ${t("heatLegend")}` : ""}
+            </p>
+            <SourceCredit sources={chartPx} />
+            {heatOn ? <SourceCredit sources={heatPx} /> : null}
+          </div>
         </section>
         <Suspense fallback={null}>
           <EtfFlowPanel data={etfFlows.data ?? null} />
