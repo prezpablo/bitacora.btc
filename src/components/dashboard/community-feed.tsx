@@ -3,10 +3,12 @@ import ExternalLink from "lucide-react/icons/external-link";
 import Radio from "lucide-react/icons/radio";
 import RefreshCw from "lucide-react/icons/refresh-cw";
 import Zap from "lucide-react/icons/zap";
+import { DATA_SOURCES } from "@/domain/data-sources";
 import { getCommunityFeed } from "@/infrastructure/server-fns";
 import { formatAgo, useAppLang, useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { SourceCredit } from "./source-credit";
 
 export function CommunityFeedPanel({ compact = false }: { compact?: boolean }) {
   const t = useT();
@@ -44,6 +46,7 @@ export function CommunityFeedPanel({ compact = false }: { compact?: boolean }) {
       <p className="mt-1 text-sm text-pretty text-muted-foreground">
         {t("communityLead")}
       </p>
+      <SourceCredit sources={DATA_SOURCES.stackerNews} className="mt-1" />
       <ul className={cn("mt-3 space-y-3", compact ? "max-h-80 overflow-auto" : "max-h-[28rem] overflow-auto")}>
         {rows.length === 0 ? (
           <li className="text-sm text-muted-foreground">{q.isError ? t("communityFail") : t("communityEmpty")}</li>

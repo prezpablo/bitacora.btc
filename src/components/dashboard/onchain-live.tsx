@@ -1,7 +1,9 @@
 import type { OnchainPayload } from "@/domain";
+import { ONCHAIN_LIVE_SOURCES } from "@/domain/data-sources";
 import { formatCompact } from "@/lib/utils";
 import { localeTag } from "@/lib/display";
 import { useAppLang, useT } from "@/lib/i18n";
+import { SourceCredit } from "./source-credit";
 import { StaleStamp } from "./stale-stamp";
 
 function ehLabel(eh: number) {
@@ -57,7 +59,7 @@ export function OnchainLiveBar({ data }: { data: Partial<OnchainPayload> | null 
       <div className="flex items-center gap-2 border-b border-border px-3 py-2">
         <span className="velar-live-dot size-2 rounded-full bg-primary" />
         <h2 className="text-xs font-semibold tracking-wide text-primary uppercase">{t("liveOn")}</h2>
-        <span className="text-xs text-muted-foreground">mempool</span>
+        <SourceCredit sources={ONCHAIN_LIVE_SOURCES} />
         <StaleStamp asOf={data.asOf} />
         {data.feeStale || data.feeFast == null ? (
           <a href="/legal#contacto" className="ml-auto text-[11px] text-primary underline-offset-2 hover:underline">

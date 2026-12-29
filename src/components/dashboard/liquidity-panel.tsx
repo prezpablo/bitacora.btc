@@ -1,7 +1,9 @@
 import type { LiquidityPayload } from "@/domain";
+import { DATA_SOURCES } from "@/domain/data-sources";
 import { cn, formatCompact, formatPct } from "@/lib/utils";
 import { localeTag } from "@/lib/display";
 import { useAppLang, useT } from "@/lib/i18n";
+import { SourceCredit } from "./source-credit";
 import { Sparkline } from "./spark";
 
 function scoreKey(n: number) {
@@ -68,6 +70,7 @@ export function LiquidityPanel({ data }: { data: LiquidityPayload | null }) {
         <div className="min-w-0">
           <h2 className="text-base font-medium text-foreground">{t("liqTitle")}</h2>
           <p className="text-sm text-pretty text-muted-foreground">{t("liqLead")}</p>
+          <SourceCredit sources={DATA_SOURCES.okx} className="mt-1" />
         </div>
         {data && data.oiSeries.length >= 2 ? (
           <Sparkline values={data.oiSeries.map((p) => p.v)} color="var(--color-ma-1d)" />

@@ -1,6 +1,8 @@
 import type { ClarityPayload } from "@/domain";
+import { DATA_SOURCES } from "@/domain/data-sources";
 import { formatCompact, formatPct } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
+import { SourceCredit } from "./source-credit";
 import { Sparkline } from "./spark";
 import { StaleStamp } from "./stale-stamp";
 
@@ -63,14 +65,9 @@ export function ClarityPanel({ data }: { data: ClarityPayload | null }) {
         </span>
         <span>{t("clClose")}</span>
         {data ? (
-          <a
-            href={data.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-foreground underline-offset-2 hover:underline"
-          >
-            {t("clView")}
-          </a>
+          <SourceCredit
+            sources={data.url.startsWith("https://") ? { name: "Polymarket", href: data.url } : DATA_SOURCES.polymarket}
+          />
         ) : (
           <span>{t("clEmpty")}</span>
         )}

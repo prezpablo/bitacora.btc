@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
 import type { EtfFlowPayload, SeriesPoint } from "@/domain";
+import { DATA_SOURCES } from "@/domain/data-sources";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
+import { SourceCredit } from "./source-credit";
 import { StaleStamp } from "./stale-stamp";
 import { useParentSize } from "./use-parent-size";
 
@@ -153,10 +155,11 @@ export function EtfFlowPanel({ data }: { data: EtfFlowPayload | null }) {
       <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2">
         <span className="velar-live-dot size-2 rounded-full bg-primary" />
         <h2 className="text-xs font-semibold tracking-wide text-primary uppercase">{t("etfTitle")}</h2>
-        <span className="text-xs text-muted-foreground">
-          {t("etfSource")}
-          {data ? ` · ${data.lastDate}` : ""}
-        </span>
+        <SourceCredit
+          sources={data?.url?.startsWith("https://") ? { name: "Bitbo", href: data.url } : DATA_SOURCES.bitbo}
+          extra={t("etfSource").split("·")[1]?.trim()}
+        />
+        {data ? <span className="text-xs text-muted-foreground">{data.lastDate}</span> : null}
         <StaleStamp asOf={data?.asOf} />
         <div className="ml-auto flex gap-1">
           {(["1m", "3m", "all"] as const).map((k) => (
