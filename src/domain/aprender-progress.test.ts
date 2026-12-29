@@ -129,6 +129,23 @@ test("USER_DATA is separate from EXTRA and wipe rules", () => {
   if (previous) Object.defineProperty(globalThis, "localStorage", { configurable: true, value: previous });
 });
 
+test("phase 1 exports without phase2 still import and gain defaults", () => {
+  const legacy = emptyProgress();
+  const raw = JSON.parse(exportProgressJson(legacy)) as Record<string, unknown>;
+  delete raw.phase2;
+  const imported = importProgressJson(JSON.stringify(raw), "es");
+  assert.equal(imported.ok, true);
+  if (!imported.ok) return;
+  assert.equal(imported.progress.phase2.wallet.currency, "USD");
+  assert.deepEqual(imported.progress.phase2.quantum, {});
+  const withMyth = {
+    ...raw,
+    myths: { "myth-01": { verdict: "mito", certainty: "sure", at: "2026-12-28T12:00:00.000Z" } },
+  };
+  const again = importProgressJson(JSON.stringify(withMyth), "pt");
+  assert.equal(again.ok, true);
+});
+
 test("wipe leaves bitacora-aprender-v1 absent until a later write", () => {
   const mem = memoryStore({ "bitacora-aprender-v1": JSON.stringify(emptyProgress()) });
   Object.defineProperty(globalThis, "window", {

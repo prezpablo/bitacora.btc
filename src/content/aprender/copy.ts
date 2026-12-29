@@ -106,6 +106,57 @@ export const APRENDER_COPY: Record<
     resultAria: string;
     exampleBadge: string;
     noJsNote: string;
+    quantumEntry: string;
+    lightningEntry: string;
+    walletEntry: string;
+    labsTitle: string;
+    labSource: string;
+    labSceneOf: string;
+    hashedCase: string;
+    hashedLead: string;
+    exposedCase: string;
+    exposedLead: string;
+    noPanic: string;
+    lnLifecycle: string;
+    lnOpen: string;
+    lnUpdate: string;
+    lnRoute: string;
+    lnClose: string;
+    lnOpenLead: string;
+    lnUpdateLead: string;
+    lnRouteLead: string;
+    lnCloseLead: string;
+    lnYou: string;
+    lnBridge: string;
+    lnMerchant: string;
+    lnHop: string;
+    lnSimulateFail: string;
+    lnFailSafe: string;
+    lnBefore: string;
+    lnAfter: string;
+    walletOnchain: string;
+    walletLightning: string;
+    walletSimulate: string;
+    walletNeedPreset: string;
+    walletNeedInvoice: string;
+    walletMempool: string;
+    walletConf1: string;
+    walletConf6: string;
+    walletSee1: string;
+    walletSee6: string;
+    walletPaid: string;
+    walletFailed: string;
+    walletReset: string;
+    walletQuestions: string;
+    walletNoInputs: string;
+    walletFeeAria: string;
+    walletPresetAria: string;
+    walletInvoiceAria: string;
+    walletTabAria: string;
+    fxReference: string;
+    statusIconOk: string;
+    statusIconFail: string;
+    checkAnswer: string;
   }
 > = {
   es: {
@@ -213,6 +264,57 @@ export const APRENDER_COPY: Record<
     resultAria: "Resultado de la verificación",
     exampleBadge: "Datos de ejemplo · Nunca ingreses tu frase real",
     noJsNote: "Sin JavaScript podés leer las unidades, las cartas y estas cuatro pantallas. El taller interactivo se activa en el navegador.",
+    quantumEntry: "Riesgos de la computación cuántica",
+    lightningEntry: "Lightning desde adentro",
+    walletEntry: "Simulador de Wallet",
+    labsTitle: "Talleres de la Fase 2",
+    labSource: "Fuente: Bitcoin Optech, resistencia cuántica",
+    labSceneOf: "Escena {n} de {total}",
+    hashedCase: "Dirección sin reutilizar",
+    hashedLead: "Mientras no gastes, la llave pública queda detrás de un hash.",
+    exposedCase: "Dirección reutilizada",
+    exposedLead: "Al gastar, la llave pública queda visible en la cadena.",
+    noPanic: "Sin pánico · buena práctica técnica",
+    lnLifecycle: "Ciclo del canal",
+    lnOpen: "Abrir",
+    lnUpdate: "Actualizar",
+    lnRoute: "Rutear",
+    lnClose: "Cerrar",
+    lnOpenLead: "Una transacción en la red principal abre el canal.",
+    lnUpdateLead: "Los pagos se firman fuera de cadena y mueven el saldo.",
+    lnRouteLead: "Un pago puede saltar por nodos intermedios con candados HTLC.",
+    lnCloseLead: "Otra transacción on-chain cierra el canal y liquida el saldo.",
+    lnYou: "Vos",
+    lnBridge: "Nodo puente",
+    lnMerchant: "Comercio",
+    lnHop: "Salto {n}",
+    lnSimulateFail: "Probar una ruta sin liquidez",
+    lnFailSafe: "El pago falló de forma segura. No se perdieron sats.",
+    lnBefore: "Antes del pago",
+    lnAfter: "Después del pago",
+    walletOnchain: "Red principal (on-chain)",
+    walletLightning: "Lightning",
+    walletSimulate: "Simular envío",
+    walletNeedPreset: "Elegí un destinatario de ejemplo y una tarifa antes de simular.",
+    walletNeedInvoice: "Elegí una factura de ejemplo antes de simular el pago.",
+    walletMempool: "Mempool · sin confirmar",
+    walletConf1: "1 confirmación",
+    walletConf6: "6 confirmaciones",
+    walletSee1: "Ver 1 confirmación",
+    walletSee6: "Ver 6 confirmaciones",
+    walletPaid: "Pago liquidado",
+    walletFailed: "Pago no enviado · sin liquidez en ruta",
+    walletReset: "Reiniciar saldos de ejemplo",
+    walletQuestions: "Preguntas de verificación",
+    walletNoInputs: "Solo hay destinatarios y facturas de ejemplo. No hay campos para frases, claves ni direcciones reales.",
+    walletFeeAria: "Prioridad de tarifa de ejemplo",
+    walletPresetAria: "Destinatarios on-chain de ejemplo",
+    walletInvoiceAria: "Facturas Lightning de ejemplo",
+    walletTabAria: "Tipo de envío de ejemplo",
+    fxReference: "1 ₿ = 100.000.000 sats",
+    statusIconOk: "Éxito",
+    statusIconFail: "Fallo seguro",
+    checkAnswer: "Comprobar respuesta",
   },
   pt: {
     notebook: "Caderno de Campo",
@@ -319,6 +421,57 @@ export const APRENDER_COPY: Record<
     resultAria: "Resultado da verificação",
     exampleBadge: "Dados de exemplo · Nunca digite sua frase real",
     noJsNote: "Sem JavaScript você pode ler as unidades, as cartas e estas quatro telas. A oficina interativa ativa no navegador.",
+    quantumEntry: "Riscos da computação quântica",
+    lightningEntry: "Lightning por dentro",
+    walletEntry: "Simulador de Carteira",
+    labsTitle: "Oficinas da Fase 2",
+    labSource: "Fonte: Bitcoin Optech, resistência quântica",
+    labSceneOf: "Cena {n} de {total}",
+    hashedCase: "Endereço sem reutilizar",
+    hashedLead: "Enquanto você não gastar, a chave pública fica atrás de um hash.",
+    exposedCase: "Endereço reutilizado",
+    exposedLead: "Ao gastar, a chave pública fica visível na cadeia.",
+    noPanic: "Sem pânico · boa prática técnica",
+    lnLifecycle: "Ciclo do canal",
+    lnOpen: "Abrir",
+    lnUpdate: "Atualizar",
+    lnRoute: "Rotear",
+    lnClose: "Fechar",
+    lnOpenLead: "Uma transação na rede principal abre o canal.",
+    lnUpdateLead: "Os pagamentos são assinados fora da cadeia e movem o saldo.",
+    lnRouteLead: "Um pagamento pode saltar por nós intermediários com travas HTLC.",
+    lnCloseLead: "Outra transação on-chain fecha o canal e liquida o saldo.",
+    lnYou: "Você",
+    lnBridge: "Nó ponte",
+    lnMerchant: "Comércio",
+    lnHop: "Salto {n}",
+    lnSimulateFail: "Testar uma rota sem liquidez",
+    lnFailSafe: "O pagamento falhou com segurança. Nenhum sat foi perdido.",
+    lnBefore: "Antes do pagamento",
+    lnAfter: "Depois do pagamento",
+    walletOnchain: "Rede principal (on-chain)",
+    walletLightning: "Lightning",
+    walletSimulate: "Simular envio",
+    walletNeedPreset: "Escolha um destinatário de exemplo e uma taxa antes de simular.",
+    walletNeedInvoice: "Escolha uma fatura de exemplo antes de simular o pagamento.",
+    walletMempool: "Mempool · sem confirmação",
+    walletConf1: "1 confirmação",
+    walletConf6: "6 confirmações",
+    walletSee1: "Ver 1 confirmação",
+    walletSee6: "Ver 6 confirmações",
+    walletPaid: "Pagamento liquidado",
+    walletFailed: "Pagamento não enviado · sem liquidez na rota",
+    walletReset: "Reiniciar saldos de exemplo",
+    walletQuestions: "Perguntas de verificação",
+    walletNoInputs: "Só há destinatários e faturas de exemplo. Não há campos para frases, chaves nem endereços reais.",
+    walletFeeAria: "Prioridade de taxa de exemplo",
+    walletPresetAria: "Destinatários on-chain de exemplo",
+    walletInvoiceAria: "Faturas Lightning de exemplo",
+    walletTabAria: "Tipo de envio de exemplo",
+    fxReference: "1 ₿ = 100.000.000 sats",
+    statusIconOk: "Sucesso",
+    statusIconFail: "Falha segura",
+    checkAnswer: "Conferir resposta",
   },
   en: {
     notebook: "Field notebook",
@@ -425,6 +578,57 @@ export const APRENDER_COPY: Record<
     resultAria: "Verification result",
     exampleBadge: "Sample data · Never enter your real phrase",
     noJsNote: "Without JavaScript you can read the units, the cards, and these four screens. The interactive workshop turns on in the browser.",
+    quantumEntry: "Quantum computing risks",
+    lightningEntry: "Lightning from the inside",
+    walletEntry: "Wallet simulator",
+    labsTitle: "Phase 2 workshops",
+    labSource: "Source: Bitcoin Optech, quantum resistance",
+    labSceneOf: "Scene {n} of {total}",
+    hashedCase: "Address not reused",
+    hashedLead: "Until you spend, the public key stays behind a hash.",
+    exposedCase: "Reused address",
+    exposedLead: "After a spend, the public key is visible on-chain.",
+    noPanic: "No panic · a practical habit",
+    lnLifecycle: "Channel lifecycle",
+    lnOpen: "Open",
+    lnUpdate: "Update",
+    lnRoute: "Route",
+    lnClose: "Close",
+    lnOpenLead: "One main-chain transaction opens the channel.",
+    lnUpdateLead: "Payments are signed off-chain and move the balance.",
+    lnRouteLead: "A payment can hop through intermediate nodes with HTLC locks.",
+    lnCloseLead: "Another on-chain transaction closes the channel and settles the balance.",
+    lnYou: "You",
+    lnBridge: "Bridge node",
+    lnMerchant: "Merchant",
+    lnHop: "Hop {n}",
+    lnSimulateFail: "Try a route without liquidity",
+    lnFailSafe: "The payment failed safely. No sats were lost.",
+    lnBefore: "Before the payment",
+    lnAfter: "After the payment",
+    walletOnchain: "Main chain (on-chain)",
+    walletLightning: "Lightning",
+    walletSimulate: "Simulate send",
+    walletNeedPreset: "Choose an example recipient and a fee before simulating.",
+    walletNeedInvoice: "Choose an example invoice before simulating the payment.",
+    walletMempool: "Mempool · unconfirmed",
+    walletConf1: "1 confirmation",
+    walletConf6: "6 confirmations",
+    walletSee1: "See 1 confirmation",
+    walletSee6: "See 6 confirmations",
+    walletPaid: "Payment settled",
+    walletFailed: "Payment not sent · no liquidity on the route",
+    walletReset: "Reset example balances",
+    walletQuestions: "Verification questions",
+    walletNoInputs: "Only example recipients and invoices are shown. There are no fields for phrases, keys, or real addresses.",
+    walletFeeAria: "Example fee priority",
+    walletPresetAria: "Example on-chain recipients",
+    walletInvoiceAria: "Example Lightning invoices",
+    walletTabAria: "Example send type",
+    fxReference: "1 ₿ = 100,000,000 sats",
+    statusIconOk: "Success",
+    statusIconFail: "Safe failure",
+    checkAnswer: "Check answer",
   },
 };
 

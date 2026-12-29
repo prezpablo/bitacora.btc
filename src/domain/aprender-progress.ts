@@ -10,6 +10,7 @@ export type Certainty = "sure" | "hunch" | "try";
 export type LearnMode = "step" | "calm";
 export type DoorId = "cuidar" | "dinero" | "dentro";
 export type LeitnerBox = 1 | 2 | 3 | 4;
+export type WalletCurrency = "USD" | "UYU" | "ARS" | "BRL" | "MXN" | "CLP" | "COP";
 
 const iso = z.string().min(10).max(40);
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -35,6 +36,44 @@ export const AlbumDownloadSchema = z
     nonce: z.string().regex(/^[0-9a-f]{8}$/).nullable(),
     nickname: z.string().max(24).nullable(),
     kind: z.enum(["jpg", "png"]),
+  })
+  .strict();
+
+const LabSealSchema = z
+  .object({
+    choice: z.string().min(1).max(8),
+    certainty: z.enum(["sure", "hunch", "try"]),
+    accuracy: z.boolean(),
+    at: iso,
+  })
+  .strict();
+
+const WalletQuestionSchema = z
+  .object({
+    choice: z.number().int().min(0).max(2),
+    correct: z.boolean(),
+    at: iso,
+  })
+  .strict();
+
+export const Phase2ProgressSchema = z
+  .object({
+    quantum: z.record(z.string().max(40), LabSealSchema).default({}),
+    lightning: z.record(z.string().max(40), LabSealSchema).default({}),
+    wallet: z
+      .object({
+        currency: z.enum(["USD", "UYU", "ARS", "BRL", "MXN", "CLP", "COP"]).default("USD"),
+        questions: z.record(z.string().max(24), WalletQuestionSchema).default({}),
+        onchainTried: z.array(z.string().max(24)).max(8).default([]),
+        lightningTried: z.array(z.string().max(24)).max(8).default([]),
+      })
+      .strict()
+      .default({
+        currency: "USD",
+        questions: {},
+        onchainTried: [],
+        lightningTried: [],
+      }),
   })
   .strict();
 
@@ -88,12 +127,26 @@ export const AprenderProgressSchema = z
       )
       .optional()
       .default({}),
+    phase2: Phase2ProgressSchema.optional().default({
+      quantum: {},
+      lightning: {},
+      wallet: { currency: "USD", questions: {}, onchainTried: [], lightningTried: [] },
+    }),
   })
   .strict();
 
 export type Finding = z.infer<typeof FindingSchema>;
 export type AlbumDownload = z.infer<typeof AlbumDownloadSchema>;
+export type Phase2Progress = z.infer<typeof Phase2ProgressSchema>;
 export type AprenderProgress = z.infer<typeof AprenderProgressSchema>;
+
+export function emptyPhase2(): Phase2Progress {
+  return {
+    quantum: {},
+    lightning: {},
+    wallet: { currency: "USD", questions: {}, onchainTried: [], lightningTried: [] },
+  };
+}
 
 export type StorageLike = {
   getItem(key: string): string | null;
@@ -143,6 +196,7 @@ export function emptyProgress(): AprenderProgress {
     reviewsDone: 0,
     u1Check: null,
     myths: {},
+    phase2: emptyPhase2(),
   };
 }
 
@@ -203,7 +257,12 @@ export function hasExistingProgress(progress: AprenderProgress): boolean {
     progress.album21.sealed.length > 0 ||
     progress.constancyDays.length > 0 ||
     progress.reviewsDone > 0 ||
-    Boolean(progress.preferredDoor)
+    Boolean(progress.preferredDoor) ||
+    Object.keys(progress.phase2?.quantum ?? {}).length > 0 ||
+    Object.keys(progress.phase2?.lightning ?? {}).length > 0 ||
+    Object.keys(progress.phase2?.wallet.questions ?? {}).length > 0 ||
+    (progress.phase2?.wallet.onchainTried.length ?? 0) > 0 ||
+    (progress.phase2?.wallet.lightningTried.length ?? 0) > 0
   );
 }
 

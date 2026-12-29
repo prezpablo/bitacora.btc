@@ -19,6 +19,9 @@ export function FieldNotebook({
   onWipe,
   onOpenScene,
   onOpenMyths,
+  onOpenQuantum,
+  onOpenLightning,
+  onOpenWallet,
   onOpenAlbum,
   onReview,
 }: {
@@ -28,6 +31,9 @@ export function FieldNotebook({
   onWipe: () => void;
   onOpenScene: (id: string) => void;
   onOpenMyths: () => void;
+  onOpenQuantum: () => void;
+  onOpenLightning: () => void;
+  onOpenWallet: () => void;
   onOpenAlbum: () => void;
   onReview: (sceneId: string) => void;
 }) {
@@ -153,6 +159,15 @@ export function FieldNotebook({
       <div className="flex flex-wrap gap-2">
         <button type="button" className="ap-btn" onClick={onOpenMyths}>
           {tCopy(lang, "mythsEntry")}
+        </button>
+        <button type="button" className="ap-btn" onClick={onOpenQuantum}>
+          {tCopy(lang, "quantumEntry")}
+        </button>
+        <button type="button" className="ap-btn" onClick={onOpenLightning}>
+          {tCopy(lang, "lightningEntry")}
+        </button>
+        <button type="button" className="ap-btn" onClick={onOpenWallet}>
+          {tCopy(lang, "walletEntry")}
         </button>
         <button type="button" className="ap-btn" onClick={onOpenAlbum}>
           {tCopy(lang, "albumEntry")}

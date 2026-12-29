@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { tCopy } from "@/content/aprender/copy";
 import { sceneById, unitsFor } from "@/content/aprender/load";
 import {
+  emptyPhase2,
   emptyProgress,
   markReviewDone,
   readProgress,
@@ -12,6 +13,7 @@ import {
   type Certainty,
   type DoorId,
   type LearnMode,
+  type WalletCurrency,
 } from "@/domain/aprender-progress";
 import { reachedCardIds, sceneUnlocked, u1ScenesDone } from "@/domain/aprender-milestones";
 import { albumPack } from "@/content/aprender/load";
@@ -22,9 +24,12 @@ import { CuriosityDoors } from "./curiosity-doors";
 import { DecisionScene } from "./decision-scene";
 import { FieldNotebook } from "./field-notebook";
 import { HashOnboarding } from "./hash-onboarding";
+import { LightningChannelLab } from "./lightning-channel-lab";
 import { MythsDeck } from "./myths-deck";
+import { QuantumExposureLab } from "./quantum-exposure-lab";
 import { U1Check } from "./u1-check";
 import { UnitReading } from "./unit-reading";
+import { WalletSim } from "./wallet-sim";
 import { WorkbenchSim } from "./workbench-sim";
 import "./aprender.css";
 
@@ -41,6 +46,7 @@ export function AprenderApp() {
   const [replay, setReplay] = useState(false);
   const [sceneId, setSceneId] = useState<string | null>(null);
   const [showMyths, setShowMyths] = useState(false);
+  const [lab, setLab] = useState<"quantum" | "lightning" | "wallet" | null>(null);
   const [live, setLive] = useState("");
 
   useEffect(() => {
@@ -56,6 +62,7 @@ export function AprenderApp() {
       setReplay(false);
       setSceneId(null);
       setShowMyths(false);
+      setLab(null);
       setLive("");
     };
     window.addEventListener(USER_DATA_WIPED_EVENT, onWiped);
@@ -158,6 +165,7 @@ export function AprenderApp() {
             setReplay(false);
             setSceneId(null);
             setShowMyths(false);
+            setLab(null);
           }}
           onOpenScene={(id) => {
             if (!sceneUnlocked(progress, id) && progress.findings.every((f) => f.sceneId !== id)) {
@@ -165,16 +173,37 @@ export function AprenderApp() {
             }
             setSceneId(id);
             setShowMyths(false);
+            setLab(null);
           }}
           onOpenMyths={() => {
             setShowMyths(true);
+            setLab(null);
+            setSceneId(null);
+          }}
+          onOpenQuantum={() => {
+            setLab("quantum");
+            setShowMyths(false);
+            setSceneId(null);
+          }}
+          onOpenLightning={() => {
+            setLab("lightning");
+            setShowMyths(false);
+            setSceneId(null);
+          }}
+          onOpenWallet={() => {
+            setLab("wallet");
+            setShowMyths(false);
             setSceneId(null);
           }}
           onOpenAlbum={() => {
             const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
             document.getElementById("album-21")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
           }}
-          onReview={(id) => setSceneId(id)}
+          onReview={(id) => {
+            setSceneId(id);
+            setShowMyths(false);
+            setLab(null);
+          }}
         />
       ) : null}
 
@@ -237,6 +266,89 @@ export function AprenderApp() {
             save({
               ...progress,
               myths: { ...progress.myths, [id]: { verdict, certainty, at: new Date().toISOString() } },
+            })
+          }
+        />
+      ) : null}
+
+      {lab === "quantum" ? (
+        <QuantumExposureLab
+          lang={lang}
+          labels={labels}
+          mode={progress.mode}
+          onSealed={(sceneId, choice, accuracy, certainty) =>
+            save({
+              ...progress,
+              phase2: {
+                ...(progress.phase2 ?? emptyPhase2()),
+                quantum: {
+                  ...(progress.phase2?.quantum ?? {}),
+                  [sceneId]: { choice, certainty, accuracy, at: new Date().toISOString() },
+                },
+              },
+            })
+          }
+        />
+      ) : null}
+
+      {lab === "lightning" ? (
+        <LightningChannelLab
+          lang={lang}
+          labels={labels}
+          mode={progress.mode}
+          onSealed={(sceneId, choice, accuracy, certainty) =>
+            save({
+              ...progress,
+              phase2: {
+                ...(progress.phase2 ?? emptyPhase2()),
+                lightning: {
+                  ...(progress.phase2?.lightning ?? {}),
+                  [sceneId]: { choice, certainty, accuracy, at: new Date().toISOString() },
+                },
+              },
+            })
+          }
+        />
+      ) : null}
+
+      {lab === "wallet" ? (
+        <WalletSim
+          lang={lang}
+          currency={(progress.phase2?.wallet.currency ?? "USD") as WalletCurrency}
+          onCurrency={(currency) =>
+            save({
+              ...progress,
+              phase2: {
+                ...(progress.phase2 ?? emptyPhase2()),
+                wallet: { ...(progress.phase2?.wallet ?? emptyPhase2().wallet), currency },
+              },
+            })
+          }
+          onTried={(kind, id) => {
+            const wallet = progress.phase2?.wallet ?? emptyPhase2().wallet;
+            const key = kind === "onchain" ? "onchainTried" : "lightningTried";
+            const list = wallet[key].includes(id) ? wallet[key] : [...wallet[key], id];
+            save({
+              ...progress,
+              phase2: {
+                ...(progress.phase2 ?? emptyPhase2()),
+                wallet: { ...wallet, [key]: list },
+              },
+            });
+          }}
+          onQuestion={(id, choice, correct) =>
+            save({
+              ...progress,
+              phase2: {
+                ...(progress.phase2 ?? emptyPhase2()),
+                wallet: {
+                  ...(progress.phase2?.wallet ?? emptyPhase2().wallet),
+                  questions: {
+                    ...(progress.phase2?.wallet.questions ?? {}),
+                    [id]: { choice, correct, at: new Date().toISOString() },
+                  },
+                },
+              },
             })
           }
         />

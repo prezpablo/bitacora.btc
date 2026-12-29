@@ -230,6 +230,81 @@
   padding: 1.25rem;
 }
 
+.ap-fx {
+  font-family: "Ubuntu Mono", ui-monospace, monospace;
+  font-size: 0.8125rem;
+  color: var(--ap-text-muted);
+}
+
+.ap-btc {
+  font-family: "DejaVu Sans", "Noto Sans Symbols", "Segoe UI Symbol", sans-serif;
+}
+
+.ap-currency-opt {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 6px;
+  border: 1px solid #8a847c;
+  background: #efece7;
+  color: #1d1d1b;
+}
+
+.ap-currency-opt[data-checked="true"] {
+  background: #9a5600;
+  color: #ffffff;
+  border-color: #9a5600;
+}
+
+.ap-channel {
+  display: flex;
+  height: 28px;
+  overflow: hidden;
+  border: 1px solid #8a847c;
+  border-radius: 6px;
+  background: #efece7;
+}
+
+.ap-channel-out {
+  display: block;
+  height: 100%;
+  background: #9a5600;
+}
+
+.ap-channel-in {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(
+    -45deg,
+    #efece7,
+    #efece7 6px,
+    #8a847c 6px,
+    #8a847c 8px
+  );
+}
+
+.ap-hops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+}
+
+.ap-hops li {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid #8a847c;
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+.ap-hops li:not(:last-child)::after {
+  content: "→";
+  margin-left: 0.5rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .aprender-root *,
   .aprender-album-frame * {

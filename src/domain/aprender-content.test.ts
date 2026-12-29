@@ -56,6 +56,30 @@ test("MythsDeck ships five LATAM myths in es/pt/en", () => {
   assert.equal(es.mythsDeck.items[2].verdict, "depende");
 });
 
+test("Phase 2 modules keep es/pt/en key parity and Optech source", () => {
+  const es = readJson("modulos-nuevos-v2.es.json");
+  const pt = readJson("modulos-nuevos-v2.pt.json");
+  const en = readJson("modulos-nuevos-v2.en.json");
+  assert.deepEqual(keysOf(pt), keysOf(es));
+  assert.deepEqual(keysOf(en), keysOf(es));
+  assert.equal(es.modules.quantumExposureLab.scenes.length, 2);
+  assert.equal(es.modules.lightningChannelLab.scenes.length, 3);
+  assert.equal(es.modules.walletSim.onchainPresets.length, 3);
+  assert.equal(es.modules.walletSim.lightningInvoices.length, 3);
+  assert.equal(es.modules.walletSim.verificationQuestions.length, 2);
+  assert.equal(es.modules.walletSim.initialBalancesSats.onchain, 250000);
+  assert.equal(es.modules.walletSim.initialBalancesSats.lightning, 80000);
+  assert.equal(es.modules.walletSim.currencyConversion.livePriceApi, false);
+  assert.deepEqual(
+    es.modules.walletSim.currencyConversion.currencies.map((c: { id: string }) => c.id),
+    ["USD", "UYU", "ARS", "BRL", "MXN", "CLP", "COP"],
+  );
+  assert.equal(es.sources[0], "https://bitcoinops.org/en/topics/quantum-resistance/");
+  const blob = JSON.stringify(es);
+  assert.match(blob, /Datos de ejemplo/);
+  assert.doesNotMatch(blob, /BTC Map oficial|es BTC Map/);
+});
+
 test("legal cookies table lists bitacora-aprender-v1 in es pt en", () => {
   const legal = readFileSync(new URL("./legal-eu.ts", import.meta.url), "utf8");
   assert.match(legal, /\["bitacora-aprender-v1", "localStorage", "Progreso de Aprender y del álbum/);
