@@ -107,6 +107,8 @@ export type EtfFlowPayload = {
   monthUsdM: number;
   series: SeriesPoint[];
   funds: EtfFundFlow[];
+  /** Funds with a non-null value on the latest session and not listed in `missing`. Null if that count cannot be read. */
+  coverN: number | null;
 };
 
 export type ClarityPayload = {

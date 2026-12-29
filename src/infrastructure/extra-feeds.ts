@@ -834,12 +834,40 @@ const etfDaysSchema = z
     f: z.record(z.string().min(1).max(8), z.array(z.number().finite().nullable())),
     licence: z.string().url(),
     page: z.string().url(),
+    missing: z.unknown().optional(),
   })
   .refine((row) => row.t.length === row.n.length && row.n.length === row.p.length, "etf length")
   .refine((row) => Object.values(row.f).every((col) => col.length === row.t.length), "etf funds");
 
 function dayMs(from: string, offset: number) {
   return Date.parse(`${from}T00:00:00Z`) + offset * 86_400_000;
+}
+
+/** Latest session: a fund counts only with a non-null value, and not when that day lists it in `missing`. */
+export function etfCoverCount(row: {
+  from: string;
+  t: number[];
+  f: Record<string, (number | null)[]>;
+  missing?: unknown;
+}): number | null {
+  if (!row.t.length) return null;
+  const last = row.t.length - 1;
+  const day = new Date(dayMs(row.from, row.t[last]!)).toISOString().slice(0, 10);
+  let absent = new Set<string>();
+  if (row.missing != null) {
+    if (typeof row.missing !== "object" || Array.isArray(row.missing)) return null;
+    const listed = (row.missing as Record<string, unknown>)[day];
+    if (listed != null && (!Array.isArray(listed) || listed.some((ticker) => typeof ticker !== "string"))) return null;
+    if (Array.isArray(listed)) absent = new Set(listed);
+  }
+  let n = 0;
+  let seen = 0;
+  for (const [ticker, col] of Object.entries(row.f)) {
+    seen++;
+    if (col[last] != null && !absent.has(ticker)) n++;
+  }
+  if (!seen || n < 1) return null;
+  return n;
 }
 
 /** `n` is net BTC. The panel stays in USD millions: BTC × that day's price / 1e6. */
@@ -872,6 +900,7 @@ export function etfPayloadFromKeyhole(raw: unknown): EtfFlowPayload {
     monthUsdM: series.filter((p) => p.t >= lastT - 30 * 86_400_000).reduce((s, p) => s + p.v, 0),
     series,
     funds,
+    coverN: etfCoverCount(row),
   };
 }
 

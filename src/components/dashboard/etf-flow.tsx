@@ -172,7 +172,11 @@ export function EtfFlowPanel({ data }: { data: EtfFlowPayload | null }) {
             </>
           }
         />
-        <span className="text-xs text-muted-foreground">{t("etfCover")}</span>
+        <span className="text-xs text-muted-foreground">
+          {data.coverN != null && data.coverN >= 1
+            ? t("etfCover", { n: data.coverN })
+            : t("etfCoverPartial")}
+        </span>
         {data ? <span className="text-xs text-muted-foreground">{data.lastDate}</span> : null}
         <StaleStamp asOf={data?.asOf} />
         <div className="ml-auto flex gap-1">
