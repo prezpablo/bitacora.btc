@@ -248,6 +248,7 @@ export function AprenderApp() {
                 }
               }
               labels={labels}
+              fakeNotice={pack.ui.fakeDataNotice}
               mode={progress.mode}
               onSealed={(result) => {
                 const reviewing = progress.findings.some((f) => f.sceneId === scene.id) && dueNow(progress, scene.id);
@@ -282,7 +283,7 @@ export function AprenderApp() {
       ) : null}
 
       {lab === "quantum" ? (
-        <Suspense fallback={null}>
+        <Suspense fallback={<p role="status">{tCopy(lang, "labLoading")}</p>}>
         <QuantumExposureLab
           lang={lang}
           labels={labels}
@@ -304,7 +305,7 @@ export function AprenderApp() {
       ) : null}
 
       {lab === "lightning" ? (
-        <Suspense fallback={null}>
+        <Suspense fallback={<p role="status">{tCopy(lang, "labLoading")}</p>}>
         <LightningChannelLab
           lang={lang}
           labels={labels}
@@ -326,7 +327,7 @@ export function AprenderApp() {
       ) : null}
 
       {lab === "wallet" ? (
-        <Suspense fallback={null}>
+        <Suspense fallback={<p role="status">{tCopy(lang, "labLoading")}</p>}>
         <WalletSim
           lang={lang}
           currency={(progress.phase2?.wallet.currency ?? "USD") as WalletCurrency}

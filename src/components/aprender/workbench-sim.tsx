@@ -18,12 +18,14 @@ export function WorkbenchSim({
   lang,
   scene,
   labels,
+  fakeNotice,
   mode,
   onSealed,
 }: {
   lang: AppLang;
   scene: BenchScene;
   labels: { sure: string; hunch: string; try: string };
+  fakeNotice: string;
   mode: "step" | "calm";
   onSealed: (result: { accuracy: boolean; perfect: boolean; certainty: Certainty }) => void;
 }) {
@@ -49,7 +51,7 @@ export function WorkbenchSim({
 
   return (
     <div className="space-y-4">
-      <ExampleNotice lang={lang} />
+      <ExampleNotice lang={lang} text={fakeNotice} />
       {mode === "calm" ? <p className="ap-measure text-[1.125rem]">{scene.calmIntro}</p> : <p className="ap-measure">{scene.calmIntro}</p>}
       <p className="font-medium">{tCopy(lang, "workbench")}</p>
       <p className="font-medium">{scene.stepPrompt}</p>

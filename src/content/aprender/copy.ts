@@ -184,6 +184,7 @@ export const APRENDER_COPY: Record<
     routeAria: string;
     hopNoLiquidity: string;
     hopNotSent: string;
+    labLoading: string;
   }
 > = {
   es: {
@@ -311,7 +312,7 @@ export const APRENDER_COPY: Record<
     lnOpenLead: "Una transacción en la capa base abre el canal.",
     lnUpdateLead: "Los pagos se firman fuera de cadena y mueven el saldo.",
     lnRouteLead: "Un pago puede saltar por nodos intermedios con candados HTLC.",
-    lnCloseLead: "Otra transacción on-chain cierra el canal y liquida el saldo. El cierre puede ser de común acuerdo o forzado, con una espera antes de poder gastar esos fondos.",
+    lnCloseLead: "Otra transacción on-chain cierra el canal y liquida el saldo. El cierre puede ser de común acuerdo o forzado; en el forzado, quien lo inició debe esperar un tiempo antes de poder gastar esos fondos.",
     lnYou: "Vos",
     lnBridge: "Nodo puente",
     lnMerchant: "Comercio",
@@ -370,6 +371,7 @@ export const APRENDER_COPY: Record<
     routeAria: "Ruta del pago de ejemplo",
     hopNoLiquidity: "Sin liquidez",
     hopNotSent: "No enviado",
+    labLoading: "Cargando…",
   },
   pt: {
     notebook: "Caderno de Campo",
@@ -496,7 +498,7 @@ export const APRENDER_COPY: Record<
     lnOpenLead: "Uma transação na camada base abre o canal.",
     lnUpdateLead: "Os pagamentos são assinados fora da cadeia e movem o saldo.",
     lnRouteLead: "Um pagamento pode saltar por nós intermediários com travas HTLC.",
-    lnCloseLead: "Outra transação on-chain fecha o canal e liquida o saldo. O fechamento pode ser de comum acordo ou forçado, com uma espera antes de poder gastar esses fundos.",
+    lnCloseLead: "Outra transação on-chain fecha o canal e liquida o saldo. O fechamento pode ser de comum acordo ou forçado; no forçado, quem o iniciou deve esperar um tempo antes de poder gastar esses fundos.",
     lnYou: "Você",
     lnBridge: "Nó ponte",
     lnMerchant: "Comércio",
@@ -555,6 +557,7 @@ export const APRENDER_COPY: Record<
     routeAria: "Rota do pagamento de exemplo",
     hopNoLiquidity: "Sem liquidez",
     hopNotSent: "Não enviado",
+    labLoading: "Carregando…",
   },
   en: {
     notebook: "Field notebook",
@@ -681,7 +684,7 @@ export const APRENDER_COPY: Record<
     lnOpenLead: "One base-layer transaction opens the channel.",
     lnUpdateLead: "Payments are signed off-chain and move the balance.",
     lnRouteLead: "A payment can hop through intermediate nodes with HTLC locks.",
-    lnCloseLead: "Another on-chain transaction closes the channel and settles the balance. The close can be mutual or forced, with a wait before you can spend those funds.",
+    lnCloseLead: "Another on-chain transaction closes the channel and settles the balance. The close can be mutual or forced; in a forced close, whoever started it must wait a while before spending those funds.",
     lnYou: "You",
     lnBridge: "Bridge node",
     lnMerchant: "Merchant",
@@ -740,6 +743,7 @@ export const APRENDER_COPY: Record<
     routeAria: "Example payment route",
     hopNoLiquidity: "No liquidity",
     hopNotSent: "Not sent",
+    labLoading: "Loading…",
   },
 };
 

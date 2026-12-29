@@ -119,6 +119,15 @@ test("example notice and illustrative rate line stay in es, pt and en", () => {
   assert.match(copy, /not a market quote/);
 });
 
+test("Phase 1 workbench keeps the original fictional-example notice", () => {
+  const es = readFileSync(new URL("../content/aprender/units-u0-u3.es.json", import.meta.url), "utf8");
+  const pt = readFileSync(new URL("../content/aprender/units-u0-u3.pt.json", import.meta.url), "utf8");
+  const en = readFileSync(new URL("../content/aprender/units-u0-u3.en.json", import.meta.url), "utf8");
+  assert.match(es, /Todos los ejemplos de este taller son ficticios/);
+  assert.match(pt, /Todos os exemplos desta oficina são fictícios/);
+  assert.match(en, /All examples in this workshop are fictional/);
+});
+
 test("quantum comparison cards use the corrected es/pt/en copy", () => {
   const copy = readFileSync(new URL("../content/aprender/copy.ts", import.meta.url), "utf8");
   assert.match(copy, /Dirección nueva, sin gastar todavía/);
