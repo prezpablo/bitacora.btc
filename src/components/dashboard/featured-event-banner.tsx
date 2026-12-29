@@ -87,9 +87,9 @@ function FeaturedEventCard({ event }: { event: FeaturedEvent }) {
 
   return (
     <section aria-labelledby={`${kickerId} ${titleId}`}>
-      <figure className="flex flex-col overflow-hidden rounded-[12px] border border-[#e6d5c3] bg-[#fbf6ef] shadow-[0_10px_28px_rgba(90,55,20,0.10)] sm:flex-row sm:items-center">
+      <figure className="flex flex-col overflow-hidden rounded-[12px] border border-[#e6d5c3] bg-[#fbf6ef] shadow-[0_10px_28px_rgba(90,55,20,0.10)]">
         {src ? (
-          <picture className="flex min-h-32 justify-center bg-white sm:max-w-[68%] sm:min-h-[200px] sm:shrink-0">
+          <picture className="block w-full bg-[#fbf6ef]">
             {avif ? <source srcSet={avif} type="image/avif" /> : null}
             {webp ? <source srcSet={webp} type="image/webp" /> : null}
             <img
@@ -97,50 +97,52 @@ function FeaturedEventCard({ event }: { event: FeaturedEvent }) {
               alt={featuredText(event.alt, lang)}
               width={event.image.width}
               height={event.image.height}
-              className="block h-32 max-h-32 w-full object-contain object-left sm:h-[200px] sm:max-h-[200px] sm:w-auto sm:max-w-[46rem]"
+              className="block h-auto w-full object-contain"
               loading="lazy"
               decoding="async"
             />
           </picture>
         ) : null}
-        <figcaption className="flex min-w-0 flex-1 flex-col justify-center gap-2 px-3 py-3 sm:px-4">
-          <p id={kickerId} className="text-xs font-medium tracking-wide text-primary uppercase">
-            {t("featuredKicker")}
-          </p>
-          <p id={titleId} lang={titleLang} className="sr-only">
-            {title}
-          </p>
-          {line ? (
-            <p className="text-sm text-foreground">
-              {whenLine || !event.startsAt ? line : <time dateTime={event.startsAt}>{when}</time>}
-              {place ? ` · ${place}` : null}
+        <figcaption className="flex w-full flex-col gap-3 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-4">
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <p id={kickerId} className="text-xs font-medium tracking-wide text-primary uppercase">
+              {t("featuredKicker")}
             </p>
-          ) : null}
-          <p className="text-xs text-pretty text-muted-foreground">
-            {creditBefore}
-            <Marked text={creditName} textLang={event.lang} uiLang={lang} />
-            {creditAfter ?? ""}
-            {source ? (
-              <>
-                {" "}
-                <a
-                  href={source}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-describedby={externalId}
-                  className="underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-                >
-                  {t("featuredSourceLink")}
-                  <span className="sr-only">
-                    {" "}
-                    <Marked text={title} textLang={event.lang} uiLang={lang} />
-                  </span>
-                </a>
-              </>
+            <p id={titleId} lang={titleLang} className="sr-only">
+              {title}
+            </p>
+            {line ? (
+              <p className="text-sm text-foreground">
+                {whenLine || !event.startsAt ? line : <time dateTime={event.startsAt}>{when}</time>}
+                {place ? ` · ${place}` : null}
+              </p>
             ) : null}
-          </p>
+            <p className="text-xs text-pretty text-muted-foreground">
+              {creditBefore}
+              <Marked text={creditName} textLang={event.lang} uiLang={lang} />
+              {creditAfter ?? ""}
+              {source ? (
+                <>
+                  {" "}
+                  <a
+                    href={source}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-describedby={externalId}
+                    className="underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                  >
+                    {t("featuredSourceLink")}
+                    <span className="sr-only">
+                      {" "}
+                      <Marked text={title} textLang={event.lang} uiLang={lang} />
+                    </span>
+                  </a>
+                </>
+              ) : null}
+            </p>
+          </div>
           {links.length ? (
-            <div className="flex flex-row flex-wrap gap-2">
+            <div className="flex flex-row flex-wrap gap-2 sm:shrink-0 sm:justify-end">
               {links.map((link) => {
                 const visible = t(LINK_SHORT[link.kind]);
                 const parts = featuredLinkSplit(t(LINK_FULL[link.kind]), visible);
