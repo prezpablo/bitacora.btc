@@ -18,15 +18,12 @@ export function AfterVerify({ lang, info }: { lang: AppLang; info?: AfterVerifyI
       {info.calibration ? <p className="ap-measure">{info.calibration}</p> : null}
       {info.unitFinished ? <p className="font-medium">{info.unitFinished}</p> : null}
       {cards.map((n) => (
-        <p key={n} className="ap-ok rounded-md p-3" role="status">
-          {tCopy(lang, "cardUnlocked", { n })}
+        <p key={n} className="ap-ok flex flex-wrap items-center gap-2 rounded-md p-3" role="status">
+          <span>{tCopy(lang, "cardUnlocked", { n })}</span>
           {info.onSeeCard ? (
-            <>
-              {" · "}
-              <button type="button" className="ap-btn" onClick={info.onSeeCard}>
-                {tCopy(lang, "seeCard")}
-              </button>
-            </>
+            <button type="button" className="ap-btn" onClick={info.onSeeCard}>
+              {tCopy(lang, "seeCard")}
+            </button>
           ) : null}
         </p>
       ))}

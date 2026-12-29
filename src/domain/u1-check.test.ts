@@ -72,3 +72,9 @@ test("U1 check shuffle changes option order and scoring uses option ids", () => 
   assert.ok(fail.missedSceneIds.includes(questions[0].sceneId));
   assert.ok(fail.missedSceneIds.includes(questions[1].sceneId));
 });
+
+test("U1 fail heading asks to retry below 4 and stays gentle at 4", () => {
+  const check = readFileSync(new URL("../components/aprender/u1-check.tsx", import.meta.url), "utf8");
+  assert.match(check, /result\.score >= 4 \? "u1Almost" : "u1Retry"/);
+  assert.match(check, /result\.score\} \/ 5/);
+});

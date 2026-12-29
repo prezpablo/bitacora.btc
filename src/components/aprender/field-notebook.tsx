@@ -194,10 +194,9 @@ export function FieldNotebook({
             rel="noopener noreferrer"
           >
             {tCopy(lang, "techDocsLink")}
+            <span className="sr-only"> {tCopy(lang, "opensNewTab")}</span>
           </a>
-          <span className="ap-muted mt-1 block text-sm">
-            {tCopy(lang, "techDocsNote")} {tCopy(lang, "opensNewTab")}
-          </span>
+          <span className="ap-muted mt-1 block text-sm">{tCopy(lang, "techDocsNote")}</span>
         </p>
       ) : null}
       <p className="ap-measure text-sm">{tCopy(lang, "exportNotice")}</p>

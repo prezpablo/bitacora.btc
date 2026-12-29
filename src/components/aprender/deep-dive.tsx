@@ -18,17 +18,18 @@ export function DeepDive({ lang, moduleId }: { lang: AppLang; moduleId: string }
               rel="noopener noreferrer"
             >
               {tCopy(lang, "deepDiveDoc")}
+              <span className="sr-only"> {tCopy(lang, "opensNewTab")}</span>
             </a>
-            <p className="ap-muted text-sm">{tCopy(lang, "opensNewTab")}</p>
           </li>
         ) : null}
         {pack.links.map((link) => (
           <li key={link.url + link.title}>
             <a className="ap-deep-link" href={link.url} target="_blank" rel="noopener noreferrer">
               {link.title}
+              <span className="sr-only"> {tCopy(lang, "opensNewTab")}</span>
             </a>
             <p className="ap-muted text-sm">
-              {tCopy(lang, "deepDiveLang", { lang: link.lang })} · {link.note} {tCopy(lang, "opensNewTab")}
+              {tCopy(lang, "deepDiveLang", { lang: link.lang })} · {link.note}
             </p>
           </li>
         ))}

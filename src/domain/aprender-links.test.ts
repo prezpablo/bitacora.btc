@@ -62,8 +62,11 @@ test("notebook technical-texts link is https and marked noopener", () => {
   assert.match(notebook, /TECH_DOCS_INDEX/);
   assert.match(notebook, /rel="noopener noreferrer"/);
   assert.match(notebook, /target="_blank"/);
+  assert.match(notebook, /className="sr-only"> \{tCopy\(lang, "opensNewTab"\)\}/);
   assert.match(dive, /rel="noopener noreferrer"/);
   assert.match(dive, /target="_blank"/);
+  assert.equal((dive.match(/className="sr-only"> \{tCopy\(lang, "opensNewTab"\)\}/g) ?? []).length, 2);
+  assert.doesNotMatch(dive, /opensNewTab"\)\}<\/p>/);
   assert.equal(TECH_DOCS_INDEX, "https://github.com/prezpablo/bitacora.btc/tree/main/docs/aprender");
 });
 
@@ -79,5 +82,7 @@ test("docs/aprender ships the six topic files and the index", () => {
   ]) {
     const text = readFileSync(new URL(`../../docs/aprender/${name}`, import.meta.url), "utf8");
     assert.ok(text.length > 40, name);
+    const quotes = [...text.matchAll(/[«"]([^»"]{80,})[»"]/g)];
+    assert.equal(quotes.length, 0, `${name} has a long quoted passage`);
   }
 });

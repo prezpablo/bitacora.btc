@@ -64,7 +64,7 @@ export function U1Check({
           ) : (
             <div className="ap-warn space-y-2 rounded-md p-3">
               <p>
-                {tCopy(lang, "u1Almost")} ({result.score} / 5)
+                {tCopy(lang, result.score >= 4 ? "u1Almost" : "u1Retry")} ({result.score} / 5)
               </p>
               <p className="font-medium">{tCopy(lang, "reviewScenes")}</p>
               <ul className="space-y-1">

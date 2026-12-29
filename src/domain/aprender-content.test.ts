@@ -184,6 +184,7 @@ test("Aprender copy keeps es/pt/en keys for the new notebook and check strings",
     "cardUnlocked",
     "u1Passed",
     "u1Almost",
+    "u1Retry",
   ]) {
     const hits = copy.match(new RegExp(`${key}:`, "g")) ?? [];
     assert.equal(hits.length, 4, key);
@@ -194,6 +195,12 @@ test("Aprender copy keeps es/pt/en keys for the new notebook and check strings",
   assert.match(copy, /Para profundizar/);
   assert.match(copy, /Para se aprofundar/);
   assert.match(copy, /Go deeper/);
+  assert.match(copy, /Se abre en GitHub, en una pestaña nueva/);
+  assert.match(copy, /Abre no GitHub, em uma nova aba/);
+  assert.match(copy, /Opens on GitHub in a new tab/);
+  assert.match(copy, /Repasá estas escenas y volvé a intentar/);
+  assert.match(copy, /Revise estas cenas e tente de novo/);
+  assert.match(copy, /Review these scenes and try again/);
 });
 
 test("legal cookies table lists bitacora-aprender-v1 in es pt en", () => {

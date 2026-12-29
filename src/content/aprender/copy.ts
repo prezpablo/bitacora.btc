@@ -198,6 +198,7 @@ export const APRENDER_COPY: Record<
     unitFinished: string;
     u1Passed: string;
     u1Almost: string;
+    u1Retry: string;
     doorStart: string;
     startSuggested: string;
     constancyDays: string;
@@ -408,7 +409,7 @@ export const APRENDER_COPY: Record<
     labLoading: "Cargando…",
     findingsEmpty: "Todavía no sellaste hallazgos. Abrí una escena y verificá tu respuesta.",
     techDocsLink: "Textos técnicos en el repositorio",
-    techDocsNote: "Explicaciones más detalladas, paso a paso. Se abre en GitHub.",
+    techDocsNote: "Explicaciones más detalladas, paso a paso. Se abre en GitHub, en una pestaña nueva.",
     opensNewTab: "Se abre en una pestaña nueva",
     deepDiveTitle: "Para profundizar",
     deepDiveLang: "Idioma: {lang}",
@@ -419,6 +420,7 @@ export const APRENDER_COPY: Record<
     unitFinished: "Terminaste U{n}",
     u1Passed: "Aprobaste: {n} de 5. Se habilitó la carta 9.",
     u1Almost: "Te faltó poco: repasá estas escenas",
+    u1Retry: "Repasá estas escenas y volvé a intentar",
     doorStart: "Empezar por: {title}",
     startSuggested: "Abrir esa escena",
     constancyDays: "{n} días distintos",
@@ -628,7 +630,7 @@ export const APRENDER_COPY: Record<
     labLoading: "Carregando…",
     findingsEmpty: "Você ainda não selou descobertas. Abra uma cena e verifique sua resposta.",
     techDocsLink: "Textos técnicos no repositório",
-    techDocsNote: "Explicações mais detalhadas, passo a passo. Abre no GitHub.",
+    techDocsNote: "Explicações mais detalhadas, passo a passo. Abre no GitHub, em uma nova aba.",
     opensNewTab: "Abre em uma nova aba",
     deepDiveTitle: "Para se aprofundar",
     deepDiveLang: "Idioma: {lang}",
@@ -639,6 +641,7 @@ export const APRENDER_COPY: Record<
     unitFinished: "Você terminou a U{n}",
     u1Passed: "Você passou: {n} de 5. A carta 9 foi habilitada.",
     u1Almost: "Faltou pouco: revise estas cenas",
+    u1Retry: "Revise estas cenas e tente de novo",
     doorStart: "Começar por: {title}",
     startSuggested: "Abrir essa cena",
     constancyDays: "{n} dias distintos",
@@ -848,7 +851,7 @@ export const APRENDER_COPY: Record<
     labLoading: "Loading…",
     findingsEmpty: "You haven't sealed any findings yet. Open a scene and check your answer.",
     techDocsLink: "Technical texts in the repository",
-    techDocsNote: "More detailed explanations, step by step. Opens on GitHub.",
+    techDocsNote: "More detailed, step-by-step explanations. Opens on GitHub in a new tab.",
     opensNewTab: "Opens in a new tab",
     deepDiveTitle: "Go deeper",
     deepDiveLang: "Language: {lang}",
@@ -859,6 +862,7 @@ export const APRENDER_COPY: Record<
     unitFinished: "You finished U{n}",
     u1Passed: "You passed: {n} of 5. Card 9 is now available.",
     u1Almost: "Almost: review these scenes",
+    u1Retry: "Review these scenes and try again",
     doorStart: "Start with: {title}",
     startSuggested: "Open that scene",
     constancyDays: "{n} different days",
