@@ -1,4 +1,10 @@
 const FLAG = "bitacora-storage";
+/**
+ * Versión del aviso de almacenamiento. No sigue la versión del texto legal.
+ * Las elecciones guardadas siguen siendo «ok» o «min», sin número.
+ * Subir esta cifra solo si cambian las claves de almacenamiento.
+ */
+export const STORAGE_NOTICE_VERSION = "1";
 const EXTRA = ["bitacora-nick", "bitacora-map-csv-v1", "bitacora-places-v1", "bitacora-communities-v1"];
 /** Local learning progress. Necessary (`min`); never written through `readExtra` / `writeExtra`. */
 export const USER_DATA = ["bitacora-aprender-v1"];

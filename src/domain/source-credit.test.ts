@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
+  COINGECKO_ATTRIBUTION,
   DATA_SOURCES,
   SOURCED_WIDGETS,
   eventPlatformSources,
@@ -79,6 +80,18 @@ test("heatmap, price, news and events resolve public https pages", () => {
     eventPlatformSources(["Luma", "Meetup"]).map((s) => s.name),
     ["Luma", "Meetup"],
   );
+});
+
+test("Pulso trends show the Coingecko API attribution phrase and link", () => {
+  assert.equal(COINGECKO_ATTRIBUTION.phrase, "Powered by Coingecko");
+  assert.equal(COINGECKO_ATTRIBUTION.href, "https://www.coingecko.com/en/api");
+  const news = read("src/components/dashboard/news-cycle.tsx");
+  assert.match(news, /COINGECKO_ATTRIBUTION/);
+  assert.match(news, /COINGECKO_ATTRIBUTION\.phrase/);
+  assert.match(news, /COINGECKO_ATTRIBUTION\.href/);
+  assert.match(news, /rel="noopener noreferrer"/);
+  assert.match(news, /data-source-credit/);
+  assert.doesNotMatch(news, /DATA_SOURCES\.coingecko/);
 });
 
 test("section widgets that fetch external data stay on the credit registry", () => {

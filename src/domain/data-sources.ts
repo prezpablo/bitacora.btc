@@ -36,6 +36,15 @@ export const DATA_SOURCES = {
   bingx: { name: "BingX", href: "https://bingx.com" },
 } as const satisfies Record<string, SourceRef>;
 
+/**
+ * Frase y enlace de atribución de la API de Coingecko.
+ * Términos: «Powered by Coingecko». La página de la API pide hipervínculo a https://www.coingecko.com/en/api.
+ */
+export const COINGECKO_ATTRIBUTION = {
+  phrase: "Powered by Coingecko",
+  href: "https://www.coingecko.com/en/api",
+} as const;
+
 const VENUE_BY_NAME: Record<string, SourceRef> = {
   Hyperliquid: DATA_SOURCES.hyperliquid,
   Binance: DATA_SOURCES.binance,
