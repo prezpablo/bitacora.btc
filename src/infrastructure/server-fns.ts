@@ -115,7 +115,7 @@ export const getOnchainLive = createServerFn({ method: "POST" }).handler(async (
 
 export const getEtfFlows = createServerFn({ method: "POST" }).handler(async (): Promise<EtfFlowPayload | null> => {
   try {
-    return await withLastKnown("etf", fetchEtfFlows, (d) => d.series.length > 0 || d.lastUsdM !== 0);
+    return await withLastKnown("etf-cryptokeyhole", fetchEtfFlows, (d) => d.series.length > 0 || d.lastUsdM !== 0);
   } catch {
     return null;
   }

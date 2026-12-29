@@ -51,6 +51,18 @@ test("every registered Mercado/Pulso/Comunidad widget renders SourceCredit", () 
   }
 });
 
+test("ETF panel credits CryptoKeyhole and the CC BY 4.0 licence", () => {
+  assert.equal(DATA_SOURCES.cryptokeyhole.href, "https://cryptokeyhole.com/etf-flows/");
+  const panel = read("src/components/dashboard/etf-flow.tsx");
+  assert.match(panel, /DATA_SOURCES\.cryptokeyhole/);
+  assert.match(panel, /CC_BY_40/);
+  assert.match(panel, /etfAdapted/);
+  assert.match(panel, /etfCover/);
+  assert.doesNotMatch(panel, /Bitbo|bitbo/);
+  const credit = read("src/components/dashboard/source-credit.tsx");
+  assert.match(credit, /suffix/);
+});
+
 test("every data source href is https and named", () => {
   for (const [id, src] of Object.entries(DATA_SOURCES)) {
     assert.ok(src.name.trim(), id);

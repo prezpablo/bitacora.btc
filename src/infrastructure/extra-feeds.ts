@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { homeLookback, liquidityScore } from "@/domain";
 import { stripFeedAds } from "../domain/pulse-copy.ts";
 import { feesFromBitcoiner, feesFromEsplora, feesFromMempool, quoteReady, type FeeQuote } from "@/domain/fees";
@@ -819,106 +820,81 @@ export async function fetchPulse(_lang?: string): Promise<PulsePayload> {
   return fetchRawPulse();
 }
 
-const ETF_URL = "https://bitbo.io/treasuries/etf-flows/";
+const ETF_URL = "https://cryptokeyhole.com/api/v1/etfs/flows/days";
+const ETF_PAGE = "https://cryptokeyhole.com/etf-flows/";
 let etfCache: { at: number; data: EtfFlowPayload } | null = null;
 
-function numCell(raw: string) {
-  const n = Number(String(raw).replace(/,/g, "").replace(/[()]/g, (c) => (c === "(" ? "-" : "")));
-  return Number.isFinite(n) ? n : 0;
+const etfDaysSchema = z
+  .object({
+    asset: z.literal("BTC"),
+    from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    t: z.array(z.number().int().nonnegative()).min(1),
+    n: z.array(z.number().finite()).min(1),
+    p: z.array(z.number().finite().positive()).min(1),
+    f: z.record(z.string().min(1).max(8), z.array(z.number().finite().nullable())),
+    licence: z.string().url(),
+    page: z.string().url(),
+  })
+  .refine((row) => row.t.length === row.n.length && row.n.length === row.p.length, "etf length")
+  .refine((row) => Object.values(row.f).every((col) => col.length === row.t.length), "etf funds");
+
+function dayMs(from: string, offset: number) {
+  return Date.parse(`${from}T00:00:00Z`) + offset * 86_400_000;
 }
 
-function parseEtfTable(html: string): { date: string; t: number; usdM: number; funds: { ticker: string; usdM: number }[] }[] {
-  const tables = html.match(/<table[\s\S]*?<\/table>/i);
-  if (!tables) return [];
-  const table = tables[0]!;
-  const rows: string[][] = [];
-  for (const tr of table.matchAll(/<tr[\s\S]*?<\/tr>/gi)) {
-    const cells = [...tr[0].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map((m) =>
-      m[1].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim(),
-    );
-    if (cells.length) rows.push(cells);
-  }
-  if (rows.length < 2) return [];
-  const head = rows[0]!.map((h) => h.toUpperCase());
-  const totalIdx = head.findIndex((h) => h === "TOTALS" || h === "TOTAL");
-  const skip = new Set(["DATE", "TOTALS", "TOTAL"]);
-  const out: { date: string; t: number; usdM: number; funds: { ticker: string; usdM: number }[] }[] = [];
-  for (const cells of rows.slice(1)) {
-    const date = cells[0] || "";
-    if (!/^[A-Za-z]{3} /.test(date)) continue;
-    const t = Date.parse(date + " UTC");
-    if (!Number.isFinite(t)) continue;
-    const usdM = totalIdx >= 0 ? numCell(cells[totalIdx] || "0") : numCell(cells[cells.length - 1] || "0");
-    const funds = head
-      .map((ticker, i) => ({ ticker, usdM: numCell(cells[i] || "0") }))
-      .filter((f) => !skip.has(f.ticker) && f.ticker.length <= 5);
-    out.push({ date, t, usdM, funds });
-  }
-  return out;
-}
-
-function parseEtfJsHistory(html: string, kind: "Btc" | "Usd"): SeriesPoint[] {
-  const start = html.indexOf(`const history${kind} = [`);
-  if (start < 0) return [];
-  const end = html.indexOf(`mergedHistory${kind}`, start);
-  const chunk = html.slice(start, end > start ? end : start + 120_000);
-  const pairs = [...chunk.matchAll(/getPreviousBusinessDay\((\d+)\),\s*truncate\(([-\d.]+)/g)];
-  return pairs.map((m) => ({ t: Number(m[1]), v: Number(m[2]) })).filter((p) => Number.isFinite(p.t) && Number.isFinite(p.v));
+/** `n` is net BTC. The panel stays in USD millions: BTC × that day's price / 1e6. */
+export function etfPayloadFromKeyhole(raw: unknown): EtfFlowPayload {
+  const row = etfDaysSchema.parse(raw);
+  const series: SeriesPoint[] = row.t.map((offset, i) => ({
+    t: dayMs(row.from, offset),
+    v: (row.n[i]! * row.p[i]!) / 1_000_000,
+  }));
+  const last = series.length - 1;
+  const lastT = series[last]!.t;
+  const lastBtc = row.n[last]!;
+  const lastUsdM = series[last]!.v;
+  const funds = Object.entries(row.f)
+    .map(([ticker, col]) => {
+      const btc = col[last];
+      if (btc == null || btc === 0) return null;
+      return { ticker, usdM: (btc * row.p[last]!) / 1_000_000 };
+    })
+    .filter((f): f is { ticker: string; usdM: number } => f != null)
+    .sort((a, b) => Math.abs(b.usdM) - Math.abs(a.usdM));
+  return {
+    asOf: Date.now(),
+    source: "CryptoKeyhole",
+    url: ETF_PAGE,
+    lastDate: new Date(lastT).toISOString().slice(0, 10),
+    lastUsdM,
+    lastBtc,
+    weekUsdM: series.filter((p) => p.t >= lastT - 7 * 86_400_000).reduce((s, p) => s + p.v, 0),
+    monthUsdM: series.filter((p) => p.t >= lastT - 30 * 86_400_000).reduce((s, p) => s + p.v, 0),
+    series,
+    funds,
+  };
 }
 
 export async function fetchEtfFlows(): Promise<EtfFlowPayload> {
   const now = Date.now();
   if (etfCache && now - etfCache.at < 15 * 60_000) return etfCache.data;
-  const res = await fetch(ETF_URL, {
-    cache: "no-store",
-    headers: {
-      Accept: "text/html",
-      "User-Agent": "Mozilla/5.0 (compatible; bitacora.btc/1.0)",
-    },
-  });
-  if (!res.ok) throw new Error(`etf ${res.status}`);
-  const html = await res.text();
-  const days = parseEtfTable(html);
-  const usdHist = parseEtfJsHistory(html, "Usd");
-  const btcHist = parseEtfJsHistory(html, "Btc");
-  if (!days.length && !usdHist.length && !btcHist.length) throw new Error("etf empty");
-  const last = days[0];
-  const lastUsdFromTable = last?.usdM ?? 0;
-  const lastBtcRaw = btcHist.length ? btcHist[btcHist.length - 1]!.v : null;
-  let series: SeriesPoint[] = usdHist.length ? usdHist : [];
-  if (series.length) {
-    const lastH = series[series.length - 1]!.v;
-    if (last && Math.abs(lastH) > 1 && Math.abs(lastUsdFromTable) > 1) {
-      const ratio = Math.abs(lastH / lastUsdFromTable);
-      if (ratio > 8 || ratio < 0.12) {
-        series = series.map((p) => ({ t: p.t, v: p.v / (lastH / lastUsdFromTable) }));
-      }
-    }
-  } else if (days.length) {
-    series = days.slice().reverse().map((d) => ({ t: d.t, v: d.usdM }));
-  } else if (btcHist.length && lastBtcRaw && lastUsdFromTable) {
-    const px = lastUsdFromTable / lastBtcRaw;
-    series = btcHist.map((p) => ({ t: p.t, v: p.v * px }));
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 12_000);
+  try {
+    const res = await fetch(ETF_URL, {
+      signal: ctrl.signal,
+      cache: "no-store",
+      headers: {
+        Accept: "application/json",
+        "User-Agent": "bitacora.btc/1.0",
+      },
+    });
+    if (!res.ok) throw new Error(`etf ${res.status}`);
+    const data = etfPayloadFromKeyhole(await res.json());
+    if (!data.series.length) throw new Error("etf empty");
+    etfCache = { at: Date.now(), data };
+    return data;
+  } finally {
+    clearTimeout(timer);
   }
-  const lastUsdM = last?.usdM ?? series[series.length - 1]?.v ?? 0;
-  const lastDate =
-    last?.date ||
-    (series.length ? new Date(series[series.length - 1]!.t).toISOString().slice(0, 10) : "—");
-  const lastT = series[series.length - 1]?.t ?? Date.now();
-  const weekUsdM = series.filter((p) => p.t >= lastT - 7 * 86_400_000).reduce((s, p) => s + p.v, 0);
-  const monthUsdM = series.filter((p) => p.t >= lastT - 30 * 86_400_000).reduce((s, p) => s + p.v, 0);
-  const data: EtfFlowPayload = {
-    asOf: Date.now(),
-    source: "Bitbo",
-    url: ETF_URL,
-    lastDate,
-    lastUsdM,
-    lastBtc: lastBtcRaw,
-    weekUsdM,
-    monthUsdM,
-    series,
-    funds: last ? last.funds.filter((f) => f.usdM !== 0).sort((a, b) => Math.abs(b.usdM) - Math.abs(a.usdM)) : [],
-  };
-  etfCache = { at: Date.now(), data };
-  return data;
 }

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { SourceRef } from "@/domain/data-sources";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -5,10 +6,12 @@ import { cn } from "@/lib/utils";
 export function SourceCredit({
   sources,
   extra,
+  suffix,
   className,
 }: {
   sources: SourceRef | SourceRef[];
   extra?: string;
+  suffix?: ReactNode;
   className?: string;
 }) {
   const t = useT();
@@ -31,6 +34,7 @@ export function SourceCredit({
           </a>
         </span>
       ))}
+      {suffix}
       {extra ? ` · ${extra}` : null}
     </p>
   );

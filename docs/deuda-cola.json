@@ -1094,7 +1094,7 @@
       "open": true,
       "kind": "manual",
       "phase": "otros",
-      "done": "15 dic 2026, revisión BitDude/Mercado, main 3e45e48. ETF se scrapea del HTML de bitbo.io (tabla + historyUsd/historyBtc). Con copia previa, withLastKnown la sirve; sin copia, null y el panel desaparece (D-MKT, cerrado). Evaluar una fuente de respaldo. Relacionado con D-REV15-01 y D-REV15-03."
+      "done": "29 dic 2026. La fuente pasó de bitbo.io a CryptoKeyhole (JSON público, CC BY 4.0). La copia local usa la clave etf-cryptokeyhole. Cobertura parcial. Sigue faltando una fuente de respaldo. Relacionado con D-REV15-01."
     },
     {
       "id": "D-REV15-03",

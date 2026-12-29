@@ -235,7 +235,7 @@ export const THIRD_PARTIES: ThirdParty[] = [
   {
     hosts: [
       "api.alternative.me",
-      "bitbo.io",
+      "cryptokeyhole.com",
       "gamma-api.polymarket.com",
       "clob.polymarket.com",
       "api.coingecko.com",
@@ -244,9 +244,9 @@ export const THIRD_PARTIES: ThirdParty[] = [
     country: SEVERAL,
     side: "server",
     why: {
-      es: "alternative.me (índice de miedo y codicia), bitbo.io (flujos de ETF al contado, desde su página pública), Polymarket (probabilidades de su mercado de predicción sobre la Ley CLARITY) y CoinGecko (tendencias de Pulso). Ven la IP del servidor, no la tuya.",
-      en: "alternative.me (Fear & Greed index), bitbo.io (spot ETF flows, from its public page), Polymarket (odds from its prediction market on the CLARITY Act) and CoinGecko (Pulso trends). They see the server IP, not yours.",
-      pt: "alternative.me (índice de medo e ganância), bitbo.io (fluxos de ETF à vista, da sua página pública), Polymarket (probabilidades do seu mercado de previsão sobre a Lei CLARITY) e CoinGecko (tendências do Pulso). Veem o IP do servidor, não o seu.",
+      es: "alternative.me (índice de miedo y codicia), CryptoKeyhole (flujos de ETF al contado, datos bajo licencia CC BY 4.0), Polymarket (probabilidades de su mercado de predicción sobre la Ley CLARITY) y CoinGecko (tendencias de Pulso). Ven la IP del servidor, no la tuya.",
+      en: "alternative.me (Fear & Greed index), CryptoKeyhole (spot ETF flows, data under CC BY 4.0), Polymarket (odds from its prediction market on the CLARITY Act) and CoinGecko (Pulso trends). They see the server IP, not yours.",
+      pt: "alternative.me (índice de medo e ganância), CryptoKeyhole (fluxos de ETF à vista, dados sob licença CC BY 4.0), Polymarket (probabilidades do seu mercado de previsão sobre a Lei CLARITY) e CoinGecko (tendências do Pulso). Veem o IP do servidor, não o seu.",
     },
   },
   {

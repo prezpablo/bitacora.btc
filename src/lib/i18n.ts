@@ -643,7 +643,8 @@ const es = {
   liveFeeDown: "sin dato",
   liveFeeStale: "Red degradada · avisar",
   etfTitle: "Flujos ETF spot",
-  etfSource: "Bitbo · EE.UU.",
+  etfCover: "Cubre 8 de los 12 ETF al contado de EE. UU.",
+  etfAdapted: "Datos adaptados",
   sourceCredit: "Fuente",
   sourceCreditAria: "Fuente: {name}. Se abre en otra pestaña.",
   etfLast: "Última sesión",
@@ -1454,7 +1455,8 @@ const en: Record<keyof typeof es, string> = {
   liveFeeDown: "no data",
   liveFeeStale: "Network degraded · notify",
   etfTitle: "Spot ETF flows",
-  etfSource: "Bitbo · US",
+  etfCover: "Covers 8 of the 12 US spot ETFs.",
+  etfAdapted: "Adapted data",
   sourceCredit: "Source",
   sourceCreditAria: "Source: {name}. Opens in a new tab.",
   etfLast: "Last session",
@@ -2265,7 +2267,8 @@ const pt: Record<keyof typeof es, string> = {
   liveFeeDown: "sem dado",
   liveFeeStale: "Rede degradada · avisar",
   etfTitle: "Fluxos ETF spot",
-  etfSource: "Bitbo · EUA",
+  etfCover: "Cobre 8 dos 12 ETF à vista dos EUA.",
+  etfAdapted: "Dados adaptados",
   sourceCredit: "Fonte",
   sourceCreditAria: "Fonte: {name}. Abre em outra aba.",
   etfLast: "Última sessão",
@@ -2500,7 +2503,7 @@ export const DATOS: Record<AppLang, DatoBlock[]> = {
     },
     {
       title: "ETF spot",
-      body: "Flujos netos de los ETF spot BTC de EE.UU. (ingreso/egreso de capital) desde Bitbo, sesión a sesión. Verde entra, rojo sale. No es mempool: es el BTC que los fondos compran o venden al contado.",
+      body: "Flujos netos de los ETF spot BTC de EE.UU. (ingreso/egreso de capital) desde CryptoKeyhole, sesión a sesión. Verde entra, rojo sale. No es mempool: es el BTC que los fondos compran o venden al contado.",
     },
     {
       title: "Globo",
@@ -2558,7 +2561,7 @@ export const DATOS: Record<AppLang, DatoBlock[]> = {
     },
     {
       title: "Spot ETFs",
-      body: "Net flows of US spot BTC ETFs (capital in/out) from Bitbo, session by session. Green in, red out. Not mempool: it is BTC the funds buy or sell in the cash market.",
+      body: "Net flows of US spot BTC ETFs (capital in/out) from CryptoKeyhole, session by session. Green in, red out. Not mempool: it is BTC the funds buy or sell in the cash market.",
     },
     {
       title: "Globe",
@@ -2616,7 +2619,7 @@ export const DATOS: Record<AppLang, DatoBlock[]> = {
     },
     {
       title: "ETFs spot",
-      body: "Fluxos líquidos dos ETFs spot BTC dos EUA (entrada/saída de capital) via Bitbo, sessão a sessão. Verde entra, vermelho sai. Não é mempool: é o BTC que os fundos compram ou vendem à vista.",
+      body: "Fluxos líquidos dos ETFs spot BTC dos EUA (entrada/saída de capital) via CryptoKeyhole, sessão a sessão. Verde entra, vermelho sai. Não é mempool: é o BTC que os fundos compram ou vendem à vista.",
     },
     {
       title: "Globo",
