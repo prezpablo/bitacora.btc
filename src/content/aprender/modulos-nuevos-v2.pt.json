@@ -13,7 +13,7 @@
       "title": "Mitos e verdades",
       "targetPhase": "Fase 1 (MVP)",
       "mechanic": "MythsDeck + CertaintyMeter",
-      "objective": "Distinguir mitos comuns na América Latina de fatos verificáveis sobre o Bitcoin, sem conselhos de investimento.",
+      "objective": "Leia cada frase e decida: mito, verdade ou depende? Depois verifique.",
       "items": [
         {
           "id": "myth-01",
@@ -52,13 +52,13 @@
       "title": "Riscos da computação quântica",
       "targetPhase": "Fase 2 (v2)",
       "mechanic": "QuantumExposureLab + CertaintyMeter",
-      "objective": "Explicar sem alarmismo qual parte do Bitcoin teria maior exposição diante de um computador quântico e quais boas práticas valem hoje.",
+      "objective": "Veja quais endereços ficariam mais expostos a um futuro computador quântico e o que você pode fazer hoje, com calma.",
       "scenes": [
         {
           "id": "q-s1-exposicion",
           "title": "Chave pública visível vs. endereço protegido por hash",
           "minutes": 4,
-          "calmIntro": "Nem toda criptografia do Bitcoin reage igual diante de um computador quântico idealizado. O algoritmo de Shor afetaria assinaturas de chave pública (ECDSA e Schnorr) se essa chave ficou visível na cadeia; já o algoritmo de Grover apenas reduz SHA-256 de 256 para ~128 bits de resistência.",
+          "calmIntro": "Um computador quântico muito potente poderia, algum dia, descobrir uma chave privada a partir da sua chave pública. Isso só importa se a chave pública já aparece na blockchain. Se você nunca gastou a partir de um endereço, a chave pública dele continua escondida atrás de um hash (uma impressão digital). Os detalhes técnicos estão em «Para se aprofundar».",
           "stepPrompt": "Compare os dois casos e escolha qual reduz sua exposição de longo prazo hoje:",
           "options": [
             {
@@ -85,7 +85,7 @@
           "id": "q-s2-migracion",
           "title": "Boas práticas hoje e migração pós-quântica por consenso",
           "minutes": 4,
-          "calmIntro": "Computadores quânticos capazes de quebrar ECDSA ainda não existem na prática, e a comunidade técnica do Bitcoin já estuda assinaturas resistentes a quântica que podem ser adotadas por consenso (soft fork) se necessário.",
+          "calmIntro": "Hoje não existe um computador quântico capaz de quebrar as assinaturas do Bitcoin. A comunidade técnica já estuda assinaturas resistentes. Se um dia for preciso, o Bitcoin poderia adotá-las se a rede entrar em acordo (isso se chama soft fork).",
           "stepPrompt": "Escolha a afirmação mais rigorosa sobre Bitcoin e computação quântica:",
           "options": [
             {
@@ -115,13 +115,13 @@
       "title": "Lightning por dentro",
       "targetPhase": "Fase 2 (v2)",
       "mechanic": "LightningChannelLab + CertaintyMeter",
-      "objective": "Entender como funciona um canal de pagamento de camada 2, liquidez de entrada e saída e roteamento em múltiplos saltos sem prometer que todo pagamento sempre chega.",
+      "objective": "Descubra como um pagamento viaja pela Lightning: canais, saldo de cada lado e saltos entre nós.",
       "scenes": [
         {
           "id": "ln-s1-canal",
           "title": "O que é um canal de pagamento",
           "minutes": 4,
-          "calmIntro": "Um canal Lightning abre com uma transação na camada base, permite trocar centenas de pagamentos assinados fora da cadeia em segundos e fecha com outra transação on-chain quando você decide liquidar.",
+          "calmIntro": "Um canal Lightning é como uma conta compartilhada entre duas partes. Ele abre com uma transação na camada base (a blockchain do Bitcoin). Depois, os pagamentos vão e voltam em segundos sem serem registrados um a um na blockchain. Ao fechar, outra transação deixa o saldo final na blockchain.",
           "stepPrompt": "Quando um canal Lightning toca a camada base?",
           "options": [
             {
@@ -148,7 +148,7 @@
           "id": "ln-s2-liquidez",
           "title": "Liquidez de saída e de entrada",
           "minutes": 4,
-          "calmIntro": "Pense num canal como um ábaco com 120.000 sats: as contas do seu lado são sua liquidez de saída (o que pode enviar) e as do outro lado são sua liquidez de entrada (o que pode receber).",
+          "calmIntro": "Pense no canal como um tubo com 120.000 sats de exemplo. O que está do seu lado é o que você pode enviar. O que está do outro lado é o que você pode receber. Cada pagamento move sats de um lado para o outro.",
           "stepPrompt": "Se o seu canal tem 80.000 sats do seu lado e 40.000 sats do lado remoto, o que é verdade?",
           "options": [
             {
@@ -175,7 +175,7 @@
           "id": "ln-s3-ruteo",
           "title": "Roteamento em múltiplos saltos e falta de liquidez",
           "minutes": 4,
-          "calmIntro": "Você não precisa de um canal direto com cada comércio: seu pagamento pode passar por nós intermediários usando travas criptográficas (HTLC) que impedem um nó de ficar com seus sats.",
+          "calmIntro": "Você não precisa de um canal direto com cada comércio. Seu pagamento pode passar por nós intermediários. Cada salto usa um cadeado com prazo (HTLC): o nó só recebe se entregar o pagamento. Se algo falhar, seus sats voltam para você.",
           "stepPrompt": "O que acontece se um nó intermediário não tiver liquidez suficiente para o seu pagamento Lightning?",
           "options": [
             {
@@ -205,7 +205,7 @@
       "title": "Simulador de Carteira (On-chain vs. Lightning)",
       "targetPhase": "Fase 2 (v2)",
       "mechanic": "WalletSim",
-      "objective": "Praticar envios fictícios pela camada base (UTXO, troco, vbytes, confirmações) e pela Lightning (faturas, saltos e rota sem liquidez) sem risco real.",
+      "objective": "Experimente envios de exemplo pela camada base e pela Lightning. Você vai ver a taxa, o troco e as confirmações.",
       "initialBalancesSats": {
         "onchain": 250000,
         "lightning": 80000

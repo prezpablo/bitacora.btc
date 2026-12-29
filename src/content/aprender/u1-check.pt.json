@@ -1,0 +1,59 @@
+{
+  "questions": [
+    {
+      "id": "u1c-sats",
+      "sceneId": "u1-s2-tope-y-sats",
+      "prompt": "O que acontece com o teto de 21 milhões se você dividir 1 bitcoin em sats?",
+      "correctId": "a",
+      "options": [
+        { "id": "a", "text": "Continua igual: só muda a unidade com que você mede." },
+        { "id": "b", "text": "Aumenta, porque há mais partes." },
+        { "id": "c", "text": "Diminui, porque os sats valem menos." }
+      ]
+    },
+    {
+      "id": "u1c-directo",
+      "sceneId": "u1-s1-entre-personas",
+      "prompt": "O que descreve um pagamento direto em Bitcoin?",
+      "correctId": "b",
+      "options": [
+        { "id": "a", "text": "Um banco precisa aprovar cada envio." },
+        { "id": "b", "text": "A rede confere as regras, sem um banco no meio." },
+        { "id": "c", "text": "Só funciona no horário bancário." }
+      ]
+    },
+    {
+      "id": "u1c-nodo",
+      "sceneId": "u1-s3-cadena-y-nodos",
+      "prompt": "O que faz um nó do Bitcoin?",
+      "correctId": "c",
+      "options": [
+        { "id": "a", "text": "Guarda os seus bitcoin por você." },
+        { "id": "b", "text": "Escolhe quais transações apagar da cadeia." },
+        { "id": "c", "text": "Guarda uma cópia do registro e confere as regras." }
+      ]
+    },
+    {
+      "id": "u1c-bitacora",
+      "sceneId": "u1-s4-que-no-es-bitacora",
+      "prompt": "O que é a Bitácora.btc?",
+      "correctId": "a",
+      "options": [
+        { "id": "a", "text": "Um mapa próprio e um espaço para aprender, sem custodiar fundos." },
+        { "id": "b", "text": "Um banco para comprar bitcoin." },
+        { "id": "c", "text": "O site oficial do BTC Map." }
+      ]
+    },
+    {
+      "id": "u1c-publico",
+      "sceneId": "u1-s3-cadena-y-nodos",
+      "prompt": "As transações na cadeia são privadas por padrão?",
+      "correctId": "b",
+      "options": [
+        { "id": "a", "text": "Sim: ninguém consegue vê-las." },
+        { "id": "b", "text": "Não: o registro é público, mesmo sem o seu nome." },
+        { "id": "c", "text": "Só os bancos as veem." }
+      ]
+    }
+  ]
+}

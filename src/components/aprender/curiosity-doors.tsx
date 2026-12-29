@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { tCopy } from "@/content/aprender/copy";
 import { unitsFor } from "@/content/aprender/load";
+import { DOOR_START, sceneTitle } from "@/content/aprender/scene-nav";
 import type { DoorId, LearnMode } from "@/domain/aprender-progress";
 import type { AppLang } from "@/lib/locale";
 
@@ -15,6 +16,7 @@ export function CuriosityDoors({
   onDoor,
   onSkip,
   onPlacement,
+  onOpenScene,
 }: {
   lang: AppLang;
   unlocked: boolean;
@@ -24,6 +26,7 @@ export function CuriosityDoors({
   onDoor: (door: DoorId) => void;
   onSkip: () => void;
   onPlacement: (score: number) => void;
+  onOpenScene: (id: string) => void;
 }) {
   const pack = unitsFor(lang);
   const [answers, setAnswers] = useState<Record<string, number>>({});
@@ -85,6 +88,14 @@ export function CuriosityDoors({
           );
         })}
       </div>
+      {door ? (
+        <p className="ap-measure">
+          {tCopy(lang, "doorStart", { title: sceneTitle(lang, DOOR_START[door]) })}{" "}
+          <button type="button" className="ap-btn" onClick={() => blocked(() => onOpenScene(DOOR_START[door]))}>
+            {tCopy(lang, "startSuggested")}
+          </button>
+        </p>
+      ) : null}
       <div className="ap-card space-y-3">
         <h4 className="font-bold">{tCopy(lang, "placement")}</h4>
         <p className="ap-measure">{tCopy(lang, "placementLead")}</p>

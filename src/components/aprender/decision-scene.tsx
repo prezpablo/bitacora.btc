@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { tCopy } from "@/content/aprender/copy";
+import { unitsFor } from "@/content/aprender/load";
 import type { Scene } from "@/content/aprender/load";
-import type { Certainty } from "@/domain/aprender-progress";
+import { calibrationKey, type Certainty } from "@/domain/aprender-progress";
 import type { AppLang } from "@/lib/locale";
+import { AfterVerify, type AfterVerifyInfo } from "./after-verify";
 import { CertaintyMeter } from "./certainty-meter";
 import { SealImg } from "./seals";
 
@@ -16,17 +18,20 @@ export function DecisionScene({
   labels,
   mode,
   onSealed,
+  after,
 }: {
   lang: AppLang;
   scene: ClueScene;
   labels: { sure: string; hunch: string; try: string };
   mode: "step" | "calm";
   onSealed: (result: { accuracy: boolean; perfect: boolean; certainty: Certainty }) => void;
+  after?: AfterVerifyInfo;
 }) {
   const [picked, setPicked] = useState<string[]>([]);
   const [certainty, setCertainty] = useState<Certainty | null>(null);
   const [review, setReview] = useState(false);
   const [hint, setHint] = useState("");
+  const [accuracy, setAccuracy] = useState(false);
 
   const items = scene.interactive.items;
   const toggle = (id: string) => {
@@ -41,9 +46,13 @@ export function DecisionScene({
     setHint("");
     setReview(true);
     const targets = items.filter((i) => i.isTarget).map((i) => i.id);
-    const accuracy = targets.every((id) => picked.includes(id)) && picked.every((id) => targets.includes(id));
-    onSealed({ accuracy, perfect: accuracy, certainty });
+    const ok = targets.every((id) => picked.includes(id)) && picked.every((id) => targets.includes(id));
+    setAccuracy(ok);
+    onSealed({ accuracy: ok, perfect: ok, certainty });
   };
+
+  const calibration =
+    review && certainty ? unitsFor(lang).ui.calibration[calibrationKey(accuracy, certainty)] : undefined;
 
   return (
     <div className="space-y-4">
@@ -88,6 +97,7 @@ export function DecisionScene({
             );
           })}
           <p className="ap-measure">{scene.summaryWhy}</p>
+          <AfterVerify lang={lang} info={{ ...after, calibration }} />
         </div>
       ) : null}
     </div>

@@ -8,7 +8,7 @@
     "title": "Mitos y verdades",
     "targetPhase": "Fase 1 (MVP)",
     "mechanic": "MythsDeck + CertaintyMeter",
-    "objective": "Distinguir mitos frecuentes en Latinoamérica de hechos verificables sobre Bitcoin, sin consejos de inversión.",
+    "objective": "Leé cada frase y decidí: ¿mito, verdad o depende? Después verificá.",
     "items": [
       {
         "id": "myth-01",

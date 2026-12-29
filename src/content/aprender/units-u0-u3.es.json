@@ -13,8 +13,8 @@
   },
   "ui": {
     "modes": {
-      "step": "Paso a paso",
-      "calm": "Lectura calma"
+      "step": "Texto normal",
+      "calm": "Texto grande"
     },
     "doors": {
       "cuidar": "Cuidar lo mío",
@@ -182,21 +182,21 @@
               {
                 "id": "b",
                 "label": "Usar sats aumenta el tope total",
-                "effect": "Incorrecto: el protocolo mantiene el techo de 21 millones sin cambios.",
+                "effect": "El protocolo mantiene el techo de 21 millones sin cambios.",
                 "isCorrect": false,
                 "why": "Dividir una unidad en fracciones más chicas no emite monedas nuevas."
               },
               {
                 "id": "c",
                 "label": "Solo se puede pagar con 1 BTC entero",
-                "effect": "Incorrecto: podés pagar montos chicos en sats.",
+                "effect": "Podés pagar montos chicos en sats.",
                 "isCorrect": false,
                 "why": "Los sats existen justamente para manejar cantidades cotidianas."
               }
             ]
           },
           "certaintyPrompt": "¿Qué tan seguro estás de cómo funciona el límite?",
-          "summaryWhy": "El techo de 21 millones está en las reglas que cada nodo revisa; partir la moneda en sats facilita el uso diario sin alterar ese límite."
+          "summaryWhy": "El tope de 21 millones está en las reglas que revisa cada nodo. Dividir en sats facilita el uso diario y no cambia ese tope."
         },
         {
           "id": "u1-s3-cadena-y-nodos",
@@ -221,14 +221,14 @@
               {
                 "id": "b",
                 "label": "Un nodo guarda mis bitcoin",
-                "effect": "Error frecuente: un nodo guarda el registro público, no tus fondos.",
+                "effect": "Un nodo guarda una copia del registro público, no tus fondos.",
                 "isCorrect": false,
                 "why": "El acceso a tus fondos está en tus llaves, no en un nodo ajeno."
               },
               {
                 "id": "c",
                 "label": "La cadena borra el historial cada mes",
-                "effect": "Incorrecto: lo que entra a la cadena queda a la vista de cualquiera.",
+                "effect": "Lo que entra a la cadena queda a la vista de cualquiera.",
                 "isCorrect": false,
                 "why": "Por eso conviene cuidar la privacidad: pseudónimo no es anónimo."
               }
@@ -309,14 +309,14 @@
               {
                 "id": "b",
                 "label": "Si se rompe el teléfono se destruyen mis bitcoin",
-                "effect": "Incorrecto: los registros siguen en la red.",
+                "effect": "Los registros siguen en la red aunque se rompa el teléfono.",
                 "isCorrect": false,
                 "why": "Solo se pierde el acceso si no guardaste ningún respaldo."
               },
               {
                 "id": "c",
                 "label": "Si otro guarda mis llaves, siguen siendo solo mías",
-                "effect": "Incorrecto: quien tiene las llaves controla el acceso.",
+                "effect": "Quien tiene las llaves controla el acceso.",
                 "isCorrect": false,
                 "why": "Por eso se dice «si no son tus llaves, no son tus bitcoin»."
               }
@@ -364,7 +364,7 @@
             ]
           },
           "certaintyPrompt": "¿Qué tan seguro estás de estos hábitos?",
-          "summaryWhy": "La red sigue andando aunque se rompa tu aparato; cuidar el respaldo en papel o metal fuera de internet es tu responsabilidad."
+          "summaryWhy": "Tu frase de recuperación es la llave de respaldo. Guardala en papel o metal, fuera de internet y lejos de cámaras."
         },
         {
           "id": "u2-s3-donde-guardar",
@@ -502,7 +502,7 @@
           "mechanic": "DecisionScene + CertaintyMeter",
           "objective": "Revisar direcciones web y canales oficiales antes de tocar un enlace.",
           "albumMilestone": null,
-          "calmIntro": "Muchas estafas en Latinoamérica copian el nombre de un sitio cambiando una sola letra en la dirección web, o pagan anuncios para aparecer primeros en el buscador.",
+          "calmIntro": "Muchas estafas copian el nombre de un sitio y cambian una sola letra. Otras pagan anuncios para aparecer primeras en el buscador.",
           "stepPrompt": "Marcá qué prácticas te protegen frente a enlaces falsos:",
           "interactive": {
             "type": "decision_clues",

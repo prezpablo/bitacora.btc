@@ -423,6 +423,38 @@
   }
 }
 
+.ap-deep-link {
+  display: inline-flex;
+  min-height: 44px;
+  min-width: 44px;
+  align-items: center;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.ap-deep summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.ap-myth-card {
+  border: 1px solid var(--ap-border-control);
+  border-radius: 8px;
+  padding: 12px;
+  background: #ffffff;
+}
+
+.ap-myth-card.is-flipped {
+  background: var(--ap-subtle);
+}
+
+.ap-channel-out,
+.ap-channel-in {
+  transition: width 280ms ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .aprender-root *,
   .aprender-album-frame * {

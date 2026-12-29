@@ -1,0 +1,59 @@
+{
+  "questions": [
+    {
+      "id": "u1c-sats",
+      "sceneId": "u1-s2-tope-y-sats",
+      "prompt": "What happens to the 21 million cap if you split 1 bitcoin into sats?",
+      "correctId": "a",
+      "options": [
+        { "id": "a", "text": "It stays the same: only the unit you measure with changes." },
+        { "id": "b", "text": "It goes up, because there are more parts." },
+        { "id": "c", "text": "It goes down, because sats are worth less." }
+      ]
+    },
+    {
+      "id": "u1c-directo",
+      "sceneId": "u1-s1-entre-personas",
+      "prompt": "What describes a direct Bitcoin payment?",
+      "correctId": "b",
+      "options": [
+        { "id": "a", "text": "A bank has to approve every send." },
+        { "id": "b", "text": "The network checks the rules, with no bank in the middle." },
+        { "id": "c", "text": "It only works during banking hours." }
+      ]
+    },
+    {
+      "id": "u1c-nodo",
+      "sceneId": "u1-s3-cadena-y-nodos",
+      "prompt": "What does a Bitcoin node do?",
+      "correctId": "c",
+      "options": [
+        { "id": "a", "text": "It holds your bitcoin for you." },
+        { "id": "b", "text": "It chooses which transactions to erase from the chain." },
+        { "id": "c", "text": "It keeps a copy of the ledger and checks the rules." }
+      ]
+    },
+    {
+      "id": "u1c-bitacora",
+      "sceneId": "u1-s4-que-no-es-bitacora",
+      "prompt": "What is Bitácora.btc?",
+      "correctId": "a",
+      "options": [
+        { "id": "a", "text": "Its own map and a place to learn, without holding funds." },
+        { "id": "b", "text": "A bank for buying bitcoin." },
+        { "id": "c", "text": "The official BTC Map site." }
+      ]
+    },
+    {
+      "id": "u1c-publico",
+      "sceneId": "u1-s3-cadena-y-nodos",
+      "prompt": "Are transactions on the chain private by default?",
+      "correctId": "b",
+      "options": [
+        { "id": "a", "text": "Yes: nobody can see them." },
+        { "id": "b", "text": "No: the ledger is public, even without your name." },
+        { "id": "c", "text": "Only banks can see them." }
+      ]
+    }
+  ]
+}

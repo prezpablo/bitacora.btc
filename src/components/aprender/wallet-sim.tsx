@@ -27,6 +27,7 @@ import {
 import type { AppLang } from "@/lib/locale";
 import { AmountEquiv } from "./amount-equiv";
 import { CurrencySelector } from "./currency-selector";
+import { DeepDive } from "./deep-dive";
 import { ExampleNotice } from "./example-notice";
 
 export function WalletSim({
@@ -54,6 +55,7 @@ export function WalletSim({
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [answerHint, setAnswerHint] = useState<Record<string, string>>({});
+  const [whatIf, setWhatIf] = useState("");
 
   const preset = sim.onchainPresets.find((row) => row.id === state.selectedPresetId);
   const tier = sim.feeTiers.find((row) => row.id === state.feeTier)!;
@@ -406,6 +408,62 @@ export function WalletSim({
       </p>
 
       <div className="space-y-3">
+        <h4 className="font-bold">{tCopy(lang, "walletWhatIf")}</h4>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            className="ap-btn"
+            onClick={() => {
+              const over = planOnchainSend(state.onchainSats, state.onchainSats + 1, 141, 8);
+              setHint("");
+              setWhatIf(over.ok ? "" : tCopy(lang, "walletWhatIfOverResult"));
+              setLive(tCopy(lang, "walletWhatIfOverResult"));
+            }}
+          >
+            {tCopy(lang, "walletWhatIfOver")}
+          </button>
+          <button
+            type="button"
+            className="ap-btn"
+            onClick={() => {
+              const low = feeFor(141, 2);
+              const high = feeFor(141, 20);
+              const msg = tCopy(lang, "walletWhatIfFeeResult", {
+                low: formatSats(low, lang),
+                high: formatSats(high, lang),
+              });
+              setWhatIf(msg);
+              setLive(msg);
+            }}
+          >
+            {tCopy(lang, "walletWhatIfFee")}
+          </button>
+          <button
+            type="button"
+            className="ap-btn"
+            onClick={() => {
+              const invoice = sim.lightningInvoices.find((row) => row.id === "ln-compra");
+              if (!invoice) return;
+              const next = applyLightningPay({ ...state, tab: "lightning" }, invoice);
+              setState(next);
+              onTried("lightning", invoice.id);
+              const paid = next.lightningResult?.kind === "paid";
+              const msg = tCopy(lang, paid ? "walletWhatIfBigOk" : "walletWhatIfBigFail");
+              setWhatIf(msg);
+              setLive(msg);
+            }}
+          >
+            {tCopy(lang, "walletWhatIfBig")}
+          </button>
+        </div>
+        {whatIf ? (
+          <p className="ap-measure rounded-md bg-[#efece7] p-3" aria-live="polite">
+            {whatIf}
+          </p>
+        ) : null}
+      </div>
+
+      <div className="space-y-3">
         <h4 className="font-bold">{tCopy(lang, "walletQuestions")}</h4>
         {sim.verificationQuestions.map((q) => (
           <fieldset key={q.id} className="space-y-2">
@@ -454,6 +512,8 @@ export function WalletSim({
         ))}
       </div>
 
+      <DeepDive lang={lang} moduleId="wallet" />
+
       <button
         type="button"
         className="ap-btn"
@@ -461,6 +521,7 @@ export function WalletSim({
           setState((cur) => resetWallet(cur));
           setHint("");
           setAnswerHint({});
+          setWhatIf("");
           setLive(tCopy(lang, "walletReset"));
         }}
       >

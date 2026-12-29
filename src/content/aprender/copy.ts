@@ -185,6 +185,41 @@ export const APRENDER_COPY: Record<
     hopNoLiquidity: string;
     hopNotSent: string;
     labLoading: string;
+    findingsEmpty: string;
+    techDocsLink: string;
+    techDocsNote: string;
+    opensNewTab: string;
+    deepDiveTitle: string;
+    deepDiveLang: string;
+    deepDiveDoc: string;
+    nextScene: string;
+    cardUnlocked: string;
+    seeCard: string;
+    unitFinished: string;
+    u1Passed: string;
+    u1Almost: string;
+    u1Retry: string;
+    doorStart: string;
+    startSuggested: string;
+    constancyDays: string;
+    mythOf: string;
+    mythHit: string;
+    mythWas: string;
+    mythsDone: string;
+    lnSendExample: string;
+    walletWhatIf: string;
+    walletWhatIfOver: string;
+    walletWhatIfFee: string;
+    walletWhatIfBig: string;
+    walletWhatIfOverResult: string;
+    walletWhatIfFeeResult: string;
+    walletWhatIfBigOk: string;
+    walletWhatIfBigFail: string;
+    quantumTapHint: string;
+    quantumRevealHidden: string;
+    quantumRevealVisible: string;
+    sceneLockedVisible: string;
+    reviewScenes: string;
   }
 > = {
   es: {
@@ -210,13 +245,13 @@ export const APRENDER_COPY: Record<
     demoComputing: "Calculando…",
     filePreview: "Así se vería un archivo: bitacora21-07-{hash}.png",
     futurePhase: "Fase futura",
-    otsFuture: "Fase futura: el sellado de tiempo con OpenTimestamps no forma parte del MVP. No se envía ninguna huella.",
+    otsFuture: "Fase futura: el sellado de tiempo con OpenTimestamps llega más adelante. Por ahora no se envía ninguna huella.",
     doorsTitle: "Elegí tu puerta",
-    doorsLead: "Tres curiosidades distintas llegan a los mismos hitos. Podés cambiar de puerta cuando quieras.",
-    modeAria: "Modo de lectura",
-    modeStep: "Paso a paso",
-    modeCalm: "Lectura calma",
-    placement: "Chequeo de ubicación (6 preguntas, opcional)",
+    doorsLead: "Elegí qué te da más curiosidad. Te sugerimos por dónde empezar; podés recorrer todo en el orden que quieras.",
+    modeAria: "Tamaño del texto",
+    modeStep: "Texto normal",
+    modeCalm: "Texto grande",
+    placement: "Chequeo rápido para empezar (6 preguntas, opcional)",
     placementLead: "Si querés, respondé 6 preguntas para sugerirte por dónde empezar. También podés empezar de cero.",
     skipU0: "Empezar de cero",
     locked: "bloqueado",
@@ -245,11 +280,11 @@ export const APRENDER_COPY: Record<
     wipeYes: "Sí, borrar mi progreso",
     wipeNo: "Cancelar",
     albumTitle: "La Bitácora de los 21",
-    albumLead: "Cartas 1 a 16 en esta fase. Las cartas 17 a 21 quedan para la Fase 2.",
+    albumLead: "Cartas 1 a 16 disponibles. Las cartas 17 a 21 llegan más adelante.",
     cardLocked: "bloqueada",
     cardReady: "lista para sellar",
     cardSealed: "sellada",
-    phase2: "Fase 2",
+    phase2: "Más adelante",
     sealCard: "Sellar esta carta",
     downloadJpg: "Descargar ilustración",
     makePng: "Generar carta con apodo",
@@ -282,7 +317,7 @@ export const APRENDER_COPY: Record<
     minutes: "{n} min",
     progressSaved: "Progreso guardado en este navegador.",
     needOnboarding: "Completá «Antes de empezar» para usar el taller. El texto de las unidades se puede leer igual.",
-    hashSeenLive: "Onboarding listo. Ya podés elegir puerta y modo.",
+    hashSeenLive: "Listo. Ya podés elegir puerta y modo.",
     cardN: "Carta {n}",
     sealedLive: "Carta {n} sellada.",
     unitComplete: "Unidad completa",
@@ -312,7 +347,7 @@ export const APRENDER_COPY: Record<
     lnOpenLead: "Una transacción en la capa base abre el canal.",
     lnUpdateLead: "Los pagos se firman fuera de cadena y mueven el saldo.",
     lnRouteLead: "Un pago puede saltar por nodos intermedios con candados HTLC.",
-    lnCloseLead: "Otra transacción on-chain cierra el canal y liquida el saldo. El cierre puede ser de común acuerdo o forzado; en el forzado, quien lo inició debe esperar un tiempo antes de poder gastar esos fondos.",
+    lnCloseLead: "Otra transacción en la cadena cierra el canal y deja el saldo final anotado. Si las dos partes están de acuerdo, el cierre es inmediato. Si una cierra sola, puede haber una espera antes de usar esos fondos.",
     lnYou: "Vos",
     lnBridge: "Nodo puente",
     lnMerchant: "Comercio",
@@ -372,6 +407,41 @@ export const APRENDER_COPY: Record<
     hopNoLiquidity: "Sin liquidez",
     hopNotSent: "No enviado",
     labLoading: "Cargando…",
+    findingsEmpty: "Todavía no sellaste hallazgos. Abrí una escena y verificá tu respuesta.",
+    techDocsLink: "Textos técnicos en el repositorio",
+    techDocsNote: "Explicaciones más detalladas, paso a paso. Se abre en GitHub, en una pestaña nueva.",
+    opensNewTab: "Se abre en una pestaña nueva",
+    deepDiveTitle: "Para profundizar",
+    deepDiveLang: "Idioma: {lang}",
+    deepDiveDoc: "Resumen en el repositorio",
+    nextScene: "Siguiente escena: {title}",
+    cardUnlocked: "Se habilitó la carta {n} del álbum",
+    seeCard: "Ver carta",
+    unitFinished: "Terminaste U{n}",
+    u1Passed: "Aprobaste: {n} de 5. Se habilitó la carta 9.",
+    u1Almost: "Te faltó poco: repasá estas escenas",
+    u1Retry: "Repasá estas escenas y volvé a intentar",
+    doorStart: "Empezar por: {title}",
+    startSuggested: "Abrir esa escena",
+    constancyDays: "{n} días distintos",
+    mythOf: "Mito {n} de {total}",
+    mythHit: "Acertaste",
+    mythWas: "Era {verdict}",
+    mythsDone: "Revisaste 5 mitos",
+    lnSendExample: "Enviar 15.000 sats de ejemplo",
+    walletWhatIf: "¿Qué pasa si…?",
+    walletWhatIfOver: "Mandar más de lo que tengo",
+    walletWhatIfFee: "Elegir tarifa baja vs. alta",
+    walletWhatIfBig: "Pagar la compra grande de 60.000 sats",
+    walletWhatIfOverResult: "El saldo de ejemplo no alcanza. El envío no sale y tus sats de ejemplo siguen igual.",
+    walletWhatIfFeeResult: "Tarifa baja: {low} sats. Tarifa alta: {high} sats. La comisión depende del tamaño, no del monto.",
+    walletWhatIfBigOk: "La compra grande de ejemplo se pagó. Tu liquidez saliente bajó.",
+    walletWhatIfBigFail: "La compra grande de ejemplo no sale: tu liquidez saliente no alcanza. Tus sats siguen en el canal.",
+    quantumTapHint: "Tocá cada dirección para ver qué se ve en la cadena.",
+    quantumRevealHidden: "Llave pública escondida detrás de un hash.",
+    quantumRevealVisible: "Llave pública visible en la cadena.",
+    sceneLockedVisible: "Completá «Antes de empezar» y el punto de partida para abrir esta escena.",
+    reviewScenes: "Escenas para repasar",
   },
   pt: {
     notebook: "Caderno de Campo",
@@ -396,13 +466,13 @@ export const APRENDER_COPY: Record<
     demoComputing: "Calculando…",
     filePreview: "Assim ficaria um arquivo: bitacora21-07-{hash}.png",
     futurePhase: "Fase futura",
-    otsFuture: "Fase futura: o selo de tempo com OpenTimestamps não faz parte do MVP. Nenhuma impressão é enviada.",
+    otsFuture: "Fase futura: o selo de tempo com OpenTimestamps chega mais adiante. Por enquanto nenhuma impressão é enviada.",
     doorsTitle: "Escolha sua porta",
-    doorsLead: "Três curiosidades diferentes chegam aos mesmos marcos. Você pode mudar de porta quando quiser.",
-    modeAria: "Modo de leitura",
-    modeStep: "Passo a passo",
-    modeCalm: "Leitura calma",
-    placement: "Checagem de nível (6 perguntas, opcional)",
+    doorsLead: "Escolha o que mais desperta sua curiosidade. Sugerimos por onde começar; você pode percorrer tudo na ordem que quiser.",
+    modeAria: "Tamanho do texto",
+    modeStep: "Texto normal",
+    modeCalm: "Texto grande",
+    placement: "Checagem rápida para começar (6 perguntas, opcional)",
     placementLead: "Se quiser, responda 6 perguntas para sugerir por onde começar. Você também pode começar do zero.",
     skipU0: "Começar do zero",
     locked: "bloqueado",
@@ -431,11 +501,11 @@ export const APRENDER_COPY: Record<
     wipeYes: "Sim, apagar meu progresso",
     wipeNo: "Cancelar",
     albumTitle: "A Bitácora dos 21",
-    albumLead: "Cartas 1 a 16 nesta fase. As cartas 17 a 21 ficam para a Fase 2.",
+    albumLead: "Cartas 1 a 16 disponíveis. As cartas 17 a 21 chegam mais adiante.",
     cardLocked: "bloqueada",
     cardReady: "pronta para selar",
     cardSealed: "selada",
-    phase2: "Fase 2",
+    phase2: "Mais adiante",
     sealCard: "Selar esta carta",
     downloadJpg: "Baixar ilustração",
     makePng: "Gerar carta com apelido",
@@ -468,7 +538,7 @@ export const APRENDER_COPY: Record<
     minutes: "{n} min",
     progressSaved: "Progresso salvo neste navegador.",
     needOnboarding: "Conclua «Antes de começar» para usar a oficina. O texto das unidades pode ser lido mesmo assim.",
-    hashSeenLive: "Onboarding pronto. Você já pode escolher porta e modo.",
+    hashSeenLive: "Pronto. Você já pode escolher a porta e o modo.",
     cardN: "Carta {n}",
     sealedLive: "Carta {n} selada.",
     unitComplete: "Unidade concluída",
@@ -498,7 +568,7 @@ export const APRENDER_COPY: Record<
     lnOpenLead: "Uma transação na camada base abre o canal.",
     lnUpdateLead: "Os pagamentos são assinados fora da cadeia e movem o saldo.",
     lnRouteLead: "Um pagamento pode saltar por nós intermediários com travas HTLC.",
-    lnCloseLead: "Outra transação on-chain fecha o canal e liquida o saldo. O fechamento pode ser de comum acordo ou forçado; no forçado, quem o iniciou deve esperar um tempo antes de poder gastar esses fundos.",
+    lnCloseLead: "Outra transação na blockchain fecha o canal e registra o saldo final. Se as duas partes concordam, o fechamento é imediato. Se uma fecha sozinha, pode haver uma espera antes de usar esses fundos.",
     lnYou: "Você",
     lnBridge: "Nó ponte",
     lnMerchant: "Comércio",
@@ -558,6 +628,41 @@ export const APRENDER_COPY: Record<
     hopNoLiquidity: "Sem liquidez",
     hopNotSent: "Não enviado",
     labLoading: "Carregando…",
+    findingsEmpty: "Você ainda não selou descobertas. Abra uma cena e verifique sua resposta.",
+    techDocsLink: "Textos técnicos no repositório",
+    techDocsNote: "Explicações mais detalhadas, passo a passo. Abre no GitHub, em uma nova aba.",
+    opensNewTab: "Abre em uma nova aba",
+    deepDiveTitle: "Para se aprofundar",
+    deepDiveLang: "Idioma: {lang}",
+    deepDiveDoc: "Resumo no repositório",
+    nextScene: "Próxima cena: {title}",
+    cardUnlocked: "A carta {n} do álbum foi habilitada",
+    seeCard: "Ver carta",
+    unitFinished: "Você terminou a U{n}",
+    u1Passed: "Você passou: {n} de 5. A carta 9 foi habilitada.",
+    u1Almost: "Faltou pouco: revise estas cenas",
+    u1Retry: "Revise estas cenas e tente de novo",
+    doorStart: "Começar por: {title}",
+    startSuggested: "Abrir essa cena",
+    constancyDays: "{n} dias distintos",
+    mythOf: "Mito {n} de {total}",
+    mythHit: "Você acertou",
+    mythWas: "Era {verdict}",
+    mythsDone: "Você revisou 5 mitos",
+    lnSendExample: "Enviar 15.000 sats de exemplo",
+    walletWhatIf: "O que acontece se…?",
+    walletWhatIfOver: "Enviar mais do que eu tenho",
+    walletWhatIfFee: "Escolher taxa baixa vs. alta",
+    walletWhatIfBig: "Pagar a compra grande de 60.000 sats",
+    walletWhatIfOverResult: "O saldo de exemplo não alcança. O envio não sai e seus sats de exemplo continuam iguais.",
+    walletWhatIfFeeResult: "Taxa baixa: {low} sats. Taxa alta: {high} sats. A taxa depende do tamanho, não do valor.",
+    walletWhatIfBigOk: "A compra grande de exemplo foi paga. Sua liquidez de saída diminuiu.",
+    walletWhatIfBigFail: "A compra grande de exemplo não sai: sua liquidez de saída não alcança. Seus sats continuam no canal.",
+    quantumTapHint: "Toque cada endereço para ver o que aparece na cadeia.",
+    quantumRevealHidden: "Chave pública escondida atrás de um hash.",
+    quantumRevealVisible: "Chave pública visível na cadeia.",
+    sceneLockedVisible: "Conclua «Antes de começar» e o ponto de partida para abrir esta cena.",
+    reviewScenes: "Cenas para revisar",
   },
   en: {
     notebook: "Field notebook",
@@ -582,13 +687,13 @@ export const APRENDER_COPY: Record<
     demoComputing: "Computing…",
     filePreview: "A file would look like this: bitacora21-07-{hash}.png",
     futurePhase: "Future phase",
-    otsFuture: "Future phase: OpenTimestamps sealing is not part of the MVP. No fingerprint is sent.",
+    otsFuture: "Future phase: OpenTimestamps sealing comes later. For now, no fingerprint is sent.",
     doorsTitle: "Choose your door",
-    doorsLead: "Three different curiosities reach the same milestones. You can change doors whenever you want.",
-    modeAria: "Reading mode",
-    modeStep: "Step by step",
-    modeCalm: "Calm reading",
-    placement: "Placement check (6 questions, optional)",
+    doorsLead: "Pick what you're most curious about. We'll suggest where to start; you can go through everything in any order.",
+    modeAria: "Text size",
+    modeStep: "Normal text",
+    modeCalm: "Large text",
+    placement: "Quick check to get started (6 questions, optional)",
     placementLead: "If you want, answer 6 questions so we can suggest where to start. You can also start from scratch.",
     skipU0: "Start from scratch",
     locked: "locked",
@@ -617,11 +722,11 @@ export const APRENDER_COPY: Record<
     wipeYes: "Yes, delete my progress",
     wipeNo: "Cancel",
     albumTitle: "The 21-card logbook",
-    albumLead: "Cards 1 to 16 in this phase. Cards 17 to 21 stay for Phase 2.",
+    albumLead: "Cards 1 to 16 are available. Cards 17 to 21 come later.",
     cardLocked: "locked",
     cardReady: "ready to seal",
     cardSealed: "sealed",
-    phase2: "Phase 2",
+    phase2: "Coming later",
     sealCard: "Seal this card",
     downloadJpg: "Download illustration",
     makePng: "Generate card with nickname",
@@ -654,7 +759,7 @@ export const APRENDER_COPY: Record<
     minutes: "{n} min",
     progressSaved: "Progress saved in this browser.",
     needOnboarding: "Finish “Before you start” to use the workshop. You can still read the unit text.",
-    hashSeenLive: "Onboarding done. You can now choose a door and a mode.",
+    hashSeenLive: "Done. You can now choose a door and a mode.",
     cardN: "Card {n}",
     sealedLive: "Card {n} sealed.",
     unitComplete: "Unit complete",
@@ -684,7 +789,7 @@ export const APRENDER_COPY: Record<
     lnOpenLead: "One base-layer transaction opens the channel.",
     lnUpdateLead: "Payments are signed off-chain and move the balance.",
     lnRouteLead: "A payment can hop through intermediate nodes with HTLC locks.",
-    lnCloseLead: "Another on-chain transaction closes the channel and settles the balance. The close can be mutual or forced; in a forced close, whoever started it must wait a while before spending those funds.",
+    lnCloseLead: "Another on-chain transaction closes the channel and records the final balance. If both parties agree, closing is immediate. If one closes alone, there may be a wait before those funds can be used.",
     lnYou: "You",
     lnBridge: "Bridge node",
     lnMerchant: "Merchant",
@@ -744,6 +849,41 @@ export const APRENDER_COPY: Record<
     hopNoLiquidity: "No liquidity",
     hopNotSent: "Not sent",
     labLoading: "Loading…",
+    findingsEmpty: "You haven't sealed any findings yet. Open a scene and check your answer.",
+    techDocsLink: "Technical texts in the repository",
+    techDocsNote: "More detailed, step-by-step explanations. Opens on GitHub in a new tab.",
+    opensNewTab: "Opens in a new tab",
+    deepDiveTitle: "Go deeper",
+    deepDiveLang: "Language: {lang}",
+    deepDiveDoc: "Summary in the repository",
+    nextScene: "Next scene: {title}",
+    cardUnlocked: "Album card {n} is now available",
+    seeCard: "See card",
+    unitFinished: "You finished U{n}",
+    u1Passed: "You passed: {n} of 5. Card 9 is now available.",
+    u1Almost: "Almost: review these scenes",
+    u1Retry: "Review these scenes and try again",
+    doorStart: "Start with: {title}",
+    startSuggested: "Open that scene",
+    constancyDays: "{n} different days",
+    mythOf: "Myth {n} of {total}",
+    mythHit: "You got it",
+    mythWas: "It was {verdict}",
+    mythsDone: "You reviewed 5 myths",
+    lnSendExample: "Send 15,000 example sats",
+    walletWhatIf: "What if…?",
+    walletWhatIfOver: "Send more than I have",
+    walletWhatIfFee: "Choose a low vs. high fee",
+    walletWhatIfBig: "Pay the 60,000-sat big purchase",
+    walletWhatIfOverResult: "The example balance is not enough. The send does not go out, and your example sats stay the same.",
+    walletWhatIfFeeResult: "Low fee: {low} sats. High fee: {high} sats. The fee depends on size, not on the amount.",
+    walletWhatIfBigOk: "The example big purchase was paid. Your outbound liquidity went down.",
+    walletWhatIfBigFail: "The example big purchase does not go out: your outbound liquidity is not enough. Your sats stay in the channel.",
+    quantumTapHint: "Tap each address to see what shows on the chain.",
+    quantumRevealHidden: "Public key hidden behind a hash.",
+    quantumRevealVisible: "Public key visible on the chain.",
+    sceneLockedVisible: "Finish “Before you start” and the starting point to open this scene.",
+    reviewScenes: "Scenes to review",
   },
 };
 
@@ -766,7 +906,7 @@ export const ONBOARDING_SCREENS: Record<
     },
     {
       title: "Fase futura",
-      body: "Fase futura: el sellado de tiempo con OpenTimestamps no forma parte del MVP. En esta fase no se envía ninguna huella ni se pide un sello de tiempo.",
+      body: "Fase futura: el sellado de tiempo con OpenTimestamps llega más adelante. Por ahora no se envía ninguna huella.",
     },
   ],
   pt: [
@@ -784,7 +924,7 @@ export const ONBOARDING_SCREENS: Record<
     },
     {
       title: "Fase futura",
-      body: "Fase futura: o selo de tempo com OpenTimestamps não faz parte do MVP. Nesta fase nenhuma impressão é enviada e nenhum selo de tempo é pedido.",
+      body: "Fase futura: o selo de tempo com OpenTimestamps chega mais adiante. Por enquanto nenhuma impressão é enviada.",
     },
   ],
   en: [
@@ -802,7 +942,7 @@ export const ONBOARDING_SCREENS: Record<
     },
     {
       title: "Future phase",
-      body: "Future phase: OpenTimestamps sealing is not part of the MVP. In this phase no fingerprint is sent and no timestamp is requested.",
+      body: "Future phase: OpenTimestamps sealing comes later. For now, no fingerprint is sent.",
     },
   ],
 };

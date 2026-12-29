@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { tCopy } from "@/content/aprender/copy";
+import { unitsFor } from "@/content/aprender/load";
 import type { LabScene } from "@/content/aprender/modules-load";
-import type { Certainty } from "@/domain/aprender-progress";
+import { calibrationKey, type Certainty } from "@/domain/aprender-progress";
 import type { AppLang } from "@/lib/locale";
+import { AfterVerify, type AfterVerifyInfo } from "./after-verify";
 import { CertaintyMeter } from "./certainty-meter";
 import { SealImg } from "./seals";
 
@@ -12,17 +14,20 @@ export function LabChoice({
   labels,
   mode,
   onSealed,
+  after,
 }: {
   lang: AppLang;
   scene: LabScene;
   labels: { sure: string; hunch: string; try: string };
   mode: "step" | "calm";
   onSealed: (result: { choice: string; accuracy: boolean; certainty: Certainty }) => void;
+  after?: AfterVerifyInfo;
 }) {
   const [choice, setChoice] = useState<string | null>(null);
   const [certainty, setCertainty] = useState<Certainty | null>(null);
   const [review, setReview] = useState(false);
   const [hint, setHint] = useState("");
+  const [accuracy, setAccuracy] = useState(false);
 
   const verify = () => {
     if (!choice || !certainty) {
@@ -32,8 +37,13 @@ export function LabChoice({
     setHint("");
     setReview(true);
     const picked = scene.options.find((opt) => opt.id === choice);
-    onSealed({ choice, accuracy: Boolean(picked?.isCorrect), certainty });
+    const ok = Boolean(picked?.isCorrect);
+    setAccuracy(ok);
+    onSealed({ choice, accuracy: ok, certainty });
   };
+
+  const calibration =
+    review && certainty ? unitsFor(lang).ui.calibration[calibrationKey(accuracy, certainty)] : undefined;
 
   return (
     <div className="space-y-4">
@@ -76,6 +86,7 @@ export function LabChoice({
               {opt.isCorrect ? tCopy(lang, "reviewRight") : tCopy(lang, "reviewWrong")}: {opt.label}: {opt.why}
             </p>
           ))}
+          <AfterVerify lang={lang} info={{ ...after, calibration }} />
         </div>
       ) : null}
     </div>

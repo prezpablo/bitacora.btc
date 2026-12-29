@@ -4,6 +4,7 @@ import { mythsFor } from "@/content/aprender/load";
 import type { Certainty } from "@/domain/aprender-progress";
 import type { AppLang } from "@/lib/locale";
 import { CertaintyMeter } from "./certainty-meter";
+import { DeepDive } from "./deep-dive";
 
 type Verdict = "mito" | "verdad" | "depende";
 
@@ -23,7 +24,11 @@ export function MythsDeck({
   const [certainty, setCertainty] = useState<Certainty | null>(null);
   const [shown, setShown] = useState(false);
   const [hint, setHint] = useState("");
+  const [done, setDone] = useState(false);
   const item = items[i]!;
+  const last = i === items.length - 1;
+  const verdictLabel = (value: string) =>
+    value === "mito" ? tCopy(lang, "myth") : value === "depende" ? tCopy(lang, "depends") : tCopy(lang, "truth");
 
   const verify = () => {
     if (!verdict || !certainty) {
@@ -35,13 +40,24 @@ export function MythsDeck({
     onAnswered(item.id, verdict, certainty);
   };
 
+  const go = (next: number) => {
+    setI(next);
+    setVerdict(null);
+    setCertainty(null);
+    setShown(false);
+    setDone(false);
+  };
+
   return (
     <section className="ap-card space-y-4" id="mitos" aria-labelledby="mitos-title">
       <h3 id="mitos-title" className="font-display text-lg font-bold">
         {pack.mythsDeck.title}
       </h3>
       <p className="ap-measure">{pack.mythsDeck.objective}</p>
-      <p className="text-lg font-medium">{item.statement}</p>
+      <p className="ap-muted text-sm">{tCopy(lang, "mythOf", { n: i + 1, total: items.length })}</p>
+      <div className={`ap-myth-card ${shown ? "is-flipped" : ""}`}>
+        <p className="text-lg font-medium">{item.statement}</p>
+      </div>
       <div className="flex flex-wrap gap-2" role="group" aria-label={pack.mythsDeck.title}>
         {(
           [
@@ -71,41 +87,40 @@ export function MythsDeck({
         {tCopy(lang, "verify")}
       </button>
       {shown ? (
-        <div className="ap-ok space-y-2 rounded-md p-3" aria-live="polite">
+        <div className={`${verdict === item.verdict ? "ap-ok" : "ap-warn"} space-y-2 rounded-md p-3`} aria-live="polite">
           <p className="font-bold">
-            {item.verdict === "mito" ? tCopy(lang, "myth") : item.verdict === "depende" ? tCopy(lang, "depends") : tCopy(lang, "truth")}
+            <span aria-hidden="true">{verdict === item.verdict ? "✓ " : "! "}</span>
+            {verdict === item.verdict ? tCopy(lang, "mythHit") : tCopy(lang, "mythWas", { verdict: verdictLabel(item.verdict) })}
           </p>
           <p>
             {tCopy(lang, "mythExplain")}: {item.why}
           </p>
         </div>
       ) : null}
+      {done ? (
+        <p className="ap-ok rounded-md p-3" role="status">
+          {tCopy(lang, "mythsDone")}
+        </p>
+      ) : null}
       <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          className="ap-btn"
-          onClick={() => {
-            setI((n) => Math.max(0, n - 1));
-            setVerdict(null);
-            setCertainty(null);
-            setShown(false);
-          }}
-        >
+        <button type="button" className="ap-btn" onClick={() => go(Math.max(0, i - 1))}>
           {tCopy(lang, "prev")}
         </button>
         <button
           type="button"
           className="ap-btn"
           onClick={() => {
-            setI((n) => Math.min(items.length - 1, n + 1));
-            setVerdict(null);
-            setCertainty(null);
-            setShown(false);
+            if (last) {
+              setDone(true);
+              return;
+            }
+            go(Math.min(items.length - 1, i + 1));
           }}
         >
           {tCopy(lang, "next")}
         </button>
       </div>
+      <DeepDive lang={lang} moduleId="myths" />
     </section>
   );
 }

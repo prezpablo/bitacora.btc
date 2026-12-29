@@ -1076,9 +1076,9 @@
         "ref": "u2",
         "phase": "MVP",
         "label": {
-          "es": "U2 completa (chequeo aprobado)",
-          "pt": "U2 concluída (checagem aprovada)",
-          "en": "U2 completed (unit check passed)"
+          "es": "U2 completa (sus 4 escenas)",
+          "pt": "U2 concluída (suas 4 cenas)",
+          "en": "U2 completed (its 4 scenes)"
         }
       },
       "copy": {
@@ -1337,9 +1337,9 @@
         "ref": "u3",
         "phase": "MVP",
         "label": {
-          "es": "U3 completa (chequeo aprobado)",
-          "pt": "U3 concluída (checagem aprovada)",
-          "en": "U3 completed (unit check passed)"
+          "es": "U3 completa (sus 4 escenas)",
+          "pt": "U3 concluída (suas 4 cenas)",
+          "en": "U3 completed (its 4 scenes)"
         }
       },
       "copy": {

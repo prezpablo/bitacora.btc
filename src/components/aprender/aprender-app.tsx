@@ -17,9 +17,13 @@ import {
 } from "@/domain/aprender-progress";
 import { reachedCardIds, sceneUnlocked, u1ScenesDone } from "@/domain/aprender-milestones";
 import { albumPack } from "@/content/aprender/load";
+import { sceneModuleId } from "@/content/aprender/deep-dive";
+import { isLastSceneOfUnit, nextSceneId, sceneTitle, unitNumberOf } from "@/content/aprender/scene-nav";
 import { useAppLang } from "@/lib/i18n";
 import { USER_DATA_WIPED_EVENT } from "@/lib/storage-consent";
+import type { AfterVerifyInfo } from "./after-verify";
 import { Album21 } from "./album-21";
+import { DeepDive } from "./deep-dive";
 import { CuriosityDoors } from "./curiosity-doors";
 import { DecisionScene } from "./decision-scene";
 import { FieldNotebook } from "./field-notebook";
@@ -46,6 +50,8 @@ export function AprenderApp() {
   const [showMyths, setShowMyths] = useState(false);
   const [lab, setLab] = useState<"quantum" | "lightning" | "wallet" | null>(null);
   const [live, setLive] = useState("");
+  const [freshCards, setFreshCards] = useState<number[]>([]);
+  const [sceneLockNote, setSceneLockNote] = useState("");
 
   useEffect(() => {
     const stored = readStoredProgress();
@@ -96,6 +102,57 @@ export function AprenderApp() {
   });
 
   const reading = useMemo(() => <UnitReading lang={lang} />, [lang]);
+
+  const openScene = (id: string) => {
+    if (!sceneUnlocked(progress, id) && progress.findings.every((f) => f.sceneId !== id)) {
+      setLive(tCopy(lang, "needOnboarding"));
+      setSceneLockNote(tCopy(lang, "sceneLockedVisible"));
+    } else {
+      setSceneLockNote("");
+    }
+    setSceneId(id);
+    setShowMyths(false);
+    setLab(null);
+    setFreshCards([]);
+  };
+
+  const seeCard = () => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById("album-21")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  };
+
+  const sealScene = (
+    current: AprenderProgress,
+    sceneKey: string,
+    result: { accuracy: boolean; perfect: boolean; certainty: Certainty },
+  ) => {
+    const before = new Set(reachedCardIds(current, cards));
+    const reviewing = current.findings.some((f) => f.sceneId === sceneKey) && dueNow(current, sceneKey);
+    const next = reviewing
+      ? markReviewDone(current, sceneKey, result.accuracy, result.certainty)
+      : upsertFinding(current, { sceneId: sceneKey, ...result });
+    const saved = withReached(next);
+    const unlocked = cards.filter((card) => saved.album21.reached.includes(card.id) && !before.has(card.id));
+    setFreshCards(unlocked.map((card) => card.order));
+    save(saved);
+  };
+
+  const afterFor = (id: string): AfterVerifyInfo => {
+    const nextId = nextSceneId(id);
+    const unitN = unitNumberOf(id);
+    return {
+      nextTitle: nextId ? sceneTitle(lang, nextId) : null,
+      onNext: nextId
+        ? () => {
+            openScene(nextId);
+            window.setTimeout(() => document.getElementById(`escena-title-${nextId}`)?.focus(), 0);
+          }
+        : undefined,
+      unitFinished: isLastSceneOfUnit(id) && unitN ? tCopy(lang, "unitFinished", { n: unitN }) : null,
+      cards: freshCards,
+      onSeeCard: seeCard,
+    };
+  };
 
   return (
     <section
@@ -164,6 +221,7 @@ export function AprenderApp() {
             }),
           )
         }
+        onOpenScene={openScene}
       />
 
       {ready ? (
@@ -178,14 +236,7 @@ export function AprenderApp() {
             setShowMyths(false);
             setLab(null);
           }}
-          onOpenScene={(id) => {
-            if (!sceneUnlocked(progress, id) && progress.findings.every((f) => f.sceneId !== id)) {
-              setLive(tCopy(lang, "needOnboarding"));
-            }
-            setSceneId(id);
-            setShowMyths(false);
-            setLab(null);
-          }}
+          onOpenScene={openScene}
           onOpenMyths={() => {
             setShowMyths(true);
             setLab(null);
@@ -218,26 +269,31 @@ export function AprenderApp() {
         />
       ) : null}
 
+      {sceneLockNote ? (
+        <p className="ap-warn rounded-md p-3" role="status">
+          {sceneLockNote}
+        </p>
+      ) : null}
+
       {scene && progress.u0.done ? (
         <article className="ap-card space-y-3" id={`escena-${scene.id}`}>
-          <h3 className="font-display text-lg font-bold">{scene.title}</h3>
+          <h3 id={`escena-title-${scene.id}`} tabIndex={-1} className="font-display text-lg font-bold">
+            {scene.title}
+          </h3>
           <p className="ap-muted">{tCopy(lang, "minutes", { n: scene.minutes })}</p>
           {scene.interactive.type === "decision_clues" ? (
             <DecisionScene
+              key={scene.id}
               lang={lang}
               scene={scene as typeof scene & { interactive: { type: "decision_clues"; items: { id: string; text: string; isTarget: boolean; why: string }[] } }}
               labels={labels}
               mode={progress.mode}
-              onSealed={(result) => {
-                const reviewing = progress.findings.some((f) => f.sceneId === scene.id) && dueNow(progress, scene.id);
-                const next = reviewing
-                  ? markReviewDone(progress, scene.id, result.accuracy, result.certainty)
-                  : upsertFinding(progress, { sceneId: scene.id, ...result });
-                save(withReached(next));
-              }}
+              onSealed={(result) => sealScene(progress, scene.id, result)}
+              after={afterFor(scene.id)}
             />
           ) : (
             <WorkbenchSim
+              key={scene.id}
               lang={lang}
               scene={
                 scene as typeof scene & {
@@ -250,22 +306,27 @@ export function AprenderApp() {
               labels={labels}
               fakeNotice={pack.ui.fakeDataNotice}
               mode={progress.mode}
-              onSealed={(result) => {
-                const reviewing = progress.findings.some((f) => f.sceneId === scene.id) && dueNow(progress, scene.id);
-                const next = reviewing
-                  ? markReviewDone(progress, scene.id, result.accuracy, result.certainty)
-                  : upsertFinding(progress, { sceneId: scene.id, ...result });
-                save(withReached(next));
-              }}
+              onSealed={(result) => sealScene(progress, scene.id, result)}
+              after={afterFor(scene.id)}
             />
           )}
+          {sceneModuleId(scene.id) ? <DeepDive lang={lang} moduleId={sceneModuleId(scene.id)!} /> : null}
         </article>
       ) : null}
 
-      {progress.u0.done && u1ScenesDone(progress) && !progress.u1Check?.passed ? (
+      {progress.u0.done && u1ScenesDone(progress) ? (
         <U1Check
           lang={lang}
-          onDone={(score, passed) => save(withReached({ ...progress, u1Check: { passed, score } }))}
+          alreadyPassed={Boolean(progress.u1Check?.passed)}
+          alreadyScore={progress.u1Check?.score}
+          onDone={(score, passed) => {
+            const before = new Set(reachedCardIds(progress, cards));
+            const saved = withReached({ ...progress, u1Check: { passed, score } });
+            const unlocked = cards.filter((card) => saved.album21.reached.includes(card.id) && !before.has(card.id));
+            setFreshCards(unlocked.map((card) => card.order));
+            save(saved);
+          }}
+          onOpenScene={openScene}
         />
       ) : null}
 

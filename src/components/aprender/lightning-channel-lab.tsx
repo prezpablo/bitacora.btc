@@ -5,8 +5,10 @@ import { formatSats } from "@/domain/aprender-fx";
 import type { Certainty } from "@/domain/aprender-progress";
 import { CHANNEL_CAPACITY_SATS, INITIAL_OUTBOUND_SATS } from "@/domain/wallet-sim";
 import type { AppLang } from "@/lib/locale";
+import { DeepDive } from "./deep-dive";
 import { ExampleNotice } from "./example-notice";
 import { LabChoice } from "./lab-choice";
+import type { AfterVerifyInfo } from "./after-verify";
 
 const STEPS = ["open", "update", "route", "close"] as const;
 type Step = (typeof STEPS)[number];
@@ -29,6 +31,16 @@ export function LightningChannelLab({
   const [shifted, setShifted] = useState(false);
   const [routeFail, setRouteFail] = useState(false);
   const scene = lab.scenes[i]!;
+  const next = lab.scenes[i + 1];
+  const after: AfterVerifyInfo = {
+    nextTitle: next?.title ?? null,
+    onNext: next
+      ? () => {
+          setI((n) => n + 1);
+          setRouteFail(false);
+        }
+      : undefined,
+  };
   useEffect(() => {
     document.getElementById("lightning-lab-title")?.focus();
   }, []);
@@ -91,9 +103,12 @@ export function LightningChannelLab({
               {shifted ? <span aria-hidden="true">✓ </span> : null}
               {tCopy(lang, "lnAfter")} (−{formatSats(15_000, lang)} sats)
             </button>
+            <button type="button" className="ap-btn ap-btn-primary" onClick={() => setShifted(true)}>
+              {tCopy(lang, "lnSendExample")}
+            </button>
           </div>
           <div
-            className="ap-channel"
+            className={`ap-channel ${shifted ? "is-shifted" : ""}`}
             role="img"
             aria-label={`${tCopy(lang, "lnYou")}: ${formatSats(outbound, lang)} sats. ${tCopy(lang, "lnMerchant")}: ${formatSats(inbound, lang)} sats.`}
           >
@@ -149,6 +164,7 @@ export function LightningChannelLab({
         labels={labels}
         mode={mode}
         onSealed={(result) => onSealed(scene.id, result.choice, result.accuracy, result.certainty)}
+        after={after}
       />
       <div className="flex flex-wrap gap-2">
         <button
@@ -176,6 +192,7 @@ export function LightningChannelLab({
           {tCopy(lang, "next")}
         </button>
       </div>
+      <DeepDive lang={lang} moduleId="lightning" />
     </section>
   );
 }
