@@ -6,14 +6,10 @@ import album from "./album-cards-01-16.json";
 import mythsEs from "./myths-deck.es.json";
 import mythsPt from "./myths-deck.pt.json";
 import mythsEn from "./myths-deck.en.json";
-import modulesEs from "./modulos-nuevos-v2.es.json";
-import modulesPt from "./modulos-nuevos-v2.pt.json";
-import modulesEn from "./modulos-nuevos-v2.en.json";
 
 export type UnitsPack = typeof unitsEs;
 export type AlbumPack = typeof album;
 export type MythsPack = typeof mythsEs;
-export type ModulesPack = typeof modulesEs;
 export type Scene = {
   id: string;
   title: string;
@@ -34,12 +30,8 @@ export type Scene = {
       };
 };
 export type AlbumCard = AlbumPack["cards"][number];
-export type LabScene = ModulesPack["modules"]["quantumExposureLab"]["scenes"][number];
-export type WalletSimPack = ModulesPack["modules"]["walletSim"];
-
 const UNITS = { es: unitsEs, pt: unitsPt, en: unitsEn };
 const MYTHS = { es: mythsEs, pt: mythsPt, en: mythsEn };
-const MODULES = { es: modulesEs, pt: modulesPt, en: modulesEn };
 
 export function unitsFor(lang: AppLang): UnitsPack {
   return (UNITS[lang] ?? UNITS.es) as UnitsPack;
@@ -47,10 +39,6 @@ export function unitsFor(lang: AppLang): UnitsPack {
 
 export function mythsFor(lang: AppLang): MythsPack {
   return (MYTHS[lang] ?? MYTHS.es) as MythsPack;
-}
-
-export function modulesFor(lang: AppLang): ModulesPack {
-  return (MODULES[lang] ?? MODULES.es) as ModulesPack;
 }
 
 export function albumPack(): AlbumPack {

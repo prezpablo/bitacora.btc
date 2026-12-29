@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { tCopy } from "@/content/aprender/copy";
-import { modulesFor } from "@/content/aprender/load";
+import { modulesFor } from "@/content/aprender/modules-load";
 import { formatSats } from "@/domain/aprender-fx";
 import type { Certainty } from "@/domain/aprender-progress";
 import { CHANNEL_CAPACITY_SATS, INITIAL_OUTBOUND_SATS } from "@/domain/wallet-sim";
@@ -29,6 +29,9 @@ export function LightningChannelLab({
   const [shifted, setShifted] = useState(false);
   const [routeFail, setRouteFail] = useState(false);
   const scene = lab.scenes[i]!;
+  useEffect(() => {
+    document.getElementById("lightning-lab-title")?.focus();
+  }, []);
   const outbound = shifted ? INITIAL_OUTBOUND_SATS - 15_000 : INITIAL_OUTBOUND_SATS;
   const inbound = CHANNEL_CAPACITY_SATS - outbound;
   const outboundPct = Math.round((outbound / CHANNEL_CAPACITY_SATS) * 100);
@@ -96,8 +99,9 @@ export function LightningChannelLab({
           </div>
           <p>
             {tCopy(lang, "lnYou")}: {formatSats(outbound, lang)} sats · {tCopy(lang, "lnMerchant")}:{" "}
-            {formatSats(inbound, lang)} sats · {formatSats(CHANNEL_CAPACITY_SATS, lang)} sats
+            {formatSats(inbound, lang)} sats · {tCopy(lang, "lnCapacity")}: {formatSats(CHANNEL_CAPACITY_SATS, lang)} sats
           </p>
+          <p className="ap-measure text-sm">{tCopy(lang, "lnReserve")}</p>
         </div>
       ) : null}
 

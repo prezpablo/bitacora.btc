@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { tCopy } from "@/content/aprender/copy";
 import { sceneById, unitsFor } from "@/content/aprender/load";
 import {
   emptyPhase2,
   emptyProgress,
   markReviewDone,
-  readProgress,
+  readStoredProgress,
   touchVisit,
   upsertFinding,
   writeProgress,
@@ -24,19 +24,17 @@ import { CuriosityDoors } from "./curiosity-doors";
 import { DecisionScene } from "./decision-scene";
 import { FieldNotebook } from "./field-notebook";
 import { HashOnboarding } from "./hash-onboarding";
-import { LightningChannelLab } from "./lightning-channel-lab";
 import { MythsDeck } from "./myths-deck";
-import { QuantumExposureLab } from "./quantum-exposure-lab";
 import { U1Check } from "./u1-check";
 import { UnitReading } from "./unit-reading";
-import { WalletSim } from "./wallet-sim";
 import { WorkbenchSim } from "./workbench-sim";
 import "./aprender.css";
 
-function persist(next: AprenderProgress) {
-  writeProgress(next);
-  return next;
-}
+const QuantumExposureLab = lazy(() => import("./quantum-exposure-lab").then((m) => ({ default: m.QuantumExposureLab })));
+const LightningChannelLab = lazy(() =>
+  import("./lightning-channel-lab").then((m) => ({ default: m.LightningChannelLab })),
+);
+const WalletSim = lazy(() => import("./wallet-sim").then((m) => ({ default: m.WalletSim })));
 
 export function AprenderApp() {
   const lang = useAppLang();
@@ -50,7 +48,13 @@ export function AprenderApp() {
   const [live, setLive] = useState("");
 
   useEffect(() => {
-    const loaded = touchVisit(readProgress());
+    const stored = readStoredProgress();
+    if (stored.status === "unparseable") {
+      setProgress(stored.progress);
+      setReady(true);
+      return;
+    }
+    const loaded = touchVisit(stored.progress);
     writeProgress(loaded);
     setProgress(loaded);
     setReady(true);
@@ -76,8 +80,9 @@ export function AprenderApp() {
   }, []);
 
   const save = (next: AprenderProgress) => {
-    setProgress(persist(next));
-    setLive(tCopy(lang, "progressSaved"));
+    const ok = writeProgress(next);
+    setProgress(next);
+    setLive(tCopy(lang, ok ? "progressSaved" : "progressSaveFailed"));
   };
 
   const scene = sceneId ? sceneById(lang, sceneId) : undefined;
@@ -278,6 +283,7 @@ export function AprenderApp() {
       ) : null}
 
       {lab === "quantum" ? (
+        <Suspense fallback={null}>
         <QuantumExposureLab
           lang={lang}
           labels={labels}
@@ -295,9 +301,11 @@ export function AprenderApp() {
             })
           }
         />
+        </Suspense>
       ) : null}
 
       {lab === "lightning" ? (
+        <Suspense fallback={null}>
         <LightningChannelLab
           lang={lang}
           labels={labels}
@@ -315,9 +323,11 @@ export function AprenderApp() {
             })
           }
         />
+        </Suspense>
       ) : null}
 
       {lab === "wallet" ? (
+        <Suspense fallback={null}>
         <WalletSim
           lang={lang}
           currency={(progress.phase2?.wallet.currency ?? "USD") as WalletCurrency}
@@ -358,6 +368,7 @@ export function AprenderApp() {
             })
           }
         />
+        </Suspense>
       ) : null}
 
       <Album21

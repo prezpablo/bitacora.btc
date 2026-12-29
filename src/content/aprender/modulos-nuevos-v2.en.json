@@ -121,14 +121,14 @@
           "id": "ln-s1-canal",
           "title": "What a payment channel is",
           "minutes": 4,
-          "calmIntro": "A Lightning channel opens with one main-chain transaction, lets two nodes exchange hundreds of signed off-chain balance updates in seconds, and closes with one on-chain transaction when you settle.",
-          "stepPrompt": "When does a Lightning channel touch the main chain?",
+          "calmIntro": "A Lightning channel opens with one base-layer transaction, lets two nodes exchange hundreds of signed off-chain balance updates in seconds, and closes with one on-chain transaction when you settle.",
+          "stepPrompt": "When does a Lightning channel touch the base layer?",
           "options": [
             {
               "id": "a",
               "label": "When opening and closing the channel; intermediate payments are signed off-chain",
               "isCorrect": true,
-              "why": "Right: that avoids main-chain fees and block waits on every small payment."
+              "why": "Right: that avoids base-layer fees and block waits on every small payment."
             },
             {
               "id": "b",
@@ -138,9 +138,9 @@
             },
             {
               "id": "c",
-              "label": "It never touches the main chain, not even when opening",
+              "label": "It never touches the base layer, not even when opening",
               "isCorrect": false,
-              "why": "No: the channel's security anchor comes from its opening transaction on the main chain."
+              "why": "No: the channel's security anchor comes from its opening transaction on the base layer."
             }
           ]
         },
@@ -205,7 +205,7 @@
       "title": "Wallet Simulator (On-chain vs. Lightning)",
       "targetPhase": "Fase 2 (v2)",
       "mechanic": "WalletSim",
-      "objective": "Practice fictional transfers on the main chain (UTXO, change, bytes, confirmations) and Lightning (invoices, hops, no-liquidity route) with zero real risk.",
+      "objective": "Practice fictional transfers on the base layer (UTXO, change, vbytes, confirmations) and Lightning (invoices, hops, no-liquidity route) with zero real risk.",
       "initialBalancesSats": {
         "onchain": 250000,
         "lightning": 80000
@@ -292,12 +292,12 @@
           "id": "ws-q1",
           "prompt": "What mainly determines an on-chain Bitcoin transaction fee?",
           "options": [
-            "The transaction's byte size and network congestion.",
+            "The transaction's vbyte size (virtual size) and network congestion.",
             "A fixed percentage of the amount sent.",
             "The country you are sending from."
           ],
           "correct": 0,
-          "why": "On-chain you pay for block space (bytes), not a percentage of the amount."
+          "why": "On-chain you pay for block space (vbytes, virtual size), not a percentage of the amount."
         },
         {
           "id": "ws-q2",
@@ -394,7 +394,7 @@
           "updatedChannelBalance"
         ],
         "labels": {
-          "onchainBalance": "Fictional balance on the main chain (on-chain)",
+          "onchainBalance": "Fictional balance on the base layer (on-chain)",
           "channelCapacity": "Fictional Lightning channel capacity",
           "outboundLiquidity": "Fictional outbound liquidity (what you can send)",
           "inboundLiquidity": "Fictional inbound liquidity (what you can receive)",

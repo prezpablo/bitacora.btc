@@ -121,8 +121,8 @@
           "id": "ln-s1-canal",
           "title": "Qué es un canal de pago",
           "minutes": 4,
-          "calmIntro": "Un canal Lightning abre con una transacción en la red principal, permite intercambiar cientos de pagos firmados fuera de cadena en segundos y cierra con otra transacción on-chain cuando decidís liquidar.",
-          "stepPrompt": "¿Cuándo toca la cadena principal un canal Lightning?",
+          "calmIntro": "Un canal Lightning abre con una transacción en la capa base, permite intercambiar cientos de pagos firmados fuera de cadena en segundos y cierra con otra transacción on-chain cuando decidís liquidar.",
+          "stepPrompt": "¿Cuándo toca la capa base un canal Lightning?",
           "options": [
             {
               "id": "a",
@@ -138,9 +138,9 @@
             },
             {
               "id": "c",
-              "label": "Nunca toca la cadena principal, ni siquiera al abrir",
+              "label": "Nunca toca la capa base, ni siquiera al abrir",
               "isCorrect": false,
-              "why": "No: el respaldo de seguridad del canal nace de la transacción de apertura en la red principal."
+              "why": "No: el respaldo de seguridad del canal nace de la transacción de apertura en la capa base."
             }
           ]
         },
@@ -205,7 +205,7 @@
       "title": "Simulador de Wallet (On-chain vs. Lightning)",
       "targetPhase": "Fase 2 (v2)",
       "mechanic": "WalletSim",
-      "objective": "Practicar envíos ficticios por Red principal (UTXO, vuelto, bytes, confirmaciones) y por Lightning (facturas, saltos y ruta sin liquidez) sin riesgo real.",
+      "objective": "Practicar envíos ficticios por la capa base (UTXO, vuelto, vbytes, confirmaciones) y por Lightning (facturas, saltos y ruta sin liquidez) sin riesgo real.",
       "initialBalancesSats": {
         "onchain": 250000,
         "lightning": 80000
@@ -290,14 +290,14 @@
       "verificationQuestions": [
         {
           "id": "ws-q1",
-          "prompt": "¿De qué depende principalmente la comisión de un envío en la red principal (on-chain)?",
+          "prompt": "¿De qué depende principalmente la comisión de un envío en la capa base (on-chain)?",
           "options": [
-            "Del tamaño en bytes de la transacción y la congestión.",
+            "Del tamaño en vbytes (tamaño virtual) de la transacción y la congestión.",
             "De un porcentaje fijo sobre el monto enviado.",
             "Del país desde donde enviás el pago."
           ],
           "correct": 0,
-          "why": "En on-chain pagás por espacio en el bloque (bytes), no un porcentaje del monto."
+          "why": "En on-chain pagás por espacio en el bloque (vbytes, tamaño virtual), no un porcentaje del monto."
         },
         {
           "id": "ws-q2",
@@ -394,7 +394,7 @@
           "updatedChannelBalance"
         ],
         "labels": {
-          "onchainBalance": "Saldo ficticio en Red principal (on-chain)",
+          "onchainBalance": "Saldo ficticio en la capa base (on-chain)",
           "channelCapacity": "Capacidad ficticia del canal Lightning",
           "outboundLiquidity": "Liquidez saliente ficticia (lo que podés enviar)",
           "inboundLiquidity": "Liquidez entrante ficticia (lo que podés recibir)",

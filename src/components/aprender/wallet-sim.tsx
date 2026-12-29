@@ -1,9 +1,11 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { tCopy } from "@/content/aprender/copy";
-import { modulesFor } from "@/content/aprender/load";
+import { modulesFor } from "@/content/aprender/modules-load";
 import {
   currencyById,
   formatEquivalent,
+  formatLocal,
+  formatSats,
   isCurrencyId,
   type CurrencyId,
   type FxCurrency,
@@ -13,6 +15,7 @@ import {
   applyLightningPay,
   applyOnchainSend,
   CHANNEL_CAPACITY_SATS,
+  feeFor,
   initialWalletState,
   planOnchainSend,
   resetWallet,
@@ -61,6 +64,9 @@ export function WalletSim({
   }, [preset, state.onchainSats, state.tx, tier.satPerVb]);
 
   const line = (sats: number) => formatEquivalent(sats, selected, lang).line;
+  useEffect(() => {
+    document.getElementById("wallet-sim-title")?.focus();
+  }, []);
 
   const simulateOnchain = () => {
     if (!preset) {
@@ -69,12 +75,11 @@ export function WalletSim({
     }
     const nextPlan = planOnchainSend(state.onchainSats, preset.suggestedSats, preset.vbytes, tier.satPerVb);
     if (!nextPlan.ok) {
-      setHint(tCopy(lang, "walletNeedPreset"));
+      setHint(tCopy(lang, "walletInsufficient"));
       return;
     }
     setHint("");
-    const applied = applyOnchainSend({ ...state, tx: null }, nextPlan, preset.id);
-    setState(applied);
+    setState((cur) => applyOnchainSend({ ...cur, tx: null }, nextPlan, preset.id));
     onTried("onchain", preset.id);
     setLive(
       `${tCopy(lang, "walletMempool")}. ${labels.change}: ${line(nextPlan.changeSats)}. ${labels.updatedBalance}: ${line(nextPlan.updatedSats)}.`,
@@ -86,14 +91,20 @@ export function WalletSim({
       setHint(tCopy(lang, "walletNeedInvoice"));
       return;
     }
+    if (state.paidInvoiceIds.includes(invoice.id)) {
+      setHint(tCopy(lang, "walletAlreadyPaid"));
+      return;
+    }
     setHint("");
     const next = applyLightningPay(state, invoice);
-    setState(next);
+    setState((cur) => applyLightningPay(cur, invoice));
     onTried("lightning", invoice.id);
     if (next.lightningResult?.kind === "paid") {
       setLive(
         `${tCopy(lang, "walletPaid")}. ${labels.updatedChannelBalance}: ${line(next.outboundSats)}.`,
       );
+    } else if (next.lightningResult?.kind === "failed" && next.lightningResult.reason === "local_outbound") {
+      setLive(tCopy(lang, "walletFailedLocalLead"));
     } else {
       setLive(`${tCopy(lang, "walletFailed")}. ${tCopy(lang, "lnFailSafe")}`);
     }
@@ -101,8 +112,7 @@ export function WalletSim({
 
   const failRoute = () => {
     setHint("");
-    const next = applyLightningNoLiquidity(state, sim.noLiquidityCase.id);
-    setState(next);
+    setState((cur) => applyLightningNoLiquidity(cur, sim.noLiquidityCase.id));
     onTried("lightning", sim.noLiquidityCase.id);
     setLive(`${tCopy(lang, "walletFailed")}. ${sim.noLiquidityCase.explanation} ${tCopy(lang, "lnFailSafe")}`);
   };
@@ -185,7 +195,7 @@ export function WalletSim({
                   checked={state.feeTier === row.id}
                   onChange={() => setState((cur) => ({ ...cur, feeTier: row.id as FeeTierId, tx: null }))}
                 />
-                {row.label} · {row.satPerVb} sat/vB · {row.eta}
+                {row.label} · {row.satPerVb} sat/vB · {formatSats(feeFor(sim.onchainPresets[0]!.vbytes, row.satPerVb), lang)} sats · ≈ {formatLocal(feeFor(sim.onchainPresets[0]!.vbytes, row.satPerVb), selected, lang)} · {row.eta} {tCopy(lang, "feeEtaNote")}
               </label>
             ))}
           </div>
@@ -196,7 +206,7 @@ export function WalletSim({
               <AmountEquiv lang={lang} sats={plan.feeSats} currency={selected} label={labels.estimatedFee} />
               <AmountEquiv lang={lang} sats={plan.changeSats} currency={selected} label={labels.change} />
               <p className="ap-muted text-sm">
-                {plan.vbytes} vB · {plan.satPerVb} sat/vB
+                {plan.vbytes} {tCopy(lang, "vbytesLabel")} · {plan.satPerVb} sat/vB
               </p>
             </div>
           ) : null}
@@ -225,6 +235,7 @@ export function WalletSim({
               </p>
               <AmountEquiv lang={lang} sats={state.tx.changeSats} currency={selected} label={labels.change} />
               <AmountEquiv lang={lang} sats={state.onchainSats} currency={selected} label={labels.updatedBalance} />
+              <p className="ap-measure text-sm">{tCopy(lang, "confirmNote")}</p>
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
@@ -284,7 +295,7 @@ export function WalletSim({
                   <AmountEquiv lang={lang} sats={row.sats} currency={selected} label={labels.invoiceAmount} />
                   <AmountEquiv lang={lang} sats={row.feeSats} currency={selected} label={labels.routingFee} />
                   <span className="mt-1 block text-sm">
-                    {row.hops} · {row.expiry}
+                    {tCopy(lang, "walletHops", { n: row.hops })} · {tCopy(lang, "walletExpiry", { time: row.expiry })}
                   </span>
                 </span>
               </label>
@@ -300,10 +311,9 @@ export function WalletSim({
               />
               <ol className="ap-hops">
                 <li>{tCopy(lang, "lnYou")}</li>
-                {Array.from({ length: invoice.hops }, (_, n) => (
-                  <li key={n}>{tCopy(lang, "lnHop", { n: n + 1 })}</li>
-                ))}
-                <li>{invoice.label}</li>
+                <li>{tCopy(lang, "lnNodeA")}</li>
+                {invoice.hops > 2 ? <li>{tCopy(lang, "lnNodeB")}</li> : null}
+                <li>{tCopy(lang, "lnMerchant")}</li>
               </ol>
             </div>
           ) : null}
@@ -319,9 +329,9 @@ export function WalletSim({
               aria-disabled={!invoice}
               onClick={payInvoice}
             >
-              {tCopy(lang, "walletSimulate")}
-            </button>
-            <button type="button" className="ap-btn" onClick={failRoute}>
+            {tCopy(lang, "walletSimulateLightning")}
+          </button>
+          <button type="button" className="ap-btn" onClick={failRoute}>
               {sim.noLiquidityCase.label}
             </button>
           </div>
@@ -345,10 +355,18 @@ export function WalletSim({
               <p>
                 <span aria-hidden="true">✕ </span>
                 <strong>{tCopy(lang, "statusIconFail")}: </strong>
-                {tCopy(lang, "walletFailed")}
+                {state.lightningResult.reason === "local_outbound"
+                  ? tCopy(lang, "walletFailedLocal")
+                  : tCopy(lang, "walletFailed")}
               </p>
-              <p>{sim.noLiquidityCase.explanation}</p>
-              <p>{tCopy(lang, "lnFailSafe")}</p>
+              {state.lightningResult.reason === "local_outbound" ? (
+                <p>{tCopy(lang, "walletFailedLocalLead")}</p>
+              ) : (
+                <>
+                  <p>{sim.noLiquidityCase.explanation}</p>
+                  <p>{tCopy(lang, "lnFailSafe")}</p>
+                </>
+              )}
               <AmountEquiv
                 lang={lang}
                 sats={state.outboundSats}
@@ -418,6 +436,8 @@ export function WalletSim({
         className="ap-btn"
         onClick={() => {
           setState((cur) => resetWallet(cur));
+          setHint("");
+          setAnswerHint({});
           setLive(tCopy(lang, "walletReset"));
         }}
       >

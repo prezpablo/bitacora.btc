@@ -41,9 +41,34 @@ test("a failed Lightning invoice leaves the channel balance unchanged", () => {
   const start = initialWalletState();
   const failed = applyLightningNoLiquidity(start, "ln-sin-liquidez");
   assert.equal(failed.lightningResult?.kind, "failed");
+  if (failed.lightningResult?.kind === "failed") assert.equal(failed.lightningResult.reason, "route");
   assert.equal(failed.outboundSats, start.outboundSats);
   assert.equal(failed.inboundSats, start.inboundSats);
   assert.equal(failed.outboundSats, 80_000);
+});
+
+test("a Córdoba invoice fails locally when outbound cannot cover amount plus fee", () => {
+  const invoice = { id: "ln-libros", sats: 28_000, feeSats: 3, hops: 3 };
+  const start = { ...initialWalletState(), outboundSats: 23_994, inboundSats: 96_006 };
+  const failed = applyLightningPay(start, invoice);
+  assert.equal(failed.lightningResult?.kind, "failed");
+  if (failed.lightningResult?.kind === "failed") assert.equal(failed.lightningResult.reason, "local_outbound");
+  assert.equal(failed.outboundSats, 23_994);
+  assert.equal(failed.inboundSats, 96_006);
+});
+
+test("on-chain planner rejects negative, NaN and unsafe amounts", () => {
+  assert.equal(planOnchainSend(-1, 25_000, 141, 8).ok, false);
+  assert.equal(planOnchainSend(250_000, Number.NaN, 141, 8).ok, false);
+  assert.equal(planOnchainSend(250_000, 25_000, 141.5, 8).ok, false);
+});
+
+test("the same Lightning invoice cannot be paid twice", () => {
+  const invoice = { id: "ln-cafe", sats: 12_500, feeSats: 2, hops: 2 };
+  const once = applyLightningPay(initialWalletState(), invoice);
+  const twice = applyLightningPay(once, invoice);
+  assert.equal(twice.outboundSats, once.outboundSats);
+  assert.deepEqual(twice.paidInvoiceIds, ["ln-cafe"]);
 });
 
 test("a settled Lightning invoice moves outbound liquidity by amount plus fee", () => {

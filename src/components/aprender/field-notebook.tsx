@@ -77,7 +77,14 @@ export function FieldNotebook({
       setImportError(fail.ok ? "" : fail.message);
       return;
     }
-    const text = await file.text();
+    let text = "";
+    try {
+      text = await file.text();
+    } catch {
+      const fail = importProgressJson("{", lang);
+      setImportError(fail.ok ? "" : fail.message);
+      return;
+    }
     const result = importProgressJson(text, lang, file.size);
     if (!result.ok) {
       setImportError(result.message);

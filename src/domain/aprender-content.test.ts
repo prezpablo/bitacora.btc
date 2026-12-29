@@ -104,11 +104,11 @@ test("example-data seals exist in es, pt and en", () => {
 test("quantum comparison cards use the corrected es/pt/en copy", () => {
   const copy = readFileSync(new URL("../content/aprender/copy.ts", import.meta.url), "utf8");
   assert.match(copy, /Dirección nueva, sin gastar todavía/);
-  assert.match(copy, /Dirección ya gastada o reutilizada/);
+  assert.match(copy, /Dirección desde la que ya gastaste/);
   assert.match(copy, /Endereço novo, ainda sem gastar/);
-  assert.match(copy, /Endereço já gasto ou reutilizado/);
+  assert.match(copy, /Endereço do qual você já gastou/);
   assert.match(copy, /Fresh address, not yet spent/);
-  assert.match(copy, /Address already spent or reused/);
+  assert.match(copy, /Address you already spent from/);
 });
 
 test("legal cookies table lists bitacora-aprender-v1 in es pt en", () => {

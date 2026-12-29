@@ -127,13 +127,13 @@ export const AprenderProgressSchema = z
       )
       .optional()
       .default({}),
-    phase2: Phase2ProgressSchema.optional().default({
-      quantum: {},
-      lightning: {},
-      wallet: { currency: "USD", questions: {}, onchainTried: [], lightningTried: [] },
-    }),
+    phase2: Phase2ProgressSchema.optional(),
   })
   .strict();
+
+export const PHASE2_QUANTUM_IDS = ["q-s1-exposicion", "q-s2-migracion"] as const;
+export const PHASE2_LIGHTNING_IDS = ["ln-s1-canal", "ln-s2-liquidez", "ln-s3-ruteo"] as const;
+export const PHASE2_QUESTION_IDS = ["ws-q1", "ws-q2"] as const;
 
 export type Finding = z.infer<typeof FindingSchema>;
 export type AlbumDownload = z.infer<typeof AlbumDownloadSchema>;
@@ -196,7 +196,6 @@ export function emptyProgress(): AprenderProgress {
     reviewsDone: 0,
     u1Check: null,
     myths: {},
-    phase2: emptyPhase2(),
   };
 }
 
@@ -275,29 +274,96 @@ function browserStore(): StorageLike | null {
   }
 }
 
+function pickAllowed<T>(
+  record: Record<string, T> | undefined,
+  allow: readonly string[],
+  max: number,
+): Record<string, T> {
+  const out: Record<string, T> = {};
+  if (!record) return out;
+  for (const id of allow) {
+    if (!(id in record)) continue;
+    out[id] = record[id]!;
+    if (Object.keys(out).length >= max) break;
+  }
+  return out;
+}
+
+export function sanitizePhase2(raw: unknown): Phase2Progress {
+  const parsed = Phase2ProgressSchema.safeParse(raw);
+  if (!parsed.success) return emptyPhase2();
+  return {
+    quantum: pickAllowed(parsed.data.quantum, PHASE2_QUANTUM_IDS, PHASE2_QUANTUM_IDS.length),
+    lightning: pickAllowed(parsed.data.lightning, PHASE2_LIGHTNING_IDS, PHASE2_LIGHTNING_IDS.length),
+    wallet: {
+      currency: parsed.data.wallet.currency,
+      questions: pickAllowed(parsed.data.wallet.questions, PHASE2_QUESTION_IDS, PHASE2_QUESTION_IDS.length),
+      onchainTried: parsed.data.wallet.onchainTried.filter((id) =>
+        ["oc-mvd", "oc-ba", "oc-med"].includes(id),
+      ),
+      lightningTried: parsed.data.wallet.lightningTried.filter((id) =>
+        ["ln-cafe", "ln-libros", "ln-bogota", "ln-sin-liquidez"].includes(id),
+      ),
+    },
+  };
+}
+
+export function phase2Used(phase2: Phase2Progress | undefined): boolean {
+  if (!phase2) return false;
+  return (
+    Object.keys(phase2.quantum).length > 0 ||
+    Object.keys(phase2.lightning).length > 0 ||
+    Object.keys(phase2.wallet.questions).length > 0 ||
+    phase2.wallet.onchainTried.length > 0 ||
+    phase2.wallet.lightningTried.length > 0 ||
+    phase2.wallet.currency !== "USD"
+  );
+}
+
 export function parseProgress(raw: unknown): AprenderProgress | null {
-  const parsed = AprenderProgressSchema.safeParse(raw);
-  return parsed.success ? parsed.data : null;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const record = { ...(raw as Record<string, unknown>) };
+  const phase2Raw = record.phase2;
+  delete record.phase2;
+  const parsed = AprenderProgressSchema.safeParse(record);
+  if (!parsed.success) return null;
+  if (phase2Raw === undefined) return parsed.data;
+  return { ...parsed.data, phase2: sanitizePhase2(phase2Raw) };
+}
+
+export type StoredProgress =
+  | { status: "missing"; progress: AprenderProgress }
+  | { status: "ok"; progress: AprenderProgress }
+  | { status: "unparseable"; progress: AprenderProgress };
+
+export function readStoredProgress(store: StorageLike | null = browserStore()): StoredProgress {
+  if (!store) return { status: "missing", progress: emptyProgress() };
+  try {
+    const raw = store.getItem(APRENDER_STORAGE_KEY);
+    if (!raw) return { status: "missing", progress: emptyProgress() };
+    const parsed = parseProgress(JSON.parse(raw));
+    if (!parsed) return { status: "unparseable", progress: emptyProgress() };
+    return { status: "ok", progress: parsed };
+  } catch {
+    return { status: "unparseable", progress: emptyProgress() };
+  }
 }
 
 export function readProgress(store: StorageLike | null = browserStore()): AprenderProgress {
-  if (!store) return emptyProgress();
-  try {
-    const raw = store.getItem(APRENDER_STORAGE_KEY);
-    if (!raw) return emptyProgress();
-    const parsed = parseProgress(JSON.parse(raw));
-    return parsed ?? emptyProgress();
-  } catch {
-    return emptyProgress();
-  }
+  return readStoredProgress(store).progress;
 }
 
 export function writeProgress(progress: AprenderProgress, store: StorageLike | null = browserStore()): boolean {
   if (!store) return false;
-  const parsed = AprenderProgressSchema.safeParse(progress);
+  const parsed = AprenderProgressSchema.safeParse({
+    ...progress,
+    phase2: progress.phase2 ? sanitizePhase2(progress.phase2) : undefined,
+  });
   if (!parsed.success) return false;
+  const data = { ...parsed.data };
+  if (!phase2Used(data.phase2)) delete data.phase2;
   try {
-    store.setItem(APRENDER_STORAGE_KEY, JSON.stringify(parsed.data));
+    store.setItem(APRENDER_STORAGE_KEY, JSON.stringify(data));
     return true;
   } catch {
     return false;
@@ -335,9 +401,9 @@ export function importProgressJson(
   } catch {
     return { ok: false, code: "malformed", message: errors.malformed };
   }
-  const parsed = AprenderProgressSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, code: "schema", message: errors.schema };
-  return { ok: true, progress: parsed.data };
+  const parsed = parseProgress(raw);
+  if (!parsed) return { ok: false, code: "schema", message: errors.schema };
+  return { ok: true, progress: parsed };
 }
 
 export function touchVisit(progress: AprenderProgress, now = new Date()): AprenderProgress {

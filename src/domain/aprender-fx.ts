@@ -44,20 +44,12 @@ export function formatBtc(sats: number, lang: AppLang): string {
   }).format(satsToBtc(sats));
 }
 
-function localFractionDigits(amount: number): number {
-  if (!Number.isFinite(amount) || Number.isInteger(amount)) return 0;
-  const trimmed = amount.toFixed(8).replace(/0+$/, "");
-  const dot = trimmed.indexOf(".");
-  if (dot < 0) return 0;
-  return Math.min(8, trimmed.length - dot - 1);
-}
-
 export function formatLocal(sats: number, currency: FxCurrency, lang: AppLang): string {
   const amount = satsToLocal(sats, currency.illustrativePerBtc);
-  const digits = localFractionDigits(amount);
   return new Intl.NumberFormat(localeTag(lang), {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
+    style: "currency",
+    currency: currency.code,
+    currencyDisplay: "narrowSymbol",
   }).format(amount);
 }
 
@@ -73,7 +65,7 @@ export function formatEquivalent(
     sats: satsText,
     btc,
     local,
-    line: `${satsText} sats · ${btc} ₿ · ≈ ${currency.symbol} ${local}`,
+    line: `${satsText} sats · ${btc} ₿ · ≈ ${local}`,
   };
 }
 

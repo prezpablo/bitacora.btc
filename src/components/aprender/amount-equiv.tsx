@@ -19,9 +19,7 @@ export function AmountEquiv({
       <p>
         {eq.sats} sats · <span className="ap-btc">{eq.btc} ₿</span>
       </p>
-      <p className="ap-fx">
-        ≈ {currency.symbol} {eq.local}
-      </p>
+      <p className="ap-fx">≈ {eq.local}</p>
     </div>
   );
 }

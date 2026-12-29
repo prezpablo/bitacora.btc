@@ -21,7 +21,7 @@ export type OnchainPlan = {
 
 export type OnchainReject = {
   ok: false;
-  reason: "insufficient";
+  reason: "insufficient" | "invalid";
   inputSats: number;
   paymentSats: number;
   feeSats: number;
@@ -43,8 +43,11 @@ export type LightningPaid = {
   inboundSats: number;
 };
 
+export type LightningFailReason = "local_outbound" | "route";
+
 export type LightningFailed = {
   kind: "failed";
+  reason: LightningFailReason;
   invoiceId: string;
   outboundSats: number;
   inboundSats: number;
@@ -60,6 +63,7 @@ export type WalletSimState = {
   tx: OnchainTx | null;
   selectedInvoiceId: string | null;
   lightningResult: LightningPaid | LightningFailed | null;
+  paidInvoiceIds: string[];
 };
 
 export function initialWalletState(): WalletSimState {
@@ -73,7 +77,12 @@ export function initialWalletState(): WalletSimState {
     tx: null,
     selectedInvoiceId: null,
     lightningResult: null,
+    paidInvoiceIds: [],
   };
+}
+
+function safeAmount(value: number): boolean {
+  return Number.isSafeInteger(value) && value >= 0;
 }
 
 export function feeFor(vbytes: number, satPerVb: number): number {
@@ -86,8 +95,11 @@ export function planOnchainSend(
   vbytes: number,
   satPerVb: number,
 ): OnchainPlan | OnchainReject {
+  if (![balanceSats, paymentSats, vbytes, satPerVb].every(safeAmount)) {
+    return { ok: false, reason: "invalid", inputSats: balanceSats, paymentSats, feeSats: 0 };
+  }
   const feeSats = feeFor(vbytes, satPerVb);
-  if (paymentSats + feeSats > balanceSats) {
+  if (!safeAmount(feeSats) || paymentSats + feeSats > balanceSats) {
     return { ok: false, reason: "insufficient", inputSats: balanceSats, paymentSats, feeSats };
   }
   const changeSats = balanceSats - paymentSats - feeSats;
@@ -126,6 +138,16 @@ export function applyLightningPay(
   state: WalletSimState,
   invoice: { id: string; sats: number; feeSats: number; hops: number },
 ): WalletSimState {
+  if (state.paidInvoiceIds.includes(invoice.id)) {
+    return {
+      ...state,
+      selectedInvoiceId: invoice.id,
+      lightningResult: state.lightningResult,
+    };
+  }
+  if (![invoice.sats, invoice.feeSats, invoice.hops, state.outboundSats].every(safeAmount)) {
+    return state;
+  }
   const debitSats = invoice.sats + invoice.feeSats;
   if (!canPayLightning(state.outboundSats, invoice.sats, invoice.feeSats)) {
     return {
@@ -133,6 +155,7 @@ export function applyLightningPay(
       selectedInvoiceId: invoice.id,
       lightningResult: {
         kind: "failed",
+        reason: "local_outbound",
         invoiceId: invoice.id,
         outboundSats: state.outboundSats,
         inboundSats: state.inboundSats,
@@ -146,6 +169,7 @@ export function applyLightningPay(
     outboundSats,
     inboundSats,
     selectedInvoiceId: invoice.id,
+    paidInvoiceIds: [...state.paidInvoiceIds, invoice.id],
     lightningResult: {
       kind: "paid",
       invoiceId: invoice.id,
@@ -166,6 +190,7 @@ export function applyLightningNoLiquidity(state: WalletSimState, caseId: string)
     selectedInvoiceId: caseId,
     lightningResult: {
       kind: "failed",
+      reason: "route",
       invoiceId: caseId,
       outboundSats: state.outboundSats,
       inboundSats: state.inboundSats,

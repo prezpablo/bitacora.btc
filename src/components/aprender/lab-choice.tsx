@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { tCopy } from "@/content/aprender/copy";
-import type { LabScene } from "@/content/aprender/load";
+import type { LabScene } from "@/content/aprender/modules-load";
 import type { Certainty } from "@/domain/aprender-progress";
 import type { AppLang } from "@/lib/locale";
 import { CertaintyMeter } from "./certainty-meter";
@@ -26,7 +26,7 @@ export function LabChoice({
 
   const verify = () => {
     if (!choice || !certainty) {
-      setHint(tCopy(lang, "verifyNeed"));
+      setHint(tCopy(lang, "labVerifyNeed"));
       return;
     }
     setHint("");
