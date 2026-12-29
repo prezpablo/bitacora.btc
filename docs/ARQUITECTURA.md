@@ -43,7 +43,7 @@ flowchart TB
 
 - **`domain/`** — tipos (`MarketPayload`, `OnchainPayload`, `EtfFlowPayload`, `MerchantLocal`, `Community`, `NetworkEvent`) y reglas: velas/EMA, liquidaciones, calificación 1–5, horarios CSV, recuadro de mapa (`boxAround` / `CityFrame`), serie sintética (fixture determinista).
 - **`application/`** — `loadMarket`, `loadExtras`, `assembleMarket`, `buildModelMarket`. Puertos: `MarketFeed`, `ExtrasFeed`, `LoadLiqBlend`, `ModelMarket`.
-- **`infrastructure/`** — adaptadores: klines, liquidaciones, mempool, Bitbo ETF, BTC Map, Luma/Meetup/Eventbrite, CSV. Disco: `last-known.server.ts` (suffix `.server` para no entrar al bundle). `server-fns.ts` es el único borde hacia la UI.
+- **`infrastructure/`** — adaptadores: klines, liquidaciones, mempool, CryptoKeyhole ETF, BTC Map, Luma/Meetup/Eventbrite, CSV. Disco: `last-known.server.ts` (suffix `.server` para no entrar al bundle). `server-fns.ts` es el único borde hacia la UI.
 - **`components/`** — presentación. Habla con el servidor vía `server-fns.ts` + React Query. El fallback de mercado (`buildModelMarket`) entra por `application/`, no por feeds.
 
 El servidor de TanStack Start (`createServerFn`) es el borde: el browser no pega a Binance/BTC Map en crudo para el desk; el mapa sí usa Leaflet/OSM en cliente.
@@ -90,7 +90,7 @@ flowchart TB
     PERP["10 perps liquidaciones"]
     MP[mempool.space]
     BC[blockchain.info]
-    BB[Bitbo ETF]
+    BB[CryptoKeyhole ETF]
     PM[Polymarket]
     FG[Alternative.me]
     RSS[RSS / CryptoCompare]
@@ -154,7 +154,7 @@ flowchart LR
 3. **Liquidaciones.** Promedio de 10 perps (Binance, OKX, Bybit, Bitget, Hyperliquid, Gate, KuCoin, HTX, MEXC, Kraken). Kernel gaussiano; POC semanal = 52 velas 1S, **no** sigue el zoom.
 4. **On-chain vivo (~6 s).** mempool.space: bloque, hashrate, fee, mempool, retarget.
 5. **On-chain histórico.** blockchain.info charts.
-6. **ETF spot.** Bitbo (`bitbo.io/treasuries/etf-flows/`): neto USD de la última sesión, 5d, ~30d, desglose IBIT/FBTC/GBTC… Verde = ingreso, rojo = egreso. Cache ~15 min. No es mempool: es capital de ETF al contado.
+6. **ETF spot.** CryptoKeyhole (`cryptokeyhole.com/api/v1/etfs/flows/days`, CC BY 4.0): neto USD de la última sesión, 5d, ~30d, desglose por fondo. Cobertura parcial. Verde = ingreso, rojo = egreso. Cache ~15 min. No es mempool: es capital de ETF al contado.
 7. **Extras.** Polymarket (Clarity), Alternative.me (miedo/codicia), OKX libro (liquidez), RSS/CryptoCompare (pulso).
 
 ---
@@ -249,7 +249,7 @@ flowchart TB
 
 1. Overlay CSV **last-write-wins** en el archivo entero.
 2. Firebase y push a GitHub no corren hasta cargar claves/token.
-3. ETF depende del HTML de Bitbo (si cambia el markup, el parser falla).
+3. ETF depende del JSON de CryptoKeyhole (cobertura parcial; sin fuente de respaldo).
 4. Eventos: cobertura de 3 plataformas, no las 10 teóricas; filtros geo por país/continente, no radio km.
 5. Auth/DB del scaffold no forman parte del producto.
 

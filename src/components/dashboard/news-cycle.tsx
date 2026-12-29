@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import ExternalLink from "lucide-react/icons/external-link";
 import Radio from "lucide-react/icons/radio";
 import type { NewsItem, PulsePayload } from "@/domain";
-import { DATA_SOURCES, PULSE_FEED_SOURCES, newsSourceRef } from "@/domain/data-sources";
+import { COINGECKO_ATTRIBUTION, PULSE_FEED_SOURCES, newsSourceRef } from "@/domain/data-sources";
 import { onlyBtcTrends, stripFeedAds } from "@/domain/pulse-copy";
 import { formatAgo, useAppLang, useT } from "@/lib/i18n";
 import { usePrefersReducedMotion } from "@/lib/motion";
@@ -221,7 +221,16 @@ export function NewsCycle({ data, fetching = false }: { data: PulsePayload | nul
               );
             })}
           </div>
-          <SourceCredit sources={DATA_SOURCES.coingecko} />
+          <p data-source-credit="" className="text-xs text-muted-foreground">
+            <a
+              href={COINGECKO_ATTRIBUTION.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              {COINGECKO_ATTRIBUTION.phrase}
+            </a>
+          </p>
         </div>
       ) : null}
     </section>

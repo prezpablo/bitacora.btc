@@ -10,7 +10,7 @@ export const DATA_SOURCES = {
   yahoo: { name: "Yahoo Finance", href: "https://finance.yahoo.com/quote/BTC-USD" },
   blockchainInfo: { name: "blockchain.info", href: "https://www.blockchain.com/explorer" },
   alternativeMe: { name: "Alternative.me", href: "https://alternative.me/crypto/fear-and-greed-index/" },
-  bitbo: { name: "Bitbo", href: "https://bitbo.io/treasuries/etf-flows/" },
+  cryptokeyhole: { name: "CryptoKeyhole", href: "https://cryptokeyhole.com/etf-flows/" },
   polymarket: { name: "Polymarket", href: "https://polymarket.com/event/clarity-act-signed-into-law-in-2026" },
   mempool: { name: "mempool.space", href: "https://mempool.space" },
   blockstream: { name: "Blockstream", href: "https://blockstream.info" },
@@ -35,6 +35,20 @@ export const DATA_SOURCES = {
   kraken: { name: "Kraken", href: "https://www.kraken.com" },
   bingx: { name: "BingX", href: "https://bingx.com" },
 } as const satisfies Record<string, SourceRef>;
+
+/**
+ * Frase y enlace de atribución de la API de Coingecko.
+ * Términos: «Powered by Coingecko». La página de la API pide hipervínculo a https://www.coingecko.com/en/api.
+ */
+export const COINGECKO_ATTRIBUTION = {
+  phrase: "Powered by Coingecko",
+  href: "https://www.coingecko.com/en/api",
+} as const;
+
+export const CC_BY_40 = {
+  name: "CC BY 4.0",
+  href: "https://creativecommons.org/licenses/by/4.0/",
+} as const;
 
 const VENUE_BY_NAME: Record<string, SourceRef> = {
   Hyperliquid: DATA_SOURCES.hyperliquid,

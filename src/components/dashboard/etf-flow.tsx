@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import type { EtfFlowPayload, SeriesPoint } from "@/domain";
-import { DATA_SOURCES } from "@/domain/data-sources";
+import { CC_BY_40, DATA_SOURCES } from "@/domain/data-sources";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
 import { SourceCredit } from "./source-credit";
@@ -147,7 +147,6 @@ export function EtfFlowPanel({ data }: { data: EtfFlowPayload | null }) {
   const [span, setSpan] = useState<Span>("3m");
   const series = useMemo(() => sliceSpan(data?.series ?? [], span), [data?.series, span]);
   const keys = useMemo(() => keyStats(series), [series]);
-  const total = useMemo(() => (data?.series ?? []).reduce((s, p) => s + p.v, 0), [data?.series]);
   const inFlow = (data?.lastUsdM ?? 0) >= 0;
   if (!data?.series?.length) return null;
   return (
@@ -156,9 +155,28 @@ export function EtfFlowPanel({ data }: { data: EtfFlowPayload | null }) {
         <span className="velar-live-dot size-2 rounded-full bg-primary" />
         <h2 className="text-xs font-semibold tracking-wide text-primary uppercase">{t("etfTitle")}</h2>
         <SourceCredit
-          sources={data?.url?.startsWith("https://") ? { name: "Bitbo", href: data.url } : DATA_SOURCES.bitbo}
-          extra={t("etfSource").split("·")[1]?.trim()}
+          sources={DATA_SOURCES.cryptokeyhole}
+          suffix={
+            <>
+              {" ("}
+              <a
+                href={CC_BY_40.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline-offset-2 hover:underline"
+              >
+                {CC_BY_40.name}
+              </a>
+              {") · "}
+              {t("etfAdapted")}
+            </>
+          }
         />
+        <span className="text-xs text-muted-foreground">
+          {data.coverN != null && data.coverN >= 1
+            ? t("etfCover", { n: data.coverN })
+            : t("etfCoverPartial")}
+        </span>
         {data ? <span className="text-xs text-muted-foreground">{data.lastDate}</span> : null}
         <StaleStamp asOf={data?.asOf} />
         <div className="ml-auto flex gap-1">
@@ -179,13 +197,12 @@ export function EtfFlowPanel({ data }: { data: EtfFlowPayload | null }) {
       </div>
       {data ? (
         <div className="overflow-x-auto border-b border-border">
-          <table className="w-full min-w-[640px] table-fixed text-sm">
+          <table className="w-full min-w-[560px] table-fixed text-sm">
             <thead>
               <tr className="bg-elevated/60 text-left text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
                 <th className="px-3 py-1.5">{t("etfLast")}</th>
                 <th className="px-3 py-1.5">{t("etf5d")}</th>
                 <th className="px-3 py-1.5">{t("etf30d")}</th>
-                <th className="px-3 py-1.5">{t("etfTotal")}</th>
                 <th className="px-3 py-1.5">{t("etfStreak")}</th>
                 <th className="px-3 py-1.5">{t("etfMax")}</th>
               </tr>
@@ -206,10 +223,6 @@ export function EtfFlowPanel({ data }: { data: EtfFlowPayload | null }) {
                 <td className={cn("px-3 py-2", data.monthUsdM >= 0 ? "text-long" : "text-short")}>
                   {moneyM(data.monthUsdM)}{" "}
                   <span className="font-sans text-[11px] text-muted-foreground">{data.monthUsdM >= 0 ? t("etfIn") : t("etfOut")}</span>
-                </td>
-                <td className={cn("px-3 py-2", total >= 0 ? "text-long" : "text-short")}>
-                  {moneyM(total)}{" "}
-                  <span className="font-sans text-[11px] text-muted-foreground">{total >= 0 ? t("etfIn") : t("etfOut")}</span>
                 </td>
                 <td className={cn("px-3 py-2", keys.streakUp ? "text-long" : "text-short")}>
                   {keys.streak}d {keys.streakUp ? t("etfIn") : t("etfOut")}

@@ -10,7 +10,7 @@ Ningún id se borra ni se renumeró. Lo cerrado está al final, en una tabla.
 
 ## Resumen
 
-Abiertos: **0** en P1, **1** en P2, **7** en P3. Son **8**.
+Abiertos: **0** en P1, **0** en P2, **7** en P3. Son **7**.
 
 En `main` desde la lectura del 15 dic:
 
@@ -29,7 +29,7 @@ En `main` desde la lectura del 15 dic:
 
 El que sigue:
 
-1. **D-REV15-01** (P2). La lista de terceros de /legal no nombra todas las fuentes que pide el servidor.
+No queda ningún P2 abierto.
 
 **A-12** («Bircoiner») sigue cerrado. Es la marca. El dueño lo confirmó el 14 dic 2026: no corregir. Quedó anotado en #59.
 
@@ -102,12 +102,11 @@ El corte 1 sacó dependencias que no se importan en `src/`, `server/`, `scripts/
 | **D-REV14-21** | P3 | La CSP reporta un `eval` de zod. Es benigno: `script-src` no trae `unsafe-eval`. Dejar el reporte. No abrir `unsafe-eval`. El 404 de `/logo` sigue en D-VIVO-04. |
 | **D-TILE-LATAM** | P3 | Recorte PMTiles de Latam solo si OpenFreeMap se calla. No ahora. |
 | **D-SQL-ONE** | P3 | Un solo proceso escribe `bitacora.sqlite`. No se parte la base mientras `node:sqlite` sea experimental. |
-| **D-REV15-01** | P2 | La lista de terceros de /legal sale de THIRD_PARTIES (src/domain/third-parties.ts), la misma en es, pt y en. Nombra «Cotizaciones» (Binance, OKX, Coinbase y otros exchanges, más Yahoo Finance) y «Datos on-chain» (mempool.space, blockstream.info, blockchain.info). No nombra alternative.me (miedo y codicia), bitbo.io (flujos ETF), Polymarket (Ley CLARITY), CoinGecko (tendencia de Pulso), bitcoiner.live (respaldo de comisiones), CryptoCompare y los RSS de noticias (Bitcoin Magazine, Optech, CoinDesk, Cointelegraph, CryptoSlate), ni Stacker News (feed de Comunidad). Visto el 15 dic 2026 en el sitio en vivo, en es, pt y en. L-THIRD, cerrado, solo cubre los hosts de la CSP que llama el navegador; estas fuentes las pide el servidor. Revisar con Valeria. /legal no se toca sin la dirección acordada. |
-| **D-REV15-02** | P3 | Los flujos ETF salen del HTML de bitbo.io (fetchEtfFlows, src/infrastructure/extra-feeds.ts): se leen la tabla y los arreglos const historyUsd / historyBtc de la página. Si bitbo cambia el HTML, se rompe. Si falla y hay copia anterior, withLastKnown la devuelve; si no hay copia, getEtfFlows da null y el panel no aparece. Eso es lo que cerró D-MKT: no reabrirlo. Falta evaluar una fuente de respaldo. Mostrar «sin datos» en vez de esconder el panel sería otro cambio y lo decide el dueño. |
+| **D-REV15-02** | P3 | Los flujos ETF ya no salen de bitbo.io. fetchEtfFlows lee el JSON público de cryptokeyhole.com/api/v1/etfs/flows/days. La copia local usa la clave etf-cryptokeyhole, no la de Bitbo. La cobertura es parcial: el panel lo dice y no muestra el acumulado como si fuera todo el mercado. Si falla y hay copia anterior de esta fuente, withLastKnown la devuelve; si no hay copia, getEtfFlows da null y el panel no aparece. Falta evaluar una fuente de respaldo. |
 
 ## Cerrado
 
-148 ids. Si la columna del PR dice «—», el cierre es anterior a este índice: la fecha es la que ya tenía la nota, o no había una. **D-VIVO-01** no lo cerró un PR: se unió a D-HOWTO-03, cerrado en #77.
+149 ids. Si la columna del PR dice «—», el cierre es anterior a este índice: la fecha es la que ya tenía la nota, o no había una. **D-VIVO-01** no lo cerró un PR: se unió a D-HOWTO-03, cerrado en #77.
 
 | Id | Qué era | Cerrado por | Fecha |
 |---|---|---|---|
@@ -259,3 +258,4 @@ El corte 1 sacó dependencias que no se importan en `src/`, `server/`, `scripts/
 | D-VIVO-04 | Fotos de comunidades en 404 y `/logo` con una URL vacía o mal formada. Se rechaza la URL rota antes de pedirla. | #78 | 28 dic 2026 |
 | D-HOWTO-02 | El alta confirma que el pin no cae al agua. Un pin en océano se rechaza; costa e islas siguen. | este corte | 28 dic 2026 |
 | D-REV15-03 | Cada dato de Mercado, Pulso y Comunidad nombra la página de origen, con enlace. | #84 | 28 dic 2026 |
+| D-REV15-01 | La lista de terceros de /legal nombra las fuentes que pide el servidor: indicadores, noticias, Stacker News y bitcoiner.live. | este corte | 29 dic 2026 |

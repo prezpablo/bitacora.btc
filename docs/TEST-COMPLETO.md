@@ -208,7 +208,7 @@ L) P2 SEGURIDAD
 M) P3 FEEDS — 1 GET/HEAD
 Mapa: D-BTCMAP-E https://api.btcmap.org/v2/elements · D-BTCMAP-A /v2/areas · D-OFM tiles.openfreemap.org/styles/liberty · D-OTM a.tile.opentopomap.org/4/5/6.png · D-NOM nominatim.openstreetmap.org · D-GEOJS get.geojs.io/v1/ip/geo.json
 Desk (1 de 4 = precio_ok SI): D-BN api.binance.com · D-BN-VISION data-api.binance.vision · D-OKX okx.com · D-HL api.hyperliquid.xyz/info (405/404 = N/D, NO POST)
-On-chain: D-MP-FEE mempool.space/api/v1/fees/recommended · D-MP-TIP mempool.space/api/blocks/tip/height · D-MP-NINJA mempool.ninja/api/v1/fees/recommended · D-FNG api.alternative.me/fng/?limit=1 · D-BITBO bitbo.io/treasuries/etf-flows/ · D-POLY gamma-api.polymarket.com/markets?limit=1 (404 = N/D)
+On-chain: D-MP-FEE mempool.space/api/v1/fees/recommended · D-MP-TIP mempool.space/api/blocks/tip/height · D-MP-NINJA mempool.ninja/api/v1/fees/recommended · D-FNG api.alternative.me/fng/?limit=1 · D-ETF cryptokeyhole.com/api/v1/etfs/flows/days · D-POLY gamma-api.polymarket.com/markets?limit=1 (404 = N/D)
 Contacto: D-FS HEAD formsubmit.co
 NO pingear: 10 perps liq, Luma/Meetup/Eventbrite API, RSS, traductores, Firebase, GitHub token, BlockHorizon.
 LUNES extra: mempool.emzy.de fees + blockstream.info tip (solo DEGRADA).
