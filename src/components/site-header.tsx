@@ -8,7 +8,7 @@ import { ButtonGroup } from "@/components/ui/button-group";
 import { COPY, useAppLang, useT } from "@/lib/i18n";
 import { langFromQuery, legalHref, useLocale, withLangHref, type AppLang } from "@/lib/locale";
 import { cn } from "@/lib/utils";
-import { FOOTER_COMMUNITY_LINKS, FOOTER_PROJECT_LINKS, LANGUAGES, LEGAL_NAV, PRIMARY_NAV, SPY_SECTION_IDS, TELEGRAM_COMMUNITY, internalHash, navLabel, navUnderline, sectionInPort, spyOf, type FooterLink, type NavItem } from "@/domain/nav";
+import { FOOTER_COMMUNITY_LINKS, FOOTER_PROJECT_LINKS, LANGUAGES, LEGAL_NAV, PRIMARY_NAV, SPY_SECTION_IDS, TELEGRAM_COMMUNITY, internalHash, navLabel, navUnderline, navUnderlineForLocation, sectionInPort, spyOf, type FooterLink, type NavItem } from "@/domain/nav";
 import { placeFromLegacyHash } from "@/domain/aprender-nav";
 import { navigateAprender } from "@/lib/aprender-history";
 import { LEGAL } from "@/domain/legal-config";
@@ -151,6 +151,7 @@ function LangSwitch() {
 
 export function SiteHeader() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const searchStr = useRouterState({ select: (s) => s.location.searchStr ?? String(s.location.search ?? "") });
   const hydrate = useLocale((s) => s.hydrate);
   const lang = useAppLang();
   const labels = COPY[lang];
@@ -183,7 +184,15 @@ export function SiteHeader() {
   useEffect(() => {
     const fromHash = () => {
       const id = window.location.hash.replace(/^#/, "");
-      if (!id && !legalPage) return;
+      const search = window.location.search || "";
+      if (!legalPage && navUnderlineForLocation("", search) === "aprender") {
+        setSpy("aprender");
+        return;
+      }
+      if (!id && !legalPage) {
+        onScroll();
+        return;
+      }
       setSpy(navUnderline(id, legalPage));
     };
 
@@ -198,11 +207,16 @@ export function SiteHeader() {
         rows.push({ id, top: rect.top, bottom: rect.bottom });
       }
       const current = sectionInPort(rows, portTop);
-      if (!current) return;
       if (legalPage) {
+        if (!current) return;
         setSpy(current);
         return;
       }
+      if (navUnderlineForLocation("", window.location.search || "") === "aprender") {
+        setSpy("aprender");
+        return;
+      }
+      if (!current) return;
       const room = spyOf(current);
       if (room) setSpy(room);
     };
@@ -248,8 +262,10 @@ export function SiteHeader() {
     window.addEventListener("scroll", onScroll, { passive: true, capture: true });
     window.addEventListener("hashchange", fromHash);
     window.addEventListener("bitacora-desk", fromHash);
+    window.addEventListener("bitacora-aprender", fromHash);
+    window.addEventListener("popstate", fromHash);
     fromHash();
-    const kicks = [400, 1200, 2400].map((ms) => window.setTimeout(onScroll, ms));
+    const kicks = [0, 400, 1200, 2400].map((ms) => window.setTimeout(onScroll, ms));
     const ro = new ResizeObserver(() => onScroll());
     boxes.forEach((box) => ro.observe(box));
     return () => {
@@ -261,10 +277,13 @@ export function SiteHeader() {
       window.removeEventListener("scroll", onScroll, { capture: true });
       window.removeEventListener("hashchange", fromHash);
       window.removeEventListener("bitacora-desk", fromHash);
+      window.removeEventListener("bitacora-aprender", fromHash);
+      window.removeEventListener("popstate", fromHash);
     };
   }, [pathname, legalPage]);
 
-  const activeHash = spy || items[0]!.hash;
+  const forcedAprender = !legalPage && navUnderlineForLocation("", searchStr) === "aprender";
+  const activeHash = forcedAprender ? "aprender" : spy || items[0]!.hash;
 
   return (
     <header ref={headRef} className="site-head sticky top-0 z-[80] isolate border-b border-border bg-background">
