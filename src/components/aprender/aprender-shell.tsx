@@ -8,11 +8,13 @@ import { AprenderHub } from "./aprender-hub";
 export function AprenderShell({
   place,
   progress,
+  ready = true,
   onSave,
   children,
 }: {
   place: AprenderPlace;
   progress: AprenderProgress;
+  ready?: boolean;
   onSave: (next: AprenderProgress) => void;
   children: ReactNode;
 }) {
@@ -34,7 +36,7 @@ export function AprenderShell({
                 type="button"
                 className="aprender-hub-cta"
                 onClick={() => onSave(markLecturaRead(progress, lectura.id))}
-                disabled={read}
+                disabled={!ready || read}
               >
                 {read ? `✓ ${t("aprenderLeida")}` : t("aprenderMarcarLeida")}
               </button>

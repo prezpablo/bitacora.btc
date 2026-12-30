@@ -3,13 +3,10 @@ import { tCopy } from "@/content/aprender/copy";
 import { sceneById, unitsFor } from "@/content/aprender/load";
 import {
   emptyPhase2,
-  emptyProgress,
   markLabStop,
   markReviewDone,
-  readStoredProgress,
   touchVisit,
   upsertFinding,
-  writeProgress,
   type AprenderProgress,
   type Certainty,
   type DoorId,
@@ -34,6 +31,7 @@ import {
 import { navigateAprender } from "@/lib/aprender-history";
 import { COPY, useAppLang } from "@/lib/i18n";
 import { USER_DATA_WIPED_EVENT } from "@/lib/storage-consent";
+import { useAprenderProgress } from "./use-aprender-progress";
 import { focusPlaceHeading } from "./aprender-url-sync";
 import { useAprenderLocation } from "./use-aprender-location";
 import type { AfterVerifyInfo } from "./after-verify";
@@ -90,8 +88,7 @@ export function AprenderApp() {
   const lang = useAppLang();
   const pack = unitsFor(lang);
   const { place, hydrated } = useAprenderLocation();
-  const [progress, setProgress] = useState<AprenderProgress>(emptyProgress);
-  const [ready, setReady] = useState(false);
+  const { progress, ready, save: persist } = useAprenderProgress();
   const [replay, setReplay] = useState(false);
   const [toyKey, setToyKey] = useState<ToyPrivate | null>(null);
   const [live, setLive] = useState("");
@@ -116,19 +113,6 @@ export function AprenderApp() {
   };
 
   useEffect(() => {
-    const stored = readStoredProgress();
-    if (stored.status === "unparseable") {
-      setProgress(stored.progress);
-      setReady(true);
-      return;
-    }
-    const loaded = touchVisit(stored.progress);
-    writeProgress(loaded);
-    setProgress(loaded);
-    setReady(true);
-  }, []);
-
-  useEffect(() => {
     if (!lab) return;
     const id = lab === "quantum" ? "cuantica-title" : lab === "lightning" ? "lightning-lab-title" : "wallet-sim-title";
     document.getElementById(id)?.focus();
@@ -136,7 +120,6 @@ export function AprenderApp() {
 
   useEffect(() => {
     const onWiped = () => {
-      setProgress(emptyProgress());
       setReplay(false);
       setToyKey(null);
       setLive("");
@@ -147,14 +130,13 @@ export function AprenderApp() {
   }, []);
 
   const save = (next: AprenderProgress) => {
-    const ok = writeProgress(next);
-    setProgress(next);
+    const ok = persist(next);
     setLive(tCopy(lang, ok ? "progressSaved" : "progressSaveFailed"));
   };
 
   const scene = sceneId ? sceneById(lang, sceneId) : undefined;
   const labels = pack.ui.certainty;
-  const showOnboarding = !labOnly && (!progress.onboarding.hashSeen || replay || placeOpensOnboarding(place));
+  const showOnboarding = ready && !labOnly && (!progress.onboarding.hashSeen || replay || placeOpensOnboarding(place));
 
   useEffect(() => {
     if (!hydrated) return;
@@ -415,7 +397,6 @@ export function AprenderApp() {
           progress={progress}
           onImport={(next) => save(touchVisit(next))}
           onWipe={() => {
-            setProgress(emptyProgress());
             setReplay(false);
             setToyKey(null);
             go({ kind: "hub" });

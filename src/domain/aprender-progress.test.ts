@@ -202,6 +202,20 @@ test("unknown phase2 ids are dropped and oversized records are capped", () => {
   assert.deepEqual(Object.keys(parsed.progress.phase2?.quantum ?? {}), ["q-s1-exposicion"]);
 });
 
+test("writeProgress keeps the same storage key and saved shape", () => {
+  const store = memoryStore();
+  const progress = emptyProgress();
+  progress.u0 = { done: true, skipped: false, score: 4 };
+  progress.lecturas = { historia: { read: true, readAt: "2026-12-30T12:00:00.000Z" } };
+  assert.equal(writeProgress(progress, store), true);
+  assert.equal(store.getItem("bitacora-aprender-v1") !== null, true);
+  const saved = JSON.parse(store.getItem(APRENDER_STORAGE_KEY)!) as { u0: { done: boolean }; lecturas?: { historia?: { read: boolean } } };
+  assert.equal(saved.u0.done, true);
+  assert.equal(saved.lecturas?.historia?.read, true);
+  const imported = importProgressJson(exportProgressJson(readProgress(store)), "es");
+  assert.equal(imported.ok, true);
+});
+
 test("lab progress stores only stop ids, done flags and YYYY-MM-DD days", () => {
   const store = memoryStore();
   const marked = markLabStop(emptyProgress(), "1", "2026-12-30");
