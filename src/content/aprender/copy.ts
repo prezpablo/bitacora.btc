@@ -245,7 +245,8 @@ export const APRENDER_COPY: Record<
     demoComputing: "Calculando…",
     filePreview: "Así se vería un archivo: bitacora21-07-{hash}.png",
     futurePhase: "Fase futura",
-    otsFuture: "Fase futura: el sellado de tiempo con OpenTimestamps llega más adelante. Por ahora no se envía ninguna huella.",
+    otsFuture:
+      "Más adelante vas a poder sellar con OpenTimestamps una huella (hash) de tu certificado. Eso deja en Bitcoin una prueba pública de que esa huella existía en esa fecha. La huella no permite leer tus respuestas. Va a ser opcional y te vamos a pedir permiso antes. Todavía no está activo: por ahora tu progreso queda solo en tu navegador y no se envía a ningún servidor.",
     doorsTitle: "Elegí tu puerta",
     doorsLead: "Elegí qué te da más curiosidad. Te sugerimos por dónde empezar; podés recorrer todo en el orden que quieras.",
     modeAria: "Tamaño del texto",
@@ -466,7 +467,8 @@ export const APRENDER_COPY: Record<
     demoComputing: "Calculando…",
     filePreview: "Assim ficaria um arquivo: bitacora21-07-{hash}.png",
     futurePhase: "Fase futura",
-    otsFuture: "Fase futura: o selo de tempo com OpenTimestamps chega mais adiante. Por enquanto nenhuma impressão é enviada.",
+    otsFuture:
+      "Mais adiante você vai poder selar com o OpenTimestamps uma impressão (hash) do seu certificado. Isso deixa no Bitcoin uma prova pública de que essa impressão existia naquela data. A impressão não permite ler as suas respostas. Vai ser opcional e vamos pedir a sua permissão antes. Ainda não está ativo: por enquanto o seu progresso fica só no seu navegador e não é enviado a nenhum servidor.",
     doorsTitle: "Escolha sua porta",
     doorsLead: "Escolha o que mais desperta sua curiosidade. Sugerimos por onde começar; você pode percorrer tudo na ordem que quiser.",
     modeAria: "Tamanho do texto",
@@ -687,7 +689,8 @@ export const APRENDER_COPY: Record<
     demoComputing: "Computing…",
     filePreview: "A file would look like this: bitacora21-07-{hash}.png",
     futurePhase: "Future phase",
-    otsFuture: "Future phase: OpenTimestamps sealing comes later. For now, no fingerprint is sent.",
+    otsFuture:
+      "Later you will be able to seal a fingerprint (hash) of your certificate with OpenTimestamps. That leaves a public proof on Bitcoin that this fingerprint existed on that date. The fingerprint does not allow your answers to be read. It will be optional and we will ask for your permission first. It is not active yet: for now your progress stays only in your browser and is not sent to any server.",
     doorsTitle: "Choose your door",
     doorsLead: "Pick what you're most curious about. We'll suggest where to start; you can go through everything in any order.",
     modeAria: "Text size",
@@ -906,7 +909,7 @@ export const ONBOARDING_SCREENS: Record<
     },
     {
       title: "Fase futura",
-      body: "Fase futura: el sellado de tiempo con OpenTimestamps llega más adelante. Por ahora no se envía ninguna huella.",
+      body: "Más adelante vas a poder sellar con OpenTimestamps una huella (hash) de tu certificado. Eso deja en Bitcoin una prueba pública de que esa huella existía en esa fecha. La huella no permite leer tus respuestas. Va a ser opcional y te vamos a pedir permiso antes. Todavía no está activo: por ahora tu progreso queda solo en tu navegador y no se envía a ningún servidor.",
     },
   ],
   pt: [
@@ -924,7 +927,7 @@ export const ONBOARDING_SCREENS: Record<
     },
     {
       title: "Fase futura",
-      body: "Fase futura: o selo de tempo com OpenTimestamps chega mais adiante. Por enquanto nenhuma impressão é enviada.",
+      body: "Mais adiante você vai poder selar com o OpenTimestamps uma impressão (hash) do seu certificado. Isso deixa no Bitcoin uma prova pública de que essa impressão existia naquela data. A impressão não permite ler as suas respostas. Vai ser opcional e vamos pedir a sua permissão antes. Ainda não está ativo: por enquanto o seu progresso fica só no seu navegador e não é enviado a nenhum servidor.",
     },
   ],
   en: [
@@ -942,7 +945,7 @@ export const ONBOARDING_SCREENS: Record<
     },
     {
       title: "Future phase",
-      body: "Future phase: OpenTimestamps sealing comes later. For now, no fingerprint is sent.",
+      body: "Later you will be able to seal a fingerprint (hash) of your certificate with OpenTimestamps. That leaves a public proof on Bitcoin that this fingerprint existed on that date. The fingerprint does not allow your answers to be read. It will be optional and we will ask for your permission first. It is not active yet: for now your progress stays only in your browser and is not sent to any server.",
     },
   ],
 };
