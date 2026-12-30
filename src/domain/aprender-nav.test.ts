@@ -7,6 +7,7 @@ import {
   labViewFromPlace,
   parseAprenderPlace,
   placeFromLegacyHash,
+  placeIsStep,
   planAprenderHistory,
   resolveAprenderPlace,
   retainHomeSearch,
@@ -116,6 +117,15 @@ test("lectura read marks are in the data model and start unread", () => {
   assert.equal(marks.historia.read, false);
   assert.equal(marks.historia.readAt, null);
   assert.deepEqual(Object.keys(marks), ["conciencia", "historia", "minado", "pulso", "repaso"]);
+});
+
+test("cuaderno scenes, myths, and labs count as steps so the mobile header can hide", () => {
+  assert.equal(placeIsStep(parseAprenderPlace({ aprender: "cuaderno", escena: "u1-s1-entre-personas" })), true);
+  assert.equal(placeIsStep(parseAprenderPlace({ aprender: "cuaderno", mitos: 1 })), true);
+  assert.equal(placeIsStep(parseAprenderPlace({ aprender: "cuaderno", lab: "quantum" })), true);
+  assert.equal(placeIsStep(parseAprenderPlace({ aprender: "cuaderno", paso: 2 })), true);
+  assert.equal(placeIsStep(parseAprenderPlace({ aprender: "cuaderno" })), false);
+  assert.equal(placeIsStep(parseAprenderPlace({})), false);
 });
 
 test("cuaderno scene and myths extras stay on a valid area", () => {

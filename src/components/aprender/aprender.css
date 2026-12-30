@@ -28,7 +28,7 @@
   padding: 1rem;
 }
 
-.aprender-root :where(a, button, input, select, textarea, summary, [tabindex], [id]) {
+.aprender-root :where(a, button, input, label, select, textarea, summary, [tabindex], [id]) {
   scroll-margin-top: calc(var(--header-offset, 8.5rem) + 32px);
   scroll-margin-bottom: calc(var(--storage-pad, 0px) + 32px);
 }
@@ -940,6 +940,9 @@
   }
   .aprender-bar {
     top: 0;
+  }
+  html:has(#aprender[data-view="step"]) .aprender-root :where(a, button, input, label, select, textarea, summary, [tabindex], [id]) {
+    scroll-margin-top: 5.5rem;
   }
   .aprender-bar-back-label,
   .aprender-bar-crumb,

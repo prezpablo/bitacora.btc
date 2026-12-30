@@ -10,6 +10,7 @@ import { AprenderApp } from "@/components/aprender/aprender-app";
 import { AprenderShell } from "@/components/aprender/aprender-shell";
 import { AprenderUrlSync } from "@/components/aprender/aprender-url-sync";
 import { useAprenderLocation } from "@/components/aprender/use-aprender-location";
+import { placeIsStep } from "@/domain/aprender-nav";
 import { useAprenderProgress } from "@/components/aprender/use-aprender-progress";
 import { MiningBlock } from "./mining-block";
 import { NewsCycle } from "./news-cycle";
@@ -47,7 +48,7 @@ export function DeskLlegar({
       <section
         id="aprender"
         data-room="aprender"
-        data-view={place.kind === "hub" ? "hub" : place.kind === "area" && place.paso !== undefined ? "step" : "area"}
+        data-view={place.kind === "hub" ? "hub" : placeIsStep(place) ? "step" : "area"}
         tabIndex={-1}
         className="relative z-10 bg-background pt-2 scroll-mt-[var(--header-offset)] space-y-6"
       >

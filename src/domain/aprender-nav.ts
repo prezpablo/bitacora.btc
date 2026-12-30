@@ -279,7 +279,9 @@ export function placeOpensOnboarding(place: AprenderPlace): boolean {
 }
 
 export function placeIsStep(place: AprenderPlace): boolean {
-  return place.kind === "area" && place.paso !== undefined;
+  if (place.kind !== "area") return false;
+  if (place.paso !== undefined) return true;
+  return place.area === "cuaderno" && Boolean(place.escena || place.mitos || place.lab);
 }
 
 export function placeIsInside(place: AprenderPlace): boolean {
