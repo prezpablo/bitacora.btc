@@ -145,11 +145,15 @@ export function LightningChannelLab({
             {tCopy(lang, "lnSimulateFail")}
           </button>
           {routeFail ? (
-            <p className="ap-risk rounded-md p-3" aria-live="polite">
-              <span aria-hidden="true">✕ </span>
-              <strong>{tCopy(lang, "statusIconFail")}: </strong>
-              {tCopy(lang, "lnFailSafe")}
-            </p>
+            <div className="ap-fail space-y-2 rounded-md p-3" aria-live="polite">
+              <p className="ap-fail-title">
+                <span aria-hidden="true">✕ </span>
+                <strong>{tCopy(lang, "walletFailedLocal")}</strong>
+              </p>
+              <p>
+                {tCopy(lang, "walletFailed")} {pack.modules.walletSim.noLiquidityCase.explanation}
+              </p>
+            </div>
           ) : null}
         </div>
       ) : null}

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { optionMatches, shuffleStable } from "@/domain/aprender-checks";
 import { tCopy } from "@/content/aprender/copy";
 import { unitsFor } from "@/content/aprender/load";
 import type { Scene } from "@/content/aprender/load";
@@ -33,7 +34,7 @@ export function WorkbenchSim({
   onSealed: (result: { accuracy: boolean; perfect: boolean; certainty: Certainty }) => void;
   after?: AfterVerifyInfo;
 }) {
-  const options = scene.interactive.options;
+  const options = useMemo(() => shuffleStable(scene.interactive.options, scene.id), [scene]);
   const [choice, setChoice] = useState<string | null>(null);
   const [certainty, setCertainty] = useState<Certainty | null>(null);
   const [review, setReview] = useState(false);
@@ -48,7 +49,8 @@ export function WorkbenchSim({
     }
     setHint("");
     setReview(true);
-    const ok = Boolean(picked?.isCorrect);
+    const correct = scene.interactive.options.find((opt) => opt.isCorrect);
+    const ok = optionMatches(choice, correct?.id ?? "");
     setAccuracy(ok);
     onSealed({ accuracy: ok, perfect: ok, certainty });
   };
@@ -94,10 +96,15 @@ export function WorkbenchSim({
       </button>
       {review ? (
         <div className="space-y-2" aria-live="polite" aria-label={tCopy(lang, "resultAria")}>
+          <p className={`rounded-md p-3 ${accuracy ? "ap-ok" : "ap-warn"}`}>
+            <span aria-hidden="true">{accuracy ? "✓ " : "✕ "}</span>
+            {accuracy ? tCopy(lang, "reviewRight") : tCopy(lang, "reviewWrong")}
+          </p>
           {options.map((opt) => (
             <p key={opt.id} className={`rounded-md p-3 ${opt.isCorrect ? "ap-ok" : "ap-warn"}`}>
               {opt.isCorrect ? <SealImg name="sello-verificado" alt="" size={24} /> : null}{" "}
-              {opt.isCorrect ? tCopy(lang, "reviewRight") : tCopy(lang, "reviewWrong")}: {opt.label}: {opt.why}
+              <span aria-hidden="true">{opt.isCorrect ? "✓ " : "✕ "}</span>
+              {opt.isCorrect ? tCopy(lang, "correctOption") : tCopy(lang, "reviewWrong")}: {opt.label}: {opt.why}
             </p>
           ))}
           <p className="ap-measure">{scene.summaryWhy}</p>

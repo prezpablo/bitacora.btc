@@ -58,12 +58,12 @@
           "id": "q-s1-exposicion",
           "title": "Llave pública visible vs. dirección detrás de un hash",
           "minutes": 4,
-          "calmIntro": "Una computadora cuántica muy potente podría, algún día, descubrir una llave privada a partir de su llave pública. Eso solo importa si la llave pública ya se ve en la cadena. Si nunca gastaste desde una dirección, su llave pública sigue escondida detrás de un hash (una huella). Los detalles técnicos están en «Para profundizar».",
+          "calmIntro": "Una computadora cuántica muy potente podría, algún día, descubrir una llave privada a partir de su llave pública. Esto afecta sobre todo a las llaves públicas que ya se conocen. En muchas direcciones, como las que empiezan con bc1q, la llave pública sigue escondida detrás de una huella (un hash) hasta que gastás. En las que empiezan con bc1p, una llave pública derivada de la tuya se ve desde el principio. Los detalles técnicos están en «Para profundizar».",
           "stepPrompt": "Compará los dos casos y elegí cuál reduce tu exposición de largo plazo hoy:",
           "options": [
             {
               "id": "a",
-              "label": "Usar una dirección nueva (P2WPKH) cada vez que recibís fondos",
+              "label": "Usar una dirección nueva cada vez que recibís fondos",
               "isCorrect": true,
               "why": "Correcto: mientras no gastes desde esa dirección, tu llave pública queda oculta detrás de un hash."
             },
@@ -71,7 +71,7 @@
               "id": "b",
               "label": "Reutilizar siempre la misma dirección para que sea más fácil recordarla",
               "isCorrect": false,
-              "why": "Si ya gastaste desde una dirección, su llave pública quedó visible; volver a usarla deja expuestos los fondos nuevos."
+              "why": "Si ya gastaste desde una dirección, su llave pública quedó visible; volver a recibir ahí deja más expuestos los fondos nuevos y además daña tu privacidad."
             },
             {
               "id": "c",
@@ -121,7 +121,7 @@
           "id": "ln-s1-canal",
           "title": "Qué es un canal de pago",
           "minutes": 4,
-          "calmIntro": "Un canal Lightning es como una cuenta compartida entre dos partes. Se abre con una transacción en la capa base (la cadena de Bitcoin). Después, los pagos van y vienen en segundos sin anotarse uno por uno en la cadena. Al cerrar, otra transacción deja el saldo final en la cadena.",
+          "calmIntro": "Dos partes abren un canal Lightning, una conexión entre sus billeteras para hacerse pagos rápidos sin anotar cada uno en la cadena. El canal guarda bitcoin bloqueados, pero cada parte es dueña de su porción. Las dos firman cada cambio y, al cerrar el canal, cada una recibe lo suyo.",
           "stepPrompt": "¿Cuándo toca la capa base un canal Lightning?",
           "options": [
             {
@@ -146,7 +146,7 @@
         },
         {
           "id": "ln-s2-liquidez",
-          "title": "Liquidez saliente y entrante",
+          "title": "Sats disponibles para enviar y para recibir",
           "minutes": 4,
           "calmIntro": "Pensá el canal como un tubo con 120.000 sats de ejemplo. Lo que está de tu lado es lo que podés enviar. Lo que está del otro lado es lo que podés recibir. Cada pago mueve sats de un lado al otro.",
           "stepPrompt": "Si tu canal tiene 80.000 sats de tu lado y 40.000 sats del lado remoto, ¿qué es cierto?",
@@ -161,11 +161,11 @@
               "id": "b",
               "label": "Podés recibir 200.000 sats por ese mismo canal sin cambios",
               "isCorrect": false,
-              "why": "No: no podés recibir más que la liquidez entrante disponible en el canal."
+              "why": "No: no podés recibir más sats de los que están disponibles del otro lado."
             },
             {
               "id": "c",
-              "label": "La liquidez del canal es infinita mientras tengas internet",
+              "label": "Los sats disponibles del canal son infinitos mientras tengas internet",
               "isCorrect": false,
               "why": "Falso: siempre está acotada por la capacidad total bloqueada en el canal."
             }
@@ -173,28 +173,28 @@
         },
         {
           "id": "ln-s3-ruteo",
-          "title": "Ruteo multi-salto y qué pasa si falta liquidez",
+          "title": "Cómo viaja un pago y qué pasa si no encuentra camino",
           "minutes": 4,
-          "calmIntro": "No necesitás un canal directo con cada comercio. Tu pago puede pasar por nodos intermedios. Cada salto usa un candado con vencimiento (HTLC): el nodo solo cobra si entrega el pago. Si algo falla, tus sats vuelven a vos.",
-          "stepPrompt": "¿Qué pasa si un nodo intermedio no tiene liquidez suficiente para tu pago Lightning?",
+          "calmIntro": "No necesitás un canal directo con cada comercio. Tu pago puede pasar por nodos intermedios. Cada salto usa un candado con vencimiento: el nodo solo cobra si entrega el pago. Si algo falla, tus sats vuelven a vos.",
+          "stepPrompt": "¿Qué pasa si un nodo intermedio no tiene sats disponibles suficientes para tu pago Lightning?",
           "options": [
             {
               "id": "a",
               "label": "El pago falla de forma segura sin pérdida de fondos y la billetera prueba otra ruta",
               "isCorrect": true,
-              "why": "Correcto: los pagos son atómicos; nunca se pierden sats por una ruta sin liquidez."
+              "why": "Correcto: los pagos son atómicos; nunca se pierden sats porque un camino no tenga sats disponibles."
             },
             {
               "id": "b",
               "label": "El nodo intermedio se queda con tus sats para siempre",
               "isCorrect": false,
-              "why": "No: los candados HTLC impiden que un salto cobre sin entregar el pago al destino."
+              "why": "No: los candados con vencimiento impiden que un salto cobre sin entregar el pago al destino."
             },
             {
               "id": "c",
               "label": "En Lightning los pagos nunca fallan bajo ninguna circunstancia",
               "isCorrect": false,
-              "why": "Impreciso: un pago puede fallar por liquidez o nodos desconectados y luego reintentarse."
+              "why": "Impreciso: un pago puede fallar si faltan sats disponibles o si hay nodos desconectados, y luego se puede reintentar."
             }
           ]
         }
@@ -214,21 +214,21 @@
         {
           "id": "oc-mvd",
           "label": "Comunidad Montevideo (ejemplo)",
-          "address": "bc1qejemplo000montevideo000simulado",
+          "address": "ejemplo1-montevideo-simulado",
           "suggestedSats": 25000,
           "vbytes": 141
         },
         {
           "id": "oc-ba",
           "label": "Taller Buenos Aires (ejemplo)",
-          "address": "bc1qejemplo000buenosaires00simulado",
+          "address": "ejemplo1-buenosaires-simulado",
           "suggestedSats": 60000,
           "vbytes": 141
         },
         {
           "id": "oc-med",
           "label": "Meetup Medellín (ejemplo)",
-          "address": "bc1qejemplo000medellin00000simulado",
+          "address": "ejemplo1-medellin-simulado",
           "suggestedSats": 120000,
           "vbytes": 141
         }
@@ -261,7 +261,7 @@
           "expiry": "15 min",
           "hops": 2,
           "feeSats": 2,
-          "invoice": "lnbc125u1p0ejemplo00montevideo00simulado"
+          "invoice": "ejemplo1-ln-montevideo-simulado"
         },
         {
           "id": "ln-libros",
@@ -270,7 +270,7 @@
           "expiry": "10 min",
           "hops": 3,
           "feeSats": 3,
-          "invoice": "lnbc280u1p0ejemplo00cordoba00000simulado"
+          "invoice": "ejemplo1-ln-cordoba-simulado"
         },
         {
           "id": "ln-bogota",
@@ -279,7 +279,7 @@
           "expiry": "20 min",
           "hops": 2,
           "feeSats": 1,
-          "invoice": "lnbc90u1p0ejemplo000bogota000000simulado"
+          "invoice": "ejemplo1-ln-bogota-simulado"
         },
         {
           "id": "ln-compra",
@@ -288,13 +288,13 @@
           "expiry": "10 min",
           "hops": 3,
           "feeSats": 3,
-          "invoice": "lnbc600u1p0ejemplo00compra000000simulado"
+          "invoice": "ejemplo1-ln-compra-simulado"
         }
       ],
       "noLiquidityCase": {
         "id": "ln-sin-liquidez",
-        "label": "Caso de ejemplo: ruta sin liquidez",
-        "explanation": "Un nodo intermedio no tiene saldo suficiente en esa dirección. El pago se cancela sin pérdida de sats y podés reintentar otra ruta."
+        "label": "Caso de ejemplo: el pago no encuentra camino",
+        "explanation": "Cuando no tenés una conexión directa con el comercio, tu billetera busca otros nodos de la red Lightning que pasen el pago, sin quedarse con tus sats. En los caminos que se probaron, alguno no tenía disponibles los sats necesarios. Intentá de nuevo más tarde o pedile al comercio una factura nueva. Tus sats siguen en tu billetera."
       },
       "verificationQuestions": [
         {
@@ -310,14 +310,14 @@
         },
         {
           "id": "ws-q2",
-          "prompt": "Si falla un pago Lightning porque faltó liquidez en un nodo intermedio, ¿qué pasa con tus sats?",
+          "prompt": "Si falla un pago Lightning porque un nodo intermedio no tenía sats disponibles, ¿qué pasa con tus sats?",
           "options": [
             "Se pierden para siempre.",
-            "Siguen intactos en tu canal y podés probar otra ruta.",
+            "Siguen intactos en tu billetera y podés probar otra ruta.",
             "Se convierten automáticamente en deuda bancaria."
           ],
           "correct": 1,
-          "why": "El pago es atómico: si no completa toda la ruta, tus sats no salen de tu canal."
+          "why": "El pago es atómico: si no completa toda la ruta, tus sats no salen de tu billetera."
         }
       ],
       "currencyConversion": {
@@ -327,7 +327,7 @@
         "rateLabel": "Tasa ilustrativa de ejemplo — no es cotización en vivo",
         "disclaimer": "Números redondos inventados para que la cuenta sea transparente: 1 ₿ = 100.000.000 sats. No consulta ningún precio externo y no es un consejo de inversión.",
         "selectorLabel": "Moneda local de ejemplo (Latinoamérica)",
-        "defaultCurrency": "USD",
+        "defaultCurrency": "UYU",
         "livePriceApi": false,
         "displayFormat": "{sats} sats · {btc} ₿ · ≈ {symbol} {local}",
         "currencies": [
@@ -335,49 +335,49 @@
             "id": "USD",
             "code": "USD",
             "symbol": "US$",
-            "illustrativePerBtc": 100000,
+            "illustrativePerBtc": 50000,
             "label": "USD · dólar (ejemplo)"
           },
           {
             "id": "UYU",
             "code": "UYU",
             "symbol": "$U",
-            "illustrativePerBtc": 4000000,
+            "illustrativePerBtc": 2000000,
             "label": "UYU · peso uruguayo (ejemplo)"
           },
           {
             "id": "ARS",
             "code": "ARS",
             "symbol": "AR$",
-            "illustrativePerBtc": 100000000,
+            "illustrativePerBtc": 80000000,
             "label": "ARS · peso argentino (ejemplo)"
           },
           {
             "id": "BRL",
             "code": "BRL",
             "symbol": "R$",
-            "illustrativePerBtc": 500000,
+            "illustrativePerBtc": 280000,
             "label": "BRL · real (ejemplo)"
           },
           {
             "id": "MXN",
             "code": "MXN",
             "symbol": "MX$",
-            "illustrativePerBtc": 2000000,
+            "illustrativePerBtc": 1000000,
             "label": "MXN · peso mexicano (ejemplo)"
           },
           {
             "id": "CLP",
             "code": "CLP",
             "symbol": "CLP$",
-            "illustrativePerBtc": 100000000,
+            "illustrativePerBtc": 50000000,
             "label": "CLP · peso chileno (ejemplo)"
           },
           {
             "id": "COP",
             "code": "COP",
             "symbol": "COL$",
-            "illustrativePerBtc": 400000000,
+            "illustrativePerBtc": 170000000,
             "label": "COP · peso colombiano (ejemplo)"
           }
         ],
@@ -404,9 +404,9 @@
         ],
         "labels": {
           "onchainBalance": "Saldo ficticio en la capa base (on-chain)",
-          "channelCapacity": "Capacidad ficticia del canal Lightning",
-          "outboundLiquidity": "Liquidez saliente ficticia (lo que podés enviar)",
-          "inboundLiquidity": "Liquidez entrante ficticia (lo que podés recibir)",
+          "channelCapacity": "Capacidad ficticia para Lightning",
+          "outboundLiquidity": "Sats disponibles ficticios para enviar",
+          "inboundLiquidity": "Sats disponibles ficticios para recibir",
           "presetAmount": "Monto predefinido",
           "invoiceAmount": "Monto de la factura",
           "utxoInput": "UTXO de entrada ficticio",
@@ -416,7 +416,7 @@
           "updatedBalance": "Saldo actualizado después del envío",
           "routingFee": "Comisión de ruteo estimada",
           "totalDebit": "Total a debitar (monto + comisión)",
-          "updatedChannelBalance": "Saldo saliente actualizado del canal"
+          "updatedChannelBalance": "Saldo actualizado de tu billetera Lightning"
         }
       }
     }

@@ -59,6 +59,22 @@ export function U1Check({
       </button>
       {result ? (
         <div aria-live="polite" className="space-y-2">
+          {Object.keys(answers).length > 0 ? questions.map((q) => {
+            const correct = q.options.find((opt) => opt.id === q.correctId);
+            const ok = answers[q.id] === q.correctId;
+            return (
+              <div key={q.id} className="space-y-1">
+                <p className={`rounded-md p-3 ${ok ? "ap-ok" : "ap-warn"}`}>
+                  <span aria-hidden="true">{ok ? "✓ " : "✕ "}</span>
+                  {ok ? tCopy(lang, "reviewRight") : tCopy(lang, "reviewWrong")}: {q.prompt}
+                </p>
+                <p className="ap-ok rounded-md p-3">
+                  <span aria-hidden="true">✓ </span>
+                  {tCopy(lang, "correctOption")}: {correct?.text}
+                </p>
+              </div>
+            );
+          }) : null}
           {result.passed ? (
             <p className="ap-ok rounded-md p-3">{tCopy(lang, "u1Passed", { n: result.score })}</p>
           ) : (

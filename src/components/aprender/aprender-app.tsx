@@ -4,6 +4,7 @@ import { sceneById, unitsFor } from "@/content/aprender/load";
 import {
   emptyPhase2,
   emptyProgress,
+  markLabStop,
   markReviewDone,
   readStoredProgress,
   touchVisit,
@@ -12,9 +13,11 @@ import {
   type AprenderProgress,
   type Certainty,
   type DoorId,
+  type LabStopId,
   type LearnMode,
   type WalletCurrency,
 } from "@/domain/aprender-progress";
+import type { ToyPrivate } from "@/domain/toy-keys";
 import { reachedCardIds, sceneUnlocked, u1ScenesDone } from "@/domain/aprender-milestones";
 import { albumPack } from "@/content/aprender/load";
 import { sceneModuleId } from "@/content/aprender/deep-dive";
@@ -28,6 +31,7 @@ import { CuriosityDoors } from "./curiosity-doors";
 import { DecisionScene } from "./decision-scene";
 import { FieldNotebook } from "./field-notebook";
 import { HashOnboarding } from "./hash-onboarding";
+import { LabIntro } from "./lab-intro";
 import { MythsDeck } from "./myths-deck";
 import { U1Check } from "./u1-check";
 import { UnitReading } from "./unit-reading";
@@ -39,6 +43,7 @@ const LightningChannelLab = lazy(() =>
   import("./lightning-channel-lab").then((m) => ({ default: m.LightningChannelLab })),
 );
 const WalletSim = lazy(() => import("./wallet-sim").then((m) => ({ default: m.WalletSim })));
+const LabPath = lazy(() => import("./lab-path").then((m) => ({ default: m.LabPath })));
 
 export function AprenderApp() {
   const lang = useAppLang();
@@ -49,6 +54,8 @@ export function AprenderApp() {
   const [sceneId, setSceneId] = useState<string | null>(null);
   const [showMyths, setShowMyths] = useState(false);
   const [lab, setLab] = useState<"quantum" | "lightning" | "wallet" | null>(null);
+  const [labView, setLabView] = useState<"map" | LabStopId>("map");
+  const [toyKey, setToyKey] = useState<ToyPrivate | null>(null);
   const [live, setLive] = useState("");
   const [freshCards, setFreshCards] = useState<number[]>([]);
   const [sceneLockNote, setSceneLockNote] = useState("");
@@ -79,6 +86,8 @@ export function AprenderApp() {
       setSceneId(null);
       setShowMyths(false);
       setLab(null);
+      setLabView("map");
+      setToyKey(null);
       setLive("");
     };
     window.addEventListener(USER_DATA_WIPED_EVENT, onWiped);
@@ -160,12 +169,37 @@ export function AprenderApp() {
       className="aprender-root scroll-mt-[var(--header-offset)] space-y-6"
       aria-labelledby="cuaderno-title"
     >
-      <header className="space-y-2">
-        <p className="text-sm font-bold text-[#9a5600]">{tCopy(lang, "kicker")}</p>
-        <h2 id="cuaderno-title" className="font-display text-2xl font-bold">
+      <header className="space-y-4">
+        <h2 id="cuaderno-title" className="font-display text-3xl font-bold sm:text-5xl">
           {tCopy(lang, "notebook")}
         </h2>
-        <p className="ap-measure">{tCopy(lang, "lead")}</p>
+        <LabIntro
+          lang={lang}
+          onStart={() => {
+            if (!progress.onboarding.hashSeen) {
+              setLive(tCopy(lang, "needOnboarding"));
+              const welcome = document.getElementById("antes-de-empezar");
+              welcome?.scrollIntoView({ block: "start" });
+              welcome?.querySelector<HTMLElement>("h3")?.focus();
+              return;
+            }
+            const done0 = Boolean(progress.lab?.stops["0"]?.done);
+            if (!done0) setLabView("0");
+            else {
+              const next = (["1", "2", "3", "4"] as const).find((id) => !progress.lab?.stops[id]?.done) ?? "1";
+              setLabView(next);
+            }
+            setLab(null);
+            setSceneId(null);
+            setShowMyths(false);
+          }}
+          onMap={() => {
+            setLabView("map");
+            const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            document.getElementById("laboratorio")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+            document.getElementById("laboratorio-title")?.focus();
+          }}
+        />
         <noscript>
           <p className="ap-muted text-sm">{tCopy(lang, "noJsNote")}</p>
         </noscript>
@@ -197,6 +231,69 @@ export function AprenderApp() {
       />
 
       {!progress.onboarding.hashSeen ? <p className="ap-warn rounded-md p-3">{tCopy(lang, "needOnboarding")}</p> : null}
+
+      {ready ? (
+        <Suspense fallback={<p role="status">{tCopy(lang, "labLoading")}</p>}>
+          <LabPath
+            lang={lang}
+            progress={progress}
+            view={labView}
+            toyKey={toyKey}
+            onView={setLabView}
+            onMark={(stop) => save(markLabStop(progress, stop))}
+            onToyKey={setToyKey}
+            onSealScene={(sceneKey, result) => sealScene(progress, sceneKey, result)}
+            onCurrency={(currency) =>
+              save({
+                ...progress,
+                phase2: {
+                  ...(progress.phase2 ?? emptyPhase2()),
+                  wallet: { ...(progress.phase2?.wallet ?? emptyPhase2().wallet), currency },
+                },
+              })
+            }
+            onTried={(kind, id) => {
+              const wallet = progress.phase2?.wallet ?? emptyPhase2().wallet;
+              const key = kind === "onchain" ? "onchainTried" : "lightningTried";
+              const list = wallet[key].includes(id) ? wallet[key] : [...wallet[key], id];
+              save({
+                ...progress,
+                phase2: {
+                  ...(progress.phase2 ?? emptyPhase2()),
+                  wallet: { ...wallet, [key]: list },
+                },
+              });
+            }}
+            onQuestion={(id, choice, correct) =>
+              save({
+                ...progress,
+                phase2: {
+                  ...(progress.phase2 ?? emptyPhase2()),
+                  wallet: {
+                    ...(progress.phase2?.wallet ?? emptyPhase2().wallet),
+                    questions: {
+                      ...(progress.phase2?.wallet.questions ?? {}),
+                      [id]: { choice, correct, at: new Date().toISOString() },
+                    },
+                  },
+                },
+              })
+            }
+            onLightningSealed={(sceneId, choice, accuracy, certainty) =>
+              save({
+                ...progress,
+                phase2: {
+                  ...(progress.phase2 ?? emptyPhase2()),
+                  lightning: {
+                    ...(progress.phase2?.lightning ?? {}),
+                    [sceneId]: { choice, certainty, accuracy, at: new Date().toISOString() },
+                  },
+                },
+              })
+            }
+          />
+        </Suspense>
+      ) : null}
 
       <CuriosityDoors
         lang={lang}
@@ -235,6 +332,8 @@ export function AprenderApp() {
             setSceneId(null);
             setShowMyths(false);
             setLab(null);
+            setLabView("map");
+            setToyKey(null);
           }}
           onOpenScene={openScene}
           onOpenMyths={() => {
@@ -256,6 +355,14 @@ export function AprenderApp() {
             setLab("wallet");
             setShowMyths(false);
             setSceneId(null);
+          }}
+          onOpenLab={() => {
+            setLabView("map");
+            setLab(null);
+            setShowMyths(false);
+            setSceneId(null);
+            const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            document.getElementById("laboratorio")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
           }}
           onOpenAlbum={() => {
             const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -391,7 +498,8 @@ export function AprenderApp() {
         <Suspense fallback={<p role="status">{tCopy(lang, "labLoading")}</p>}>
         <WalletSim
           lang={lang}
-          currency={(progress.phase2?.wallet.currency ?? "USD") as WalletCurrency}
+          currency={(progress.phase2?.wallet.currency ?? "UYU") as WalletCurrency}
+          certaintyLabels={labels}
           onCurrency={(currency) =>
             save({
               ...progress,

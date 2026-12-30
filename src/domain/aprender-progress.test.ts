@@ -4,9 +4,12 @@ import {
   APRENDER_IMPORT_MAX_BYTES,
   APRENDER_STORAGE_KEY,
   addDaysIso,
+  emptyLab,
   emptyProgress,
   exportProgressJson,
   importProgressJson,
+  labStopsDone,
+  markLabStop,
   leitnerIntervalDays,
   nextLeitner,
   readProgress,
@@ -170,7 +173,7 @@ test("corrupt phase2 falls back and keeps valid Phase 1 data", () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
   assert.equal(parsed.progress.onboarding.hashSeen, true);
-  assert.equal(parsed.progress.phase2?.wallet.currency, "USD");
+  assert.equal(parsed.progress.phase2?.wallet.currency, "UYU");
 });
 
 test("an unparseable stored record is not overwritten on read", () => {
@@ -190,13 +193,82 @@ test("unknown phase2 ids are dropped and oversized records are capped", () => {
         "not-a-scene": { choice: "a", certainty: "sure", accuracy: true, at: "2026-12-28T12:00:00.000Z" },
       },
       lightning: {},
-      wallet: { currency: "USD", questions: {}, onchainTried: [], lightningTried: [] },
+      wallet: { currency: "UYU", questions: {}, onchainTried: [], lightningTried: [] },
     },
   };
   const parsed = importProgressJson(JSON.stringify(raw), "en");
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
   assert.deepEqual(Object.keys(parsed.progress.phase2?.quantum ?? {}), ["q-s1-exposicion"]);
+});
+
+test("lab progress stores only stop ids, done flags and YYYY-MM-DD days", () => {
+  const store = memoryStore();
+  const marked = markLabStop(emptyProgress(), "1", "2026-12-30");
+  assert.equal(writeProgress(marked, store), true);
+  const saved = JSON.parse(store.getItem("bitacora-aprender-v1")!) as { lab?: { stops?: Record<string, unknown> } };
+  assert.deepEqual(saved.lab, { stops: { "1": { done: true, day: "2026-12-30" } } });
+  const raw = JSON.stringify(saved);
+  assert.doesNotMatch(raw, /die|private|address|phrase|signature|choice/i);
+  assert.equal(labStopsDone(readProgress(store).lab), 1);
+});
+
+test("unused lab is not written on mount and old exports without lab still import", () => {
+  const store = memoryStore();
+  const progress = emptyProgress();
+  progress.onboarding.hashSeen = true;
+  progress.onboarding.hashSeenAt = "2026-12-28T12:00:00.000Z";
+  assert.equal(writeProgress(progress, store), true);
+  const saved = JSON.parse(store.getItem("bitacora-aprender-v1")!) as Record<string, unknown>;
+  assert.equal("lab" in saved, false);
+  const imported = importProgressJson(exportProgressJson(progress), "es");
+  assert.equal(imported.ok, true);
+  if (!imported.ok) return;
+  assert.equal(imported.progress.lab, undefined);
+});
+
+test("corrupt lab falls back and keeps Phase 1 and phase2 data", () => {
+  const phase1 = emptyProgress();
+  phase1.onboarding.hashSeen = true;
+  phase1.onboarding.hashSeenAt = "2026-12-28T12:00:00.000Z";
+  const raw = {
+    ...JSON.parse(JSON.stringify(phase1)),
+    phase2: {
+      quantum: {},
+      lightning: {},
+      wallet: { currency: "ARS", questions: {}, onchainTried: [], lightningTried: [] },
+    },
+    lab: { stops: { "1": { done: true, day: "nope", die: 3 } }, extra: true },
+  };
+  const parsed = importProgressJson(JSON.stringify(raw), "es");
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  assert.equal(parsed.progress.onboarding.hashSeen, true);
+  assert.equal(parsed.progress.phase2?.wallet.currency, "ARS");
+  assert.equal(parsed.progress.lab, undefined);
+});
+
+test("export and import keep lab, and wipe clears the key", () => {
+  const marked = markLabStop(markLabStop(emptyProgress(), "0", "2026-12-30"), "4", "2026-12-30");
+  const exported = exportProgressJson(marked);
+  assert.match(exported, /"lab"/);
+  const imported = importProgressJson(exported, "pt");
+  assert.equal(imported.ok, true);
+  if (!imported.ok) return;
+  assert.equal(imported.progress.lab?.stops["0"]?.day, "2026-12-30");
+  assert.equal(imported.progress.lab?.stops["4"]?.done, true);
+  const mem = memoryStore({ "bitacora-aprender-v1": exported });
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: { localStorage: mem, dispatchEvent: () => true },
+  });
+  wipeUserData();
+  assert.equal(mem.getItem("bitacora-aprender-v1"), null);
+  mem.setItem("bitacora-aprender-v1", exported);
+  assert.equal(mem.getItem("bitacora-aprender-v1"), exported);
+  wipeAllLocalData();
+  assert.equal(mem.getItem("bitacora-aprender-v1"), null);
+  assert.equal(emptyLab().stops["1"], undefined);
 });
 
 test("wipe leaves bitacora-aprender-v1 absent until a later write", () => {

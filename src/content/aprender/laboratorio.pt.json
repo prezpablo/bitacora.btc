@@ -1,0 +1,294 @@
+{
+  "meta": {
+    "status": "PROPOSTA",
+    "locale": "pt",
+    "reviewStatus": "rascunho pendente de revisão nativa"
+  },
+  "intro": {
+    "title": "Caderno de Campo",
+    "seal": "Dados de exemplo · Nunca digite sua frase real",
+    "whatTitle": "O que é?",
+    "whatText": "É o seu caderno para aprender Bitcoin no seu ritmo. Aqui você anota o que descobre, marca o quanto está seguro de cada coisa e volta para revisar alguns dias depois, para não esquecer. O que você vai aprendendo libera as 21 cartas do álbum.",
+    "howTitle": "Como se joga?",
+    "howText": "É uma série de jogos curtos, um depois do outro, que levam você do zero até entender como o Bitcoin funciona por dentro:",
+    "gamesLabel": "Percurso de cinco jogos",
+    "gameNumber": "Parada {n}",
+    "games": [
+      {
+        "n": 0,
+        "title": "Conheça as peças",
+        "description": "você liga cada peça ao que ela faz (chave, endereço, carteira, assinatura…)."
+      },
+      {
+        "n": 1,
+        "title": "Crie uma chave de brinquedo",
+        "description": "você joga um dado e vê como nasce um endereço a partir dele."
+      },
+      {
+        "n": 2,
+        "title": "Guarde bem",
+        "description": "você aprende a fazer o backup sem perder a chave e sem que ela seja roubada."
+      },
+      {
+        "n": 3,
+        "title": "Veja o que uma carteira faz",
+        "description": "você assina uma mensagem de brinquedo e vê como a assinatura é conferida."
+      },
+      {
+        "n": 4,
+        "title": "Envie bitcoin",
+        "description": "você faz um envio de exemplo pela camada base (a cadeia principal do Bitcoin) e outro pela Lightning."
+      }
+    ],
+    "safetyNote": "Tudo usa dados de exemplo e nada serve para fundos reais. Você pode seguir em ordem ou pular para a parada que quiser.",
+    "ctaStart": "Começar o percurso",
+    "ctaMap": "Ver as quatro paradas",
+    "needOnboarding": "Primeiro termine «Antes de começar»."
+  },
+  "path": {
+    "mapTitle": "Percurso do laboratório · quatro paradas",
+    "mapLead": "Você pode fazer as paradas na ordem que quiser. Sugerimos começar pela 1.",
+    "warmupLabel": "Parada 0 · Conheça as peças",
+    "warmupLead": "Uma associação de placas para conhecer as peças antes de experimentar.",
+    "progress": "Paradas feitas: {n} de 4",
+    "stopOf": "Parada {n} de 4",
+    "statusDone": "Feita",
+    "statusTodo": "Não feita",
+    "open": "Abrir",
+    "nextStop": "Próxima parada: {title}",
+    "backToMap": "Voltar ao mapa do percurso",
+    "notebookEntry": "Percurso do laboratório",
+    "doneInNotebook": "Você já fez isso no Caderno · Repetir",
+    "toyBadge": "Chave de brinquedo · nunca serve para fundos reais",
+    "phraseBadge": "Frase de brinquedo · nunca serve para fundos reais",
+    "certaintyPrompt": "Antes de verificar, qual é o seu grau de certeza?",
+    "certaintyTry": "Quero testar",
+    "certaintyHunch": "Acho que sim",
+    "certaintySure": "Tenho certeza",
+    "verify": "Verificar",
+    "deepDive": "Para se aprofundar"
+  },
+  "warmup": {
+    "title": "Parada 0 · Conheça as peças",
+    "lead": "Antes de experimentar, conheça as peças. Toque em uma peça e depois toque no que ela é ou como funciona. Não há pontuação nem tempo.",
+    "piecesLabel": "Peças",
+    "descriptionsLabel": "O que é e como funciona",
+    "selected": "Escolhida",
+    "pickedPiece": "Você escolheu: {piece}. Agora toque no que ela é ou como funciona.",
+    "pickedDescription": "Você escolheu uma descrição. Agora toque na peça correspondente.",
+    "matched": "Par encontrado",
+    "matchedLive": "Par encontrado: {piece}. {explain} Você vai testar isso na Parada {n}.",
+    "tryStop": "Você vai testar isso na Parada {n}",
+    "wrong": "Ainda não. Dica: {hint}",
+    "progress": "Pares encontrados: {n} de 8",
+    "skip": "Ir direto ao laboratório",
+    "summaryTitle": "Você conheceu as 8 peças.",
+    "summaryLead": "Veja como elas se conectam, do acaso até um pagamento:",
+    "chainAria": "Cadeia das peças: o acaso leva à chave privada, que leva à chave pública, que leva ao endereço. A carteira assina uma transação, que espera na mempool e entra em um bloco. Uma transação também pode servir para começar a pagar pela Lightning.",
+    "chain": [
+      "Acaso",
+      "Chave privada",
+      "Chave pública",
+      "Endereço",
+      "A carteira assina",
+      "Transação",
+      "Mempool",
+      "Bloco (confirmação)"
+    ],
+    "chainBranch": "Lightning (pagamento em segundos)",
+    "chainFeeNote": "A transação paga uma taxa pelo seu tamanho.",
+    "clarityPrompt": "Quão claro ficou para você?",
+    "clarityLow": "Pouco claro",
+    "clarityMid": "Mais ou menos",
+    "clarityHigh": "Claro",
+    "clarityThanks": "Obrigado. Você vai testar isso com as mãos no laboratório.",
+    "ctaLab": "Ir ao laboratório",
+    "repeat": "Repetir a associação",
+    "keyboardHelp": "Use as setas para se mover entre as placas e Enter para escolher. Esc solta a placa escolhida.",
+    "pairs": [
+      {
+        "id": "private-key",
+        "piece": "Chave privada",
+        "description": "É um número secreto. Com ela, os envios são assinados.",
+        "explain": "É um número secreto. Com ela, os envios são assinados. Quem a tem controla os fundos.",
+        "hint": "pense no número secreto que nunca é compartilhado.",
+        "stop": 1
+      },
+      {
+        "id": "public-key",
+        "piece": "Chave pública",
+        "description": "Sai da chave privada e serve para conferir assinaturas.",
+        "explain": "Sai da chave privada, e só nesse sentido. Serve para conferir suas assinaturas sem mostrar a privada.",
+        "hint": "ela sai da chave privada, nunca o contrário.",
+        "stop": 1
+      },
+      {
+        "id": "address",
+        "piece": "Endereço",
+        "description": "É o que você compartilha para receber bitcoin.",
+        "explain": "Sai da chave pública. É o que você compartilha para receber bitcoin.",
+        "hint": "é o que você passa para alguém que vai pagar você.",
+        "stop": 1
+      },
+      {
+        "id": "recovery-phrase",
+        "piece": "Frase de recuperação",
+        "description": "São 12 ou 24 palavras que permitem reconstruir suas chaves.",
+        "explain": "São 12 ou 24 palavras que permitem reconstruir suas chaves. É anotada à mão e não é compartilhada com ninguém.",
+        "hint": "são palavras anotadas em papel.",
+        "stop": 2
+      },
+      {
+        "id": "wallet",
+        "piece": "Carteira",
+        "description": "Guarda suas chaves, assina e controla o seu saldo.",
+        "explain": "Guarda suas chaves, assina e controla o seu saldo. As moedas estão registradas na cadeia.",
+        "hint": "ela não guarda moedas dentro: guarda chaves.",
+        "stop": 3
+      },
+      {
+        "id": "signature",
+        "piece": "Assinatura",
+        "description": "É a prova de que quem tem a chave privada assinou um envio ou uma mensagem, sem mostrar essa chave.",
+        "explain": "É a prova de que quem tem a chave privada assinou um envio ou uma mensagem, sem mostrar essa chave. Qualquer pessoa confere com sua chave pública.",
+        "hint": "prova que você aprovou algo, sem mostrar sua chave privada.",
+        "stop": 3
+      },
+      {
+        "id": "utxo-change",
+        "piece": "UTXO e troco",
+        "description": "Um UTXO é uma «peça» de saldo. Se sobrar, o troco volta para você.",
+        "explain": "Um UTXO é uma «peça» de saldo. Se você paga com uma peça maior, o troco volta para sua carteira como uma peça nova.",
+        "hint": "pense em pagar com uma nota grande e receber troco.",
+        "stop": 4
+      },
+      {
+        "id": "lightning-channel",
+        "piece": "Lightning",
+        "description": "Uma conexão entre duas carteiras para fazer pagamentos rápidos. Cada parte tem sua porção de bitcoin e pode pagar à outra com ela.",
+        "explain": "Uma conexão entre duas carteiras para fazer pagamentos rápidos. Cada parte tem sua porção de bitcoin e pode pagar à outra com ela.",
+        "hint": "serve para pagamentos rápidos fora da cadeia.",
+        "stop": 4
+      }
+    ]
+  },
+  "stop1": {
+    "title": "Criar uma chave de brinquedo",
+    "lead": "Vamos criar uma chave de brinquedo. Ela tem só 6 valores possíveis: os de um dado. Uma chave real tem muitíssimos mais, tantos que ninguém consegue adivinhar. Uma chave real é criada pela sua carteira com uma aleatoriedade enorme; não a crie você mesmo com dados nem com palavras escolhidas.",
+    "diceLabel": "Escolha uma face do dado",
+    "roll": "Jogar o dado de brinquedo",
+    "chainAria": "Cadeia: acaso, chave privada, chave pública, endereço. Só vai para a frente.",
+    "stepRandom": "Acaso",
+    "stepPrivate": "Chave privada",
+    "stepPublic": "Chave pública",
+    "stepAddress": "Endereço",
+    "forwardOnly": "só vai para a frente",
+    "emptySlot": "Ainda vazio",
+    "rolled": "Saiu {n}.",
+    "useAsPrivate": "Usar este número como chave privada",
+    "privateValue": "Chave privada de brinquedo: {n} · guarde em segredo",
+    "computePublic": "Calcular a chave pública",
+    "publicValue": "Chave pública de brinquedo: {k}",
+    "createAddress": "Criar o endereço",
+    "addressValue": "Endereço de exemplo: {address}",
+    "addressNote": "O endereço é o que você compartilha para receber.",
+    "howComputed": "Como o brinquedo calcula isso?",
+    "howComputedText": "Multiplica a chave privada por 4 e fica com o resto da divisão por 7. Por exemplo, 3 × 4 = 12, e 12 dividido por 7 deixa resto 5: a chave pública é K5.",
+    "tryAnother": "Testar outro número",
+    "tryBack": "Tentar voltar",
+    "backQuestion": "Você tem o endereço {address} e a chave pública {k}. Qual era a chave privada?",
+    "reveal": "Neste brinquedo há só 6 chaves possíveis, então testando uma por uma ela é encontrada. Uma chave real tem tantas possibilidades que testar todas não basta. Por isso a cadeia vai em um só sentido: da chave privada sai a pública, e da pública, o endereço. Compartilhe seu endereço. Sua chave privada, nunca.",
+    "hashNote": "Em muitos endereços de Bitcoin, o endereço sai de uma impressão digital (um hash) da chave pública. No Taproot, o endereço é formado a partir de uma chave pública derivada da sua. Neste jogo, o endereço apenas copia o nome da chave pública. Não é um hash. A demo de «Antes de começar» mostra como funciona uma impressão digital.",
+    "orderPrompt": "Ordene a cadeia: toque nos passos desde o começo.",
+    "orderOk": "Bem ordenado. Cada passo sai do anterior, e só para a frente.",
+    "orderRetry": "Revise a ordem. Tudo começa com o acaso, e o endereço é o último."
+  },
+  "stop2": {
+    "title": "Guardar e fazer backup da chave",
+    "lead": "Em uma carteira real, primeiro se cria uma frase de recuperação de 12 ou 24 palavras, com dados aleatórios. Dessa frase saem todas as chaves da carteira, e com ela elas podem ser reconstruídas. Quem tem essa frase pode mover os fundos, por isso é preciso cuidar dela. A que você vê aqui é apenas um exemplo.",
+    "phraseTitle": "Frase de recuperação de brinquedo",
+    "phraseWords": [
+      "brigadeiro",
+      "coxinha",
+      "açaí",
+      "capoeira",
+      "chimarrão",
+      "ipê",
+      "jacarandá",
+      "cuscuz",
+      "pandeiro",
+      "jabuticaba",
+      "capivara",
+      "tamanduá"
+    ],
+    "phraseNote": "São palavras de brincadeira para praticar que não pertencem a nenhuma lista real de frases de recuperação. Não correspondem a nenhuma carteira e você nunca deveria usá-las para guardar fundos. Não há nenhum lugar para digitar uma frase.",
+    "stepsTitle": "Três atividades, na ordem que você quiser",
+    "stepWrite": "Anotar bem",
+    "stepWhere": "Onde guardar",
+    "stepAvoid": "O que não fazer e plano de backup",
+    "orderPrompt": "Ordene os passos para anotar uma frase de recuperação.",
+    "orderSteps": [
+      "Procure um lugar tranquilo, sem câmeras.",
+      "Escreva as palavras à mão, em ordem e com seu número.",
+      "Releia cada palavra e seu número.",
+      "Guarde o papel longe do celular."
+    ],
+    "reuseU2S3": "Onde guardar o backup",
+    "reuseU2S2": "A frase de recuperação",
+    "reuseU2S4": "Carteira própria vs. serviço e plano de backup",
+    "reveal": "A frase de recuperação é a cópia de segurança das suas chaves. Anote à mão, guarde fora da internet e longe do celular, e nunca entregue a ninguém. O Bitácora.btc nunca vai pedir sua frase. Antes de guardar fundos importantes, confira se o seu backup restaura a carteira, usando a função de restauração do aplicativo oficial da sua carteira e nunca um site.",
+    "checkPrompt": "Qual frase descreve melhor um bom backup?",
+    "checkOptions": [
+      "Anotar à mão e guardar em um lugar seco e reservado, longe do celular.",
+      "Tirar uma foto e deixar na nuvem.",
+      "Mandar por chat para um grupo da família."
+    ],
+    "checkOk": "Correto. Fora da internet e separada do celular.",
+    "checkRetry": "Revise. Uma foto ou um chat podem acabar na nuvem ou em outros celulares."
+  },
+  "stop3": {
+    "title": "O que uma carteira faz",
+    "lead": "Embora chamemos de «carteira», as moedas não ficam dentro do celular. Elas estão registradas na cadeia. A carteira guarda suas chaves, assina quando você quer enviar e controla o seu saldo.",
+    "cardKeys": "Guarda suas chaves",
+    "cardKeysText": "Guarda a chave privada e as chaves que saem dela. Não guarda moedas.",
+    "cardSign": "Assina",
+    "cardSignText": "Quando você quer enviar, assina com sua chave privada. A chave privada não sai da carteira.",
+    "cardTrack": "Controla o saldo",
+    "cardTrackText": "Sabe quais peças de saldo (UTXO) são suas e soma seu saldo.",
+    "signTitle": "Assinar uma mensagem de brinquedo",
+    "signLead": "Escolha uma mensagem de brinquedo e assine com a chave privada de brinquedo.",
+    "usingKey": "Você usa a chave privada de brinquedo {n} (chave pública {k}).",
+    "messageA": "Mensagem de brinquedo: nos vemos no meetup",
+    "messageB": "Mensagem de brinquedo: te devo um café",
+    "sign": "Assinar com a chave privada de brinquedo",
+    "signatureValue": "Assinatura de brinquedo: {sig}",
+    "verify": "Verificar com a chave pública",
+    "verifyOk": "A assinatura confere. Ela foi feita por quem tem a chave privada, e a chave privada não foi mostrada. Esta assinatura é de brinquedo. Uma assinatura real só pode ser feita com a chave privada.",
+    "changeWord": "Mudar uma palavra da mensagem",
+    "changedMessage": "Mensagem de brinquedo: nos vemos no outro meetup",
+    "changedMessageB": "Mensagem de brinquedo: te devo dois cafés",
+    "verifyFail": "A assinatura não confere. A mensagem mudou depois de ser assinada.",
+    "utxoTitle": "Controla o saldo",
+    "utxoLead": "Seu saldo é a soma destas peças. A carteira controla quais são suas.",
+    "utxoPiece": "Peça de saldo de exemplo",
+    "reveal": "Assinar é como um selo que só sua chave privada consegue fazer. Qualquer pessoa pode conferir com sua chave pública, sem ver a privada. Por isso a chave privada nunca sai da carteira.",
+    "reviewU2S1": "Revisão opcional: O que é uma carteira",
+    "checkPrompt": "O que uma carteira de bitcoin guarda?",
+    "checkOptions": [
+      "As chaves que permitem assinar, e o controle do seu saldo.",
+      "As moedas, dentro do celular.",
+      "Seu nome e seu documento."
+    ],
+    "checkOk": "Correto. As moedas estão na cadeia; a carteira guarda as chaves.",
+    "checkRetry": "Revise. As moedas não viajam dentro do celular."
+  },
+  "stop4": {
+    "title": "Enviar bitcoin",
+    "lead": "Agora você vai enviar bitcoin de exemplo. Teste pela camada base (a cadeia principal do Bitcoin) e pela Lightning. Cada valor mostra sats, ₿ e moeda local.",
+    "reuseWalletSim": "Simulador de Carteira",
+    "optionalLightning": "Opcional: Lightning por dentro",
+    "reveal": "Para enviar, sua carteira assina com sua chave privada. Na camada base, o envio fica registrado na cadeia e acumula confirmações. Na Lightning, o pagamento costuma chegar em segundos.",
+    "finishTitle": "Você percorreu o laboratório.",
+    "finishText": "Você viu como nasce uma chave, como ela é cuidada, o que uma carteira faz e como se envia bitcoin."
+  }
+}

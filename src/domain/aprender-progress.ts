@@ -62,14 +62,14 @@ export const Phase2ProgressSchema = z
     lightning: z.record(z.string().max(40), LabSealSchema).default({}),
     wallet: z
       .object({
-        currency: z.enum(["USD", "UYU", "ARS", "BRL", "MXN", "CLP", "COP"]).default("USD"),
+        currency: z.enum(["USD", "UYU", "ARS", "BRL", "MXN", "CLP", "COP"]).default("UYU"),
         questions: z.record(z.string().max(24), WalletQuestionSchema).default({}),
         onchainTried: z.array(z.string().max(24)).max(8).default([]),
         lightningTried: z.array(z.string().max(24)).max(8).default([]),
       })
       .strict()
       .default({
-        currency: "USD",
+        currency: "UYU",
         questions: {},
         onchainTried: [],
         lightningTried: [],
@@ -128,24 +128,70 @@ export const AprenderProgressSchema = z
       .optional()
       .default({}),
     phase2: Phase2ProgressSchema.optional(),
+    lab: z
+      .object({
+        stops: z
+          .object({
+            "0": z.object({ done: z.boolean(), day: day }).strict().optional(),
+            "1": z.object({ done: z.boolean(), day: day }).strict().optional(),
+            "2": z.object({ done: z.boolean(), day: day }).strict().optional(),
+            "3": z.object({ done: z.boolean(), day: day }).strict().optional(),
+            "4": z.object({ done: z.boolean(), day: day }).strict().optional(),
+          })
+          .strict()
+          .default({}),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 
 export const PHASE2_QUANTUM_IDS = ["q-s1-exposicion", "q-s2-migracion"] as const;
 export const PHASE2_LIGHTNING_IDS = ["ln-s1-canal", "ln-s2-liquidez", "ln-s3-ruteo"] as const;
 export const PHASE2_QUESTION_IDS = ["ws-q1", "ws-q2"] as const;
+export const LAB_STOP_IDS = ["0", "1", "2", "3", "4"] as const;
+export type LabStopId = (typeof LAB_STOP_IDS)[number];
+
+const LabStopSchema = z
+  .object({
+    done: z.boolean(),
+    day: day,
+  })
+  .strict();
+
+export const LabProgressSchema = z
+  .object({
+    stops: z
+      .object({
+        "0": LabStopSchema.optional(),
+        "1": LabStopSchema.optional(),
+        "2": LabStopSchema.optional(),
+        "3": LabStopSchema.optional(),
+        "4": LabStopSchema.optional(),
+      })
+      .strict()
+      .default({}),
+  })
+  .strict()
+  .optional()
+  .default({ stops: {} });
 
 export type Finding = z.infer<typeof FindingSchema>;
 export type AlbumDownload = z.infer<typeof AlbumDownloadSchema>;
 export type Phase2Progress = z.infer<typeof Phase2ProgressSchema>;
+export type LabProgress = z.infer<typeof LabProgressSchema>;
 export type AprenderProgress = z.infer<typeof AprenderProgressSchema>;
 
 export function emptyPhase2(): Phase2Progress {
   return {
     quantum: {},
     lightning: {},
-    wallet: { currency: "USD", questions: {}, onchainTried: [], lightningTried: [] },
+    wallet: { currency: "UYU", questions: {}, onchainTried: [], lightningTried: [] },
   };
+}
+
+export function emptyLab(): LabProgress {
+  return { stops: {} };
 }
 
 export type StorageLike = {
@@ -261,7 +307,8 @@ export function hasExistingProgress(progress: AprenderProgress): boolean {
     Object.keys(progress.phase2?.lightning ?? {}).length > 0 ||
     Object.keys(progress.phase2?.wallet.questions ?? {}).length > 0 ||
     (progress.phase2?.wallet.onchainTried.length ?? 0) > 0 ||
-    (progress.phase2?.wallet.lightningTried.length ?? 0) > 0
+    (progress.phase2?.wallet.lightningTried.length ?? 0) > 0 ||
+    labUsed(progress.lab)
   );
 }
 
@@ -316,19 +363,62 @@ export function phase2Used(phase2: Phase2Progress | undefined): boolean {
     Object.keys(phase2.wallet.questions).length > 0 ||
     phase2.wallet.onchainTried.length > 0 ||
     phase2.wallet.lightningTried.length > 0 ||
-    phase2.wallet.currency !== "USD"
+    phase2.wallet.currency !== "UYU"
   );
+}
+
+export function sanitizeLab(raw: unknown): LabProgress {
+  const parsed = LabProgressSchema.safeParse(raw);
+  if (!parsed.success) return emptyLab();
+  const stops: LabProgress["stops"] = {};
+  for (const id of LAB_STOP_IDS) {
+    const row = parsed.data.stops[id];
+    if (!row?.done) continue;
+    stops[id] = { done: true, day: row.day };
+  }
+  return { stops };
+}
+
+export function labUsed(lab: LabProgress | undefined): boolean {
+  if (!lab) return false;
+  return LAB_STOP_IDS.some((id) => Boolean(lab.stops[id]?.done));
+}
+
+export function labStopsDone(lab: LabProgress | undefined): number {
+  if (!lab) return 0;
+  return (["1", "2", "3", "4"] as const).filter((id) => lab.stops[id]?.done).length;
+}
+
+export function markLabStop(progress: AprenderProgress, stop: LabStopId, today = localDay()): AprenderProgress {
+  const current = progress.lab ?? emptyLab();
+  if (current.stops[stop]?.done) return progress;
+  return {
+    ...progress,
+    lab: {
+      stops: {
+        ...current.stops,
+        [stop]: { done: true, day: today },
+      },
+    },
+  };
 }
 
 export function parseProgress(raw: unknown): AprenderProgress | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const record = { ...(raw as Record<string, unknown>) };
   const phase2Raw = record.phase2;
+  const labRaw = record.lab;
   delete record.phase2;
+  delete record.lab;
   const parsed = AprenderProgressSchema.safeParse(record);
   if (!parsed.success) return null;
-  if (phase2Raw === undefined) return parsed.data;
-  return { ...parsed.data, phase2: sanitizePhase2(phase2Raw) };
+  const next: AprenderProgress = { ...parsed.data };
+  if (phase2Raw !== undefined) next.phase2 = sanitizePhase2(phase2Raw);
+  if (labRaw !== undefined) {
+    const lab = sanitizeLab(labRaw);
+    if (labUsed(lab)) next.lab = lab;
+  }
+  return next;
 }
 
 export type StoredProgress =
@@ -358,10 +448,12 @@ export function writeProgress(progress: AprenderProgress, store: StorageLike | n
   const parsed = AprenderProgressSchema.safeParse({
     ...progress,
     phase2: progress.phase2 ? sanitizePhase2(progress.phase2) : undefined,
+    lab: progress.lab ? sanitizeLab(progress.lab) : undefined,
   });
   if (!parsed.success) return false;
   const data = { ...parsed.data };
   if (!phase2Used(data.phase2)) delete data.phase2;
+  if (!labUsed(data.lab)) delete data.lab;
   try {
     store.setItem(APRENDER_STORAGE_KEY, JSON.stringify(data));
     return true;

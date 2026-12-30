@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { choiceMatches, shuffleStable } from "@/domain/aprender-checks";
 import { tCopy } from "@/content/aprender/copy";
 import { unitsFor } from "@/content/aprender/load";
 import { DOOR_START, sceneTitle } from "@/content/aprender/scene-nav";
@@ -31,6 +32,18 @@ export function CuriosityDoors({
   const pack = unitsFor(lang);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [why, setWhy] = useState("");
+  const [checked, setChecked] = useState(false);
+  const shuffled = useMemo(
+    () =>
+      pack.u0.questions.map((q) => ({
+        ...q,
+        options: shuffleStable(
+          q.options.map((text, index) => ({ text, index })),
+          q.id,
+        ),
+      })),
+    [pack],
+  );
 
   const blocked = (action: () => void) => {
     if (!unlocked) {
@@ -99,20 +112,34 @@ export function CuriosityDoors({
       <div className="ap-card space-y-3">
         <h4 className="font-bold">{tCopy(lang, "placement")}</h4>
         <p className="ap-measure">{tCopy(lang, "placementLead")}</p>
-        {pack.u0.questions.map((q) => (
+        {shuffled.map((q) => (
           <fieldset key={q.id} className="space-y-2">
             <legend className="font-medium">{q.prompt}</legend>
-            {q.options.map((opt, idx) => (
-              <label key={opt} className="ap-touch flex cursor-pointer items-start gap-2">
+            {q.options.map((opt) => (
+              <label key={opt.text} className="ap-touch flex cursor-pointer items-start gap-2">
                 <input
                   type="radio"
                   name={q.id}
-                  checked={answers[q.id] === idx}
-                  onChange={() => setAnswers((cur) => ({ ...cur, [q.id]: idx }))}
+                  checked={answers[q.id] === opt.index}
+                  onChange={() => setAnswers((cur) => ({ ...cur, [q.id]: opt.index }))}
+                  disabled={checked}
                 />
-                <span>{opt}</span>
+                <span>{opt.text}</span>
               </label>
             ))}
+            {checked ? (
+              <div className="space-y-1" aria-live="polite">
+                <p className={`rounded-md p-3 ${choiceMatches(answers[q.id], q.correct) ? "ap-ok" : "ap-warn"}`}>
+                  <span aria-hidden="true">{choiceMatches(answers[q.id], q.correct) ? "✓ " : "✕ "}</span>
+                  {choiceMatches(answers[q.id], q.correct) ? tCopy(lang, "reviewRight") : tCopy(lang, "reviewWrong")}
+                </p>
+                <p className="ap-ok rounded-md p-3">
+                  <span aria-hidden="true">✓ </span>
+                  {tCopy(lang, "correctOption")}: {pack.u0.questions.find((row) => row.id === q.id)?.options[q.correct]}
+                  {q.why ? `. ${q.why}` : ""}
+                </p>
+              </div>
+            ) : null}
           </fieldset>
         ))}
         <div className="flex flex-wrap gap-2">
@@ -123,7 +150,8 @@ export function CuriosityDoors({
             aria-describedby={!unlocked ? "puertas-lock" : undefined}
             onClick={() =>
               blocked(() => {
-                const score = pack.u0.questions.filter((q) => answers[q.id] === q.correct).length;
+                const score = pack.u0.questions.filter((q) => choiceMatches(answers[q.id], q.correct)).length;
+                setChecked(true);
                 onPlacement(score);
               })
             }

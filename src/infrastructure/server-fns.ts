@@ -102,6 +102,11 @@ export const getTick = createServerFn({ method: "POST" }).handler(async (): Prom
   return await fetchTick();
 });
 
+export const getWalletFx = createServerFn({ method: "POST" }).handler(async () => {
+  const { loadWalletFx } = await import("./wallet-fx");
+  return await loadWalletFx();
+});
+
 export const getOnchainLive = createServerFn({ method: "POST" }).handler(async (): Promise<Partial<OnchainPayload>> => {
   return await withLastKnown(
     "onchain-live",

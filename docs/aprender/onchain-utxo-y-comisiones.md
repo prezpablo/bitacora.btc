@@ -7,7 +7,7 @@
 - **On-chain** (en la cadena) significa que el pago se anota en la cadena de bloques, la **capa base** de Bitcoin.
 - Tu saldo no es un número guardado en una cuenta. Es la suma de «pedazos» de bitcoin que recibiste y todavía no gastaste.
 - Cada uno de esos pedazos se llama **UTXO**: salida de transacción no gastada.
-- Cuando pagás, la billetera usa uno o más UTXO. Si sobra, el sobrante vuelve a vos como **vuelto**.
+- Cuando pagás, la billetera usa completos uno o más UTXO. Si sobra, el sobrante vuelve a vos como **vuelto**.
 
 ## Un paso más: un envío de ejemplo
 

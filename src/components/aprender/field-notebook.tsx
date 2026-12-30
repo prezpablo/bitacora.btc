@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { tCopy } from "@/content/aprender/copy";
+import { labFor } from "@/content/aprender/laboratorio-load";
 import { TECH_DOCS_INDEX, isHttpsUrl } from "@/content/aprender/deep-dive";
 import { unitsFor } from "@/content/aprender/load";
 import { formatDay, sceneTitle } from "@/content/aprender/scene-nav";
@@ -25,6 +26,7 @@ export function FieldNotebook({
   onOpenLightning,
   onOpenWallet,
   onOpenAlbum,
+  onOpenLab,
   onReview,
 }: {
   lang: AppLang;
@@ -37,6 +39,7 @@ export function FieldNotebook({
   onOpenLightning: () => void;
   onOpenWallet: () => void;
   onOpenAlbum: () => void;
+  onOpenLab: () => void;
   onReview: (sceneId: string) => void;
 }) {
   const pack = unitsFor(lang);
@@ -169,6 +172,9 @@ export function FieldNotebook({
         )}
       </div>
       <div className="flex flex-wrap gap-2">
+        <button type="button" className="ap-btn" onClick={onOpenLab}>
+          {labFor(lang).path.notebookEntry}
+        </button>
         <button type="button" className="ap-btn" onClick={onOpenMyths}>
           {tCopy(lang, "mythsEntry")}
         </button>

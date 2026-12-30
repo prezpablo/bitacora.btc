@@ -7,10 +7,10 @@ import {
   formatLocal,
   formatSats,
   isCurrencyId,
-  SATS_PER_BTC,
   type CurrencyId,
   type FxCurrency,
 } from "@/domain/aprender-fx";
+import { applyWalletRates } from "@/domain/wallet-fx";
 import {
   applyLightningNoLiquidity,
   applyLightningPay,
@@ -24,21 +24,28 @@ import {
   type FeeTierId,
   type WalletSimState,
 } from "@/domain/wallet-sim";
+import { choiceMatches, shuffleStable } from "@/domain/aprender-checks";
+import type { Certainty } from "@/domain/aprender-progress";
 import type { AppLang } from "@/lib/locale";
 import { AmountEquiv } from "./amount-equiv";
+import { CertaintyMeter } from "./certainty-meter";
 import { CurrencySelector } from "./currency-selector";
 import { DeepDive } from "./deep-dive";
 import { ExampleNotice } from "./example-notice";
+import { FxRateNote } from "./fx-rate-note";
+import { useWalletFx } from "./use-wallet-fx";
 
 export function WalletSim({
   lang,
   currency,
+  certaintyLabels,
   onCurrency,
   onTried,
   onQuestion,
 }: {
   lang: AppLang;
   currency: CurrencyId;
+  certaintyLabels: { sure: string; hunch: string; try: string };
   onCurrency: (id: CurrencyId) => void;
   onTried: (kind: "onchain" | "lightning", id: string) => void;
   onQuestion: (id: string, choice: number, correct: boolean) => void;
@@ -46,13 +53,16 @@ export function WalletSim({
   const pack = modulesFor(lang);
   const sim = pack.modules.walletSim;
   const fx = sim.currencyConversion;
-  const currencies = fx.currencies as FxCurrency[];
+  const fxState = useWalletFx();
+  const quote = fxState.quote;
+  const currencies = applyWalletRates(fx.currencies as FxCurrency[], quote.rates);
   const selected = currencyById(currencies, currency);
   const labels = fx.labels;
   const [state, setState] = useState<WalletSimState>(initialWalletState);
   const [hint, setHint] = useState("");
   const [live, setLive] = useState("");
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [certainty, setCertainty] = useState<Record<string, Certainty | null>>({});
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [answerHint, setAnswerHint] = useState<Record<string, string>>({});
   const [whatIf, setWhatIf] = useState("");
@@ -109,9 +119,9 @@ export function WalletSim({
         `${tCopy(lang, "walletPaid")}. ${labels.updatedChannelBalance}: ${line(next.outboundSats)}.`,
       );
     } else if (next.lightningResult?.kind === "failed" && next.lightningResult.reason === "local_outbound") {
-      setLive(tCopy(lang, "walletFailedLocalLead"));
+      setLive(`${tCopy(lang, "walletFailedLocal")}. ${tCopy(lang, "walletFailedLocalLead")}`);
     } else {
-      setLive(`${tCopy(lang, "walletFailed")}. ${tCopy(lang, "lnFailSafe")}`);
+      setLive(`${tCopy(lang, "walletFailed")} ${sim.noLiquidityCase.explanation}`);
     }
   };
 
@@ -119,7 +129,7 @@ export function WalletSim({
     setHint("");
     setState((cur) => applyLightningNoLiquidity(cur, sim.noLiquidityCase.id));
     onTried("lightning", sim.noLiquidityCase.id);
-    setLive(`${tCopy(lang, "walletFailed")}. ${sim.noLiquidityCase.explanation} ${tCopy(lang, "lnFailSafe")}`);
+    setLive(`${tCopy(lang, "walletFailed")} ${sim.noLiquidityCase.explanation}`);
   };
 
   return (
@@ -139,14 +149,8 @@ export function WalletSim({
           if (isCurrencyId(id)) onCurrency(id);
         }}
       />
-      <p id="wallet-fx-rate" className="ap-fx">
-        {tCopy(lang, "fxRateLine", {
-          sats: formatSats(1_000, lang),
-          local: formatLocal(1_000, selected, lang),
-          btcLocal: formatLocal(SATS_PER_BTC, selected, lang),
-        })}
-      </p>
-      <p className="ap-measure text-sm">{fx.disclaimer}</p>
+      <FxRateNote lang={lang} quote={quote} loading={fxState.loading} id="wallet-fx-rate" />
+      {quote.source === "static" ? <p className="ap-measure text-sm">{fx.disclaimer}</p> : null}
 
       <div className="grid gap-3 sm:grid-cols-2">
         <AmountEquiv lang={lang} sats={state.onchainSats} currency={selected} label={labels.onchainBalance} />
@@ -376,21 +380,17 @@ export function WalletSim({
             </div>
           ) : null}
           {state.lightningResult?.kind === "failed" ? (
-            <div className="ap-risk space-y-2 rounded-md p-3">
-              <p>
+            <div className="ap-fail space-y-2 rounded-md p-3">
+              <p className="ap-fail-title">
                 <span aria-hidden="true">✕ </span>
-                <strong>{tCopy(lang, "statusIconFail")}: </strong>
-                {state.lightningResult.reason === "local_outbound"
-                  ? tCopy(lang, "walletFailedLocal")
-                  : tCopy(lang, "walletFailed")}
+                <strong>{tCopy(lang, "walletFailedLocal")}</strong>
               </p>
               {state.lightningResult.reason === "local_outbound" ? (
                 <p>{tCopy(lang, "walletFailedLocalLead")}</p>
               ) : (
-                <>
-                  <p>{sim.noLiquidityCase.explanation}</p>
-                  <p>{tCopy(lang, "lnFailSafe")}</p>
-                </>
+                <p>
+                  {tCopy(lang, "walletFailed")} {sim.noLiquidityCase.explanation}
+                </p>
               )}
               <AmountEquiv
                 lang={lang}
@@ -468,27 +468,38 @@ export function WalletSim({
         {sim.verificationQuestions.map((q) => (
           <fieldset key={q.id} className="space-y-2">
             <legend className="font-medium">{q.prompt}</legend>
-            {q.options.map((opt, idx) => (
-              <label key={opt} className="ap-touch ap-choice cursor-pointer">
+            {shuffleStable(
+              q.options.map((text, index) => ({ text, index })),
+              q.id,
+            ).map((opt) => (
+              <label key={opt.text} className="ap-touch ap-choice cursor-pointer">
                 <input
                   type="radio"
                   name={q.id}
-                  checked={answers[q.id] === idx}
-                  onChange={() => setAnswers((cur) => ({ ...cur, [q.id]: idx }))}
+                  checked={answers[q.id] === opt.index}
+                  onChange={() => setAnswers((cur) => ({ ...cur, [q.id]: opt.index }))}
+                  disabled={Boolean(checked[q.id])}
                 />
-                <span>{opt}</span>
+                <span>{opt.text}</span>
               </label>
             ))}
+            <CertaintyMeter
+              lang={lang}
+              labels={certaintyLabels}
+              value={certainty[q.id] ?? null}
+              onChange={(next) => setCertainty((cur) => ({ ...cur, [q.id]: next }))}
+              name={`cert-${q.id}`}
+            />
             <button
               type="button"
               className="ap-btn"
               onClick={() => {
                 const choice = answers[q.id];
-                if (choice === undefined) {
-                  setAnswerHint((cur) => ({ ...cur, [q.id]: tCopy(lang, "walletNeedAnswer") }));
+                if (choice === undefined || !certainty[q.id]) {
+                  setAnswerHint((cur) => ({ ...cur, [q.id]: tCopy(lang, "labVerifyNeed") }));
                   return;
                 }
-                const correct = choice === q.correct;
+                const correct = choiceMatches(choice, q.correct);
                 setAnswerHint((cur) => ({ ...cur, [q.id]: "" }));
                 setChecked((cur) => ({ ...cur, [q.id]: true }));
                 onQuestion(q.id, choice, correct);
@@ -503,10 +514,16 @@ export function WalletSim({
               </p>
             ) : null}
             {checked[q.id] ? (
-              <p className={answers[q.id] === q.correct ? "ap-ok rounded-md p-3" : "ap-warn rounded-md p-3"}>
-                {answers[q.id] === q.correct ? `✓ ${tCopy(lang, "reviewRight")}. ` : `${tCopy(lang, "reviewWrong")}. `}
-                {q.why}
-              </p>
+              <div className="space-y-2" aria-live="polite">
+                <p className={answers[q.id] === q.correct ? "ap-ok rounded-md p-3" : "ap-warn rounded-md p-3"}>
+                  <span aria-hidden="true">{answers[q.id] === q.correct ? "✓ " : "✕ "}</span>
+                  {answers[q.id] === q.correct ? tCopy(lang, "reviewRight") : tCopy(lang, "reviewWrong")}
+                </p>
+                <p className="ap-ok rounded-md p-3">
+                  <span aria-hidden="true">✓ </span>
+                  {tCopy(lang, "correctOption")}: {q.options[q.correct]}. {q.why}
+                </p>
+              </div>
             ) : null}
           </fieldset>
         ))}
@@ -521,6 +538,7 @@ export function WalletSim({
           setState((cur) => resetWallet(cur));
           setHint("");
           setAnswerHint({});
+          setCertainty({});
           setWhatIf("");
           setLive(tCopy(lang, "walletReset"));
         }}
