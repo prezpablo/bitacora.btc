@@ -190,13 +190,23 @@ test("quantum scene 1 opens in plain language in es pt en", () => {
   const es = readJson("modulos-nuevos-v2.es.json");
   const pt = readJson("modulos-nuevos-v2.pt.json");
   const en = readJson("modulos-nuevos-v2.en.json");
-  assert.match(es.modules.quantumExposureLab.scenes[0].calmIntro, /llave pública sigue escondida detrás de un hash/);
-  assert.match(es.modules.quantumExposureLab.scenes[0].calmIntro, /Taproot/);
-  assert.doesNotMatch(es.modules.quantumExposureLab.scenes[0].calmIntro, /Shor|Grover|ECDSA|Schnorr/);
-  assert.match(pt.modules.quantumExposureLab.scenes[0].calmIntro, /chave pública continua escondida/);
-  assert.match(pt.modules.quantumExposureLab.scenes[0].calmIntro, /Taproot/);
-  assert.match(en.modules.quantumExposureLab.scenes[0].calmIntro, /public key stays hidden behind a hash/);
-  assert.match(en.modules.quantumExposureLab.scenes[0].calmIntro, /Taproot/);
+  assert.match(es.modules.quantumExposureLab.scenes[0].calmIntro, /empiezan con bc1q/);
+  assert.match(es.modules.quantumExposureLab.scenes[0].calmIntro, /huella \(un hash\)/);
+  assert.doesNotMatch(es.modules.quantumExposureLab.scenes[0].calmIntro, /P2WPKH|P2TR|P2PK|Shor|Grover|ECDSA|Schnorr/);
+  assert.equal(es.modules.quantumExposureLab.scenes[0].options[0].label, "Usar una dirección nueva cada vez que recibís fondos");
+  assert.match(pt.modules.quantumExposureLab.scenes[0].calmIntro, /começam com bc1q/);
+  assert.doesNotMatch(pt.modules.quantumExposureLab.scenes[0].calmIntro, /P2WPKH|P2TR|P2PK/);
+  assert.match(en.modules.quantumExposureLab.scenes[0].calmIntro, /start with bc1q/);
+  assert.doesNotMatch(en.modules.quantumExposureLab.scenes[0].calmIntro, /P2WPKH|P2TR|P2PK/);
+  assert.equal(
+    es.modules.lightningChannelLab.scenes[2].title,
+    "Cómo viaja un pago y qué pasa si no encuentra camino",
+  );
+  const lightningVisible = JSON.stringify(es.modules.lightningChannelLab.scenes).replaceAll("ln-s2-liquidez", "");
+  assert.doesNotMatch(lightningVisible, /HTLC|liquidez|Liquidez/);
+  const copy = readFileSync(new URL("../content/aprender/copy.ts", import.meta.url), "utf8");
+  assert.match(copy, /empiezan con bc1p \(Taproot\)/);
+  assert.doesNotMatch(copy, /P2TR|P2PK|P2WPKH/);
 });
 
 test("Aprender copy keeps es/pt/en keys for the new notebook and check strings", () => {

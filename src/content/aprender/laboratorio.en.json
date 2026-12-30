@@ -205,7 +205,7 @@
   },
   "stop2": {
     "title": "Store and back up the key",
-    "lead": "In a real wallet, a recovery phrase of 12 or 24 words is created first from random data, and all the wallet's keys come from that phrase, which serves as a backup for reconstructing them. Whoever has that phrase can move the funds. That's why it needs to be kept safe. The one you see here is only an example.",
+    "lead": "In a real wallet, a recovery phrase of 12 or 24 words is created first, from random data. All the wallet's keys come from that phrase, and with it they can be reconstructed. Whoever has that phrase can move the funds, so it needs to be kept safe. The one you see here is only an example.",
     "phraseTitle": "Toy recovery phrase",
     "phraseWords": [
       "gaucho",

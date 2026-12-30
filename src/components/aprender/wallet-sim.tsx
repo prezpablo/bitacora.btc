@@ -380,18 +380,17 @@ export function WalletSim({
             </div>
           ) : null}
           {state.lightningResult?.kind === "failed" ? (
-            <div className="ap-risk space-y-2 rounded-md p-3">
-              <p>
+            <div className="ap-fail space-y-2 rounded-md p-3">
+              <p className="ap-fail-title">
                 <span aria-hidden="true">✕ </span>
-                <strong>{tCopy(lang, "statusIconFail")}: </strong>
-                {state.lightningResult.reason === "local_outbound"
-                  ? tCopy(lang, "walletFailedLocal")
-                  : tCopy(lang, "walletFailed")}
+                <strong>{tCopy(lang, "walletFailedLocal")}</strong>
               </p>
               {state.lightningResult.reason === "local_outbound" ? (
                 <p>{tCopy(lang, "walletFailedLocalLead")}</p>
               ) : (
-                <p>{sim.noLiquidityCase.explanation}</p>
+                <p>
+                  {tCopy(lang, "walletFailed")} {sim.noLiquidityCase.explanation}
+                </p>
               )}
               <AmountEquiv
                 lang={lang}

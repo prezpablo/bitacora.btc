@@ -58,12 +58,12 @@
           "id": "q-s1-exposicion",
           "title": "Exposed public key vs. hashed address",
           "minutes": 4,
-          "calmIntro": "A very powerful quantum computer could, one day, work out a private key from its public key. This mainly affects public keys that are already known. In many types of address, such as P2WPKH (bc1q…), the public key stays hidden behind a hash (a fingerprint) until you spend. In Taproot addresses (bc1p…), a public key derived from yours is visible from the start. The technical details are in “Go deeper”.",
+          "calmIntro": "A very powerful quantum computer could, one day, work out a private key from its public key. This mainly affects public keys that are already known. In many addresses, such as those that start with bc1q, the public key stays hidden behind a fingerprint (a hash) until you spend. In those that start with bc1p, a public key derived from yours is visible from the start. The technical details are in “Go deeper”.",
           "stepPrompt": "Compare the two cases and pick which one lowers your long-term exposure today:",
           "options": [
             {
               "id": "a",
-              "label": "Use a fresh address (P2WPKH) every time you receive funds",
+              "label": "Use a new address every time you receive funds",
               "isCorrect": true,
               "why": "Right: until you spend from that address, your public key stays hidden behind a hash."
             },
@@ -146,7 +146,7 @@
         },
         {
           "id": "ln-s2-liquidez",
-          "title": "Outbound and inbound liquidity",
+          "title": "Sats available to send and to receive",
           "minutes": 4,
           "calmIntro": "Think of the channel as a tube holding 120,000 example sats. What's on your side is what you can send. What's on the other side is what you can receive. Each payment moves sats from one side to the other.",
           "stepPrompt": "If your channel has 80,000 sats on your side and 40,000 sats on the remote side, what is true?",
@@ -161,11 +161,11 @@
               "id": "b",
               "label": "You can receive 200,000 sats on that same channel as is",
               "isCorrect": false,
-              "why": "No: you cannot receive more than the inbound liquidity available in the channel."
+              "why": "No: you cannot receive more sats than are available on the other side."
             },
             {
               "id": "c",
-              "label": "Channel liquidity is unlimited as long as you have internet",
+              "label": "The sats available in the channel are unlimited as long as you have internet",
               "isCorrect": false,
               "why": "False: it is always bounded by the total capacity locked in the channel."
             }
@@ -173,28 +173,28 @@
         },
         {
           "id": "ln-s3-ruteo",
-          "title": "Multi-hop routing and missing liquidity",
+          "title": "How a payment travels and what happens if it can't find a way through",
           "minutes": 4,
-          "calmIntro": "You don't need a direct channel with every shop. Your payment can pass through intermediate nodes. Each hop uses a lock with a deadline (HTLC): the node only gets paid if it delivers the payment. If something fails, your sats come back to you.",
-          "stepPrompt": "What happens if an intermediate node lacks enough liquidity for your Lightning payment?",
+          "calmIntro": "You don't need a direct channel with every shop. Your payment can pass through intermediate nodes. Each hop uses a lock with a deadline: the node only gets paid if it delivers the payment. If something fails, your sats come back to you.",
+          "stepPrompt": "What happens if an intermediate node does not have enough sats available for your Lightning payment?",
           "options": [
             {
               "id": "a",
               "label": "The payment safely fails with no loss of funds and your wallet tries another route",
               "isCorrect": true,
-              "why": "Right: payments are atomic; you never lose sats due to a dry route."
+              "why": "Right: payments are atomic; you never lose sats because a path lacks available sats."
             },
             {
               "id": "b",
               "label": "The intermediate node keeps your sats forever",
               "isCorrect": false,
-              "why": "No: HTLC locks prevent any hop from claiming funds without delivering to the recipient."
+              "why": "No: locks with a deadline stop a hop from getting paid without delivering to the recipient."
             },
             {
               "id": "c",
               "label": "Lightning payments never fail under any circumstances",
               "isCorrect": false,
-              "why": "Inaccurate: a payment can fail due to liquidity or offline nodes and then be retried."
+              "why": "Inaccurate: a payment can fail if sats are not available or nodes are offline, and then be retried."
             }
           ]
         }
@@ -310,7 +310,7 @@
         },
         {
           "id": "ws-q2",
-          "prompt": "If a Lightning payment fails because an intermediate node lacks liquidity, what happens to your sats?",
+          "prompt": "If a Lightning payment fails because an intermediate node did not have sats available, what happens to your sats?",
           "options": [
             "They are lost forever.",
             "They stay intact in your wallet and you can try another route.",
@@ -405,8 +405,8 @@
         "labels": {
           "onchainBalance": "Fictional balance on the base layer (on-chain)",
           "channelCapacity": "Fictional Lightning capacity",
-          "outboundLiquidity": "Fictional outbound liquidity (what you can send)",
-          "inboundLiquidity": "Fictional inbound liquidity (what you can receive)",
+          "outboundLiquidity": "Fictional sats available to send",
+          "inboundLiquidity": "Fictional sats available to receive",
           "presetAmount": "Preset amount",
           "invoiceAmount": "Invoice amount",
           "utxoInput": "Fictional input UTXO",

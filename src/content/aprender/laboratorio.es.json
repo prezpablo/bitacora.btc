@@ -205,7 +205,7 @@
   },
   "stop2": {
     "title": "Guardar y respaldar la clave",
-    "lead": "En una billetera real, primero se crea con datos al azar una frase de recuperación de 12 o 24 palabras, de la que salen todas las claves de la billetera y que sirve como respaldo para reconstruirlas. Quien tiene esa frase puede mover los fondos. Por eso hay que cuidarla. La que ves acá es solo un ejemplo.",
+    "lead": "En una billetera real, primero se crea una frase de recuperación de 12 o 24 palabras, con datos al azar. De esa frase salen todas las claves de la billetera, y con ella se pueden reconstruir. Quien tiene esa frase puede mover los fondos, por eso hay que cuidarla. La que ves acá es solo un ejemplo.",
     "phraseTitle": "Frase de recuperación de juguete",
     "phraseWords": [
       "mate",

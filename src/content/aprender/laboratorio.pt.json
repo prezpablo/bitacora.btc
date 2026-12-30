@@ -205,7 +205,7 @@
   },
   "stop2": {
     "title": "Guardar e fazer backup da chave",
-    "lead": "Em uma carteira real, primeiro é criada com dados aleatórios uma frase de recuperação de 12 ou 24 palavras, da qual saem todas as chaves da carteira e que serve como backup para reconstruí-las. Quem tem essa frase pode mover os fundos. Por isso é preciso cuidar dela. A que você vê aqui é apenas um exemplo.",
+    "lead": "Em uma carteira real, primeiro se cria uma frase de recuperação de 12 ou 24 palavras, com dados aleatórios. Dessa frase saem todas as chaves da carteira, e com ela elas podem ser reconstruídas. Quem tem essa frase pode mover os fundos, por isso é preciso cuidar dela. A que você vê aqui é apenas um exemplo.",
     "phraseTitle": "Frase de recuperação de brinquedo",
     "phraseWords": [
       "brigadeiro",

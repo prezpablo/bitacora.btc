@@ -58,12 +58,12 @@
           "id": "q-s1-exposicion",
           "title": "Chave pública visível vs. endereço protegido por hash",
           "minutes": 4,
-          "calmIntro": "Um computador quântico muito potente poderia, algum dia, descobrir uma chave privada a partir da sua chave pública. Isso afeta sobretudo as chaves públicas que já são conhecidas. Em muitos tipos de endereço, como os P2WPKH (bc1q…), a chave pública continua escondida atrás de um hash (uma impressão digital) até você gastar. Nos endereços Taproot (bc1p…), uma chave pública derivada da sua aparece desde o início. Os detalhes técnicos estão em «Para se aprofundar».",
+          "calmIntro": "Um computador quântico muito potente poderia, algum dia, descobrir uma chave privada a partir da sua chave pública. Isso afeta sobretudo as chaves públicas que já são conhecidas. Em muitos endereços, como os que começam com bc1q, a chave pública continua escondida atrás de uma impressão digital (um hash) até você gastar. Nos que começam com bc1p, uma chave pública derivada da sua aparece desde o início. Os detalhes técnicos estão em «Para se aprofundar».",
           "stepPrompt": "Compare os dois casos e escolha qual reduz sua exposição de longo prazo hoje:",
           "options": [
             {
               "id": "a",
-              "label": "Usar um endereço novo (P2WPKH) cada vez que receber fundos",
+              "label": "Usar um endereço novo cada vez que você recebe fundos",
               "isCorrect": true,
               "why": "Correto: enquanto você não gastar desse endereço, sua chave pública permanece oculta atrás de um hash."
             },
@@ -146,7 +146,7 @@
         },
         {
           "id": "ln-s2-liquidez",
-          "title": "Liquidez de saída e de entrada",
+          "title": "Sats disponíveis para enviar e para receber",
           "minutes": 4,
           "calmIntro": "Pense no canal como um tubo com 120.000 sats de exemplo. O que está do seu lado é o que você pode enviar. O que está do outro lado é o que você pode receber. Cada pagamento move sats de um lado para o outro.",
           "stepPrompt": "Se o seu canal tem 80.000 sats do seu lado e 40.000 sats do lado remoto, o que é verdade?",
@@ -161,11 +161,11 @@
               "id": "b",
               "label": "Você pode receber 200.000 sats por esse mesmo canal sem mudanças",
               "isCorrect": false,
-              "why": "Não: não é possível receber mais do que a liquidez de entrada disponível no canal."
+              "why": "Não: você não pode receber mais sats do que os disponíveis do outro lado."
             },
             {
               "id": "c",
-              "label": "A liquidez do canal é infinita enquanto houver internet",
+              "label": "Os sats disponíveis do canal são infinitos enquanto houver internet",
               "isCorrect": false,
               "why": "Falso: sempre é limitada pela capacidade total bloqueada no canal."
             }
@@ -173,28 +173,28 @@
         },
         {
           "id": "ln-s3-ruteo",
-          "title": "Roteamento em múltiplos saltos e falta de liquidez",
+          "title": "Como viaja um pagamento e o que acontece se não encontra caminho",
           "minutes": 4,
-          "calmIntro": "Você não precisa de um canal direto com cada comércio. Seu pagamento pode passar por nós intermediários. Cada salto usa um cadeado com prazo (HTLC): o nó só recebe se entregar o pagamento. Se algo falhar, seus sats voltam para você.",
-          "stepPrompt": "O que acontece se um nó intermediário não tiver liquidez suficiente para o seu pagamento Lightning?",
+          "calmIntro": "Você não precisa de um canal direto com cada comércio. Seu pagamento pode passar por nós intermediários. Cada salto usa um cadeado com prazo: o nó só recebe se entregar o pagamento. Se algo falhar, seus sats voltam para você.",
+          "stepPrompt": "O que acontece se um nó intermediário não tiver sats disponíveis suficientes para o seu pagamento Lightning?",
           "options": [
             {
               "id": "a",
               "label": "O pagamento falha com segurança sem perda de fundos e a carteira tenta outra rota",
               "isCorrect": true,
-              "why": "Correto: os pagamentos são atômicos; nunca se perdem sats por uma rota sem liquidez."
+              "why": "Correto: os pagamentos são atômicos; nunca se perdem sats porque um caminho não tenha sats disponíveis."
             },
             {
               "id": "b",
               "label": "O nó intermediário fica com os seus sats para sempre",
               "isCorrect": false,
-              "why": "Não: as travas HTLC impedem que um salto receba sem entregar o pagamento ao destino."
+              "why": "Não: os cadeados com prazo impedem que um salto receba sem entregar o pagamento ao destino."
             },
             {
               "id": "c",
               "label": "Na Lightning os pagamentos nunca falham em nenhuma circunstância",
               "isCorrect": false,
-              "why": "Impreciso: um pagamento pode falhar por liquidez ou nós desconectados e ser tentado novamente."
+              "why": "Impreciso: um pagamento pode falhar se faltarem sats disponíveis ou se houver nós desconectados, e depois pode ser tentado de novo."
             }
           ]
         }
@@ -310,7 +310,7 @@
         },
         {
           "id": "ws-q2",
-          "prompt": "Se um pagamento Lightning falhar por falta de liquidez em um nó intermediário, o que acontece com seus sats?",
+          "prompt": "Se um pagamento Lightning falhar porque um nó intermediário não tinha sats disponíveis, o que acontece com seus sats?",
           "options": [
             "São perdidos para sempre.",
             "Continuam intactos na sua carteira e você pode tentar outra rota.",
@@ -405,8 +405,8 @@
         "labels": {
           "onchainBalance": "Saldo fictício na camada base (on-chain)",
           "channelCapacity": "Capacidade fictícia para Lightning",
-          "outboundLiquidity": "Liquidez de saída fictícia (o que você pode enviar)",
-          "inboundLiquidity": "Liquidez de entrada fictícia (o que você pode receber)",
+          "outboundLiquidity": "Sats disponíveis fictícios para enviar",
+          "inboundLiquidity": "Sats disponíveis fictícios para receber",
           "presetAmount": "Valor predefinido",
           "invoiceAmount": "Valor da fatura",
           "utxoInput": "UTXO de entrada fictício",
