@@ -121,7 +121,7 @@ const es: { lead: string; blocks: LegalBlock[] } = {
         head: ["Clave", "Dónde", "Para qué"],
         rows: [
           ["bitacora-storage", "localStorage (memoria del navegador)", "La elección del aviso: solo necesario o caché."],
-          ["bitacora-aprender-v1", "localStorage", "Progreso de Aprender y del álbum, y el valor aleatorio de tu certificado si lo generás; necesario para usar la sección; solo en este navegador. Se borra con «Borrar datos de este navegador»."],
+          ["bitacora-aprender-v1", "localStorage", "Progreso de Aprender y del álbum, y el valor aleatorio de tu certificado y la fecha en que pediste el sello si los generás; necesario para usar la sección; solo en este navegador. Se borra con «Borrar datos de este navegador»."],
           ["bitacora-nick", "localStorage", "Apodo, solo si se acepta la caché."],
           ["bitacora-map-csv-v1", "localStorage", "Caché del mapa, solo si se acepta."],
           ["bitacora-places-v1", "localStorage", "Caché de comercios, solo si se acepta."],
@@ -271,7 +271,7 @@ const en: { lead: string; blocks: LegalBlock[] } = {
         head: ["Key", "Where", "What for"],
         rows: [
           ["bitacora-storage", "localStorage", "The notice choice: necessary only, or cache."],
-          ["bitacora-aprender-v1", "localStorage", "Learn progress and album state, plus your certificate’s random value if you generate one; necessary to use the section; stored only in this browser. Cleared with the button to clear this browser’s data."],
+          ["bitacora-aprender-v1", "localStorage", "Learn progress and album state, plus your certificate’s random value and the date you requested the timestamp if you generate them; necessary to use the section; stored only in this browser. Cleared with the button to clear this browser’s data."],
           ["bitacora-nick", "localStorage", "Nick, only if the cache is accepted."],
           ["bitacora-map-csv-v1", "localStorage", "Map cache, only if accepted."],
           ["bitacora-places-v1", "localStorage", "Shop cache, only if accepted."],
@@ -421,7 +421,7 @@ const pt: { lead: string; blocks: LegalBlock[] } = {
         head: ["Chave", "Onde", "Para quê"],
         rows: [
           ["bitacora-storage", "localStorage", "A escolha do aviso: só o necessário ou cache."],
-          ["bitacora-aprender-v1", "localStorage", "Progresso de Aprender e do álbum, e o valor aleatório do seu certificado se você o gerar; necessário para usar a seção; só neste navegador. Apaga-se com o botão de apagar dados deste navegador."],
+          ["bitacora-aprender-v1", "localStorage", "Progresso de Aprender e do álbum, e o valor aleatório do seu certificado e a data em que você pediu o selo se você os gerar; necessário para usar a seção; só neste navegador. Apaga-se com o botão de apagar dados deste navegador."],
           ["bitacora-nick", "localStorage", "Apelido, só se o cache for aceito."],
           ["bitacora-map-csv-v1", "localStorage", "Cache do mapa, só se for aceito."],
           ["bitacora-places-v1", "localStorage", "Cache de comércios, só se for aceito."],

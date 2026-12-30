@@ -30,6 +30,8 @@ export function CertificateStamp({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<"rate" | "down" | "network" | "">("");
   const [files, setFiles] = useState<{ cert: Uint8Array; ots: Uint8Array } | null>(null);
+  const [gotJson, setGotJson] = useState(false);
+  const [gotOts, setGotOts] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const titleId = useId();
   const bodyId = useId();
@@ -71,18 +73,25 @@ export function CertificateStamp({
             <button
               type="button"
               className="ap-btn ap-touch"
-              onClick={() => downloadBytes(files.cert, "bitacora-certificado.json", "application/json")}
+              onClick={() => {
+                downloadBytes(files.cert, "bitacora-certificado.json", "application/json");
+                setGotJson(true);
+              }}
             >
               {tCopy(lang, "otsDownloadJson")}
             </button>
             <button
               type="button"
               className="ap-btn ap-touch"
-              onClick={() => downloadBytes(files.ots, "bitacora-certificado.json.ots", "application/octet-stream")}
+              onClick={() => {
+                downloadBytes(files.ots, "bitacora-certificado.json.ots", "application/octet-stream");
+                setGotOts(true);
+              }}
             >
               {tCopy(lang, "otsDownloadOts")}
             </button>
           </div>
+          {gotJson && gotOts ? null : <p>{tCopy(lang, "otsNeedDownload")}</p>}
           <p>{tCopy(lang, "otsPending")}</p>
           <p>{tCopy(lang, "otsKeepBoth")}</p>
           <p>{tCopy(lang, "otsVerifyLater")}</p>
@@ -123,6 +132,8 @@ export function CertificateStamp({
                   return;
                 }
                 onStamped(result.progress);
+                setGotJson(false);
+                setGotOts(false);
                 setFiles({ cert: result.certBytes, ots: result.otsBytes });
                 setOpen(false);
                 setLive(tCopy(lang, "otsSuccessLive"));

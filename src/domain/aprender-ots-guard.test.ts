@@ -43,6 +43,7 @@ test("CSP is unchanged and calendar hosts stay off the browser CSP", () => {
   assert.equal(row?.country.es, "");
   assert.equal(row?.country.en, "");
   assert.equal(row?.country.pt, "");
+  assert.equal(row?.hideHosts, true);
 });
 
 test("legal paragraph and third-party wording stay in es pt en", () => {
@@ -63,4 +64,15 @@ test("legal paragraph and third-party wording stay in es pt en", () => {
   assert.match(row?.why.es ?? "", /una huella derivada de tu certificado/);
   assert.match(row?.why.pt ?? "", /uma impressão derivada do seu certificado/);
   assert.match(row?.why.en ?? "", /a fingerprint derived from your certificate/);
+  const legal = readFileSync(new URL("./legal-eu.ts", import.meta.url), "utf8");
+  assert.match(legal, /la fecha en que pediste el sello si los generás/);
+  assert.match(legal, /the date you requested the timestamp if you generate them/);
+  assert.match(legal, /a data em que você pediu o selo se você os gerar/);
+  const ui = readFileSync(new URL("../components/aprender/certificate-stamp.tsx", import.meta.url), "utf8");
+  assert.match(ui, /otsNeedDownload/);
+  assert.doesNotMatch(ui, /beforeunload/);
+  const copy = readFileSync(new URL("../content/aprender/copy.ts", import.meta.url), "utf8");
+  assert.match(copy, /Todavía no descargaste los dos archivos\./);
+  assert.match(copy, /Você ainda não baixou os dois arquivos\./);
+  assert.match(copy, /You haven't downloaded both files yet\./);
 });

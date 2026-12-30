@@ -17,8 +17,23 @@ function Paragraphs({ text }: { text: string }) {
   );
 }
 
-function PartyList({ title, side, lang }: { title: string; side: ThirdParty["side"]; lang: AppLang }) {
-  const rows = THIRD_PARTIES.filter((p) => p.side === side);
+function PartyList({
+  title,
+  side,
+  lang,
+  only,
+}: {
+  title: string;
+  side: ThirdParty["side"];
+  lang: AppLang;
+  only?: "ots" | "rest";
+}) {
+  const rows = THIRD_PARTIES.filter((p) => {
+    if (p.side !== side) return false;
+    if (only === "ots") return p.name === "Sello de tiempo";
+    if (only === "rest") return p.name !== "Sello de tiempo";
+    return true;
+  });
   return (
     <div className="mt-4">
       <h3 className="text-sm font-medium text-foreground">{title}</h3>
@@ -43,7 +58,7 @@ function PartyList({ title, side, lang }: { title: string; side: ThirdParty["sid
               ) : (
                 ""
               )}
-              {p.hosts.length ? ` · ${p.hosts.join(", ")}` : ""}. {p.why[lang]}
+              {!p.hideHosts && p.hosts.length ? ` · ${p.hosts.join(", ")}` : ""}. {p.why[lang]}
             </li>
           );
         })}
@@ -179,7 +194,8 @@ export function LegalEu() {
                 </p>
                 <PartyList title={t("thirdBrowser")} side="browser" lang={lang} />
                 <PartyList title={t("thirdRecipients")} side="recipient" lang={lang} />
-                <PartyList title={t("thirdServer")} side="server" lang={lang} />
+                <PartyList title={t("thirdServer")} side="server" lang={lang} only="rest" />
+                <PartyList title={t("thirdOts")} side="server" lang={lang} only="ots" />
               </>
             ) : null}
             {b.table && b.id ? <LegalTable table={b.table} labelId={`${b.id}-heading`} /> : null}

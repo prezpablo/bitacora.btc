@@ -44,6 +44,7 @@ export const APRENDER_COPY: Record<
     otsErrorNetwork: string;
     otsStampedOn: string;
     otsSuccessLive: string;
+    otsNeedDownload: string;
     doorsTitle: string;
     doorsLead: string;
     modeAria: string;
@@ -290,6 +291,7 @@ export const APRENDER_COPY: Record<
     otsErrorNetwork: "No se pudo completar el sello. Revisá la conexión e intentá de nuevo.",
     otsStampedOn: "Sello pedido el {date}.",
     otsSuccessLive: "Sello pedido. Descargá los dos archivos.",
+    otsNeedDownload: "Todavía no descargaste los dos archivos.",
     doorsTitle: "Elegí tu puerta",
     doorsLead: "Elegí qué te da más curiosidad. Te sugerimos por dónde empezar; podés recorrer todo en el orden que quieras.",
     modeAria: "Tamaño del texto",
@@ -541,6 +543,7 @@ export const APRENDER_COPY: Record<
     otsErrorNetwork: "Não foi possível concluir o selo. Confira a conexão e tente de novo.",
     otsStampedOn: "Selo pedido em {date}.",
     otsSuccessLive: "Selo pedido. Baixe os dois arquivos.",
+    otsNeedDownload: "Você ainda não baixou os dois arquivos.",
     doorsTitle: "Escolha sua porta",
     doorsLead: "Escolha o que mais desperta sua curiosidade. Sugerimos por onde começar; você pode percorrer tudo na ordem que quiser.",
     modeAria: "Tamanho do texto",
@@ -792,6 +795,7 @@ export const APRENDER_COPY: Record<
     otsErrorNetwork: "The timestamp could not be completed. Check the connection and try again.",
     otsStampedOn: "Timestamp requested on {date}.",
     otsSuccessLive: "Timestamp requested. Download both files.",
+    otsNeedDownload: "You haven't downloaded both files yet.",
     doorsTitle: "Choose your door",
     doorsLead: "Pick what you're most curious about. We'll suggest where to start; you can go through everything in any order.",
     modeAria: "Text size",

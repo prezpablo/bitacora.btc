@@ -10,6 +10,8 @@ export type ThirdParty = {
   countrySource?: string;
   side: "browser" | "server" | "recipient";
   why: Phrase;
+  /** Si es true, /legal no agrega la lista automática de hosts: el texto de la fila ya los nombra. */
+  hideHosts?: boolean;
 };
 
 const US: Phrase = { es: "Estados Unidos", en: "United States", pt: "Estados Unidos" };
@@ -277,6 +279,7 @@ export const THIRD_PARTIES: ThirdParty[] = [
     name: "Sello de tiempo",
     country: { es: "", en: "", pt: "" },
     side: "server",
+    hideHosts: true,
     why: {
       es: "Calendarios públicos de OpenTimestamps (a.pool y b.pool.opentimestamps.org, a.pool.eternitywall.com, ots.btc.catallaxy.com): reciben solo una huella derivada de tu certificado cuando pedís el sello. Ven la IP del servidor, no la tuya.",
       pt: "Calendários públicos do OpenTimestamps (a.pool e b.pool.opentimestamps.org, a.pool.eternitywall.com, ots.btc.catallaxy.com): recebem só uma impressão derivada do seu certificado quando você pede o selo. Veem o IP do servidor, não o seu.",

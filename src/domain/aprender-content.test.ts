@@ -268,7 +268,7 @@ test("onboarding screen 4 copy is live OpenTimestamps wording in es pt en", () =
 
 test("legal cookies table lists bitacora-aprender-v1 in es pt en", () => {
   const legal = readFileSync(new URL("./legal-eu.ts", import.meta.url), "utf8");
-  assert.match(legal, /\["bitacora-aprender-v1", "localStorage", "Progreso de Aprender y del álbum, y el valor aleatorio de tu certificado si lo generás/);
-  assert.match(legal, /\["bitacora-aprender-v1", "localStorage", "Learn progress and album state, plus your certificate’s random value if you generate one/);
-  assert.match(legal, /\["bitacora-aprender-v1", "localStorage", "Progresso de Aprender e do álbum, e o valor aleatório do seu certificado se você o gerar/);
+  assert.match(legal, /\["bitacora-aprender-v1", "localStorage", "Progreso de Aprender y del álbum, y el valor aleatorio de tu certificado y la fecha en que pediste el sello si los generás/);
+  assert.match(legal, /\["bitacora-aprender-v1", "localStorage", "Learn progress and album state, plus your certificate’s random value and the date you requested the timestamp if you generate them/);
+  assert.match(legal, /\["bitacora-aprender-v1", "localStorage", "Progresso de Aprender e do álbum, e o valor aleatório do seu certificado e a data em que você pediu o selo se você os gerar/);
 });

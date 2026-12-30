@@ -27,6 +27,28 @@ test("the FormSubmit row says the browser also sends the IP", () => {
   assert.match(row.why.pt, /IP/);
 });
 
+test("the timestamp calendars keep their hosts on the card and hide the auto list", () => {
+  const row = THIRD_PARTIES.find((p) => p.name === "Sello de tiempo");
+  assert.ok(row);
+  assert.equal(row.side, "server");
+  assert.equal(row.hideHosts, true);
+  assert.deepEqual(row.hosts, [
+    "a.pool.opentimestamps.org",
+    "b.pool.opentimestamps.org",
+    "a.pool.eternitywall.com",
+    "ots.btc.catallaxy.com",
+  ]);
+  const page = readFileSync(new URL("../components/dashboard/legal-eu.tsx", import.meta.url), "utf8");
+  assert.match(page, /only="rest"/);
+  assert.match(page, /only="ots"/);
+  assert.match(page, /t\("thirdOts"\)/);
+  assert.match(page, /!p\.hideHosts && p\.hosts\.length/);
+  const i18n = readFileSync(new URL("../lib/i18n.ts", import.meta.url), "utf8");
+  assert.match(i18n, /thirdOts: "Solo si pedís un sello de tiempo"/);
+  assert.match(i18n, /thirdOts: "Só se você pedir um selo de tempo"/);
+  assert.match(i18n, /thirdOts: "Only if you ask for a timestamp"/);
+});
+
 test("undeclared countries are not guessed", () => {
   const src = readFileSync(new URL("./third-parties.ts", import.meta.url), "utf8");
   assert.doesNotMatch(src, /no declarado|not stated|não declarado/);
