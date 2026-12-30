@@ -9,7 +9,7 @@ export function ConcienciaBlock() {
     <div className="space-y-6">
     <article className="space-y-6 rounded-lg bg-card p-4 shadow-[var(--shadow-border)] sm:p-6">
       <header className="space-y-2">
-        <h1 className="font-display text-2xl font-medium tracking-tight text-foreground sm:text-3xl">{c.welcome}</h1>
+        <h1 id="conciencia-title" tabIndex={-1} className="font-display text-2xl font-medium tracking-tight text-foreground sm:text-3xl">{c.welcome}</h1>
         <p className="max-w-2xl text-base text-pretty text-muted-foreground">{c.lead}</p>
       </header>
 

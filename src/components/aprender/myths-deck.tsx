@@ -63,7 +63,7 @@ export function MythsDeck({
 
   return (
     <section className="ap-card space-y-4" id="mitos" aria-labelledby="mitos-title">
-      <h3 id="mitos-title" className="font-display text-lg font-bold">
+      <h3 id="mitos-title" tabIndex={-1} className="font-display text-lg font-bold">
         {pack.mythsDeck.title}
       </h3>
       <p className="ap-measure">{pack.mythsDeck.objective}</p>

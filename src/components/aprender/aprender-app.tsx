@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { tCopy } from "@/content/aprender/copy";
 import { sceneById, unitsFor } from "@/content/aprender/load";
 import {
@@ -22,8 +22,21 @@ import { reachedCardIds, sceneUnlocked, u1ScenesDone } from "@/domain/aprender-m
 import { albumPack } from "@/content/aprender/load";
 import { sceneModuleId } from "@/content/aprender/deep-dive";
 import { isLastSceneOfUnit, nextSceneId, sceneTitle, unitNumberOf } from "@/content/aprender/scene-nav";
-import { useAppLang } from "@/lib/i18n";
+import { ONBOARDING_SCREENS } from "@/content/aprender/copy";
+import { labFor, labStopTitle } from "@/content/aprender/laboratorio-load";
+import {
+  cuadernoStepFromPlace,
+  headingIdForPlace,
+  labViewFromPlace,
+  placeOpensOnboarding,
+  searchFromPlace,
+  type AprenderPlace,
+} from "@/domain/aprender-nav";
+import { navigateAprender } from "@/lib/aprender-history";
+import { COPY, useAppLang } from "@/lib/i18n";
 import { USER_DATA_WIPED_EVENT } from "@/lib/storage-consent";
+import { focusPlaceHeading } from "./aprender-url-sync";
+import { useAprenderLocation } from "./use-aprender-location";
 import type { AfterVerifyInfo } from "./after-verify";
 import { Album21 } from "./album-21";
 import { DeepDive } from "./deep-dive";
@@ -45,20 +58,62 @@ const LightningChannelLab = lazy(() =>
 const WalletSim = lazy(() => import("./wallet-sim").then((m) => ({ default: m.WalletSim })));
 const LabPath = lazy(() => import("./lab-path").then((m) => ({ default: m.LabPath })));
 
+function placeTitle(lang: ReturnType<typeof useAppLang>, place: AprenderPlace): string {
+  if (place.kind === "hub") return tCopy(lang, "notebook");
+  if (place.area === "lecturas") {
+    if (place.paso === 1) return COPY[lang].learnWhat;
+    if (place.paso === 2) return COPY[lang].navHistoria;
+    if (place.paso === 3) return COPY[lang].learnMine;
+    if (place.paso === 4) return COPY[lang].learnToday;
+    if (place.paso === 5) return COPY[lang].learnReview;
+    return COPY[lang].learnWhat;
+  }
+  if (place.area === "laboratorio") {
+    const pack = labFor(lang);
+    if (place.paso === undefined) return pack.path.mapTitle;
+    if (place.paso === 0) return pack.warmup.title;
+    return labStopTitle(lang, place.paso);
+  }
+  if (place.escena) return sceneTitle(lang, place.escena);
+  if (place.mitos) return tCopy(lang, "mythsEntry");
+  if (place.lab === "quantum") return tCopy(lang, "quantumEntry");
+  if (place.lab === "lightning") return tCopy(lang, "lightningEntry");
+  if (place.lab === "wallet") return tCopy(lang, "walletEntry");
+  if (place.paso) return ONBOARDING_SCREENS[lang][place.paso - 1]?.title ?? tCopy(lang, "notebook");
+  return tCopy(lang, "notebook");
+}
+
+function cuadernoPlace(extra: Partial<Extract<AprenderPlace, { area: "cuaderno" }>> = {}): AprenderPlace {
+  return { kind: "area", area: "cuaderno", ...extra };
+}
+
 export function AprenderApp() {
   const lang = useAppLang();
   const pack = unitsFor(lang);
+  const { place, hydrated } = useAprenderLocation();
   const [progress, setProgress] = useState<AprenderProgress>(emptyProgress);
   const [ready, setReady] = useState(false);
   const [replay, setReplay] = useState(false);
-  const [sceneId, setSceneId] = useState<string | null>(null);
-  const [showMyths, setShowMyths] = useState(false);
-  const [lab, setLab] = useState<"quantum" | "lightning" | "wallet" | null>(null);
-  const [labView, setLabView] = useState<"map" | LabStopId>("map");
   const [toyKey, setToyKey] = useState<ToyPrivate | null>(null);
   const [live, setLive] = useState("");
   const [freshCards, setFreshCards] = useState<number[]>([]);
   const [sceneLockNote, setSceneLockNote] = useState("");
+  const lastAnnounced = useRef("");
+
+  const sceneId = place.kind === "area" && place.area === "cuaderno" ? (place.escena ?? null) : null;
+  const showMyths = place.kind === "area" && place.area === "cuaderno" ? Boolean(place.mitos) : false;
+  const lab = place.kind === "area" && place.area === "cuaderno" ? (place.lab ?? null) : null;
+  const labView = labViewFromPlace(place);
+  const onboardingStep = cuadernoStepFromPlace(place);
+
+  const go = (next: AprenderPlace) => {
+    navigateAprender(next);
+  };
+
+  const setLabView = (view: "map" | LabStopId) => {
+    if (view === "map") go({ kind: "area", area: "laboratorio" });
+    else go({ kind: "area", area: "laboratorio", paso: Number(view) as 0 | 1 | 2 | 3 | 4 });
+  };
 
   useEffect(() => {
     const stored = readStoredProgress();
@@ -83,12 +138,9 @@ export function AprenderApp() {
     const onWiped = () => {
       setProgress(emptyProgress());
       setReplay(false);
-      setSceneId(null);
-      setShowMyths(false);
-      setLab(null);
-      setLabView("map");
       setToyKey(null);
       setLive("");
+      go({ kind: "hub" });
     };
     window.addEventListener(USER_DATA_WIPED_EVENT, onWiped);
     return () => window.removeEventListener(USER_DATA_WIPED_EVENT, onWiped);
@@ -102,7 +154,22 @@ export function AprenderApp() {
 
   const scene = sceneId ? sceneById(lang, sceneId) : undefined;
   const labels = pack.ui.certainty;
-  const showOnboarding = !progress.onboarding.hashSeen || replay;
+  const showOnboarding = !progress.onboarding.hashSeen || replay || placeOpensOnboarding(place);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    const key = JSON.stringify(searchFromPlace(place));
+    if (key === lastAnnounced.current) return;
+    const first = lastAnnounced.current === "";
+    lastAnnounced.current = key;
+    if (first && place.kind === "hub") return;
+    const title = placeTitle(lang, place);
+    setLive(title);
+    const headingId = headingIdForPlace(place);
+    window.setTimeout(() => {
+      if (headingId) focusPlaceHeading(place);
+    }, 0);
+  }, [hydrated, place, lang]);
   const cards = albumPack().cards;
 
   const withReached = (next: AprenderProgress): AprenderProgress => ({
@@ -119,9 +186,7 @@ export function AprenderApp() {
     } else {
       setSceneLockNote("");
     }
-    setSceneId(id);
-    setShowMyths(false);
-    setLab(null);
+    go(cuadernoPlace({ escena: id }));
     setFreshCards([]);
   };
 
@@ -170,7 +235,7 @@ export function AprenderApp() {
       aria-labelledby="cuaderno-title"
     >
       <header className="space-y-4">
-        <h2 id="cuaderno-title" className="font-display text-3xl font-bold sm:text-5xl">
+        <h2 id="cuaderno-title" tabIndex={-1} className="font-display text-3xl font-bold sm:text-5xl">
           {tCopy(lang, "notebook")}
         </h2>
         <LabIntro
@@ -189,9 +254,6 @@ export function AprenderApp() {
               const next = (["1", "2", "3", "4"] as const).find((id) => !progress.lab?.stops[id]?.done) ?? "1";
               setLabView(next);
             }
-            setLab(null);
-            setSceneId(null);
-            setShowMyths(false);
           }}
           onMap={() => {
             setLabView("map");
@@ -204,7 +266,14 @@ export function AprenderApp() {
           <p className="ap-muted text-sm">{tCopy(lang, "noJsNote")}</p>
         </noscript>
         {progress.onboarding.hashSeen ? (
-          <button type="button" className="ap-btn" onClick={() => setReplay(true)}>
+          <button
+            type="button"
+            className="ap-btn"
+            onClick={() => {
+              setReplay(true);
+              go(cuadernoPlace({ paso: 1 }));
+            }}
+          >
             {tCopy(lang, "reopenOnboarding")}
           </button>
         ) : null}
@@ -217,7 +286,9 @@ export function AprenderApp() {
       <HashOnboarding
         lang={lang}
         open={showOnboarding}
-        replay={replay && progress.onboarding.hashSeen}
+        replay={(replay || placeOpensOnboarding(place)) && progress.onboarding.hashSeen}
+        step={onboardingStep}
+        onStep={(step) => go(cuadernoPlace({ paso: (step + 1) as 1 | 2 | 3 | 4 }))}
         onComplete={() => {
           const next = withReached({
             ...progress,
@@ -226,8 +297,12 @@ export function AprenderApp() {
           save(next);
           setReplay(false);
           setLive(tCopy(lang, "hashSeenLive"));
+          go({ kind: "hub" });
         }}
-        onClose={() => setReplay(false)}
+        onClose={() => {
+          setReplay(false);
+          go({ kind: "hub" });
+        }}
       />
 
       {!progress.onboarding.hashSeen ? <p className="ap-warn rounded-md p-3">{tCopy(lang, "needOnboarding")}</p> : null}
@@ -329,38 +404,24 @@ export function AprenderApp() {
           onWipe={() => {
             setProgress(emptyProgress());
             setReplay(false);
-            setSceneId(null);
-            setShowMyths(false);
-            setLab(null);
-            setLabView("map");
             setToyKey(null);
+            go({ kind: "hub" });
           }}
           onOpenScene={openScene}
           onOpenMyths={() => {
-            setShowMyths(true);
-            setLab(null);
-            setSceneId(null);
+            go(cuadernoPlace({ mitos: true }));
           }}
           onOpenQuantum={() => {
-            setLab("quantum");
-            setShowMyths(false);
-            setSceneId(null);
+            go(cuadernoPlace({ lab: "quantum" }));
           }}
           onOpenLightning={() => {
-            setLab("lightning");
-            setShowMyths(false);
-            setSceneId(null);
+            go(cuadernoPlace({ lab: "lightning" }));
           }}
           onOpenWallet={() => {
-            setLab("wallet");
-            setShowMyths(false);
-            setSceneId(null);
+            go(cuadernoPlace({ lab: "wallet" }));
           }}
           onOpenLab={() => {
             setLabView("map");
-            setLab(null);
-            setShowMyths(false);
-            setSceneId(null);
             const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
             document.getElementById("laboratorio")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
           }}
@@ -369,9 +430,7 @@ export function AprenderApp() {
             document.getElementById("album-21")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
           }}
           onReview={(id) => {
-            setSceneId(id);
-            setShowMyths(false);
-            setLab(null);
+            go(cuadernoPlace({ escena: id }));
           }}
         />
       ) : null}

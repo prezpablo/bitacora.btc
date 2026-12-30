@@ -7,13 +7,8 @@ import { scrollDeskTo } from "@/lib/desk-scroll";
 export function useDeskHash() {
   const hash = useRouterState({ select: (s) => s.location.hash });
   const search = useRouterState({ select: (s) => s.location.searchStr ?? s.location.search });
-  const [deskHash, setDeskHash] = useState(() => {
-    if (typeof window !== "undefined") {
-      const fromWindow = window.location.hash.replace(/^#/, "");
-      if (fromWindow) return fromWindow;
-    }
-    return String(hash || "").replace(/^#/, "") || "mapa";
-  });
+  // El hash no llega al SSR. El primer pintado coincide con el servidor; el efecto lee el hash.
+  const [deskHash, setDeskHash] = useState("mapa");
   useEffect(() => {
     const read = () => setDeskHash(window.location.hash.replace(/^#/, "") || "mapa");
     read();

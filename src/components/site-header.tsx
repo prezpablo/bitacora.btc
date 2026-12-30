@@ -9,6 +9,8 @@ import { COPY, useAppLang, useT } from "@/lib/i18n";
 import { langFromQuery, legalHref, useLocale, withLangHref, type AppLang } from "@/lib/locale";
 import { cn } from "@/lib/utils";
 import { FOOTER_COMMUNITY_LINKS, FOOTER_PROJECT_LINKS, LANGUAGES, LEGAL_NAV, PRIMARY_NAV, SPY_SECTION_IDS, TELEGRAM_COMMUNITY, internalHash, navLabel, navUnderline, sectionInPort, spyOf, type FooterLink, type NavItem } from "@/domain/nav";
+import { placeFromLegacyHash } from "@/domain/aprender-nav";
+import { navigateAprender } from "@/lib/aprender-history";
 import { LEGAL } from "@/domain/legal-config";
 import { BUILD_REV } from "@/build-rev";
 import { roomPortTop, scrollDeskTo } from "@/lib/desk-scroll";
@@ -208,10 +210,15 @@ export function SiteHeader() {
     const go = (id: string) => {
       lockRef.current = id;
       setSpy(legalPage ? id : spyOf(id));
-      const qs = window.location.search || "";
-      const path = pathname || "/";
-      history.replaceState(null, "", `${path}${qs}#${id}`);
-      window.dispatchEvent(new Event("bitacora-desk"));
+      const place = !legalPage && (pathname || "/") === "/" ? placeFromLegacyHash(id) : null;
+      if (place) {
+        navigateAprender(place, { hash: id });
+      } else {
+        const qs = window.location.search || "";
+        const path = pathname || "/";
+        history.replaceState(null, "", `${path}${qs}#${id}`);
+        window.dispatchEvent(new Event("bitacora-desk"));
+      }
       window.setTimeout(() => {
         scrollDeskTo(id);
       }, 40);
