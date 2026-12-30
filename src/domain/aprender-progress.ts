@@ -143,6 +143,16 @@ export const AprenderProgressSchema = z
       })
       .strict()
       .optional(),
+    lecturas: z
+      .object({
+        conciencia: z.object({ read: z.boolean(), readAt: iso.nullable() }).strict().optional(),
+        historia: z.object({ read: z.boolean(), readAt: iso.nullable() }).strict().optional(),
+        minado: z.object({ read: z.boolean(), readAt: iso.nullable() }).strict().optional(),
+        pulso: z.object({ read: z.boolean(), readAt: iso.nullable() }).strict().optional(),
+        repaso: z.object({ read: z.boolean(), readAt: iso.nullable() }).strict().optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 
@@ -382,6 +392,28 @@ export function sanitizeLab(raw: unknown): LabProgress {
 export function labUsed(lab: LabProgress | undefined): boolean {
   if (!lab) return false;
   return LAB_STOP_IDS.some((id) => Boolean(lab.stops[id]?.done));
+}
+
+export const LECTURA_IDS = ["conciencia", "historia", "minado", "pulso", "repaso"] as const;
+export type LecturaProgressId = (typeof LECTURA_IDS)[number];
+
+export function lecturaRead(progress: AprenderProgress, id: LecturaProgressId): boolean {
+  return Boolean(progress.lecturas?.[id]?.read);
+}
+
+export function markLecturaRead(progress: AprenderProgress, id: LecturaProgressId, at = new Date().toISOString()): AprenderProgress {
+  if (lecturaRead(progress, id)) return progress;
+  return {
+    ...progress,
+    lecturas: {
+      ...progress.lecturas,
+      [id]: { read: true, readAt: at },
+    },
+  };
+}
+
+export function lecturasReadCount(progress: AprenderProgress): number {
+  return LECTURA_IDS.filter((id) => lecturaRead(progress, id)).length;
 }
 
 export function labStopsDone(lab: LabProgress | undefined): number {

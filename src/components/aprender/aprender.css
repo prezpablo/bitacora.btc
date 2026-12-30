@@ -745,6 +745,224 @@
   }
 }
 
+.aprender-hub-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  background: #fff;
+  border: 1px solid #e6e6e6;
+  border-top: 4px solid #9a5600;
+  border-radius: 16px;
+  padding: 1rem;
+}
+.aprender-hub-icon {
+  display: inline-flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #fbf6ef;
+  color: #9a5600;
+}
+.aprender-hub-step,
+.aprender-hub-cta,
+.aprender-bar-back,
+.aprender-step-prev,
+.aprender-step-next {
+  min-height: 44px;
+  min-width: 44px;
+}
+.aprender-hub-step {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.6rem;
+  border: 1px solid #e6e6e6;
+  border-radius: 10px;
+  background: #fff;
+  padding: 0.4rem 0.6rem;
+  color: #1d1d1b;
+}
+.aprender-hub-mark {
+  display: inline-flex;
+  width: 1.75rem;
+  height: 1.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid #8a847c;
+  font-size: 0.85rem;
+}
+.aprender-hub-bar {
+  height: 0.55rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #efece7;
+}
+.aprender-hub-bar > span {
+  display: block;
+  height: 100%;
+  background: #9a5600;
+}
+.aprender-hub-cta {
+  display: inline-flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 10px;
+  background: #9a5600;
+  color: #fff;
+  font-weight: 700;
+  padding: 0.7rem 1rem;
+}
+.aprender-hub-cta:disabled {
+  background: #efece7;
+  color: #1d1d1b;
+}
+.aprender-bar {
+  position: sticky;
+  top: var(--header-offset, 5.5rem);
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  background: #fff;
+  border-bottom: 1px solid #e6e6e6;
+  padding: 0.4rem 0;
+}
+.aprender-bar-nav {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 0.5rem;
+}
+.aprender-bar-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid #9a5600;
+  border-radius: 10px;
+  background: #fff;
+  color: #9a5600;
+  padding: 0 0.7rem;
+  font-weight: 700;
+}
+.aprender-bar-crumb,
+.aprender-bar-progress {
+  margin: 0;
+  font-size: 0.95rem;
+}
+.aprender-bar-short {
+  display: none;
+  margin: 0;
+  margin-left: auto;
+  font-weight: 700;
+}
+.aprender-bar-dots {
+  display: flex;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.aprender-bar-dots li {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 999px;
+  border: 1px solid #9a5600;
+}
+.aprender-bar-dots li.is-on {
+  background: #9a5600;
+}
+.aprender-skip {
+  position: absolute;
+  left: -999px;
+}
+.aprender-skip:focus {
+  position: static;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.aprender-step-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: space-between;
+}
+.aprender-step-prev,
+.aprender-step-next {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  border-radius: 10px;
+  padding: 0.6rem 0.9rem;
+  text-align: left;
+}
+.aprender-step-prev {
+  border: 1px solid #8a847c;
+  background: #fff;
+  color: #1d1d1b;
+}
+.aprender-step-next {
+  margin-left: auto;
+  border: 0;
+  background: #9a5600;
+  color: #fff;
+}
+.aprender-step-next strong,
+.aprender-step-prev strong {
+  font-size: 1rem;
+}
+#aprender[data-view="hub"] .aprender-root > header,
+#aprender[data-view="hub"] > .learn-index-hide {
+  display: none;
+}
+@media (max-width: 39.99rem) {
+  html:has(#aprender[data-view="step"]) .site-head {
+    display: none;
+  }
+  html:has(#aprender[data-view="step"]) #mapa,
+  html:has(#aprender[data-view="area"]) #mapa,
+  html:has(#aprender[data-view="step"]) [data-room="comunidad"],
+  html:has(#aprender[data-view="step"]) [data-room="mercado"],
+  html:has(#aprender[data-view="step"]) [data-site-footer] {
+    display: none;
+  }
+  .aprender-bar {
+    top: 0;
+  }
+  .aprender-bar-back-label,
+  .aprender-bar-crumb,
+  .aprender-bar-dots,
+  .aprender-bar-progress {
+    display: none;
+  }
+  .aprender-bar-short {
+    display: block;
+  }
+  .aprender-step-nav {
+    flex-direction: column;
+  }
+  .aprender-step-next {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+@media (min-width: 40rem) {
+  html:has(#aprender[data-view="step"]) #mapa,
+  html:has(#aprender[data-view="area"]) #mapa,
+  html:has(#aprender[data-view="step"]) [data-room="comunidad"],
+  html:has(#aprender[data-view="step"]) [data-room="mercado"] {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .aprender-root *,
   .aprender-album-frame * {
