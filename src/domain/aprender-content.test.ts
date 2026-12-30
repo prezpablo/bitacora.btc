@@ -238,38 +238,37 @@ test("Aprender copy keeps es/pt/en keys for the new notebook and check strings",
   assert.match(copy, /Review these scenes and try again/);
 });
 
-test("onboarding future-phase copy is shown once and keeps the local-progress promise", () => {
+test("onboarding screen 4 copy is live OpenTimestamps wording in es pt en", () => {
   const copy = readFileSync(new URL("../content/aprender/copy.ts", import.meta.url), "utf8");
   const view = readFileSync(new URL("../components/aprender/hash-onboarding.tsx", import.meta.url), "utf8");
   assert.match(
     copy,
-    /Más adelante vas a poder sellar con OpenTimestamps una huella \(hash\) de tu certificado\. Eso deja en Bitcoin una prueba pública de que esa huella existía en esa fecha\. La huella no permite leer tus respuestas\. Va a ser opcional y te vamos a pedir permiso antes\. Todavía no está activo: por ahora tu progreso queda solo en tu navegador y no se envía a ningún servidor\./,
+    /Si querés, podés sellar tu certificado de Aprender con OpenTimestamps\. Eso deja en Bitcoin una prueba pública de que tu certificado existía en esa fecha\. Solo se envía una huella \(hash\), que no permite leer tus respuestas ni incluye tu apodo\. Es opcional y te pedimos permiso antes de enviar nada\. Tu progreso sigue guardado solo en tu navegador\./,
   );
   assert.match(
     copy,
-    /Mais adiante você vai poder selar com o OpenTimestamps uma impressão \(hash\) do seu certificado\. Isso deixa no Bitcoin uma prova pública de que essa impressão existia naquela data\. A impressão não permite ler as suas respostas\. Vai ser opcional e vamos pedir a sua permissão antes\. Ainda não está ativo: por enquanto o seu progresso fica só no seu navegador e não é enviado a nenhum servidor\./,
+    /Se quiser, você pode selar o seu certificado do Aprender com o OpenTimestamps\. Isso deixa no Bitcoin uma prova pública de que o seu certificado existia naquela data\. Só é enviada uma impressão \(hash\), que não permite ler as suas respostas nem inclui o seu apelido\. É opcional e pedimos a sua permissão antes de enviar qualquer coisa\. O seu progresso continua guardado só no seu navegador\./,
   );
   assert.match(
     copy,
-    /Later you will be able to seal a fingerprint \(hash\) of your certificate with OpenTimestamps\. That leaves a public proof on Bitcoin that this fingerprint existed on that date\. The fingerprint does not allow your answers to be read\. It will be optional and we will ask for your permission first\. It is not active yet: for now your progress stays only in your browser and is not sent to any server\./,
+    /If you want, you can seal your Aprender certificate with OpenTimestamps\. That leaves a public proof on Bitcoin that your certificate existed on that date\. Only a fingerprint \(hash\) is sent, which does not let anyone read your answers and does not include your nickname\. It is optional and we ask for your permission before sending anything\. Your progress is still saved only in your browser\./,
   );
-  assert.doesNotMatch(copy, /no se envía nada/);
-  assert.doesNotMatch(copy, /nada é enviado/);
-  assert.doesNotMatch(copy, /nothing is sent/);
-  assert.doesNotMatch(copy, /Por ahora no se envía ninguna huella/);
-  assert.doesNotMatch(copy, /Por enquanto nenhuma impressão é enviada/);
-  assert.doesNotMatch(copy, /For now, no fingerprint is sent/);
-  assert.match(copy, /title: "Fase futura"/);
-  assert.match(copy, /title: "Future phase"/);
-  assert.match(view, /step === 3 \?/);
-  assert.match(view, /tCopy\(lang, "otsFuture"\)/);
+  assert.doesNotMatch(copy, /Todavía no está activo/);
+  assert.doesNotMatch(copy, /Ainda não está ativo/);
+  assert.doesNotMatch(copy, /It is not active yet/);
+  assert.doesNotMatch(copy, /title: "Fase futura"/);
+  assert.doesNotMatch(copy, /title: "Future phase"/);
+  assert.match(copy, /title: "Sello de tiempo"/);
+  assert.match(copy, /title: "Selo de tempo"/);
+  assert.match(copy, /title: "Timestamp"/);
+  assert.match(view, /step === 3 \? tCopy\(lang, "otsFuture"\) : screen\.body/);
   assert.equal((view.match(/tCopy\(lang, "otsFuture"\)/g) ?? []).length, 1);
   assert.match(view, /screen\.title/);
 });
 
 test("legal cookies table lists bitacora-aprender-v1 in es pt en", () => {
   const legal = readFileSync(new URL("./legal-eu.ts", import.meta.url), "utf8");
-  assert.match(legal, /\["bitacora-aprender-v1", "localStorage", "Progreso de Aprender y del álbum/);
-  assert.match(legal, /\["bitacora-aprender-v1", "localStorage", "Learn progress and album state/);
-  assert.match(legal, /\["bitacora-aprender-v1", "localStorage", "Progresso de Aprender e do álbum/);
+  assert.match(legal, /\["bitacora-aprender-v1", "localStorage", "Progreso de Aprender y del álbum, y el valor aleatorio de tu certificado si lo generás/);
+  assert.match(legal, /\["bitacora-aprender-v1", "localStorage", "Learn progress and album state, plus your certificate’s random value if you generate one/);
+  assert.match(legal, /\["bitacora-aprender-v1", "localStorage", "Progresso de Aprender e do álbum, e o valor aleatório do seu certificado se você o gerar/);
 });

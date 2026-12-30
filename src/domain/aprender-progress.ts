@@ -107,6 +107,11 @@ export const AprenderProgressSchema = z
         otsRequested: z.boolean(),
       })
       .strict(),
+    certSalt: z
+      .string()
+      .regex(/^[0-9a-f]{64}$/)
+      .optional(),
+    stampedAt: day.optional(),
     reviewsDone: z.number().int().min(0).max(10_000),
     u1Check: z
       .object({

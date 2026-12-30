@@ -88,6 +88,8 @@ EOF
 
 Listo si `/healthz` responde `{"ok":true}` y las `<loc>` del sitemap son solo `https://bitacorabtc.org/`, `https://bitacorabtc.org/mapa` y `https://bitacorabtc.org/legal`. `/LICENSE` no va en el sitemap.
 
+El VPS necesita salida 443 hacia `a.pool.opentimestamps.org`, `b.pool.opentimestamps.org`, `a.pool.eternitywall.com` y `ots.btc.catallaxy.com` para el sello opcional de Aprender. Comprobación opcional, sin guardar nada: `curl -sI --max-time 8 https://a.pool.opentimestamps.org` (y lo mismo con los otros tres hosts) tiene que responder, no un timeout.
+
 ---
 
 ## No hacer

@@ -25,7 +25,7 @@ const ticket = {
   captcha: "ABCDE",
   captchaNonce: "128",
   consent: true,
-  textVersion: "2.19",
+  textVersion: "2.20",
 };
 
 function rejected(run: () => unknown, sample: string) {

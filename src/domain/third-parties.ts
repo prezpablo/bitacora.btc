@@ -268,6 +268,22 @@ export const THIRD_PARTIES: ThirdParty[] = [
     },
   },
   {
+    hosts: [
+      "a.pool.opentimestamps.org",
+      "b.pool.opentimestamps.org",
+      "a.pool.eternitywall.com",
+      "ots.btc.catallaxy.com",
+    ],
+    name: "Sello de tiempo",
+    country: { es: "", en: "", pt: "" },
+    side: "server",
+    why: {
+      es: "Calendarios públicos de OpenTimestamps (a.pool y b.pool.opentimestamps.org, a.pool.eternitywall.com, ots.btc.catallaxy.com): reciben solo una huella derivada de tu certificado cuando pedís el sello. Ven la IP del servidor, no la tuya.",
+      pt: "Calendários públicos do OpenTimestamps (a.pool e b.pool.opentimestamps.org, a.pool.eternitywall.com, ots.btc.catallaxy.com): recebem só uma impressão derivada do seu certificado quando você pede o selo. Veem o IP do servidor, não o seu.",
+      en: "Public OpenTimestamps calendars (a.pool and b.pool.opentimestamps.org, a.pool.eternitywall.com, ots.btc.catallaxy.com): they receive only a fingerprint derived from your certificate when you ask for the timestamp. They see the server IP, not yours.",
+    },
+  },
+  {
     hosts: ["stacker.news"],
     name: "Stacker News",
     country: US,

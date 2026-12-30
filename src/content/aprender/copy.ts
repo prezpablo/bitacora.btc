@@ -26,6 +26,24 @@ export const APRENDER_COPY: Record<
     filePreview: string;
     futurePhase: string;
     otsFuture: string;
+    otsCertTitle: string;
+    otsCertLead: string;
+    otsSeal: string;
+    otsNotNow: string;
+    otsDialogTitle: string;
+    otsDialogBody: string;
+    otsLegalLink: string;
+    otsNeedBoth: string;
+    otsDownloadJson: string;
+    otsDownloadOts: string;
+    otsPending: string;
+    otsKeepBoth: string;
+    otsVerifyLater: string;
+    otsErrorRate: string;
+    otsErrorDown: string;
+    otsErrorNetwork: string;
+    otsStampedOn: string;
+    otsSuccessLive: string;
     doorsTitle: string;
     doorsLead: string;
     modeAria: string;
@@ -249,9 +267,29 @@ export const APRENDER_COPY: Record<
     demoLocal: "Se calcula en tu dispositivo, sin servidor. Nada de lo que escribís se guarda ni se envía.",
     demoComputing: "Calculando…",
     filePreview: "Así se vería un archivo: bitacora21-07-{hash}.png",
-    futurePhase: "Fase futura",
+    futurePhase: "Sello de tiempo",
     otsFuture:
-      "Más adelante vas a poder sellar con OpenTimestamps una huella (hash) de tu certificado. Eso deja en Bitcoin una prueba pública de que esa huella existía en esa fecha. La huella no permite leer tus respuestas. Va a ser opcional y te vamos a pedir permiso antes. Todavía no está activo: por ahora tu progreso queda solo en tu navegador y no se envía a ningún servidor.",
+      "Si querés, podés sellar tu certificado de Aprender con OpenTimestamps. Eso deja en Bitcoin una prueba pública de que tu certificado existía en esa fecha. Solo se envía una huella (hash), que no permite leer tus respuestas ni incluye tu apodo. Es opcional y te pedimos permiso antes de enviar nada. Tu progreso sigue guardado solo en tu navegador.",
+    otsCertTitle: "Certificado de Aprender",
+    otsCertLead: "Cuando el Cuaderno está completo, podés pedir un sello de tiempo opcional. Hacen falta el certificado (.json) y la prueba (.ots) para comprobarlo.",
+    otsSeal: "Sellar",
+    otsNotNow: "Ahora no",
+    otsDialogTitle: "Sello de tiempo opcional",
+    otsDialogBody:
+      "Vas a pedir un sello de tiempo opcional. Se envía solo una huella SHA-256 derivada de tu certificado, desde nuestro servidor, a calendarios públicos de OpenTimestamps (servicios de terceros que pueden estar fuera de Uruguay). No se envían tu apodo, tus respuestas ni el certificado. La prueba queda en Bitcoin: es pública y no se puede borrar. Guardá los dos archivos que vas a descargar (.json y .ots): hacen falta para comprobar el sello y no guardamos copia.",
+    otsLegalLink: "Más info en /legal",
+    otsNeedBoth: "Hacen falta los dos archivos, el certificado (.json) y la prueba (.ots), para comprobar el sello.",
+    otsDownloadJson: "Descargar bitacora-certificado.json",
+    otsDownloadOts: "Descargar bitacora-certificado.json.ots",
+    otsPending: "El sello queda pendiente hasta que se confirme en un bloque (unas horas).",
+    otsKeepBoth: "Guardá los dos archivos.",
+    otsVerifyLater:
+      "Más adelante podés verificar o actualizar el sello en opentimestamps.org soltando los dos archivos, o con ots upgrade / ots verify.",
+    otsErrorRate: "Hay demasiados pedidos de sello desde esta conexión. Probá de nuevo más tarde.",
+    otsErrorDown: "No se pudo completar el sello. Probá de nuevo más tarde.",
+    otsErrorNetwork: "No se pudo completar el sello. Revisá la conexión e intentá de nuevo.",
+    otsStampedOn: "Sello pedido el {date}.",
+    otsSuccessLive: "Sello pedido. Descargá los dos archivos.",
     doorsTitle: "Elegí tu puerta",
     doorsLead: "Elegí qué te da más curiosidad. Te sugerimos por dónde empezar; podés recorrer todo en el orden que quieras.",
     modeAria: "Tamaño del texto",
@@ -480,9 +518,29 @@ export const APRENDER_COPY: Record<
     demoLocal: "O cálculo é feito no seu aparelho, sem servidor. Nada do que você escreve é guardado ou enviado.",
     demoComputing: "Calculando…",
     filePreview: "Assim ficaria um arquivo: bitacora21-07-{hash}.png",
-    futurePhase: "Fase futura",
+    futurePhase: "Selo de tempo",
     otsFuture:
-      "Mais adiante você vai poder selar com o OpenTimestamps uma impressão (hash) do seu certificado. Isso deixa no Bitcoin uma prova pública de que essa impressão existia naquela data. A impressão não permite ler as suas respostas. Vai ser opcional e vamos pedir a sua permissão antes. Ainda não está ativo: por enquanto o seu progresso fica só no seu navegador e não é enviado a nenhum servidor.",
+      "Se quiser, você pode selar o seu certificado do Aprender com o OpenTimestamps. Isso deixa no Bitcoin uma prova pública de que o seu certificado existia naquela data. Só é enviada uma impressão (hash), que não permite ler as suas respostas nem inclui o seu apelido. É opcional e pedimos a sua permissão antes de enviar qualquer coisa. O seu progresso continua guardado só no seu navegador.",
+    otsCertTitle: "Certificado do Aprender",
+    otsCertLead: "Quando o Caderno está completo, você pode pedir um selo de tempo opcional. Os dois arquivos, o certificado (.json) e a prova (.ots), são necessários para verificá-lo.",
+    otsSeal: "Selar",
+    otsNotNow: "Agora não",
+    otsDialogTitle: "Selo de tempo opcional",
+    otsDialogBody:
+      "Você vai pedir um selo de tempo opcional. Só é enviada uma impressão SHA-256 derivada do seu certificado, a partir do nosso servidor, a calendários públicos do OpenTimestamps (serviços de terceiros que podem estar fora do Uruguai). Não são enviados o seu apelido, as suas respostas nem o certificado. A prova fica no Bitcoin: é pública e não pode ser apagada. Guarde os dois arquivos que você vai baixar (.json e .ots): eles são necessários para verificar o selo e não guardamos cópia.",
+    otsLegalLink: "Mais informações em /legal",
+    otsNeedBoth: "Os dois arquivos, o certificado (.json) e a prova (.ots), são necessários para verificar o selo.",
+    otsDownloadJson: "Baixar bitacora-certificado.json",
+    otsDownloadOts: "Baixar bitacora-certificado.json.ots",
+    otsPending: "O selo fica pendente até ser confirmado em um bloco (algumas horas).",
+    otsKeepBoth: "Guarde os dois arquivos.",
+    otsVerifyLater:
+      "Depois você pode verificar ou atualizar o selo em opentimestamps.org soltando os dois arquivos, ou com ots upgrade / ots verify.",
+    otsErrorRate: "Há pedidos demais de selo a partir desta conexão. Tente de novo mais tarde.",
+    otsErrorDown: "Não foi possível concluir o selo. Tente de novo mais tarde.",
+    otsErrorNetwork: "Não foi possível concluir o selo. Confira a conexão e tente de novo.",
+    otsStampedOn: "Selo pedido em {date}.",
+    otsSuccessLive: "Selo pedido. Baixe os dois arquivos.",
     doorsTitle: "Escolha sua porta",
     doorsLead: "Escolha o que mais desperta sua curiosidade. Sugerimos por onde começar; você pode percorrer tudo na ordem que quiser.",
     modeAria: "Tamanho do texto",
@@ -711,9 +769,29 @@ export const APRENDER_COPY: Record<
     demoLocal: "Computed on your device, with no server. Nothing you type is saved or sent.",
     demoComputing: "Computing…",
     filePreview: "A file would look like this: bitacora21-07-{hash}.png",
-    futurePhase: "Future phase",
+    futurePhase: "Timestamp",
     otsFuture:
-      "Later you will be able to seal a fingerprint (hash) of your certificate with OpenTimestamps. That leaves a public proof on Bitcoin that this fingerprint existed on that date. The fingerprint does not allow your answers to be read. It will be optional and we will ask for your permission first. It is not active yet: for now your progress stays only in your browser and is not sent to any server.",
+      "If you want, you can seal your Aprender certificate with OpenTimestamps. That leaves a public proof on Bitcoin that your certificate existed on that date. Only a fingerprint (hash) is sent, which does not let anyone read your answers and does not include your nickname. It is optional and we ask for your permission before sending anything. Your progress is still saved only in your browser.",
+    otsCertTitle: "Aprender certificate",
+    otsCertLead: "When the notebook is complete, you can ask for an optional timestamp. Both files, the certificate (.json) and the proof (.ots), are needed to verify it.",
+    otsSeal: "Seal",
+    otsNotNow: "Not now",
+    otsDialogTitle: "Optional timestamp",
+    otsDialogBody:
+      "You are about to request an optional timestamp. Only a SHA-256 fingerprint derived from your certificate is sent, from our server, to public OpenTimestamps calendars (third-party services that may be outside Uruguay). Your nickname, your answers and the certificate are not sent. The proof stays on Bitcoin: it is public and cannot be deleted. Keep both files you will download (.json and .ots): they are needed to verify the timestamp and we keep no copy.",
+    otsLegalLink: "More info in /legal",
+    otsNeedBoth: "Both files, the certificate (.json) and the proof (.ots), are needed to verify the timestamp.",
+    otsDownloadJson: "Download bitacora-certificado.json",
+    otsDownloadOts: "Download bitacora-certificado.json.ots",
+    otsPending: "The timestamp stays pending until it is confirmed in a block (a few hours).",
+    otsKeepBoth: "Keep both files.",
+    otsVerifyLater:
+      "Later you can verify or upgrade the timestamp at opentimestamps.org by dropping both files, or with ots upgrade / ots verify.",
+    otsErrorRate: "There are too many timestamp requests from this connection. Try again later.",
+    otsErrorDown: "The timestamp could not be completed. Try again later.",
+    otsErrorNetwork: "The timestamp could not be completed. Check the connection and try again.",
+    otsStampedOn: "Timestamp requested on {date}.",
+    otsSuccessLive: "Timestamp requested. Download both files.",
     doorsTitle: "Choose your door",
     doorsLead: "Pick what you're most curious about. We'll suggest where to start; you can go through everything in any order.",
     modeAria: "Text size",
@@ -940,8 +1018,8 @@ export const ONBOARDING_SCREENS: Record<
       body: "Cuando descargás una carta, el archivo se nombra con los primeros 16 caracteres de su huella SHA-256. Así podés comprobar que el archivo es el mismo, en tu dispositivo.",
     },
     {
-      title: "Fase futura",
-      body: "Más adelante vas a poder sellar con OpenTimestamps una huella (hash) de tu certificado. Eso deja en Bitcoin una prueba pública de que esa huella existía en esa fecha. La huella no permite leer tus respuestas. Va a ser opcional y te vamos a pedir permiso antes. Todavía no está activo: por ahora tu progreso queda solo en tu navegador y no se envía a ningún servidor.",
+      title: "Sello de tiempo",
+      body: "Si querés, podés sellar tu certificado de Aprender con OpenTimestamps. Eso deja en Bitcoin una prueba pública de que tu certificado existía en esa fecha. Solo se envía una huella (hash), que no permite leer tus respuestas ni incluye tu apodo. Es opcional y te pedimos permiso antes de enviar nada. Tu progreso sigue guardado solo en tu navegador.",
     },
   ],
   pt: [
@@ -958,8 +1036,8 @@ export const ONBOARDING_SCREENS: Record<
       body: "Quando você baixa uma carta, o arquivo é nomeado com os primeiros 16 caracteres da impressão SHA-256. Assim você pode conferir que o arquivo é o mesmo, no seu aparelho.",
     },
     {
-      title: "Fase futura",
-      body: "Mais adiante você vai poder selar com o OpenTimestamps uma impressão (hash) do seu certificado. Isso deixa no Bitcoin uma prova pública de que essa impressão existia naquela data. A impressão não permite ler as suas respostas. Vai ser opcional e vamos pedir a sua permissão antes. Ainda não está ativo: por enquanto o seu progresso fica só no seu navegador e não é enviado a nenhum servidor.",
+      title: "Selo de tempo",
+      body: "Se quiser, você pode selar o seu certificado do Aprender com o OpenTimestamps. Isso deixa no Bitcoin uma prova pública de que o seu certificado existia naquela data. Só é enviada uma impressão (hash), que não permite ler as suas respostas nem inclui o seu apelido. É opcional e pedimos a sua permissão antes de enviar qualquer coisa. O seu progresso continua guardado só no seu navegador.",
     },
   ],
   en: [
@@ -976,8 +1054,8 @@ export const ONBOARDING_SCREENS: Record<
       body: "When you download a card, the file is named with the first 16 characters of its SHA-256 fingerprint. You can check that the file is the same, on your device.",
     },
     {
-      title: "Future phase",
-      body: "Later you will be able to seal a fingerprint (hash) of your certificate with OpenTimestamps. That leaves a public proof on Bitcoin that this fingerprint existed on that date. The fingerprint does not allow your answers to be read. It will be optional and we will ask for your permission first. It is not active yet: for now your progress stays only in your browser and is not sent to any server.",
+      title: "Timestamp",
+      body: "If you want, you can seal your Aprender certificate with OpenTimestamps. That leaves a public proof on Bitcoin that your certificate existed on that date. Only a fingerprint (hash) is sent, which does not let anyone read your answers and does not include your nickname. It is optional and we ask for your permission before sending anything. Your progress is still saved only in your browser.",
     },
   ],
 };

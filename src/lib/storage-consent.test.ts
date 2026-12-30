@@ -42,7 +42,7 @@ function withStore(mem: StorageLike, run: () => void) {
 }
 
 test("a stored ok or min choice survives the legal consent version", () => {
-  assert.equal(LEGAL.consentVersion, "2.19");
+  assert.equal(LEGAL.consentVersion, "2.20");
   assert.equal(STORAGE_NOTICE_VERSION, "1");
   const banner = readFileSync(new URL("../components/storage-banner.tsx", import.meta.url), "utf8");
   const consent = readFileSync(new URL("./storage-consent.ts", import.meta.url), "utf8");
