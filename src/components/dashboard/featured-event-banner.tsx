@@ -87,7 +87,7 @@ function FeaturedEventCard({ event }: { event: FeaturedEvent }) {
 
   return (
     <section aria-labelledby={`${kickerId} ${titleId}`}>
-      <figure className="flex flex-col overflow-hidden rounded-[12px] border border-[#e6d5c3] bg-[#fbf6ef] shadow-[0_10px_28px_rgba(90,55,20,0.10)]">
+      <figure className="mx-auto flex w-full flex-col overflow-hidden rounded-[12px] border border-[#e6d5c3] bg-[#fbf6ef] shadow-[0_10px_28px_rgba(90,55,20,0.10)] sm:max-w-[720px]">
         {src ? (
           <picture className="block w-full bg-[#fbf6ef]">
             {avif ? <source srcSet={avif} type="image/avif" /> : null}

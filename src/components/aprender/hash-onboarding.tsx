@@ -103,7 +103,11 @@ export function HashOnboarding({
       >
         {tCopy(lang, "screenOf", { n: step + 1 })} · {screen.title}
       </h3>
-      <p className="ap-measure">{screen.body}</p>
+      {step === 3 ? (
+        <p className="ap-warn ap-measure rounded-md p-3">{tCopy(lang, "otsFuture")}</p>
+      ) : (
+        <p className="ap-measure">{screen.body}</p>
+      )}
 
       {step === 1 ? (
         <div className="space-y-3">
@@ -137,14 +141,16 @@ export function HashOnboarding({
           <p className="text-sm">{tCopy(lang, "demoLocal")}</p>
           <div aria-live="polite" aria-atomic="true" className="space-y-2">
             <p className="font-medium">{tCopy(lang, "demoHash")}</p>
-            <p className="ap-hash text-sm">{busy ? tCopy(lang, "demoComputing") : formatHashGroups(hash)}</p>
+            <p className={busy ? "ap-hash text-sm" : "ap-hash ap-hash-now text-sm"}>
+              {busy ? tCopy(lang, "demoComputing") : formatHashGroups(hash)}
+            </p>
             {prevHash && prevHash !== hash ? (
-              <div className="ap-warn rounded-md p-3 text-sm">
+              <div className="ap-warn space-y-2 rounded-md p-3 text-sm">
                 <p className="font-bold">{tCopy(lang, "demoRecalc")}</p>
-                <p>
+                <p className="ap-hash-before">
                   {tCopy(lang, "demoBefore")}: <span className="ap-hash">{formatHashGroups(prevHash)}</span>
                 </p>
-                <p>
+                <p className="ap-hash-now">
                   {tCopy(lang, "demoNow")}: <span className="ap-hash">{formatHashGroups(hash)}</span>
                 </p>
               </div>
@@ -156,10 +162,6 @@ export function HashOnboarding({
 
       {step === 2 ? (
         <p className="ap-hash rounded-md bg-[#efece7] p-3 text-sm">{tCopy(lang, "filePreview", { hash: hash16 })}</p>
-      ) : null}
-
-      {step === 3 ? (
-        <p className="ap-warn rounded-md p-3 font-medium">{tCopy(lang, "otsFuture")}</p>
       ) : null}
 
       {hydrated ? null : (

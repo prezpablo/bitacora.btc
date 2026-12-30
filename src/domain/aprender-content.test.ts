@@ -238,6 +238,35 @@ test("Aprender copy keeps es/pt/en keys for the new notebook and check strings",
   assert.match(copy, /Review these scenes and try again/);
 });
 
+test("onboarding future-phase copy is shown once and keeps the local-progress promise", () => {
+  const copy = readFileSync(new URL("../content/aprender/copy.ts", import.meta.url), "utf8");
+  const view = readFileSync(new URL("../components/aprender/hash-onboarding.tsx", import.meta.url), "utf8");
+  assert.match(
+    copy,
+    /Más adelante vas a poder sellar con OpenTimestamps una huella \(hash\) de tu certificado\. Eso deja en Bitcoin una prueba pública de que esa huella existía en esa fecha\. La huella no permite leer tus respuestas\. Va a ser opcional y te vamos a pedir permiso antes\. Todavía no está activo: por ahora tu progreso queda solo en tu navegador y no se envía a ningún servidor\./,
+  );
+  assert.match(
+    copy,
+    /Mais adiante você vai poder selar com o OpenTimestamps uma impressão \(hash\) do seu certificado\. Isso deixa no Bitcoin uma prova pública de que essa impressão existia naquela data\. A impressão não permite ler as suas respostas\. Vai ser opcional e vamos pedir a sua permissão antes\. Ainda não está ativo: por enquanto o seu progresso fica só no seu navegador e não é enviado a nenhum servidor\./,
+  );
+  assert.match(
+    copy,
+    /Later you will be able to seal a fingerprint \(hash\) of your certificate with OpenTimestamps\. That leaves a public proof on Bitcoin that this fingerprint existed on that date\. The fingerprint does not allow your answers to be read\. It will be optional and we will ask for your permission first\. It is not active yet: for now your progress stays only in your browser and is not sent to any server\./,
+  );
+  assert.doesNotMatch(copy, /no se envía nada/);
+  assert.doesNotMatch(copy, /nada é enviado/);
+  assert.doesNotMatch(copy, /nothing is sent/);
+  assert.doesNotMatch(copy, /Por ahora no se envía ninguna huella/);
+  assert.doesNotMatch(copy, /Por enquanto nenhuma impressão é enviada/);
+  assert.doesNotMatch(copy, /For now, no fingerprint is sent/);
+  assert.match(copy, /title: "Fase futura"/);
+  assert.match(copy, /title: "Future phase"/);
+  assert.match(view, /step === 3 \?/);
+  assert.match(view, /tCopy\(lang, "otsFuture"\)/);
+  assert.equal((view.match(/tCopy\(lang, "otsFuture"\)/g) ?? []).length, 1);
+  assert.match(view, /screen\.title/);
+});
+
 test("legal cookies table lists bitacora-aprender-v1 in es pt en", () => {
   const legal = readFileSync(new URL("./legal-eu.ts", import.meta.url), "utf8");
   assert.match(legal, /\["bitacora-aprender-v1", "localStorage", "Progreso de Aprender y del álbum/);

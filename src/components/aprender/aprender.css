@@ -73,6 +73,20 @@
   word-break: normal;
 }
 
+.ap-hash-before {
+  color: var(--ap-text-muted);
+  font-weight: 400;
+}
+
+.ap-hash-now {
+  padding: 0.35rem 0.55rem;
+  border-left: 3px solid var(--ap-primary);
+  border-radius: 0 6px 6px 0;
+  background: #fff4e6;
+  color: var(--ap-text);
+  font-weight: 700;
+}
+
 @media (max-width: 639px) {
   #cuaderno.aprender-root {
     padding: 8px;
