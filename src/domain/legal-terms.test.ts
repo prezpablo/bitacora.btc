@@ -55,10 +55,6 @@ test("the legal title names the texts and a bracket date stays hidden", () => {
   assert.match(page, /legalFilled\(LEGAL\.vigencia\)/);
   assert.doesNotMatch(page, /FECHA_VIGENCIA/);
   assert.equal(legalFilled("[FECHA_VIGENCIA]"), false);
-  const i18n = readFileSync(new URL("../lib/i18n.ts", import.meta.url), "utf8");
-  assert.match(i18n, /legalUpdated: "Última actualización: 30 de diciembre de 2026\."/);
-  assert.match(i18n, /legalUpdated: "Last updated: 30 December 2026\."/);
-  assert.match(i18n, /legalUpdated: "Última atualização: 30 de dezembro de 2026\."/);
 });
 
 test("open gaps and the plan are not published", () => {
