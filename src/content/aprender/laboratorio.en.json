@@ -1,0 +1,294 @@
+{
+  "meta": {
+    "status": "PROPOSAL",
+    "locale": "en",
+    "reviewStatus": "draft pending native review"
+  },
+  "intro": {
+    "title": "Field Notebook",
+    "seal": "Example data · Never enter your real phrase",
+    "whatTitle": "What is it?",
+    "whatText": "It's your notebook for learning Bitcoin at your own pace. Here you write down what you discover, mark how sure you are about each thing, and come back to review it a few days later so you don't forget. What you learn unlocks the 21 cards in the album.",
+    "howTitle": "How do you play?",
+    "howText": "It's a series of short games, one after another, that take you from zero to understanding how Bitcoin works inside:",
+    "gamesLabel": "Path of five games",
+    "gameNumber": "Stop {n}",
+    "games": [
+      {
+        "n": 0,
+        "title": "Meet the pieces",
+        "description": "you match each piece to what it does (key, address, wallet, signature…)."
+      },
+      {
+        "n": 1,
+        "title": "Create a toy key",
+        "description": "you roll a die and see how it leads to an address."
+      },
+      {
+        "n": 2,
+        "title": "Keep it safe",
+        "description": "you learn how to back it up without losing it or having it stolen."
+      },
+      {
+        "n": 3,
+        "title": "See what a wallet does",
+        "description": "you sign a toy message and see how the signature is checked."
+      },
+      {
+        "n": 4,
+        "title": "Send bitcoin",
+        "description": "you make one example payment on the main network and another over Lightning."
+      }
+    ],
+    "safetyNote": "Everything uses example data, and nothing works for real funds. You can go in order or jump to whichever stop you want.",
+    "ctaStart": "Start the path",
+    "ctaMap": "See the four stops",
+    "needOnboarding": "Finish “Before you start” first."
+  },
+  "path": {
+    "mapTitle": "Lab path · four stops",
+    "mapLead": "You can do the stops in any order. We suggest starting with stop 1.",
+    "warmupLabel": "Stop 0 · Meet the pieces",
+    "warmupLead": "A tile-matching activity to meet the pieces before you experiment.",
+    "progress": "Stops done: {n} of 4",
+    "stopOf": "Stop {n} of 4",
+    "statusDone": "Done",
+    "statusTodo": "Not done",
+    "open": "Open",
+    "nextStop": "Next stop: {title}",
+    "backToMap": "Back to the path map",
+    "notebookEntry": "Lab path",
+    "doneInNotebook": "You already did this in the Notebook · Repeat",
+    "toyBadge": "Toy key · never works for real funds",
+    "phraseBadge": "Toy phrase · never works for real funds",
+    "certaintyPrompt": "Before checking, how sure are you?",
+    "certaintyTry": "I want to try",
+    "certaintyHunch": "I have a hunch",
+    "certaintySure": "I am sure",
+    "verify": "Check",
+    "deepDive": "Go deeper"
+  },
+  "warmup": {
+    "title": "Stop 0 · Meet the pieces",
+    "lead": "Before you experiment, meet the pieces. Tap a piece, then tap what it is or how it works. There is no score and no timer.",
+    "piecesLabel": "Pieces",
+    "descriptionsLabel": "What it is and how it works",
+    "selected": "Selected",
+    "pickedPiece": "You picked: {piece}. Now tap what it is or how it works.",
+    "pickedDescription": "You picked a description. Now tap the piece it belongs to.",
+    "matched": "Pair found",
+    "matchedLive": "Pair found: {piece}. {explain} You'll try this at Stop {n}.",
+    "tryStop": "You'll try this at Stop {n}",
+    "wrong": "Not yet. Hint: {hint}",
+    "progress": "Pairs found: {n} of 8",
+    "skip": "Go straight to the lab",
+    "summaryTitle": "You met all 8 pieces.",
+    "summaryLead": "Here is how they connect, from randomness to a payment:",
+    "chainAria": "Chain of pieces: randomness leads to the private key, which leads to the public key, which leads to the address. The wallet signs a transaction, which waits in the mempool and goes into a block. A transaction can also open a Lightning channel.",
+    "chain": [
+      "Randomness",
+      "Private key",
+      "Public key",
+      "Address",
+      "The wallet signs",
+      "Transaction",
+      "Mempool",
+      "Block (confirmation)"
+    ],
+    "chainBranch": "Lightning channel (payment in seconds)",
+    "chainFeeNote": "The transaction pays a fee based on its size.",
+    "clarityPrompt": "How clear was this for you?",
+    "clarityLow": "Not very clear",
+    "clarityMid": "Somewhat clear",
+    "clarityHigh": "Clear",
+    "clarityThanks": "Thanks. You'll try it hands-on in the lab.",
+    "ctaLab": "Go to the lab",
+    "repeat": "Play the matching again",
+    "keyboardHelp": "Use the arrow keys to move between tiles and Enter to pick. Esc releases the selected tile.",
+    "pairs": [
+      {
+        "id": "private-key",
+        "piece": "Private key",
+        "description": "A secret number. It is used to sign payments.",
+        "explain": "A secret number. It is used to sign payments. Whoever has it controls the funds.",
+        "hint": "think of the secret number that is never shared.",
+        "stop": 1
+      },
+      {
+        "id": "public-key",
+        "piece": "Public key",
+        "description": "It comes from the private key and is used to check signatures.",
+        "explain": "It comes from the private key, and only in that direction. It lets others check your signatures without showing the private key.",
+        "hint": "it comes from the private key, never the other way around.",
+        "stop": 1
+      },
+      {
+        "id": "address",
+        "piece": "Address",
+        "description": "What you share to receive bitcoin.",
+        "explain": "It comes from the public key. It is what you share to receive bitcoin.",
+        "hint": "it is what you give someone so they can pay you.",
+        "stop": 1
+      },
+      {
+        "id": "recovery-phrase",
+        "piece": "Recovery phrase",
+        "description": "12 or 24 words that can rebuild your keys.",
+        "explain": "12 or 24 words that can rebuild your keys. You write it down by hand and never share it.",
+        "hint": "these are words written on paper.",
+        "stop": 2
+      },
+      {
+        "id": "wallet",
+        "piece": "Wallet",
+        "description": "It keeps your keys, signs, and keeps track of your balance.",
+        "explain": "It keeps your keys, signs, and keeps track of your balance. The coins are recorded on the chain.",
+        "hint": "it doesn't hold coins inside: it holds keys.",
+        "stop": 3
+      },
+      {
+        "id": "signature",
+        "piece": "Signature",
+        "description": "Proof that you approved a payment with your private key.",
+        "explain": "Proof that you approved a payment with your private key. Anyone can check it with your public key.",
+        "hint": "it proves you approved something, without showing your private key.",
+        "stop": 3
+      },
+      {
+        "id": "utxo-change",
+        "piece": "UTXO and change",
+        "description": "A UTXO is a “piece” of balance. If some is left over, the change comes back to you.",
+        "explain": "A UTXO is a “piece” of balance. If you pay with a bigger piece, the change comes back to your wallet as a new piece.",
+        "hint": "think of paying with a large bill and getting change.",
+        "stop": 4
+      },
+      {
+        "id": "lightning-channel",
+        "piece": "Lightning channel",
+        "description": "A channel between two parties for fast payments.",
+        "explain": "A channel between two parties for fast payments. Each side holds part of the balance, which is called liquidity.",
+        "hint": "it is used for fast payments off the chain.",
+        "stop": 4
+      }
+    ],
+    "chainLeads": "leads to"
+  },
+  "stop1": {
+    "title": "Create a toy key",
+    "lead": "Let's create a toy key. It has only 6 possible values: the faces of a die. A real key has vastly more, so many that nobody can guess it.",
+    "diceLabel": "Pick a face of the die",
+    "roll": "Roll the toy die",
+    "chainAria": "Chain: randomness, private key, public key, address. It only goes forward.",
+    "stepRandom": "Randomness",
+    "stepPrivate": "Private key",
+    "stepPublic": "Public key",
+    "stepAddress": "Address",
+    "forwardOnly": "only goes forward",
+    "emptySlot": "Still empty",
+    "rolled": "You rolled {n}.",
+    "useAsPrivate": "Use this number as the private key",
+    "privateValue": "Toy private key: {n} · keep it secret",
+    "computePublic": "Work out the public key",
+    "publicValue": "Toy public key: {k}",
+    "createAddress": "Create the address",
+    "addressValue": "Example address: {address}",
+    "addressNote": "The address is what you share to receive.",
+    "howComputed": "How does the toy work it out?",
+    "howComputedText": "It multiplies the private key by 4 and keeps the remainder after dividing by 7. For example, 3 × 4 = 12, and 12 divided by 7 leaves 5: the public key is K5.",
+    "tryAnother": "Try another number",
+    "tryBack": "Try going backwards",
+    "backQuestion": "You have the address {address} and the public key {k}. What was the private key?",
+    "reveal": "In this toy there are only 6 possible keys, so trying them one by one finds it. A real key has so many possibilities that trying them all is not enough. That's why the chain goes one way only: the private key gives the public key, and the public key gives the address. Share your address. Never share your private key.",
+    "hashNote": "In real Bitcoin, the address comes from a fingerprint (a hash) of the public key. The “Before you start” demo shows how a fingerprint works.",
+    "orderPrompt": "Put the chain in order: tap the steps from the start.",
+    "orderOk": "Good order. Each step comes from the one before, and only forward.",
+    "orderRetry": "Check the order. Everything starts with randomness, and the address comes last."
+  },
+  "stop2": {
+    "title": "Store and back up the key",
+    "lead": "Your private key can be written down as a recovery phrase: 12 or 24 words. Whoever has that phrase can move the funds. That's why it needs care.",
+    "phraseTitle": "Toy recovery phrase",
+    "phraseWords": [
+      "cloudo",
+      "lantern",
+      "tangora",
+      "mate",
+      "gardenly",
+      "kettle",
+      "marketo",
+      "sweeto",
+      "squarol",
+      "kitaly",
+      "nap",
+      "grill"
+    ],
+    "phraseNote": "These are made-up words for practice. There is nowhere to type a phrase.",
+    "stepsTitle": "Three steps, in any order",
+    "stepWrite": "Write it down well",
+    "stepWhere": "Where to keep it",
+    "stepAvoid": "What not to do, and a backup plan",
+    "orderPrompt": "Put the steps for writing down a recovery phrase in order.",
+    "orderSteps": [
+      "Find a quiet place, with no cameras.",
+      "Write the words by hand, in order and with their numbers.",
+      "Read each word and its number again.",
+      "Keep the paper away from your phone."
+    ],
+    "reuseU2S3": "Where to keep the backup",
+    "reuseU2S2": "The recovery phrase",
+    "reuseU2S4": "Your own wallet vs. a service, and a backup plan",
+    "reveal": "The recovery phrase is the backup of your keys. Write it by hand, keep it offline and away from your phone, and never give it to anyone. Bitácora.btc will never ask for it.",
+    "checkPrompt": "Which sentence best describes a good backup?",
+    "checkOptions": [
+      "Write it by hand and keep it in a dry, private place, away from your phone.",
+      "Take a photo of it and leave it in the cloud.",
+      "Send it by chat to a family group."
+    ],
+    "checkOk": "Correct. Offline and separate from your phone.",
+    "checkRetry": "Check again. A photo or a chat can end up in the cloud or on other phones."
+  },
+  "stop3": {
+    "title": "What a wallet does",
+    "lead": "Even though we call it a “wallet”, the coins are not inside your phone. They are recorded on the chain. The wallet keeps your keys, signs when you want to send, and keeps track of your balance.",
+    "cardKeys": "Keeps your keys",
+    "cardKeysText": "It keeps the private key and the keys that come from it. It doesn't keep coins.",
+    "cardSign": "Signs",
+    "cardSignText": "When you want to send, it signs with your private key. The private key never leaves the wallet.",
+    "cardTrack": "Keeps track",
+    "cardTrackText": "It knows which pieces of balance (UTXOs) are yours and adds up your balance.",
+    "signTitle": "Sign a toy message",
+    "signLead": "Pick a toy message and sign it with the toy private key.",
+    "usingKey": "You are using toy private key {n} (public key {k}).",
+    "messageA": "Toy message: see you at the meetup",
+    "messageB": "Toy message: I owe you a coffee",
+    "sign": "Sign with the toy private key",
+    "signatureValue": "Toy signature: {sig}",
+    "verify": "Check with the public key",
+    "verifyOk": "The signature matches. It was made by whoever has the private key, and the private key was not shown.",
+    "changeWord": "Change one word of the message",
+    "changedMessage": "Toy message: see you at the other meetup",
+    "verifyFail": "The signature doesn't match. The message changed after it was signed.",
+    "utxoTitle": "Keeps track",
+    "utxoLead": "Your balance is the sum of these pieces. The wallet keeps track of which ones are yours.",
+    "utxoPiece": "Example piece of balance",
+    "reveal": "Signing is like a seal that only your private key can make. Anyone can check it with your public key, without seeing the private one. That's why the private key never leaves the wallet.",
+    "reviewU2S1": "Optional review: What a wallet is",
+    "checkPrompt": "What does a bitcoin wallet keep?",
+    "checkOptions": [
+      "The keys used to sign, and a record of your balance.",
+      "The coins, inside the phone.",
+      "Your name and ID."
+    ],
+    "checkOk": "Correct. The coins are on the chain; the wallet keeps the keys.",
+    "checkRetry": "Check again. Coins don't travel inside the phone."
+  },
+  "stop4": {
+    "title": "Send bitcoin",
+    "lead": "Now you'll send example bitcoin. Try the main chain and Lightning. Every amount shows sats, ₿ and local currency.",
+    "reuseWalletSim": "Wallet Simulator",
+    "optionalLightning": "Optional: Lightning from the inside",
+    "reveal": "To send, your wallet signs with your private key. On the main chain the payment is recorded on the chain and gains confirmations. On Lightning the payment travels through channels and arrives in seconds.",
+    "finishTitle": "You went through the lab.",
+    "finishText": "You saw how a key is born, how it is kept safe, what a wallet does and how bitcoin is sent."
+  }
+}

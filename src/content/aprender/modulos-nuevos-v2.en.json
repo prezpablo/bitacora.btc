@@ -214,21 +214,21 @@
         {
           "id": "oc-mvd",
           "label": "Montevideo Community (example)",
-          "address": "bc1qejemplo000montevideo000simulado",
+          "address": "ejemplo1-montevideo-simulado",
           "suggestedSats": 25000,
           "vbytes": 141
         },
         {
           "id": "oc-ba",
           "label": "Buenos Aires Workshop (example)",
-          "address": "bc1qejemplo000buenosaires00simulado",
+          "address": "ejemplo1-buenosaires-simulado",
           "suggestedSats": 60000,
           "vbytes": 141
         },
         {
           "id": "oc-med",
           "label": "Medellín Meetup (example)",
-          "address": "bc1qejemplo000medellin00000simulado",
+          "address": "ejemplo1-medellin-simulado",
           "suggestedSats": 120000,
           "vbytes": 141
         }
@@ -261,7 +261,7 @@
           "expiry": "15 min",
           "hops": 2,
           "feeSats": 2,
-          "invoice": "lnbc125u1p0ejemplo00montevideo00simulado"
+          "invoice": "ejemplo1-ln-montevideo-simulado"
         },
         {
           "id": "ln-libros",
@@ -270,7 +270,7 @@
           "expiry": "10 min",
           "hops": 3,
           "feeSats": 3,
-          "invoice": "lnbc280u1p0ejemplo00cordoba00000simulado"
+          "invoice": "ejemplo1-ln-cordoba-simulado"
         },
         {
           "id": "ln-bogota",
@@ -279,7 +279,7 @@
           "expiry": "20 min",
           "hops": 2,
           "feeSats": 1,
-          "invoice": "lnbc90u1p0ejemplo000bogota000000simulado"
+          "invoice": "ejemplo1-ln-bogota-simulado"
         },
         {
           "id": "ln-compra",
@@ -288,7 +288,7 @@
           "expiry": "10 min",
           "hops": 3,
           "feeSats": 3,
-          "invoice": "lnbc600u1p0ejemplo00compra000000simulado"
+          "invoice": "ejemplo1-ln-compra-simulado"
         }
       ],
       "noLiquidityCase": {

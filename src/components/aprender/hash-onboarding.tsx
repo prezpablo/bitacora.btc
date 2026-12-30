@@ -77,6 +77,7 @@ export function HashOnboarding({
 
   return (
     <section
+      id="antes-de-empezar"
       className="ap-card space-y-4"
       aria-labelledby={titleId}
       data-onboarding=""

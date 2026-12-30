@@ -24,8 +24,10 @@ import {
   type FeeTierId,
   type WalletSimState,
 } from "@/domain/wallet-sim";
+import type { Certainty } from "@/domain/aprender-progress";
 import type { AppLang } from "@/lib/locale";
 import { AmountEquiv } from "./amount-equiv";
+import { CertaintyMeter } from "./certainty-meter";
 import { CurrencySelector } from "./currency-selector";
 import { DeepDive } from "./deep-dive";
 import { ExampleNotice } from "./example-notice";
@@ -33,12 +35,14 @@ import { ExampleNotice } from "./example-notice";
 export function WalletSim({
   lang,
   currency,
+  certaintyLabels,
   onCurrency,
   onTried,
   onQuestion,
 }: {
   lang: AppLang;
   currency: CurrencyId;
+  certaintyLabels: { sure: string; hunch: string; try: string };
   onCurrency: (id: CurrencyId) => void;
   onTried: (kind: "onchain" | "lightning", id: string) => void;
   onQuestion: (id: string, choice: number, correct: boolean) => void;
@@ -53,6 +57,7 @@ export function WalletSim({
   const [hint, setHint] = useState("");
   const [live, setLive] = useState("");
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [certainty, setCertainty] = useState<Record<string, Certainty | null>>({});
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [answerHint, setAnswerHint] = useState<Record<string, string>>({});
   const [whatIf, setWhatIf] = useState("");
@@ -479,13 +484,20 @@ export function WalletSim({
                 <span>{opt}</span>
               </label>
             ))}
+            <CertaintyMeter
+              lang={lang}
+              labels={certaintyLabels}
+              value={certainty[q.id] ?? null}
+              onChange={(next) => setCertainty((cur) => ({ ...cur, [q.id]: next }))}
+              name={`cert-${q.id}`}
+            />
             <button
               type="button"
               className="ap-btn"
               onClick={() => {
                 const choice = answers[q.id];
-                if (choice === undefined) {
-                  setAnswerHint((cur) => ({ ...cur, [q.id]: tCopy(lang, "walletNeedAnswer") }));
+                if (choice === undefined || !certainty[q.id]) {
+                  setAnswerHint((cur) => ({ ...cur, [q.id]: tCopy(lang, "labVerifyNeed") }));
                   return;
                 }
                 const correct = choice === q.correct;
@@ -521,6 +533,7 @@ export function WalletSim({
           setState((cur) => resetWallet(cur));
           setHint("");
           setAnswerHint({});
+          setCertainty({});
           setWhatIf("");
           setLive(tCopy(lang, "walletReset"));
         }}

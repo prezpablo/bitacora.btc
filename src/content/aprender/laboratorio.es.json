@@ -1,0 +1,294 @@
+{
+  "meta": {
+    "status": "PROPUESTA",
+    "locale": "es",
+    "reviewStatus": "es rioplatense; pendiente de revisión de Pablo"
+  },
+  "intro": {
+    "title": "Cuaderno de Campo",
+    "seal": "Datos de ejemplo · Nunca ingreses tu frase real",
+    "whatTitle": "¿Qué es?",
+    "whatText": "Es tu cuaderno para aprender Bitcoin a tu ritmo. Acá anotás lo que descubrís, marcás qué tan seguro estás de cada cosa y volvés a repasarlo unos días después para que no se te olvide. Lo que vas aprendiendo te va abriendo las 21 cartas del álbum.",
+    "howTitle": "¿Cómo se juega?",
+    "howText": "Es una serie de juegos cortos, uno detrás del otro, que te llevan de cero a entender cómo funciona Bitcoin por dentro:",
+    "gamesLabel": "Recorrido de cinco juegos",
+    "gameNumber": "Parada {n}",
+    "games": [
+      {
+        "n": 0,
+        "title": "Conocé las piezas",
+        "description": "unís cada pieza con lo que hace (clave, dirección, billetera, firma…)."
+      },
+      {
+        "n": 1,
+        "title": "Creá una clave de juguete",
+        "description": "tirás un dado y ves cómo de ahí sale una dirección."
+      },
+      {
+        "n": 2,
+        "title": "Guardala bien",
+        "description": "aprendés a respaldarla sin perderla y sin que te la roben."
+      },
+      {
+        "n": 3,
+        "title": "Mirá qué hace una billetera",
+        "description": "firmás un mensaje de juguete y ves cómo se comprueba."
+      },
+      {
+        "n": 4,
+        "title": "Enviá bitcoin",
+        "description": "hacés un envío de ejemplo por la red principal y otro por Lightning."
+      }
+    ],
+    "safetyNote": "Todo usa datos de ejemplo y nada sirve para fondos reales. Podés ir en orden o saltar a la parada que quieras.",
+    "ctaStart": "Empezar el recorrido",
+    "ctaMap": "Ver las cuatro paradas",
+    "needOnboarding": "Primero terminá «Antes de empezar»."
+  },
+  "path": {
+    "mapTitle": "Recorrido del laboratorio · cuatro paradas",
+    "mapLead": "Podés hacer las paradas en el orden que quieras. Te sugerimos empezar por la 1.",
+    "warmupLabel": "Parada 0 · Conocé las piezas",
+    "warmupLead": "Una asociación de placas para conocer las piezas antes de experimentar.",
+    "progress": "Paradas hechas: {n} de 4",
+    "stopOf": "Parada {n} de 4",
+    "statusDone": "Hecha",
+    "statusTodo": "Sin hacer",
+    "open": "Abrir",
+    "nextStop": "Siguiente parada: {title}",
+    "backToMap": "Volver al mapa del recorrido",
+    "notebookEntry": "Recorrido del laboratorio",
+    "doneInNotebook": "Ya la hiciste en el Cuaderno · Repetir",
+    "toyBadge": "Clave de juguete · nunca sirve para fondos reales",
+    "phraseBadge": "Frase de juguete · nunca sirve para fondos reales",
+    "certaintyPrompt": "Antes de verificar, ¿qué tan seguro estás?",
+    "certaintyTry": "Quiero probar",
+    "certaintyHunch": "Lo intuyo",
+    "certaintySure": "Lo sé seguro",
+    "verify": "Verificar",
+    "deepDive": "Para profundizar"
+  },
+  "warmup": {
+    "title": "Parada 0 · Conocé las piezas",
+    "lead": "Antes de experimentar, conocé las piezas. Tocá una pieza y después tocá qué es o cómo trabaja. No hay puntaje ni tiempo.",
+    "piecesLabel": "Piezas",
+    "descriptionsLabel": "Qué es y cómo trabaja",
+    "selected": "Elegida",
+    "pickedPiece": "Elegiste: {piece}. Ahora tocá qué es o cómo trabaja.",
+    "pickedDescription": "Elegiste una descripción. Ahora tocá la pieza que le corresponde.",
+    "matched": "Pareja encontrada",
+    "matchedLive": "Pareja encontrada: {piece}. {explain} Esto lo vas a probar en la Parada {n}.",
+    "tryStop": "Esto lo vas a probar en la Parada {n}",
+    "wrong": "Todavía no. Pista: {hint}",
+    "progress": "Parejas encontradas: {n} de 8",
+    "skip": "Ir directo al laboratorio",
+    "summaryTitle": "Conociste las 8 piezas.",
+    "summaryLead": "Así se conectan, desde el azar hasta un pago:",
+    "chainAria": "Cadena de las piezas: el azar lleva a la clave privada, que lleva a la clave pública, que lleva a la dirección. La billetera firma una transacción, que espera en la mempool y entra en un bloque. Una transacción también puede abrir un canal Lightning.",
+    "chain": [
+      "Azar",
+      "Clave privada",
+      "Clave pública",
+      "Dirección",
+      "La billetera firma",
+      "Transacción",
+      "Mempool",
+      "Bloque (confirmación)"
+    ],
+    "chainBranch": "Canal Lightning (pago en segundos)",
+    "chainFeeNote": "La transacción paga una comisión por su tamaño.",
+    "clarityPrompt": "¿Qué tan claro te quedó?",
+    "clarityLow": "Poco claro",
+    "clarityMid": "Más o menos",
+    "clarityHigh": "Claro",
+    "clarityThanks": "Gracias. Lo vas a probar con las manos en el laboratorio.",
+    "ctaLab": "Ir al laboratorio",
+    "repeat": "Repetir la asociación",
+    "keyboardHelp": "Usá las flechas para moverte entre placas y Enter para elegir. Esc suelta la placa elegida.",
+    "pairs": [
+      {
+        "id": "private-key",
+        "piece": "Clave privada",
+        "description": "Es un número secreto. Con ella se firman los envíos.",
+        "explain": "Es un número secreto. Con ella se firman los envíos. Quien la tiene, controla los fondos.",
+        "hint": "pensá en el número secreto que nunca se comparte.",
+        "stop": 1
+      },
+      {
+        "id": "public-key",
+        "piece": "Clave pública",
+        "description": "Sale de la clave privada y sirve para comprobar firmas.",
+        "explain": "Sale de la clave privada, y solo hacia adelante. Sirve para comprobar tus firmas sin mostrar la privada.",
+        "hint": "sale de la clave privada, nunca al revés.",
+        "stop": 1
+      },
+      {
+        "id": "address",
+        "piece": "Dirección",
+        "description": "Es lo que compartís para recibir bitcoin.",
+        "explain": "Sale de la clave pública. Es lo que compartís para recibir bitcoin.",
+        "hint": "es lo que le pasás a alguien para que te pague.",
+        "stop": 1
+      },
+      {
+        "id": "recovery-phrase",
+        "piece": "Frase de recuperación",
+        "description": "Son 12 o 24 palabras que permiten reconstruir tus claves.",
+        "explain": "Son 12 o 24 palabras que permiten reconstruir tus claves. Se anota a mano y no se comparte con nadie.",
+        "hint": "son palabras que se anotan en papel.",
+        "stop": 2
+      },
+      {
+        "id": "wallet",
+        "piece": "Billetera",
+        "description": "Guarda tus claves, firma y lleva la cuenta de tu saldo.",
+        "explain": "Guarda tus claves, firma y lleva la cuenta de tu saldo. Las monedas están anotadas en la cadena.",
+        "hint": "no guarda monedas adentro: guarda claves.",
+        "stop": 3
+      },
+      {
+        "id": "signature",
+        "piece": "Firma",
+        "description": "Es la prueba de que aprobaste un envío con tu clave privada.",
+        "explain": "Es la prueba de que aprobaste un envío con tu clave privada. Cualquiera la comprueba con tu clave pública.",
+        "hint": "prueba que aprobaste algo, sin mostrar tu clave privada.",
+        "stop": 3
+      },
+      {
+        "id": "utxo-change",
+        "piece": "UTXO y vuelto",
+        "description": "Un UTXO es una «pieza» de saldo. Si sobra, el vuelto vuelve a vos.",
+        "explain": "Un UTXO es una «pieza» de saldo. Si pagás con una pieza más grande, el vuelto vuelve a tu billetera como una pieza nueva.",
+        "hint": "pensá en pagar con un billete grande y recibir vuelto.",
+        "stop": 4
+      },
+      {
+        "id": "lightning-channel",
+        "piece": "Canal Lightning",
+        "description": "Es un canal entre dos partes para pagos rápidos.",
+        "explain": "Es un canal entre dos partes para pagos rápidos. Cada lado tiene su parte del saldo, y eso se llama liquidez.",
+        "hint": "sirve para pagos rápidos fuera de la cadena.",
+        "stop": 4
+      }
+    ],
+    "chainLeads": "lleva a"
+  },
+  "stop1": {
+    "title": "Crear una clave de juguete",
+    "lead": "Vamos a crear una clave de juguete. Tiene solo 6 valores posibles: los de un dado. Una clave real tiene muchísimas más, tantas que nadie puede adivinarla.",
+    "diceLabel": "Elegí una cara del dado",
+    "roll": "Tirar el dado de juguete",
+    "chainAria": "Cadena: azar, clave privada, clave pública, dirección. Solo va hacia adelante.",
+    "stepRandom": "Azar",
+    "stepPrivate": "Clave privada",
+    "stepPublic": "Clave pública",
+    "stepAddress": "Dirección",
+    "forwardOnly": "solo va hacia adelante",
+    "emptySlot": "Todavía vacío",
+    "rolled": "Salió {n}.",
+    "useAsPrivate": "Usar este número como clave privada",
+    "privateValue": "Clave privada de juguete: {n} · guardala en secreto",
+    "computePublic": "Calcular la clave pública",
+    "publicValue": "Clave pública de juguete: {k}",
+    "createAddress": "Crear la dirección",
+    "addressValue": "Dirección de ejemplo: {address}",
+    "addressNote": "La dirección es lo que compartís para recibir.",
+    "howComputed": "¿Cómo lo calcula el juguete?",
+    "howComputedText": "Multiplica la clave privada por 4 y se queda con el resto de dividir por 7. Por ejemplo, 3 × 4 = 12, y 12 dividido 7 deja resto 5: la clave pública es K5.",
+    "tryAnother": "Probar otro número",
+    "tryBack": "Intentar volver atrás",
+    "backQuestion": "Tenés la dirección {address} y la clave pública {k}. ¿Cuál era la clave privada?",
+    "reveal": "En este juguete hay solo 6 claves posibles, así que probando una por una se encuentra. Una clave real tiene tantas posibilidades que probarlas todas no alcanza. Por eso la cadena va en un solo sentido: de la clave privada sale la pública, y de la pública, la dirección. Compartí tu dirección. Tu clave privada, nunca.",
+    "hashNote": "En Bitcoin real, la dirección sale de una huella (un hash) de la clave pública. La demo de «Antes de empezar» muestra cómo funciona una huella.",
+    "orderPrompt": "Ordená la cadena: tocá los pasos desde el principio.",
+    "orderOk": "Bien ordenado. Cada paso sale del anterior, y solo hacia adelante.",
+    "orderRetry": "Revisá el orden. Todo empieza con el azar, y la dirección es lo último."
+  },
+  "stop2": {
+    "title": "Guardar y respaldar la clave",
+    "lead": "Tu clave privada se puede anotar como una frase de recuperación: 12 o 24 palabras. Quien tiene esa frase puede mover los fondos. Por eso hay que cuidarla.",
+    "phraseTitle": "Frase de recuperación de juguete",
+    "phraseWords": [
+      "nublín",
+      "farolín",
+      "tanguito",
+      "mate",
+      "ceibo",
+      "termo",
+      "ferialuz",
+      "dulcito",
+      "plazún",
+      "barrilete",
+      "siestún",
+      "asadito"
+    ],
+    "phraseNote": "Son palabras inventadas para practicar. No hay ningún lugar donde escribir una frase.",
+    "stepsTitle": "Tres pasos, en el orden que quieras",
+    "stepWrite": "Anotar bien",
+    "stepWhere": "Dónde guardarla",
+    "stepAvoid": "Qué no hacer y plan de respaldo",
+    "orderPrompt": "Ordená los pasos para anotar una frase de recuperación.",
+    "orderSteps": [
+      "Buscá un lugar tranquilo, sin cámaras.",
+      "Escribí las palabras a mano, en orden y con su número.",
+      "Releé cada palabra y su número.",
+      "Guardá el papel lejos del celular."
+    ],
+    "reuseU2S3": "Dónde guardar el respaldo",
+    "reuseU2S2": "La frase de recuperación",
+    "reuseU2S4": "Billetera propia vs. servicio y plan de respaldo",
+    "reveal": "La frase de recuperación es la copia de seguridad de tus claves. Anotala a mano, guardala fuera de internet y lejos del celular, y nunca se la des a nadie. Bitácora.btc nunca te la va a pedir.",
+    "checkPrompt": "¿Qué frase describe mejor un buen respaldo?",
+    "checkOptions": [
+      "Anotarla a mano y guardarla en un lugar seco y reservado, lejos del celular.",
+      "Sacarle una foto y dejarla en la nube.",
+      "Mandarla por chat a un grupo familiar."
+    ],
+    "checkOk": "Correcto. Fuera de internet y separada del celular.",
+    "checkRetry": "Revisá. Una foto o un chat pueden terminar en la nube o en otros teléfonos."
+  },
+  "stop3": {
+    "title": "Qué hace una billetera",
+    "lead": "Aunque le digamos «billetera», las monedas no están adentro del teléfono. Están anotadas en la cadena. La billetera guarda tus claves, firma cuando querés enviar y lleva la cuenta de tu saldo.",
+    "cardKeys": "Guarda tus claves",
+    "cardKeysText": "Guarda la clave privada y las claves que salen de ella. No guarda monedas.",
+    "cardSign": "Firma",
+    "cardSignText": "Cuando querés enviar, firma con tu clave privada. La clave privada no sale de la billetera.",
+    "cardTrack": "Lleva la cuenta",
+    "cardTrackText": "Sabe qué piezas de saldo (UTXO) son tuyas y suma tu saldo.",
+    "signTitle": "Firmar un mensaje de juguete",
+    "signLead": "Elegí un mensaje de juguete y firmalo con la clave privada de juguete.",
+    "usingKey": "Usás la clave privada de juguete {n} (clave pública {k}).",
+    "messageA": "Mensaje de juguete: nos vemos en el meetup",
+    "messageB": "Mensaje de juguete: te debo un café",
+    "sign": "Firmar con la clave privada de juguete",
+    "signatureValue": "Firma de juguete: {sig}",
+    "verify": "Verificar con la clave pública",
+    "verifyOk": "La firma coincide. La hizo quien tiene la clave privada, y la clave privada no se mostró.",
+    "changeWord": "Cambiar una palabra del mensaje",
+    "changedMessage": "Mensaje de juguete: nos vemos en el otro meetup",
+    "verifyFail": "La firma no coincide. El mensaje cambió después de firmarse.",
+    "utxoTitle": "Lleva la cuenta",
+    "utxoLead": "Tu saldo es la suma de estas piezas. La billetera lleva la cuenta de cuáles son tuyas.",
+    "utxoPiece": "Pieza de saldo de ejemplo",
+    "reveal": "Firmar es como un sello que solo tu clave privada puede hacer. Cualquiera puede comprobarlo con tu clave pública, sin ver la privada. Por eso la clave privada nunca sale de la billetera.",
+    "reviewU2S1": "Repaso opcional: Qué es una billetera",
+    "checkPrompt": "¿Qué guarda una billetera de bitcoin?",
+    "checkOptions": [
+      "Las claves que permiten firmar, y la cuenta de tu saldo.",
+      "Las monedas, adentro del teléfono.",
+      "Tu nombre y tu documento."
+    ],
+    "checkOk": "Correcto. Las monedas están en la cadena; la billetera guarda las claves.",
+    "checkRetry": "Revisá. Las monedas no viajan adentro del teléfono."
+  },
+  "stop4": {
+    "title": "Enviar bitcoin",
+    "lead": "Ahora vas a enviar bitcoin de ejemplo. Probá por la red principal y por Lightning. Cada monto muestra sats, ₿ y moneda local.",
+    "reuseWalletSim": "Simulador de Wallet",
+    "optionalLightning": "Opcional: Lightning desde adentro",
+    "reveal": "Para enviar, tu billetera firma con tu clave privada. En la red principal el envío queda anotado en la cadena y suma confirmaciones. En Lightning el pago va por canales y llega en segundos.",
+    "finishTitle": "Recorriste el laboratorio.",
+    "finishText": "Viste cómo nace una clave, cómo se cuida, qué hace una billetera y cómo se envía bitcoin."
+  }
+}
