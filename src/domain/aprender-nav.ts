@@ -24,7 +24,7 @@ export const LECTURAS = [
 
 export type LecturaId = (typeof LECTURAS)[number]["id"];
 
-/** Hueco para PR2: «Marcar como leída». Todavía no se escribe en localStorage. */
+/** Marca de lectura. Se guarda solo en el progreso local. */
 export type LecturaReadMark = {
   id: LecturaId;
   read: boolean;
@@ -125,14 +125,14 @@ export function hashForPlace(place: AprenderPlace): string {
 }
 
 export function headingIdForPlace(place: AprenderPlace): string | null {
-  if (place.kind === "hub") return "aprender";
+  if (place.kind === "hub") return "aprender-hub-title";
   if (place.area === "cuaderno") {
     if (place.escena) return `escena-title-${place.escena}`;
     if (place.mitos) return "mitos-title";
     if (place.lab === "quantum") return "cuantica-title";
     if (place.lab === "lightning") return "lightning-lab-title";
     if (place.lab === "wallet") return "wallet-sim-title";
-    if (place.paso) return "antes-de-empezar-title";
+    if (place.paso) return `cuaderno-paso-${place.paso}-title`;
     return "cuaderno-title";
   }
   if (place.area === "laboratorio") {
@@ -275,5 +275,40 @@ export function cuadernoStepFromPlace(place: AprenderPlace): number {
 }
 
 export function placeOpensOnboarding(place: AprenderPlace): boolean {
-  return place.kind === "area" && place.area === "cuaderno" && place.paso !== undefined;
+  return place.kind === "area" && place.area === "cuaderno" && place.paso === 1;
+}
+
+export function placeIsStep(place: AprenderPlace): boolean {
+  return place.kind === "area" && place.paso !== undefined;
+}
+
+export function placeIsInside(place: AprenderPlace): boolean {
+  return place.kind === "area";
+}
+
+/** Vecinos del paso actual. Laboratorio: entrada, parada 0, luego 1–4. */
+export function neighborPlaces(place: AprenderPlace): { prev: AprenderPlace | null; next: AprenderPlace | null } {
+  if (place.kind !== "area") return { prev: null, next: null };
+  if (place.area === "lecturas") {
+    const paso = place.paso ?? 1;
+    return {
+      prev: paso > 1 ? { kind: "area", area: "lecturas", paso: (paso - 1) as 1 | 2 | 3 | 4 | 5 } : { kind: "area", area: "lecturas" },
+      next: paso < 5 ? { kind: "area", area: "lecturas", paso: (paso + 1) as 1 | 2 | 3 | 4 | 5 } : null,
+    };
+  }
+  if (place.area === "cuaderno") {
+    const paso = place.paso ?? 1;
+    return {
+      prev: paso > 1 ? { kind: "area", area: "cuaderno", paso: (paso - 1) as 1 | 2 | 3 | 4 } : { kind: "area", area: "cuaderno" },
+      next: paso < 4 ? { kind: "area", area: "cuaderno", paso: (paso + 1) as 1 | 2 | 3 | 4 } : null,
+    };
+  }
+  const order: Array<0 | 1 | 2 | 3 | 4 | undefined> = [undefined, 0, 1, 2, 3, 4];
+  const index = order.findIndex((paso) => paso === place.paso);
+  const prevPaso = index > 0 ? order[index - 1] : undefined;
+  const nextPaso = index >= 0 && index < order.length - 1 ? order[index + 1] : undefined;
+  return {
+    prev: index <= 0 ? null : prevPaso === undefined ? { kind: "area", area: "laboratorio" } : { kind: "area", area: "laboratorio", paso: prevPaso },
+    next: nextPaso === undefined ? null : { kind: "area", area: "laboratorio", paso: nextPaso },
+  };
 }

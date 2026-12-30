@@ -25,7 +25,6 @@ import { isLastSceneOfUnit, nextSceneId, sceneTitle, unitNumberOf } from "@/cont
 import { ONBOARDING_SCREENS } from "@/content/aprender/copy";
 import { labFor, labStopTitle } from "@/content/aprender/laboratorio-load";
 import {
-  cuadernoStepFromPlace,
   headingIdForPlace,
   labViewFromPlace,
   placeOpensOnboarding,
@@ -104,7 +103,8 @@ export function AprenderApp() {
   const showMyths = place.kind === "area" && place.area === "cuaderno" ? Boolean(place.mitos) : false;
   const lab = place.kind === "area" && place.area === "cuaderno" ? (place.lab ?? null) : null;
   const labView = labViewFromPlace(place);
-  const onboardingStep = cuadernoStepFromPlace(place);
+  const cuadernoPaso = place.kind === "area" && place.area === "cuaderno" ? place.paso : undefined;
+  const labOnly = place.kind === "area" && place.area === "laboratorio";
 
   const go = (next: AprenderPlace) => {
     navigateAprender(next);
@@ -154,7 +154,7 @@ export function AprenderApp() {
 
   const scene = sceneId ? sceneById(lang, sceneId) : undefined;
   const labels = pack.ui.certainty;
-  const showOnboarding = !progress.onboarding.hashSeen || replay || placeOpensOnboarding(place);
+  const showOnboarding = !labOnly && (!progress.onboarding.hashSeen || replay || placeOpensOnboarding(place));
 
   useEffect(() => {
     if (!hydrated) return;
@@ -232,13 +232,26 @@ export function AprenderApp() {
     <section
       id="cuaderno"
       className="aprender-root scroll-mt-[var(--header-offset)] space-y-6"
-      aria-labelledby="cuaderno-title"
+      aria-labelledby={labOnly ? "laboratorio-title" : "cuaderno-title"}
     >
+      {labOnly ? null : (
       <header className="space-y-4">
-        <h2 id="cuaderno-title" tabIndex={-1} className="font-display text-3xl font-bold sm:text-5xl">
-          {tCopy(lang, "notebook")}
+        <h2
+          id={cuadernoPaso ? `cuaderno-paso-${cuadernoPaso}-title` : "cuaderno-title"}
+          tabIndex={-1}
+          className="font-display text-3xl font-bold sm:text-5xl"
+        >
+          {cuadernoPaso === 1
+            ? pack.u0.title
+            : cuadernoPaso === 2
+              ? pack.units[0]?.title
+              : cuadernoPaso === 3
+                ? pack.units[1]?.title
+                : cuadernoPaso === 4
+                  ? pack.units[2]?.title
+                  : tCopy(lang, "notebook")}
         </h2>
-        <LabIntro
+        {cuadernoPaso ? null : <LabIntro
           lang={lang}
           onStart={() => {
             if (!progress.onboarding.hashSeen) {
@@ -261,7 +274,7 @@ export function AprenderApp() {
             document.getElementById("laboratorio")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
             document.getElementById("laboratorio-title")?.focus();
           }}
-        />
+        />}
         <noscript>
           <p className="ap-muted text-sm">{tCopy(lang, "noJsNote")}</p>
         </noscript>
@@ -278,6 +291,7 @@ export function AprenderApp() {
           </button>
         ) : null}
       </header>
+      )}
 
       <p className="sr-only" aria-live="polite">
         {live}
@@ -287,8 +301,7 @@ export function AprenderApp() {
         lang={lang}
         open={showOnboarding}
         replay={(replay || placeOpensOnboarding(place)) && progress.onboarding.hashSeen}
-        step={onboardingStep}
-        onStep={(step) => go(cuadernoPlace({ paso: (step + 1) as 1 | 2 | 3 | 4 }))}
+        step={undefined}
         onComplete={() => {
           const next = withReached({
             ...progress,
@@ -305,9 +318,9 @@ export function AprenderApp() {
         }}
       />
 
-      {!progress.onboarding.hashSeen ? <p className="ap-warn rounded-md p-3">{tCopy(lang, "needOnboarding")}</p> : null}
+      {!labOnly && !progress.onboarding.hashSeen ? <p className="ap-warn rounded-md p-3">{tCopy(lang, "needOnboarding")}</p> : null}
 
-      {ready ? (
+      {ready && labOnly ? (
         <Suspense fallback={<p role="status">{tCopy(lang, "labLoading")}</p>}>
           <LabPath
             lang={lang}
@@ -370,7 +383,7 @@ export function AprenderApp() {
         </Suspense>
       ) : null}
 
-      <CuriosityDoors
+      {labOnly ? null : <CuriosityDoors
         lang={lang}
         unlocked={progress.onboarding.hashSeen}
         mode={progress.mode}
@@ -394,9 +407,9 @@ export function AprenderApp() {
           )
         }
         onOpenScene={openScene}
-      />
+      />}
 
-      {ready ? (
+      {ready && !labOnly ? (
         <FieldNotebook
           lang={lang}
           progress={progress}
@@ -599,7 +612,7 @@ export function AprenderApp() {
         </Suspense>
       ) : null}
 
-      <Album21
+      {labOnly ? null : <Album21
         lang={lang}
         progress={progress}
         onSeal={(cardId) =>
@@ -622,14 +635,16 @@ export function AprenderApp() {
           })
         }
         onNick={(nick) => save({ ...progress, album21: { ...progress.album21, finale: { nick } } })}
-      />
+      />}
 
+      {labOnly ? null : (
       <section className="space-y-3" aria-labelledby="lectura-unidades">
         <h3 id="lectura-unidades" className="font-display text-lg font-bold">
           {tCopy(lang, "calmRead")}
         </h3>
         {reading}
       </section>
+      )}
     </section>
   );
 }
