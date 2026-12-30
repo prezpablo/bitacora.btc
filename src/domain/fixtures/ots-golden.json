@@ -1,0 +1,17 @@
+{
+  "certUtf8": "{\"date\":\"2026-12-30\",\"kind\":\"bitacora-aprender-cert\",\"salt\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"site\":\"bitacorabtc.org\",\"units\":[\"u0\",\"u1\",\"u2\",\"u3\"],\"v\":1}",
+  "fileHashHex": "da2370fc44410470188db1186562df33e4822d4117496434c250c0f505ef6d49",
+  "nonceHex": "00112233445566778899aabbccddeeff",
+  "commitmentHex": "6aaa2024563baeca3c40683328e8bc7fef81b6e570a1617c941c59e9e89432fd",
+  "calendars": [
+    {
+      "uri": "https://a.pool.opentimestamps.org",
+      "hex": "0083dfe30d2ef90c8e222168747470733a2f2f612e706f6f6c2e6f70656e74696d657374616d70732e6f7267"
+    },
+    {
+      "uri": "https://b.pool.opentimestamps.org",
+      "hex": "0083dfe30d2ef90c8e222168747470733a2f2f622e706f6f6c2e6f70656e74696d657374616d70732e6f7267"
+    }
+  ],
+  "otsHex": "004f70656e54696d657374616d7073000050726f6f6600bf89e2e884e892940108da2370fc44410470188db1186562df33e4822d4117496434c250c0f505ef6d49f01000112233445566778899aabbccddeeff08ff0083dfe30d2ef90c8e222168747470733a2f2f612e706f6f6c2e6f70656e74696d657374616d70732e6f72670083dfe30d2ef90c8e222168747470733a2f2f622e706f6f6c2e6f70656e74696d657374616d70732e6f7267"
+}

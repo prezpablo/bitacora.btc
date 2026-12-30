@@ -112,11 +112,7 @@ export function HashOnboarding({
       >
         {tCopy(lang, "screenOf", { n: step + 1 })} · {screen.title}
       </h3>
-      {step === 3 ? (
-        <p className="ap-warn ap-measure rounded-md p-3">{tCopy(lang, "otsFuture")}</p>
-      ) : (
-        <p className="ap-measure">{screen.body}</p>
-      )}
+      <p className="ap-measure">{step === 3 ? tCopy(lang, "otsFuture") : screen.body}</p>
 
       {step === 1 ? (
         <div className="space-y-3">

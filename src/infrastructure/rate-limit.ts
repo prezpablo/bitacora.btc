@@ -76,6 +76,30 @@ export function tooMany(key: string, max: number, windowMs: number) {
   return false;
 }
 
+function memoryHitsSince(key: string, windowMs: number) {
+  const now = Date.now();
+  prune(now);
+  const since = now - windowMs;
+  return (hits.get(key) || []).filter((t) => t > since);
+}
+
+/** In-memory only: no sqlite, no disk. Used by routes that must not persist the visit. */
+export function tooManyMemory(key: string, max: number, windowMs: number) {
+  const now = Date.now();
+  const arr = memoryHitsSince(key, windowMs);
+  if (arr.length >= max) {
+    hits.set(key, arr);
+    return true;
+  }
+  arr.push(now);
+  hits.set(key, arr);
+  return false;
+}
+
+export function resetRateLimitMemory() {
+  hits.clear();
+}
+
 export function clientKey(extra = "") {
   try {
     const req = getRequest();

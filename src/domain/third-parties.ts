@@ -10,6 +10,8 @@ export type ThirdParty = {
   countrySource?: string;
   side: "browser" | "server" | "recipient";
   why: Phrase;
+  /** Si es true, /legal no agrega la lista automática de hosts: el texto de la fila ya los nombra. */
+  hideHosts?: boolean;
 };
 
 const US: Phrase = { es: "Estados Unidos", en: "United States", pt: "Estados Unidos" };
@@ -265,6 +267,23 @@ export const THIRD_PARTIES: ThirdParty[] = [
       es: "Titulares de CryptoCompare y de los RSS públicos de Bitcoin Magazine, Bitcoin Optech, CoinDesk, Cointelegraph y CryptoSlate. Ven la IP del servidor, no la tuya.",
       en: "Headlines from CryptoCompare and the public RSS feeds of Bitcoin Magazine, Bitcoin Optech, CoinDesk, Cointelegraph and CryptoSlate. They see the server IP, not yours.",
       pt: "Manchetes da CryptoCompare e dos RSS públicos de Bitcoin Magazine, Bitcoin Optech, CoinDesk, Cointelegraph e CryptoSlate. Veem o IP do servidor, não o seu.",
+    },
+  },
+  {
+    hosts: [
+      "a.pool.opentimestamps.org",
+      "b.pool.opentimestamps.org",
+      "a.pool.eternitywall.com",
+      "ots.btc.catallaxy.com",
+    ],
+    name: "Sello de tiempo",
+    country: { es: "", en: "", pt: "" },
+    side: "server",
+    hideHosts: true,
+    why: {
+      es: "Calendarios públicos de OpenTimestamps (a.pool y b.pool.opentimestamps.org, a.pool.eternitywall.com, ots.btc.catallaxy.com): reciben solo una huella derivada de tu certificado cuando pedís el sello. Ven la IP del servidor, no la tuya.",
+      pt: "Calendários públicos do OpenTimestamps (a.pool e b.pool.opentimestamps.org, a.pool.eternitywall.com, ots.btc.catallaxy.com): recebem só uma impressão derivada do seu certificado quando você pede o selo. Veem o IP do servidor, não o seu.",
+      en: "Public OpenTimestamps calendars (a.pool and b.pool.opentimestamps.org, a.pool.eternitywall.com, ots.btc.catallaxy.com): they receive only a fingerprint derived from your certificate when you ask for the timestamp. They see the server IP, not yours.",
     },
   },
   {

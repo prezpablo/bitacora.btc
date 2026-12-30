@@ -36,6 +36,7 @@ import { focusPlaceHeading } from "./aprender-url-sync";
 import { useAprenderLocation } from "./use-aprender-location";
 import type { AfterVerifyInfo } from "./after-verify";
 import { Album21 } from "./album-21";
+import { CertificateStamp } from "./certificate-stamp";
 import { DeepDive } from "./deep-dive";
 import { CuriosityDoors } from "./curiosity-doors";
 import { DecisionScene } from "./decision-scene";
@@ -618,6 +619,10 @@ export function AprenderApp() {
         }
         onNick={(nick) => save({ ...progress, album21: { ...progress.album21, finale: { nick } } })}
       /> : null}
+
+      {albumOnly ? (
+        <CertificateStamp lang={lang} progress={progress} onStamped={(next) => save(next)} />
+      ) : null}
 
     </section>
   );

@@ -15,6 +15,9 @@ const KNOWN_I18N_GAPS = [
   "src/domain/third-parties.ts#THIRD_PARTIES[Njalla].country EMPTY es",
   "src/domain/third-parties.ts#THIRD_PARTIES[Njalla].country EMPTY en",
   "src/domain/third-parties.ts#THIRD_PARTIES[Njalla].country EMPTY pt",
+  "src/domain/third-parties.ts#THIRD_PARTIES[Sello de tiempo].country EMPTY es",
+  "src/domain/third-parties.ts#THIRD_PARTIES[Sello de tiempo].country EMPTY en",
+  "src/domain/third-parties.ts#THIRD_PARTIES[Sello de tiempo].country EMPTY pt",
 ];
 
 const EXTRA = new Set([
