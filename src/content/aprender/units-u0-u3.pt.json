@@ -45,12 +45,12 @@
         "id": "u0-q1",
         "prompt": "Se o seu celular quebrar e você tinha uma carteira própria, o que permite recuperar o acesso?",
         "options": [
-          "Pedir para o Bitácora.btc devolver.",
+          "Pedir à Bitácora.btc que devolva.",
           "A frase de recuperação anotada à parte.",
           "Seu e-mail e seu documento."
         ],
         "correct": 1,
-        "why": "Em uma carteira própria, o backup é sua frase de recuperação; o Bitácora não guarda chaves."
+        "why": "Em uma carteira própria, o backup é sua frase de recuperação; a Bitácora não guarda chaves."
       },
       {
         "id": "u0-q2",
@@ -98,14 +98,14 @@
       },
       {
         "id": "u0-q6",
-        "prompt": "O que é o Bitácora.btc?",
+        "prompt": "O que é a Bitácora.btc?",
         "options": [
           "Um banco ou corretora para comprar bitcoin.",
           "Um mapa próprio da América Latina e um espaço educativo, sem custódia.",
           "O site oficial do BTC Map."
         ],
         "correct": 1,
-        "why": "O Bitácora.btc é um mapa próprio (usa dados do BTC Map e soma pontos próprios) e um espaço educativo; não faz custódia."
+        "why": "A Bitácora.btc é um mapa próprio (usa dados do BTC Map e soma pontos próprios) e um espaço educativo; não faz custódia."
       }
     ]
   },
@@ -114,7 +114,7 @@
       "id": "u1-dinero-y-reglas",
       "title": "U1 · Bitcoin, sem enrolação",
       "door": "dinero",
-      "objective": "Explicar em linguagem simples o que é Bitcoin, como se divide, por que seu registro é público e qual é o papel do Bitácora.btc.",
+      "objective": "Explicar em linguagem simples o que é Bitcoin, como se divide, por que seu registro é público e qual é o papel da Bitácora.btc.",
       "unitCheckMilestone": "c09",
       "scenes": [
         {
@@ -213,7 +213,7 @@
             "options": [
               {
                 "id": "a",
-                "label": "Um nó qualquer desliga",
+                "label": "Um nó qualquer é desligado",
                 "effect": "A rede continua funcionando com os outros nós que têm sua cópia do registro.",
                 "isCorrect": true,
                 "why": "Correto: não há centro único; cada nó verifica as mesmas regras."
@@ -228,7 +228,7 @@
               {
                 "id": "c",
                 "label": "A cadeia apaga o histórico todo mês",
-                "effect": "O que entra na blockchain fica à vista de qualquer pessoa.",
+                "effect": "O que entra na cadeia fica à vista de qualquer pessoa.",
                 "isCorrect": false,
                 "why": "Por isso vale cuidar da privacidade: pseudônimo não é anônimo."
               }
@@ -239,13 +239,13 @@
         },
         {
           "id": "u1-s4-que-no-es-bitacora",
-          "title": "O que o Bitácora.btc NÃO é",
+          "title": "O que a Bitácora.btc NÃO é",
           "minutes": 3,
           "mechanic": "DecisionScene + CertaintyMeter",
-          "objective": "Diferenciar o papel educativo e cartográfico do Bitácora.btc de um banco, corretora ou custodiante.",
+          "objective": "Diferenciar o papel educativo e cartográfico da Bitácora.btc de um banco, corretora ou custodiante.",
           "albumMilestone": "c08",
-          "calmIntro": "O Bitácora.btc é um mapa próprio da América Latina (que usa dados do BTC Map e soma pontos próprios) e um espaço para aprender. Como um farol, orienta: não guarda seu barco nem suas chaves.",
-          "stepPrompt": "Marque o que É verdadeiro sobre o Bitácora.btc:",
+          "calmIntro": "A Bitácora.btc é um mapa próprio da América Latina (que usa dados do BTC Map e soma pontos próprios) e um espaço para aprender. Como um farol, orienta: não guarda seu barco nem suas chaves.",
+          "stepPrompt": "Marque o que É verdadeiro sobre a Bitácora.btc:",
           "interactive": {
             "type": "decision_clues",
             "items": [
@@ -253,7 +253,7 @@
                 "id": "a",
                 "text": "Não faz custódia, não pede chaves e não vende bitcoin.",
                 "isTarget": true,
-                "why": "Correto: o Bitácora nunca vai pedir sats, sementes ou senhas."
+                "why": "Correto: a Bitácora nunca vai pedir sats, sementes ou senhas."
               },
               {
                 "id": "b",
@@ -275,8 +275,8 @@
               }
             ]
           },
-          "certaintyPrompt": "Quanta certeza você tem do que o Bitácora faz e não faz?",
-          "summaryWhy": "Saber que o Bitácora.btc não faz custódia nem pede chaves também protege você caso alguém tente se passar pelo site."
+          "certaintyPrompt": "Quanta certeza você tem do que a Bitácora faz e não faz?",
+          "summaryWhy": "Saber que a Bitácora.btc não faz custódia nem pede chaves também protege você caso alguém tente se passar pelo site."
         }
       ]
     },
@@ -301,7 +301,7 @@
             "options": [
               {
                 "id": "a",
-                "label": "Se o celular quebrar, mas tenho meu backup",
+                "label": "Se o celular quebrar, mas eu tiver meu backup",
                 "effect": "Posso restaurar o acesso em outro aparelho usando a frase guardada.",
                 "isCorrect": true,
                 "why": "Exato: o que importa é o backup das chaves, não o aparelho."
@@ -315,7 +315,7 @@
               },
               {
                 "id": "c",
-                "label": "Se outra pessoa guarda minhas chaves, continuam só minhas",
+                "label": "Se outra pessoa guardar minhas chaves, elas continuam só minhas",
                 "effect": "Quem tem as chaves controla o acesso.",
                 "isCorrect": false,
                 "why": "Por isso se diz «se não são suas chaves, não são seus bitcoins»."
@@ -584,7 +584,7 @@
           "mechanic": "WorkbenchSim + CertaintyMeter",
           "objective": "Saber agir com calma se suspeitar que uma frase ou conta ficou exposta.",
           "albumMilestone": "c16",
-          "calmIntro": "Se algum dia você cometer um erro, a culpa não ajuda: agir com ordem ajuda. Vamos praticar com calma qual passo faz sentido em cada caso.",
+          "calmIntro": "Se algum dia você cometer um erro, a culpa não ajuda: agir com ordem, sim. Vamos praticar com calma qual passo faz sentido em cada caso.",
           "stepPrompt": "Escolha a reação mais segura se você suspeitar que sua frase de recuperação foi exposta:",
           "interactive": {
             "type": "workbench_options",

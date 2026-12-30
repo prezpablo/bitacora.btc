@@ -11,9 +11,9 @@
     "mythsDeck": {
       "id": "mod-mitos",
       "title": "Myths and facts",
-      "targetPhase": "Fase 1 (MVP)",
+      "targetPhase": "Phase 1 (MVP)",
       "mechanic": "MythsDeck + CertaintyMeter",
-      "objective": "Read each sentence and decide: myth, truth, or it depends? Then check.",
+      "objective": "Read each sentence and decide: myth, fact, or it depends? Then verify.",
       "items": [
         {
           "id": "myth-01",
@@ -50,7 +50,7 @@
     "quantumExposureLab": {
       "id": "mod-cuantica",
       "title": "Quantum computing risks",
-      "targetPhase": "Fase 2 (v2)",
+      "targetPhase": "Phase 2 (v2)",
       "mechanic": "QuantumExposureLab + CertaintyMeter",
       "objective": "See which addresses would be more exposed to a future quantum computer, and what you can do today, calmly.",
       "scenes": [
@@ -113,7 +113,7 @@
     "lightningChannelLab": {
       "id": "mod-lightning",
       "title": "Lightning from the inside",
-      "targetPhase": "Fase 2 (v2)",
+      "targetPhase": "Phase 2 (v2)",
       "mechanic": "LightningChannelLab + CertaintyMeter",
       "objective": "Discover how a Lightning payment travels: channels, the balance on each side, and hops between nodes.",
       "scenes": [
@@ -203,7 +203,7 @@
     "walletSim": {
       "id": "mod-wallet",
       "title": "Wallet Simulator (On-chain vs. Lightning)",
-      "targetPhase": "Fase 2 (v2)",
+      "targetPhase": "Phase 2 (v2)",
       "mechanic": "WalletSim",
       "objective": "Try example sends on the base layer and on Lightning. You'll see the fee, the change, and the confirmations.",
       "initialBalancesSats": {
@@ -294,7 +294,7 @@
       "noLiquidityCase": {
         "id": "ln-sin-liquidez",
         "label": "Example case: route without liquidity",
-        "explanation": "An intermediate node lacks enough balance in that direction. The payment cancels atomically with zero lost sats, and you can retry another route."
+        "explanation": "An intermediate node lacks enough balance in that direction. The payment is cancelled with no loss of sats, and you can retry another route."
       },
       "verificationQuestions": [
         {

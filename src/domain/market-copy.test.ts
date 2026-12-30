@@ -14,3 +14,16 @@ test("the weekly control point does not say the price sweeps shorts or longs", (
   assert.doesNotMatch(desk, /pocUp|pocDown/);
   assert.match(desk, /pocBody/);
 });
+
+test("the CLARITY panel names a Polymarket-implied probability, not a house forecast", () => {
+  const i18n = readFileSync(new URL("../lib/i18n.ts", import.meta.url), "utf8");
+  const leads = [...i18n.matchAll(/clLead: "([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(leads, [
+    "Probabilidad implícita en Polymarket de que H.R.3633 se firme en 2026",
+    "Polymarket-implied probability that H.R.3633 is signed in 2026",
+    "Probabilidade implícita no Polymarket de que o H.R.3633 seja assinado em 2026",
+  ]);
+  for (const lead of leads) {
+    assert.doesNotMatch(lead, /trad(e|ing)|apost|bet |comprar|vender/i);
+  }
+});
