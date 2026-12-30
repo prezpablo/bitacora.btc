@@ -33,6 +33,8 @@ const es = {
   aprenderLecturas: "Lecturas",
   aprenderLaboratorio: "Laboratorio",
   aprenderEntradaLab: "Entrada al laboratorio",
+  aprenderHubLead:
+    "Aprendé Bitcoin a tu ritmo, sin crear cuentas y sin usar dinero real. Elegí por dónde empezar: el Cuaderno para practicar cómo verificar por tu cuenta, las Lecturas para entender de dónde viene y cómo funciona, o el Laboratorio para probar una billetera de juguete. Tu avance queda guardado solo en este navegador.",
   aprenderCuadernoLead: "Aprendé a verificar por tu cuenta. Sin puntaje, sin rachas y sin pedirte llaves.",
   aprenderPasos: "{n} pasos",
   aprenderSecciones: "{n} secciones",
@@ -869,6 +871,8 @@ const en: Record<keyof typeof es, string> = {
   aprenderLecturas: "Readings",
   aprenderLaboratorio: "Lab",
   aprenderEntradaLab: "Lab entry",
+  aprenderHubLead:
+    "Learn Bitcoin at your own pace, without creating accounts and without using real money. Choose where to start: the Notebook to practice checking for yourself, the Readings to understand where it comes from and how it works, or the Lab to try a toy wallet. Your progress stays saved only in this browser.",
   aprenderCuadernoLead: "Learn to check for yourself. No score, no streaks, and no asking for your keys.",
   aprenderPasos: "{n} steps",
   aprenderSecciones: "{n} sections",
@@ -1705,6 +1709,8 @@ const pt: Record<keyof typeof es, string> = {
   aprenderLecturas: "Leituras",
   aprenderLaboratorio: "Laboratório",
   aprenderEntradaLab: "Entrada ao laboratório",
+  aprenderHubLead:
+    "Aprenda Bitcoin no seu ritmo, sem criar contas e sem usar dinheiro real. Escolha por onde começar: o Caderno para praticar como verificar por conta própria, as Leituras para entender de onde ele vem e como funciona, ou o Laboratório para experimentar uma carteira de brinquedo. O seu progresso fica salvo só neste navegador.",
   aprenderCuadernoLead: "Aprenda a verificar por conta própria. Sem pontuação, sem sequências e sem pedir suas chaves.",
   aprenderPasos: "{n} passos",
   aprenderSecciones: "{n} seções",

@@ -58,7 +58,7 @@ const WalletSim = lazy(() => import("./wallet-sim").then((m) => ({ default: m.Wa
 const LabPath = lazy(() => import("./lab-path").then((m) => ({ default: m.LabPath })));
 
 function placeTitle(lang: ReturnType<typeof useAppLang>, place: AprenderPlace): string {
-  if (place.kind === "hub") return tCopy(lang, "notebook");
+  if (place.kind === "hub") return COPY[lang].navAprender;
   if (place.area === "lecturas") {
     if (place.paso === 1) return COPY[lang].learnWhat;
     if (place.paso === 2) return COPY[lang].navHistoria;

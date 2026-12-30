@@ -745,6 +745,10 @@
   }
 }
 
+.aprender-hub {
+  --ap-measure: 68ch;
+  --ap-leading-body: 1.618;
+}
 .aprender-hub-card {
   display: flex;
   flex-direction: column;

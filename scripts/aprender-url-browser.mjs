@@ -27,15 +27,19 @@ async function open(path) {
   hydration.length = 0;
   const res = await page.goto(`${origin}${path}`, { waitUntil: "networkidle" });
   if (!res || !res.ok()) fail(`load failed ${path}: ${res?.status()}`);
-  await page.waitForSelector("#cuaderno-title", { timeout: 15000 });
-  await page.waitForSelector("#antes-de-empezar, #cuaderno-estado, #laboratorio-title, #parada-2-title", { timeout: 15000 });
+  await page.waitForSelector("#aprender-hub-title, #cuaderno-title, #laboratorio-title, #parada-2-title, #conciencia-title", {
+    timeout: 15000,
+  });
+  await page.waitForSelector("#antes-de-empezar, #cuaderno-estado, #laboratorio-title, #parada-2-title, #aprender-hub-title, #conciencia-title", {
+    timeout: 15000,
+  });
   if (hydration.length) fail(`hydration/console errors on ${path}:\n${hydration.join("\n")}`);
 }
 
 try {
   await open("/");
-  const homeTitle = await page.locator("#cuaderno-title").innerText();
-  if (!homeTitle.includes("Cuaderno")) fail(`hub title missing: ${homeTitle}`);
+  const homeTitle = await page.locator("#aprender-hub-title").innerText();
+  if (!/^(Aprender|Learn)$/.test(homeTitle.trim())) fail(`hub title missing: ${homeTitle}`);
 
   await open("/?aprender=laboratorio&paso=2");
   await page.waitForSelector("#parada-2-title", { timeout: 15000 });

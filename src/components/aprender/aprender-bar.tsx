@@ -12,7 +12,7 @@ function areaName(lang: ReturnType<typeof useAppLang>, place: AprenderPlace): st
 }
 
 export function stepTitle(lang: ReturnType<typeof useAppLang>, place: AprenderPlace): string {
-  if (place.kind !== "area") return COPY[lang].learnNotebook;
+  if (place.kind !== "area") return COPY[lang].navAprender;
   if (place.area === "lecturas") {
     if (place.paso === 1) return COPY[lang].learnWhat;
     if (place.paso === 2) return COPY[lang].navHistoria;
