@@ -10,6 +10,7 @@ import { AprenderApp } from "@/components/aprender/aprender-app";
 import { AprenderShell } from "@/components/aprender/aprender-shell";
 import { AprenderUrlSync } from "@/components/aprender/aprender-url-sync";
 import { useAprenderLocation } from "@/components/aprender/use-aprender-location";
+import { placeIsStep } from "@/domain/aprender-nav";
 import { useAprenderProgress } from "@/components/aprender/use-aprender-progress";
 import { MiningBlock } from "./mining-block";
 import { NewsCycle } from "./news-cycle";
@@ -29,7 +30,7 @@ export function DeskLlegar({
   pulseFetching: boolean;
 }) {
   const { place } = useAprenderLocation();
-  const { progress, save } = useAprenderProgress();
+  const { progress, save, ready } = useAprenderProgress();
   const inside = place.kind === "area";
   const lecturaPaso = place.kind === "area" && place.area === "lecturas" ? place.paso : undefined;
   const showLectura = (paso: number) =>
@@ -47,7 +48,7 @@ export function DeskLlegar({
       <section
         id="aprender"
         data-room="aprender"
-        data-view={place.kind === "hub" ? "hub" : place.kind === "area" && place.paso !== undefined ? "step" : "area"}
+        data-view={place.kind === "hub" ? "hub" : placeIsStep(place) ? "step" : "area"}
         tabIndex={-1}
         className="relative z-10 bg-background pt-2 scroll-mt-[var(--header-offset)] space-y-6"
       >
@@ -55,8 +56,8 @@ export function DeskLlegar({
           <LearnIndex />
         </div>
         <AprenderUrlSync />
-        <AprenderShell place={place} progress={progress} onSave={save}>
-          {place.kind === "area" && place.area !== "lecturas" ? <AprenderApp /> : null}
+        <AprenderShell place={place} progress={progress} ready={ready} onSave={save}>
+          {place.kind === "album" || (place.kind === "area" && place.area !== "lecturas") ? <AprenderApp /> : null}
           {showLectura(1) ? (
             <section id="conciencia" className="scroll-mt-[var(--header-offset)] space-y-4">
               <ConcienciaBlock />

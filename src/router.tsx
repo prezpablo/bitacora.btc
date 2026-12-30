@@ -9,6 +9,12 @@ export function getRouter() {
     routeTree,
     defaultErrorComponent: AppErrorComponent,
     defaultNotFoundComponent: AppNotFound,
+    // Aprender keeps its place in the query string. The default reset jumps
+    // back to the top a moment after the step opens and hides the controls.
+    scrollRestoration: ({ location }) => {
+      const search = location.searchStr || "";
+      return !/[?&]aprender=/.test(search);
+    },
     ...(nonce ? { ssr: { nonce } } : {}),
   });
 }

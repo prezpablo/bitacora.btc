@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { AppLang } from "@/lib/locale";
 
 export const APRENDER_STORAGE_KEY = "bitacora-aprender-v1";
+export const APRENDER_PROGRESS_EVENT = "bitacora-aprender-progress";
 export const APRENDER_IMPORT_MAX_BYTES = 512 * 1024;
 export const LEITNER_DAYS = [1, 3, 7, 21] as const;
 export const CONSTANCY_CARD_DAYS = 3;
@@ -488,10 +489,16 @@ export function writeProgress(progress: AprenderProgress, store: StorageLike | n
   if (!labUsed(data.lab)) delete data.lab;
   try {
     store.setItem(APRENDER_STORAGE_KEY, JSON.stringify(data));
+    notifyProgressChanged();
     return true;
   } catch {
     return false;
   }
+}
+
+function notifyProgressChanged() {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new Event(APRENDER_PROGRESS_EVENT));
 }
 
 export function wipeProgress(store: StorageLike | null = browserStore()) {

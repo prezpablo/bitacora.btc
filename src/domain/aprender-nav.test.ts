@@ -4,9 +4,11 @@ import {
   emptyLecturaReads,
   hashForPlace,
   hrefForPlace,
+  neighborPlaces,
   labViewFromPlace,
   parseAprenderPlace,
   placeFromLegacyHash,
+  placeIsStep,
   planAprenderHistory,
   resolveAprenderPlace,
   retainHomeSearch,
@@ -77,7 +79,7 @@ test("legacy hashes map to Lecturas steps and the hub", () => {
   assert.deepEqual(placeFromLegacyHash("#minado"), { kind: "area", area: "lecturas", paso: 3 });
   assert.deepEqual(placeFromLegacyHash("#pulso"), { kind: "area", area: "lecturas", paso: 4 });
   assert.deepEqual(placeFromLegacyHash("#repaso"), { kind: "area", area: "lecturas", paso: 5 });
-  assert.deepEqual(placeFromLegacyHash("#cuaderno"), { kind: "area", area: "cuaderno" });
+  assert.deepEqual(placeFromLegacyHash("#cuaderno"), { kind: "area", area: "cuaderno", antes: true });
   assert.deepEqual(placeFromLegacyHash("#aprender"), { kind: "hub" });
   assert.equal(placeFromLegacyHash("#mapa"), null);
   assert.equal(hashForPlace({ kind: "area", area: "lecturas", paso: 2 }), "historia");
@@ -116,6 +118,38 @@ test("lectura read marks are in the data model and start unread", () => {
   assert.equal(marks.historia.read, false);
   assert.equal(marks.historia.readAt, null);
   assert.deepEqual(Object.keys(marks), ["conciencia", "historia", "minado", "pulso", "repaso"]);
+});
+
+test("cuaderno scenes, myths, and labs count as steps so the mobile header can hide", () => {
+  assert.equal(placeIsStep(parseAprenderPlace({ aprender: "cuaderno", escena: "u1-s1-entre-personas" })), true);
+  assert.equal(placeIsStep(parseAprenderPlace({ aprender: "cuaderno", mitos: 1 })), true);
+  assert.equal(placeIsStep(parseAprenderPlace({ aprender: "cuaderno", lab: "quantum" })), true);
+  assert.equal(placeIsStep(parseAprenderPlace({ aprender: "cuaderno", paso: 2 })), true);
+  assert.equal(placeIsStep(parseAprenderPlace({ aprender: "cuaderno" })), false);
+  assert.equal(placeIsStep(parseAprenderPlace({})), false);
+});
+
+test("old cuaderno paso 1 still opens U0 and antes is the first step", () => {
+  assert.deepEqual(parseAprenderPlace({ aprender: "cuaderno", paso: 1 }), {
+    kind: "area",
+    area: "cuaderno",
+    paso: 1,
+  });
+  assert.deepEqual(parseAprenderPlace({ aprender: "cuaderno", paso: "antes" }), {
+    kind: "area",
+    area: "cuaderno",
+    antes: true,
+  });
+  assert.equal(hrefForPlace({ kind: "area", area: "cuaderno", antes: true }), "/?aprender=cuaderno&paso=antes");
+  assert.deepEqual(parseAprenderPlace({ aprender: "album" }), { kind: "album" });
+  assert.equal(hrefForPlace({ kind: "album" }), "/?aprender=album");
+  assert.deepEqual(placeFromLegacyHash("#historia"), { kind: "area", area: "lecturas", paso: 2 });
+  assert.deepEqual(placeFromLegacyHash("#cuaderno"), { kind: "area", area: "cuaderno", antes: true });
+  assert.deepEqual(neighborPlaces({ kind: "area", area: "cuaderno", antes: true }).next, {
+    kind: "area",
+    area: "cuaderno",
+    paso: 1,
+  });
 });
 
 test("cuaderno scene and myths extras stay on a valid area", () => {

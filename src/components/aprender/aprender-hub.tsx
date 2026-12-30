@@ -10,13 +10,11 @@ export function AprenderHub({ progress }: { progress: AprenderProgress }) {
 
   return (
     <div className="aprender-hub space-y-4">
-      <header className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <p className="text-xs font-medium tracking-wide text-primary uppercase">{t("navAprender")}</p>
-          <h2 id="aprender-hub-title" tabIndex={-1} className="font-display text-3xl font-bold sm:text-4xl">
-            {t("learnNotebook")}
-          </h2>
-        </div>
+      <header className="space-y-3">
+        <h2 id="aprender-hub-title" tabIndex={-1} className="font-display text-3xl font-bold sm:text-4xl">
+          {t("navAprender")}
+        </h2>
+        <p className="ap-measure text-base leading-relaxed">{t("aprenderHubLead")}</p>
       </header>
       <div className="grid gap-4 lg:grid-cols-3">
         {cards.map((card) => {
@@ -31,7 +29,7 @@ export function AprenderHub({ progress }: { progress: AprenderProgress }) {
                 <p className="text-sm text-muted-foreground">{card.meta}</p>
               </div>
               <h3 className="font-display text-2xl font-bold">{card.title}</h3>
-              <p className="text-sm leading-relaxed">{card.lead}</p>
+              <p className="aprender-hub-lead leading-relaxed">{card.lead}</p>
               <ol className="space-y-2">
                 {card.steps.map((step, index) => (
                   <li key={step.key}>
@@ -77,6 +75,13 @@ export function AprenderHub({ progress }: { progress: AprenderProgress }) {
           );
         })}
       </div>
+      {progress.u0.done ? (
+        <p>
+          <button type="button" className="aprender-hub-album" onClick={() => navigateAprender({ kind: "album" })}>
+            {t("aprenderAlbumLink")} →
+          </button>
+        </p>
+      ) : null}
       <p className="text-sm text-muted-foreground">{t("aprenderGuardado")}</p>
     </div>
   );
