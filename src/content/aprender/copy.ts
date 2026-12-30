@@ -182,6 +182,7 @@ export const APRENDER_COPY: Record<
     fxDailyBefore: string;
     fxDailyAfter: string;
     fxStaticRates: string;
+    fxLoading: string;
     reviewRight: string;
     reviewWrong: string;
     correctOption: string;
@@ -411,6 +412,7 @@ export const APRENDER_COPY: Record<
       " · se actualiza una vez por día. Solo para aprender: no es una recomendación de compra ni de venta.",
     fxStaticRates:
       "Tasa de ejemplo: hoy no pudimos obtener la cotización del día. Solo para aprender: no es una recomendación de compra ni de venta.",
+    fxLoading: "Cargando cotización…",
     reviewRight: "Correcta",
     reviewWrong: "Revisá esta opción",
     correctOption: "Opción correcta",
@@ -640,6 +642,7 @@ export const APRENDER_COPY: Record<
       " · atualiza uma vez por dia. Só para aprender: não é uma recomendação de compra nem de venda.",
     fxStaticRates:
       "Taxa de exemplo: hoje não conseguimos obter a cotação do dia. Só para aprender: não é uma recomendação de compra nem de venda.",
+    fxLoading: "Carregando cotação…",
     reviewRight: "Correta",
     reviewWrong: "Revise esta opção",
     correctOption: "Opção correta",
@@ -869,6 +872,7 @@ export const APRENDER_COPY: Record<
       " · updates once a day. For learning only: it is not a buy or sell recommendation.",
     fxStaticRates:
       "Example rate: we could not get today's quote. For learning only: it is not a buy or sell recommendation.",
+    fxLoading: "Loading quote…",
     reviewRight: "Correct",
     reviewWrong: "Review this option",
     correctOption: "Correct option",

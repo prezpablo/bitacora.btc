@@ -3,6 +3,7 @@ import { CURRENCY_IDS, type CurrencyId } from "@/domain/aprender-fx";
 import { MARKET_ZONE } from "@/domain/market-clock";
 
 export const WALLET_FX_TTL_MS = 24 * 60 * 60 * 1000;
+export const WALLET_FX_RETRY_MS = 60 * 60 * 1000;
 
 export const STATIC_WALLET_RATES: Record<CurrencyId, number> = {
   USD: 50_000,

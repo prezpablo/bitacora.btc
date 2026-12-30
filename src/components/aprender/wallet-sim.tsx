@@ -53,7 +53,8 @@ export function WalletSim({
   const pack = modulesFor(lang);
   const sim = pack.modules.walletSim;
   const fx = sim.currencyConversion;
-  const quote = useWalletFx();
+  const fxState = useWalletFx();
+  const quote = fxState.quote;
   const currencies = applyWalletRates(fx.currencies as FxCurrency[], quote.rates);
   const selected = currencyById(currencies, currency);
   const labels = fx.labels;
@@ -148,7 +149,7 @@ export function WalletSim({
           if (isCurrencyId(id)) onCurrency(id);
         }}
       />
-      <FxRateNote lang={lang} quote={quote} id="wallet-fx-rate" />
+      <FxRateNote lang={lang} quote={quote} loading={fxState.loading} id="wallet-fx-rate" />
       {quote.source === "static" ? <p className="ap-measure text-sm">{fx.disclaimer}</p> : null}
 
       <div className="grid gap-3 sm:grid-cols-2">

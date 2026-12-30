@@ -38,7 +38,8 @@ export function WalletMindStop({
   const s = pack.stop3;
   const labels = unitsFor(lang).ui.certainty;
   const fx = modulesFor(lang).modules.walletSim.currencyConversion;
-  const quote = useWalletFx();
+  const fxState = useWalletFx();
+  const quote = fxState.quote;
   const currencies = applyWalletRates(fx.currencies as FxCurrency[], quote.rates);
   const selected = currencyById(currencies, currency);
   const [card, setCard] = useState<"keys" | "sign" | "track" | null>(null);
@@ -82,7 +83,7 @@ export function WalletMindStop({
             if (isCurrencyId(id)) onCurrency(id);
           }}
         />
-        <FxRateNote lang={lang} quote={quote} id="stop3-fx-rate" />
+        <FxRateNote lang={lang} quote={quote} loading={fxState.loading} id="stop3-fx-rate" />
         {quote.source === "static" ? <p className="ap-measure text-sm">{fx.disclaimer}</p> : null}
         <AmountEquiv lang={lang} sats={80_000} currency={selected} label={s.utxoPiece} />
         <AmountEquiv lang={lang} sats={40_000} currency={selected} label={s.utxoPiece} />

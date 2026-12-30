@@ -47,17 +47,27 @@ function normalizeBip39(word: string): string {
 
 test("toy phrases are absent from every official BIP-39 wordlist", () => {
   const dir = new URL("./bip39/", import.meta.url);
-  const lists = readdirSync(dir).filter((name) => name.endsWith(".txt"));
-  assert.ok(lists.length >= 5);
-  for (const required of ["english.txt", "spanish.txt", "portuguese.txt", "french.txt", "italian.txt"]) {
-    assert.ok(lists.includes(required), required);
-  }
+  const required = [
+    "chinese_simplified.txt",
+    "chinese_traditional.txt",
+    "czech.txt",
+    "english.txt",
+    "french.txt",
+    "italian.txt",
+    "japanese.txt",
+    "korean.txt",
+    "portuguese.txt",
+    "spanish.txt",
+  ];
+  const lists = readdirSync(dir).filter((name) => name.endsWith(".txt")).sort();
+  assert.deepEqual(lists, required);
   const banned = new Set<string>();
-  for (const name of lists) {
+  for (const name of required) {
     const words = readFileSync(new URL(name, dir), "utf8").split(/\s+/).filter(Boolean);
     assert.equal(words.length, 2048, name);
     for (const word of words) banned.add(normalizeBip39(word));
   }
+  assert.ok(banned.size > 2048);
   for (const lang of ["es", "pt", "en"]) {
     const words = readJson(`laboratorio.${lang}.json`).stop2.phraseWords as string[];
     assert.equal(words.length, 12);

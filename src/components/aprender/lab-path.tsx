@@ -207,7 +207,12 @@ export function LabPath({
         <p>
           {stopDone("0") ? `✓ ${pack.path.statusDone}` : `○ ${pack.path.statusTodo}`}
         </p>
-        <button type="button" className="ap-btn" onClick={() => onView("0")}>
+        <button
+          type="button"
+          className="ap-btn"
+          aria-label={`${pack.path.open}: ${pack.path.warmupLabel}`}
+          onClick={() => onView("0")}
+        >
           {pack.path.open}
         </button>
       </article>
@@ -222,7 +227,12 @@ export function LabPath({
               </h4>
               <p>{game?.description}</p>
               <p>{stopDone(id) ? `✓ ${pack.path.statusDone}` : `○ ${pack.path.statusTodo}`}</p>
-              <button type="button" className="ap-btn" onClick={() => onView(id)}>
+              <button
+                type="button"
+                className="ap-btn"
+                aria-label={`${pack.path.open}: ${labStopTitle(lang, n)}`}
+                onClick={() => onView(id)}
+              >
                 {pack.path.open}
               </button>
             </li>

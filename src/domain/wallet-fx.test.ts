@@ -6,6 +6,7 @@ import {
   formatMontevideoDay,
   parseCoinGeckoFx,
   STATIC_WALLET_RATES,
+  WALLET_FX_RETRY_MS,
   WALLET_FX_TTL_MS,
 } from "./wallet-fx.ts";
 
@@ -21,6 +22,7 @@ function memoryStore(init?: { at: number; data: ReturnType<typeof parseCoinGecko
     read: () => snap,
     write: (rates: NonNullable<typeof snap>["data"], at: number) => {
       snap = { at, data: rates };
+      return true;
     },
     fetchRaw: async () => {
       store.fetches += 1;
@@ -76,6 +78,62 @@ test("with no snapshot and a bad response the static fallback has no date", asyn
   assert.equal(quote.source, "static");
   assert.equal(quote.at, null);
   assert.deepEqual(quote.rates, STATIC_WALLET_RATES);
+});
+
+test("a failed fetch or a cache write error waits an hour before trying CoinGecko again", async () => {
+  let now = 5_000;
+  const store = memoryStore(undefined, now);
+  store.now = () => now;
+  store.fetchRaw = async () => {
+    store.fetches += 1;
+    throw new Error("down");
+  };
+  const first = await loadWalletFx(store);
+  assert.equal(first.source, "static");
+  assert.equal(store.fetches, 1);
+  now += WALLET_FX_RETRY_MS - 1;
+  const held = await loadWalletFx(store);
+  assert.equal(held.source, "static");
+  assert.equal(store.fetches, 1);
+  now += 2;
+  await loadWalletFx(store);
+  assert.equal(store.fetches, 2);
+
+  const rates = parseCoinGeckoFx(GOOD)!;
+  let writes = 0;
+  const writer = memoryStore(undefined, 20_000);
+  writer.fetchRaw = async () => {
+    writer.fetches += 1;
+    return GOOD;
+  };
+  writer.write = () => {
+    writes += 1;
+    return false;
+  };
+  const live = await loadWalletFx(writer);
+  assert.equal(live.source, "coingecko");
+  assert.equal(live.rates.USD, rates.USD);
+  assert.equal(writer.fetches, 1);
+  assert.equal(writes, 1);
+  await loadWalletFx(writer);
+  assert.equal(writer.fetches, 1);
+});
+
+test("the quote note stays in a loading state until the server answers", () => {
+  const hook = readFileSync(new URL("../components/aprender/use-wallet-fx.ts", import.meta.url), "utf8");
+  const note = readFileSync(new URL("../components/aprender/fx-rate-note.tsx", import.meta.url), "utf8");
+  const copy = readFileSync(new URL("../content/aprender/copy.ts", import.meta.url), "utf8");
+  assert.match(hook, /loading: true/);
+  assert.match(hook, /loading: false/);
+  assert.match(note, /aria-live="polite"/);
+  assert.match(note, /fxLoading/);
+  assert.match(note, /opensNewTab/);
+  assert.match(copy, /Cargando cotización…/);
+  assert.match(copy, /Carregando cotação…/);
+  assert.match(copy, /Loading quote…/);
+  const lab = readFileSync(new URL("../components/aprender/lab-path.tsx", import.meta.url), "utf8");
+  assert.match(lab, /aria-label=\{`\$\{pack\.path\.open\}: \$\{pack\.path\.warmupLabel\}`\}/);
+  assert.match(lab, /aria-label=\{`\$\{pack\.path\.open\}: \$\{labStopTitle\(lang, n\)\}`\}/);
 });
 
 test("Montevideo day uses the snapshot instant, not the UTC calendar day", () => {

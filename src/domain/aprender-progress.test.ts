@@ -264,6 +264,8 @@ test("export and import keep lab, and wipe clears the key", () => {
   });
   wipeUserData();
   assert.equal(mem.getItem("bitacora-aprender-v1"), null);
+  mem.setItem("bitacora-aprender-v1", exported);
+  assert.equal(mem.getItem("bitacora-aprender-v1"), exported);
   wipeAllLocalData();
   assert.equal(mem.getItem("bitacora-aprender-v1"), null);
   assert.equal(emptyLab().stops["1"], undefined);

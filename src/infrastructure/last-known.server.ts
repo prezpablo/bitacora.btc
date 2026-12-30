@@ -23,12 +23,14 @@ export function readLast<T>(key: string): Snap<T> | null {
   }
 }
 
-export function writeLast<T>(key: string, data: T) {
+export function writeLast<T>(key: string, data: T): boolean {
   try {
     mkdirSync(dir, { recursive: true });
     writeFileSync(file(key), JSON.stringify({ at: Date.now(), data }));
+    return true;
   } catch {
     /* preview / read-only */
+    return false;
   }
 }
 
