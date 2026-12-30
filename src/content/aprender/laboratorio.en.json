@@ -37,7 +37,7 @@
       {
         "n": 4,
         "title": "Send bitcoin",
-        "description": "you make one example payment on the main network and another over Lightning."
+        "description": "you make one example payment on the base layer (Bitcoin's main chain) and another over Lightning."
       }
     ],
     "safetyNote": "Everything uses example data, and nothing works for real funds. You can go in order or jump to whichever stop you want.",
@@ -84,7 +84,7 @@
     "skip": "Go straight to the lab",
     "summaryTitle": "You met all 8 pieces.",
     "summaryLead": "Here is how they connect, from randomness to a payment:",
-    "chainAria": "Chain of pieces: randomness leads to the private key, which leads to the public key, which leads to the address. The wallet signs a transaction, which waits in the mempool and goes into a block. A transaction can also open a Lightning channel.",
+    "chainAria": "Chain of pieces: randomness leads to the private key, which leads to the public key, which leads to the address. The wallet signs a transaction, which waits in the mempool and goes into a block. A transaction can also be used to start paying over Lightning.",
     "chain": [
       "Randomness",
       "Private key",
@@ -95,7 +95,7 @@
       "Mempool",
       "Block (confirmation)"
     ],
-    "chainBranch": "Lightning channel (payment in seconds)",
+    "chainBranch": "Lightning (payment in seconds)",
     "chainFeeNote": "The transaction pays a fee based on its size.",
     "clarityPrompt": "How clear was this for you?",
     "clarityLow": "Not very clear",
@@ -149,8 +149,8 @@
       {
         "id": "signature",
         "piece": "Signature",
-        "description": "Proof that you approved a payment with your private key.",
-        "explain": "Proof that you approved a payment with your private key. Anyone can check it with your public key.",
+        "description": "It is proof that whoever has the private key signed a payment or a message, without revealing that key.",
+        "explain": "It is proof that whoever has the private key signed a payment or a message, without revealing that key. Anyone can check it with your public key.",
         "hint": "it proves you approved something, without showing your private key.",
         "stop": 3
       },
@@ -164,18 +164,17 @@
       },
       {
         "id": "lightning-channel",
-        "piece": "Lightning channel",
-        "description": "A channel between two parties for fast payments.",
-        "explain": "A channel between two parties for fast payments. Each side holds part of the balance, which is called liquidity.",
+        "piece": "Lightning",
+        "description": "A connection between two wallets for making fast payments. Each party has its own portion of bitcoin and can use it to pay the other.",
+        "explain": "A connection between two wallets for making fast payments. Each party has its own portion of bitcoin and can use it to pay the other.",
         "hint": "it is used for fast payments off the chain.",
         "stop": 4
       }
-    ],
-    "chainLeads": "leads to"
+    ]
   },
   "stop1": {
     "title": "Create a toy key",
-    "lead": "Let's create a toy key. It has only 6 possible values: the faces of a die. A real key has vastly more, so many that nobody can guess it.",
+    "lead": "Let's create a toy key. It has only 6 possible values: the faces of a die. A real key has vastly more, so many that nobody can guess it. Your wallet creates a real key using an enormous amount of randomness; don't make one yourself with dice or chosen words.",
     "diceLabel": "Pick a face of the die",
     "roll": "Roll the toy die",
     "chainAria": "Chain: randomness, private key, public key, address. It only goes forward.",
@@ -199,31 +198,31 @@
     "tryBack": "Try going backwards",
     "backQuestion": "You have the address {address} and the public key {k}. What was the private key?",
     "reveal": "In this toy there are only 6 possible keys, so trying them one by one finds it. A real key has so many possibilities that trying them all is not enough. That's why the chain goes one way only: the private key gives the public key, and the public key gives the address. Share your address. Never share your private key.",
-    "hashNote": "In real Bitcoin, the address comes from a fingerprint (a hash) of the public key. The “Before you start” demo shows how a fingerprint works.",
+    "hashNote": "For many Bitcoin addresses, the address comes from a fingerprint (a hash) of the public key. In Taproot, the address is made from a public key derived from yours. In this game, the address only copies the name of the public key. It is not a hash. The “Before you start” demo shows how a fingerprint works.",
     "orderPrompt": "Put the chain in order: tap the steps from the start.",
     "orderOk": "Good order. Each step comes from the one before, and only forward.",
     "orderRetry": "Check the order. Everything starts with randomness, and the address comes last."
   },
   "stop2": {
     "title": "Store and back up the key",
-    "lead": "Your private key can be written down as a recovery phrase: 12 or 24 words. Whoever has that phrase can move the funds. That's why it needs care.",
+    "lead": "In a real wallet, a recovery phrase of 12 or 24 words is created first from random data, and all the wallet's keys come from that phrase, which serves as a backup for reconstructing them. Whoever has that phrase can move the funds. That's why it needs to be kept safe. The one you see here is only an example.",
     "phraseTitle": "Toy recovery phrase",
     "phraseWords": [
-      "cloudo",
-      "lantern",
-      "tangora",
-      "mate",
-      "gardenly",
-      "kettle",
-      "marketo",
-      "sweeto",
-      "squarol",
-      "kitaly",
-      "nap",
-      "grill"
+      "gaucho",
+      "empanada",
+      "tamale",
+      "guacamole",
+      "arepa",
+      "ceviche",
+      "pampas",
+      "capybara",
+      "poncho",
+      "churrasco",
+      "alfajor",
+      "chimichurri"
     ],
-    "phraseNote": "These are made-up words for practice. There is nowhere to type a phrase.",
-    "stepsTitle": "Three steps, in any order",
+    "phraseNote": "These are toy words for practice that don't belong to any real recovery phrase list. They don't correspond to any wallet and you should never use them to store funds. There is nowhere to type a phrase.",
+    "stepsTitle": "Three activities, in any order you like",
     "stepWrite": "Write it down well",
     "stepWhere": "Where to keep it",
     "stepAvoid": "What not to do, and a backup plan",
@@ -237,7 +236,7 @@
     "reuseU2S3": "Where to keep the backup",
     "reuseU2S2": "The recovery phrase",
     "reuseU2S4": "Your own wallet vs. a service, and a backup plan",
-    "reveal": "The recovery phrase is the backup of your keys. Write it by hand, keep it offline and away from your phone, and never give it to anyone. Bitácora.btc will never ask for it.",
+    "reveal": "The recovery phrase is the backup of your keys. Write it by hand, keep it offline and away from your phone, and never give it to anyone. Bitácora.btc will never ask for it. Before storing significant funds, check that your backup restores the wallet, using the restore feature in your wallet's official app and never a website.",
     "checkPrompt": "Which sentence best describes a good backup?",
     "checkOptions": [
       "Write it by hand and keep it in a dry, private place, away from your phone.",
@@ -264,9 +263,10 @@
     "sign": "Sign with the toy private key",
     "signatureValue": "Toy signature: {sig}",
     "verify": "Check with the public key",
-    "verifyOk": "The signature matches. It was made by whoever has the private key, and the private key was not shown.",
+    "verifyOk": "The signature matches. It was made by whoever has the private key, and the private key was not shown. This is a toy signature. A real signature can only be made with the private key.",
     "changeWord": "Change one word of the message",
     "changedMessage": "Toy message: see you at the other meetup",
+    "changedMessageB": "Toy message: I owe you two coffees",
     "verifyFail": "The signature doesn't match. The message changed after it was signed.",
     "utxoTitle": "Keeps track",
     "utxoLead": "Your balance is the sum of these pieces. The wallet keeps track of which ones are yours.",
@@ -284,10 +284,10 @@
   },
   "stop4": {
     "title": "Send bitcoin",
-    "lead": "Now you'll send example bitcoin. Try the main chain and Lightning. Every amount shows sats, ₿ and local currency.",
+    "lead": "Now you'll send example bitcoin. Try the base layer (Bitcoin's main chain) and Lightning. Every amount shows sats, ₿ and local currency.",
     "reuseWalletSim": "Wallet Simulator",
     "optionalLightning": "Optional: Lightning from the inside",
-    "reveal": "To send, your wallet signs with your private key. On the main chain the payment is recorded on the chain and gains confirmations. On Lightning the payment travels through channels and arrives in seconds.",
+    "reveal": "To send, your wallet signs with your private key. On the base layer, the payment is recorded on the chain and gains confirmations. On Lightning, the payment usually arrives in seconds.",
     "finishTitle": "You went through the lab.",
     "finishText": "You saw how a key is born, how it is kept safe, what a wallet does and how bitcoin is sent."
   }

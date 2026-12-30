@@ -137,7 +137,7 @@ export function LabPath({
                 lang={lang}
                 progress={progress}
                 toyKey={toyKey}
-                currency={(progress.phase2?.wallet.currency ?? "USD") as WalletCurrency}
+                currency={(progress.phase2?.wallet.currency ?? "UYU") as WalletCurrency}
                 onCurrency={onCurrency}
                 onSealScene={onSealScene}
                 onDone={() => onMark("3")}
@@ -154,7 +154,7 @@ export function LabPath({
               <p className="ap-measure">{pack.stop4.lead}</p>
               <WalletSim
                 lang={lang}
-                currency={(progress.phase2?.wallet.currency ?? "USD") as WalletCurrency}
+                currency={(progress.phase2?.wallet.currency ?? "UYU") as WalletCurrency}
                 certaintyLabels={labels}
                 onCurrency={onCurrency}
                 onTried={onTried}

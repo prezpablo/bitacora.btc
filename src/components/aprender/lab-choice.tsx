@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { optionMatches, shuffleStable } from "@/domain/aprender-checks";
 import { tCopy } from "@/content/aprender/copy";
 import { unitsFor } from "@/content/aprender/load";
 import type { LabScene } from "@/content/aprender/modules-load";
@@ -23,6 +24,7 @@ export function LabChoice({
   onSealed: (result: { choice: string; accuracy: boolean; certainty: Certainty }) => void;
   after?: AfterVerifyInfo;
 }) {
+  const options = useMemo(() => shuffleStable(scene.options, scene.id), [scene]);
   const [choice, setChoice] = useState<string | null>(null);
   const [certainty, setCertainty] = useState<Certainty | null>(null);
   const [review, setReview] = useState(false);
@@ -36,8 +38,8 @@ export function LabChoice({
     }
     setHint("");
     setReview(true);
-    const picked = scene.options.find((opt) => opt.id === choice);
-    const ok = Boolean(picked?.isCorrect);
+    const correct = scene.options.find((opt) => opt.isCorrect);
+    const ok = optionMatches(choice, correct?.id ?? "");
     setAccuracy(ok);
     onSealed({ choice, accuracy: ok, certainty });
   };
@@ -54,7 +56,7 @@ export function LabChoice({
       )}
       <p className="font-medium">{scene.stepPrompt}</p>
       <div role="radiogroup" aria-label={scene.stepPrompt} className="space-y-2">
-        {scene.options.map((opt) => (
+        {options.map((opt) => (
           <label
             key={opt.id}
             className="ap-touch ap-choice min-h-14 cursor-pointer"
@@ -80,10 +82,15 @@ export function LabChoice({
       </button>
       {review ? (
         <div className="space-y-2" aria-live="polite" aria-label={tCopy(lang, "resultAria")}>
-          {scene.options.map((opt) => (
+          <p className={`rounded-md p-3 ${accuracy ? "ap-ok" : "ap-warn"}`}>
+            <span aria-hidden="true">{accuracy ? "✓ " : "✕ "}</span>
+            {accuracy ? tCopy(lang, "reviewRight") : tCopy(lang, "reviewWrong")}
+          </p>
+          {options.map((opt) => (
             <p key={opt.id} className={`rounded-md p-3 ${opt.isCorrect ? "ap-ok" : "ap-warn"}`}>
               {opt.isCorrect ? <SealImg name="sello-verificado" alt="" size={24} /> : null}
-              {opt.isCorrect ? tCopy(lang, "reviewRight") : tCopy(lang, "reviewWrong")}: {opt.label}: {opt.why}
+              <span aria-hidden="true">{opt.isCorrect ? "✓ " : "✕ "}</span>
+              {opt.isCorrect ? tCopy(lang, "correctOption") : tCopy(lang, "reviewWrong")}: {opt.label}: {opt.why}
             </p>
           ))}
           <AfterVerify lang={lang} info={{ ...after, calibration }} />

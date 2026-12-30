@@ -12,7 +12,7 @@
 ## Qué parte sería más sensible
 
 - **Llave pública visible.** Si la llave pública ya aparece en la cadena, una computadora cuántica muy potente podría, en teoría, calcular la llave privada.
-- **Llave pública escondida.** Muchas direcciones no muestran la llave pública al recibir. Muestran un **hash**, una huella de esa llave. Mientras no gastes desde esa dirección, la llave pública sigue escondida.
+- **Llave pública escondida.** Muchas direcciones no muestran la llave pública al recibir. Muestran un **hash**, una huella de esa llave. Mientras no gastes desde esa dirección, la llave pública sigue escondida. Cuando gastás desde una de esas direcciones, la llave pública se vuelve visible, incluso antes de que la transacción se confirme.
 - **Direcciones reutilizadas.** Si ya gastaste desde una dirección, su llave pública quedó visible. Si volvés a recibir ahí, esos fondos quedan más expuestos.
 - **Buena práctica hoy:** usar una dirección nueva cada vez que recibís. Además, protege tu privacidad.
 

@@ -4,9 +4,8 @@
 
 ## En pocas palabras
 
-- **Lightning** es una segunda capa sobre Bitcoin. Sirve para pagos chicos y rápidos.
-- Dos partes abren un **canal**: una especie de cuenta compartida.
-- Dentro del canal pueden hacerse muchos pagos sin anotar cada uno en la cadena.
+- **Lightning** es una segunda capa sobre Bitcoin. Sirve para hacer pagos rápidos, sobre todo de montos cotidianos.
+- Dos partes abren un **canal Lightning**, una conexión entre sus billeteras para hacerse pagos rápidos sin anotar cada uno en la cadena. El canal guarda bitcoin bloqueados, pero cada parte es dueña de su porción. Las dos firman cada cambio y, al cerrar el canal, cada una recibe lo suyo.
 - La cadena se usa al **abrir** y al **cerrar** el canal.
 
 ## El ciclo de un canal
@@ -29,13 +28,13 @@ Ejemplo inventado: un canal de 120.000 sats, con 80.000 de tu lado y 40.000 del 
 
 - No necesitás un canal directo con cada comercio. El pago puede **saltar** por nodos intermedios.
 - Cada salto usa un **HTLC**: un candado con vencimiento. El nodo intermedio solo cobra su parte si el pago sigue hacia adelante.
-- Si un nodo del camino no tiene liquidez suficiente, el pago **falla sin pérdida**: los sats siguen en tu canal. La billetera puede probar otra ruta.
+- Cuando el comercio revela el secreto del candado, cada nodo intermedio cobra, desde el último hasta el primero. Si el pago falla, los candados se cancelan.
 - Los nodos intermedios pueden cobrar una comisión pequeña por reenviar el pago.
 
 ## Facturas
 
 - Para cobrarte, el comercio genera una **factura Lightning**. Suele mostrarse como código QR o como texto que empieza con `lnbc`.
-- La factura incluye el monto, el destino y un vencimiento.
+- La factura suele incluir el monto, el destino y un vencimiento.
 
 ## Más técnico
 

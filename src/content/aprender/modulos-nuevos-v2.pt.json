@@ -58,7 +58,7 @@
           "id": "q-s1-exposicion",
           "title": "Chave pública visível vs. endereço protegido por hash",
           "minutes": 4,
-          "calmIntro": "Um computador quântico muito potente poderia, algum dia, descobrir uma chave privada a partir da sua chave pública. Isso só importa se a chave pública já aparece na blockchain. Se você nunca gastou a partir de um endereço, a chave pública dele continua escondida atrás de um hash (uma impressão digital). Os detalhes técnicos estão em «Para se aprofundar».",
+          "calmIntro": "Um computador quântico muito potente poderia, algum dia, descobrir uma chave privada a partir da sua chave pública. Isso afeta sobretudo as chaves públicas que já são conhecidas. Em muitos tipos de endereço, como os P2WPKH (bc1q…), a chave pública continua escondida atrás de um hash (uma impressão digital) até você gastar. Nos endereços Taproot (bc1p…), uma chave pública derivada da sua aparece desde o início. Os detalhes técnicos estão em «Para se aprofundar».",
           "stepPrompt": "Compare os dois casos e escolha qual reduz sua exposição de longo prazo hoje:",
           "options": [
             {
@@ -71,7 +71,7 @@
               "id": "b",
               "label": "Reutilizar sempre o mesmo endereço para ficar mais fácil de lembrar",
               "isCorrect": false,
-              "why": "Se você já gastou a partir de um endereço, sua chave pública ficou visível; usá-lo de novo deixa expostos os fundos novos."
+              "why": "Se você já gastou a partir de um endereço, a chave pública dele ficou visível; receber nele novamente deixa os fundos novos mais expostos e também prejudica sua privacidade."
             },
             {
               "id": "c",
@@ -121,7 +121,7 @@
           "id": "ln-s1-canal",
           "title": "O que é um canal de pagamento",
           "minutes": 4,
-          "calmIntro": "Um canal Lightning é como uma conta compartilhada entre duas partes. Ele abre com uma transação na camada base (a blockchain do Bitcoin). Depois, os pagamentos vão e voltam em segundos sem serem registrados um a um na blockchain. Ao fechar, outra transação deixa o saldo final na blockchain.",
+          "calmIntro": "Duas partes abrem um canal Lightning, uma conexão entre suas carteiras para fazer pagamentos rápidos sem registrar cada um na cadeia. O canal guarda bitcoins bloqueados, mas cada parte é dona da sua porção. As duas assinam cada mudança e, ao fechar o canal, cada uma recebe o que é seu.",
           "stepPrompt": "Quando um canal Lightning toca a camada base?",
           "options": [
             {
@@ -293,8 +293,8 @@
       ],
       "noLiquidityCase": {
         "id": "ln-sin-liquidez",
-        "label": "Caso de exemplo: rota sem liquidez",
-        "explanation": "Um nó intermediário não tem saldo suficiente nessa direção. O pagamento é cancelado sem perda de sats e você pode tentar outra rota."
+        "label": "Caso de exemplo: o pagamento não encontra caminho",
+        "explanation": "Quando você não tem uma conexão direta com o comércio, sua carteira procura outros nós da rede Lightning que repassem o pagamento, sem ficar com seus sats. Nos caminhos que foram testados, algum não tinha disponíveis os sats necessários. Tente novamente mais tarde ou peça ao comércio uma fatura nova. Seus sats continuam na sua carteira."
       },
       "verificationQuestions": [
         {
@@ -313,11 +313,11 @@
           "prompt": "Se um pagamento Lightning falhar por falta de liquidez em um nó intermediário, o que acontece com seus sats?",
           "options": [
             "São perdidos para sempre.",
-            "Continuam intactos no seu canal e você pode tentar outra rota.",
+            "Continuam intactos na sua carteira e você pode tentar outra rota.",
             "Viram automaticamente uma dívida bancária."
           ],
           "correct": 1,
-          "why": "O pagamento é atômico: se não completar toda a rota, seus sats não saem do seu canal."
+          "why": "O pagamento é atômico: se não completar toda a rota, seus sats não saem da sua carteira."
         }
       ],
       "currencyConversion": {
@@ -327,7 +327,7 @@
         "rateLabel": "Taxa ilustrativa de exemplo — não é cotação ao vivo",
         "disclaimer": "Números redondos inventados para que a conta seja transparente: 1 ₿ = 100.000.000 sats. Não consulta nenhum preço externo e não é um conselho de investimento.",
         "selectorLabel": "Moeda local de exemplo (América Latina)",
-        "defaultCurrency": "USD",
+        "defaultCurrency": "UYU",
         "livePriceApi": false,
         "displayFormat": "{sats} sats · {btc} ₿ · ≈ {symbol} {local}",
         "currencies": [
@@ -335,49 +335,49 @@
             "id": "USD",
             "code": "USD",
             "symbol": "US$",
-            "illustrativePerBtc": 100000,
+            "illustrativePerBtc": 50000,
             "label": "USD · dólar (exemplo)"
           },
           {
             "id": "UYU",
             "code": "UYU",
             "symbol": "$U",
-            "illustrativePerBtc": 4000000,
+            "illustrativePerBtc": 2000000,
             "label": "UYU · peso uruguaio (exemplo)"
           },
           {
             "id": "ARS",
             "code": "ARS",
             "symbol": "AR$",
-            "illustrativePerBtc": 100000000,
+            "illustrativePerBtc": 80000000,
             "label": "ARS · peso argentino (exemplo)"
           },
           {
             "id": "BRL",
             "code": "BRL",
             "symbol": "R$",
-            "illustrativePerBtc": 500000,
+            "illustrativePerBtc": 280000,
             "label": "BRL · real (exemplo)"
           },
           {
             "id": "MXN",
             "code": "MXN",
             "symbol": "MX$",
-            "illustrativePerBtc": 2000000,
+            "illustrativePerBtc": 1000000,
             "label": "MXN · peso mexicano (exemplo)"
           },
           {
             "id": "CLP",
             "code": "CLP",
             "symbol": "CLP$",
-            "illustrativePerBtc": 100000000,
+            "illustrativePerBtc": 50000000,
             "label": "CLP · peso chileno (exemplo)"
           },
           {
             "id": "COP",
             "code": "COP",
             "symbol": "COL$",
-            "illustrativePerBtc": 400000000,
+            "illustrativePerBtc": 170000000,
             "label": "COP · peso colombiano (exemplo)"
           }
         ],
@@ -404,7 +404,7 @@
         ],
         "labels": {
           "onchainBalance": "Saldo fictício na camada base (on-chain)",
-          "channelCapacity": "Capacidade fictícia do canal Lightning",
+          "channelCapacity": "Capacidade fictícia para Lightning",
           "outboundLiquidity": "Liquidez de saída fictícia (o que você pode enviar)",
           "inboundLiquidity": "Liquidez de entrada fictícia (o que você pode receber)",
           "presetAmount": "Valor predefinido",
@@ -416,7 +416,7 @@
           "updatedBalance": "Saldo atualizado depois do envio",
           "routingFee": "Taxa de roteamento estimada",
           "totalDebit": "Total a debitar (valor + taxa)",
-          "updatedChannelBalance": "Saldo de saída atualizado do canal"
+          "updatedChannelBalance": "Saldo atualizado da sua carteira Lightning"
         }
       }
     }

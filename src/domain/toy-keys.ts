@@ -7,7 +7,7 @@ export const TOY_ADDRESS_PREFIX = "ejemplo1-";
 export const DEFAULT_TOY_PRIVATE = 3;
 
 export type ToyPrivate = 1 | 2 | 3 | 4 | 5 | 6;
-export type ToyMessageId = "A" | "B";
+export type ToyMessageId = "A" | "B" | "A2" | "B2";
 
 export function isToyPrivate(value: number): value is ToyPrivate {
   return Number.isInteger(value) && value >= TOY_KEY_MIN && value <= TOY_KEY_MAX;

@@ -2,14 +2,8 @@ import { useState } from "react";
 import { tCopy } from "@/content/aprender/copy";
 import { labFor } from "@/content/aprender/laboratorio-load";
 import { sceneById, unitsFor } from "@/content/aprender/load";
-import {
-  currencyById,
-  formatLocal,
-  formatSats,
-  isCurrencyId,
-  SATS_PER_BTC,
-  type FxCurrency,
-} from "@/domain/aprender-fx";
+import { currencyById, isCurrencyId, type FxCurrency } from "@/domain/aprender-fx";
+import { applyWalletRates } from "@/domain/wallet-fx";
 import type { AprenderProgress, Certainty, WalletCurrency } from "@/domain/aprender-progress";
 import { modulesFor } from "@/content/aprender/modules-load";
 import type { ToyPrivate } from "@/domain/toy-keys";
@@ -17,6 +11,8 @@ import type { AppLang } from "@/lib/locale";
 import { AmountEquiv } from "./amount-equiv";
 import { ChoiceCheck } from "./choice-check";
 import { CurrencySelector } from "./currency-selector";
+import { FxRateNote } from "./fx-rate-note";
+import { useWalletFx } from "./use-wallet-fx";
 import { LabSeal, PressedMark } from "./lab-intro";
 import { ToySignDemo } from "./toy-sign-demo";
 import { WorkbenchSim } from "./workbench-sim";
@@ -42,7 +38,8 @@ export function WalletMindStop({
   const s = pack.stop3;
   const labels = unitsFor(lang).ui.certainty;
   const fx = modulesFor(lang).modules.walletSim.currencyConversion;
-  const currencies = fx.currencies as FxCurrency[];
+  const quote = useWalletFx();
+  const currencies = applyWalletRates(fx.currencies as FxCurrency[], quote.rates);
   const selected = currencyById(currencies, currency);
   const [card, setCard] = useState<"keys" | "sign" | "track" | null>(null);
   const [review, setReview] = useState(false);
@@ -85,14 +82,8 @@ export function WalletMindStop({
             if (isCurrencyId(id)) onCurrency(id);
           }}
         />
-        <p id="stop3-fx-rate" className="ap-fx">
-          {tCopy(lang, "fxRateLine", {
-            sats: formatSats(1_000, lang),
-            local: formatLocal(1_000, selected, lang),
-            btcLocal: formatLocal(SATS_PER_BTC, selected, lang),
-          })}
-        </p>
-        <p className="ap-measure text-sm">{fx.disclaimer}</p>
+        <FxRateNote lang={lang} quote={quote} id="stop3-fx-rate" />
+        {quote.source === "static" ? <p className="ap-measure text-sm">{fx.disclaimer}</p> : null}
         <AmountEquiv lang={lang} sats={80_000} currency={selected} label={s.utxoPiece} />
         <AmountEquiv lang={lang} sats={40_000} currency={selected} label={s.utxoPiece} />
       </div>

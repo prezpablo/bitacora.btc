@@ -173,7 +173,7 @@ test("corrupt phase2 falls back and keeps valid Phase 1 data", () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
   assert.equal(parsed.progress.onboarding.hashSeen, true);
-  assert.equal(parsed.progress.phase2?.wallet.currency, "USD");
+  assert.equal(parsed.progress.phase2?.wallet.currency, "UYU");
 });
 
 test("an unparseable stored record is not overwritten on read", () => {
@@ -193,7 +193,7 @@ test("unknown phase2 ids are dropped and oversized records are capped", () => {
         "not-a-scene": { choice: "a", certainty: "sure", accuracy: true, at: "2026-12-28T12:00:00.000Z" },
       },
       lightning: {},
-      wallet: { currency: "USD", questions: {}, onchainTried: [], lightningTried: [] },
+      wallet: { currency: "UYU", questions: {}, onchainTried: [], lightningTried: [] },
     },
   };
   const parsed = importProgressJson(JSON.stringify(raw), "en");
@@ -236,7 +236,7 @@ test("corrupt lab falls back and keeps Phase 1 and phase2 data", () => {
     phase2: {
       quantum: {},
       lightning: {},
-      wallet: { currency: "UYU", questions: {}, onchainTried: [], lightningTried: [] },
+      wallet: { currency: "ARS", questions: {}, onchainTried: [], lightningTried: [] },
     },
     lab: { stops: { "1": { done: true, day: "nope", die: 3 } }, extra: true },
   };
@@ -244,7 +244,7 @@ test("corrupt lab falls back and keeps Phase 1 and phase2 data", () => {
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
   assert.equal(parsed.progress.onboarding.hashSeen, true);
-  assert.equal(parsed.progress.phase2?.wallet.currency, "UYU");
+  assert.equal(parsed.progress.phase2?.wallet.currency, "ARS");
   assert.equal(parsed.progress.lab, undefined);
 });
 

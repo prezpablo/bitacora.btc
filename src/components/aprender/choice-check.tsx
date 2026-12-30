@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { choiceMatches, shuffleStable } from "@/domain/aprender-checks";
 import type { Certainty } from "@/domain/aprender-progress";
 import type { AppLang } from "@/lib/locale";
 import { CertaintyMeter } from "./certainty-meter";
+import { CheckReveal } from "./check-reveal";
 
 export function ChoiceCheck({
   lang,
@@ -28,6 +30,10 @@ export function ChoiceCheck({
   name: string;
   onVerified: (accuracy: boolean, certainty: Certainty) => void;
 }) {
+  const order = useMemo(
+    () => shuffleStable(options.map((text, index) => ({ text, index })), name),
+    [options, name],
+  );
   const [choice, setChoice] = useState<number | null>(null);
   const [certainty, setCertainty] = useState<Certainty | null>(null);
   const [hint, setHint] = useState("");
@@ -38,7 +44,7 @@ export function ChoiceCheck({
       setHint(needLabel);
       return;
     }
-    const ok = choice === correctIndex;
+    const ok = choiceMatches(choice, correctIndex);
     setHint("");
     setResult(ok);
     onVerified(ok, certainty);
@@ -47,16 +53,16 @@ export function ChoiceCheck({
   return (
     <fieldset className="space-y-2">
       <legend className="font-medium">{prompt}</legend>
-      {options.map((opt, idx) => (
-        <label key={opt} className="ap-touch ap-choice cursor-pointer">
+      {order.map((opt) => (
+        <label key={opt.text} className="ap-touch ap-choice cursor-pointer">
           <input
             type="radio"
             name={name}
-            checked={choice === idx}
-            onChange={() => setChoice(idx)}
+            checked={choice === opt.index}
+            onChange={() => setChoice(opt.index)}
             disabled={result !== null}
           />
-          <span>{opt}</span>
+          <span>{opt.text}</span>
         </label>
       ))}
       <CertaintyMeter lang={lang} labels={labels} value={certainty} onChange={setCertainty} name={`cert-${name}`} />
@@ -70,9 +76,7 @@ export function ChoiceCheck({
           {verifyLabel}
         </button>
       ) : (
-        <p className={result ? "ap-ok rounded-md p-3" : "ap-warn rounded-md p-3"} aria-live="polite">
-          {result ? `✓ ${okText}` : `✕ ${retryText}`}
-        </p>
+        <CheckReveal lang={lang} ok={result} correctLabel={options[correctIndex] ?? ""} why={result ? okText : retryText} />
       )}
     </fieldset>
   );

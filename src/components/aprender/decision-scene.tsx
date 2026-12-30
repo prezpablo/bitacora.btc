@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { decisionMatches, shuffleStable } from "@/domain/aprender-checks";
 import { tCopy } from "@/content/aprender/copy";
 import { unitsFor } from "@/content/aprender/load";
 import type { Scene } from "@/content/aprender/load";
@@ -33,7 +34,7 @@ export function DecisionScene({
   const [hint, setHint] = useState("");
   const [accuracy, setAccuracy] = useState(false);
 
-  const items = scene.interactive.items;
+  const items = useMemo(() => shuffleStable(scene.interactive.items, scene.id), [scene]);
   const toggle = (id: string) => {
     setPicked((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
   };
@@ -45,8 +46,7 @@ export function DecisionScene({
     }
     setHint("");
     setReview(true);
-    const targets = items.filter((i) => i.isTarget).map((i) => i.id);
-    const ok = targets.every((id) => picked.includes(id)) && picked.every((id) => targets.includes(id));
+    const ok = decisionMatches(picked, items);
     setAccuracy(ok);
     onSealed({ accuracy: ok, perfect: ok, certainty });
   };
@@ -86,13 +86,17 @@ export function DecisionScene({
       </button>
       {review ? (
         <div className="space-y-2" aria-live="polite">
+          <p className={`rounded-md p-3 ${accuracy ? "ap-ok" : "ap-warn"}`}>
+            <span aria-hidden="true">{accuracy ? "✓ " : "✕ "}</span>
+            {accuracy ? tCopy(lang, "reviewRight") : tCopy(lang, "reviewWrong")}
+          </p>
           {items.map((item) => {
             const marked = picked.includes(item.id);
             const ok = marked === item.isTarget;
             return (
-              <p key={item.id} className={`rounded-md p-3 ${ok ? "ap-ok" : "ap-risk"}`}>
-                {ok ? "✓ " : "! "}
-                {item.text}: {item.why}
+              <p key={item.id} className={`rounded-md p-3 ${item.isTarget ? "ap-ok" : ok ? "ap-ok" : "ap-risk"}`}>
+                <span aria-hidden="true">{item.isTarget ? "✓ " : "✕ "}</span>
+                {item.isTarget ? tCopy(lang, "correctOption") : tCopy(lang, "reviewWrong")}: {item.text}: {item.why}
               </p>
             );
           })}

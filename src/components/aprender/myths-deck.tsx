@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { shuffleStable } from "@/domain/aprender-checks";
 import { tCopy } from "@/content/aprender/copy";
 import { mythsFor } from "@/content/aprender/load";
 import type { Certainty } from "@/domain/aprender-progress";
@@ -29,6 +30,18 @@ export function MythsDeck({
   const last = i === items.length - 1;
   const verdictLabel = (value: string) =>
     value === "mito" ? tCopy(lang, "myth") : value === "depende" ? tCopy(lang, "depends") : tCopy(lang, "truth");
+  const verdicts = useMemo(
+    () =>
+      shuffleStable(
+        [
+          ["mito", tCopy(lang, "myth")],
+          ["verdad", tCopy(lang, "truth")],
+          ["depende", tCopy(lang, "depends")],
+        ] as const,
+        item.id,
+      ),
+    [item.id, lang],
+  );
 
   const verify = () => {
     if (!verdict || !certainty) {
@@ -59,13 +72,7 @@ export function MythsDeck({
         <p className="text-lg font-medium">{item.statement}</p>
       </div>
       <div className="flex flex-wrap gap-2" role="group" aria-label={pack.mythsDeck.title}>
-        {(
-          [
-            ["mito", tCopy(lang, "myth")],
-            ["verdad", tCopy(lang, "truth")],
-            ["depende", tCopy(lang, "depends")],
-          ] as const
-        ).map(([id, label]) => (
+        {verdicts.map(([id, label]) => (
           <button
             key={id}
             type="button"
@@ -73,6 +80,7 @@ export function MythsDeck({
             aria-pressed={verdict === id}
             onClick={() => setVerdict(id)}
           >
+            {shown && item.verdict === id ? <span aria-hidden="true">✓ </span> : null}
             {label}
           </button>
         ))}
@@ -91,6 +99,10 @@ export function MythsDeck({
           <p className="font-bold">
             <span aria-hidden="true">{verdict === item.verdict ? "✓ " : "! "}</span>
             {verdict === item.verdict ? tCopy(lang, "mythHit") : tCopy(lang, "mythWas", { verdict: verdictLabel(item.verdict) })}
+          </p>
+          <p className="ap-ok rounded-md p-3">
+            <span aria-hidden="true">✓ </span>
+            {tCopy(lang, "correctOption")}: {verdictLabel(item.verdict)}
           </p>
           <p>
             {tCopy(lang, "mythExplain")}: {item.why}

@@ -6,7 +6,7 @@
 
 - Bitcoin es una red de computadoras que comparten un mismo registro de pagos.
 - Ese registro se llama **cadena de bloques** (blockchain).
-- Nadie lo controla solo. Cada computadora que participa, llamada **nodo**, guarda una copia y revisa que se cumplan las reglas.
+- Las computadoras que verifican todas las reglas se llaman **nodos**. Cada nodo completo revisa que se cumplan las reglas.
 - Un bitcoin se divide en 100.000.000 partes llamadas **satoshis** (sats).
 
 ## Un paso más

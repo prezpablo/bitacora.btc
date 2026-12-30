@@ -72,7 +72,7 @@
           "Fija el precio del día."
         ],
         "correct": 1,
-        "why": "Un nodo verifica reglas y bloques; nunca custodia fondos ajenos."
+        "why": "Un nodo verifica reglas y bloques. Por sí mismo, un nodo no guarda tus llaves ni custodia tus fondos."
       },
       {
         "id": "u0-q4",
@@ -230,7 +230,7 @@
                 "label": "La cadena borra el historial cada mes",
                 "effect": "Lo que entra a la cadena queda a la vista de cualquiera.",
                 "isCorrect": false,
-                "why": "Por eso conviene cuidar la privacidad: pseudónimo no es anónimo."
+                "why": "Incorrecto: la cadena no borra el historial; lo que entra queda registrado y a la vista de cualquiera."
               }
             ]
           },
@@ -353,7 +353,7 @@
                 "id": "c",
                 "text": "Releer cada palabra y su número antes de guardarla.",
                 "isTarget": true,
-                "why": "Correcto: evita el error más común, una palabra mal copiada."
+                "why": "Correcto: así evitás copiar mal una palabra."
               },
               {
                 "id": "d",
@@ -364,7 +364,7 @@
             ]
           },
           "certaintyPrompt": "¿Qué tan seguro estás de estos hábitos?",
-          "summaryWhy": "Tu frase de recuperación es la llave de respaldo. Guardala en papel o metal, fuera de internet y lejos de cámaras."
+          "summaryWhy": "Tu frase de recuperación es la llave de respaldo. Guardala en papel o metal, fuera de internet y lejos de cámaras. Antes de guardar fondos importantes, comprobá que tu respaldo restaura la billetera, usando la función de restauración de la app oficial de tu billetera y nunca un sitio web."
         },
         {
           "id": "u2-s3-donde-guardar",
@@ -402,7 +402,7 @@
             ]
           },
           "certaintyPrompt": "¿Qué tan seguro estás de esta comparación?",
-          "summaryWhy": "Separar el respaldo de internet y del teléfono diario evita los fallos más habituales."
+          "summaryWhy": "Separar el respaldo de internet y del teléfono diario evita los fallos más habituales. Antes de guardar fondos importantes, comprobá que tu respaldo restaura la billetera, usando la función de restauración de la app oficial de tu billetera y nunca un sitio web."
         },
         {
           "id": "u2-s4-plan-respaldo",
@@ -418,7 +418,7 @@
             "items": [
               {
                 "id": "a",
-                "text": "Dejar indicaciones claras a alguien de confianza sobre dónde está el respaldo y cómo usarlo.",
+                "text": "Dejar indicaciones claras a alguien de confianza sobre dónde está el respaldo y cómo restaurar la billetera, sin escribir la frase en esas indicaciones.",
                 "isTarget": true,
                 "why": "Correcto: evita que el acceso se pierda por falta de instrucciones."
               },
@@ -470,7 +470,7 @@
                 "id": "a",
                 "text": "Te escriben primero por chat sin que hayas pedido ayuda.",
                 "isTarget": true,
-                "why": "Señal de alerta: el soporte real no inicia chats pidiendo datos."
+                "why": "Señal de alerta: si alguien te escribe primero ofreciendo ayuda, frená y verificá por un canal oficial que vos mismo buscaste."
               },
               {
                 "id": "b",
@@ -591,7 +591,7 @@
             "options": [
               {
                 "id": "a",
-                "label": "Crear una billetera nueva con frase nueva en un dispositivo limpio y mover el saldo allí",
+                "label": "Crear una billetera nueva con frase nueva en un dispositivo limpio, anotar y revisar esa frase, y mover el saldo a una dirección de esa billetera nueva",
                 "effect": "Dejás de usar las llaves comprometidas; una frase filtrada no se puede «cambiar».",
                 "isCorrect": true,
                 "why": "Correcto: una frase expuesta queda comprometida para siempre, hay que migrar a llaves nuevas."

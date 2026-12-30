@@ -732,6 +732,20 @@ async function fetchNews(signal: AbortSignal) {
   return job;
 }
 
+export const WALLET_FX_URL =
+  "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd,uyu,ars,brl,mxn,clp,cop";
+
+/** Same CoinGecko host, headers and fetch helper as Pulso. Timeout matches the pulse budget. */
+export async function fetchWalletFxJson(): Promise<unknown> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 8_000);
+  try {
+    return await fetchJson<unknown>(WALLET_FX_URL, ctrl.signal);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 const CG_TTL = 4 * 60_000;
 let cgCache: { at: number; rows: PulsePayload["trends"]; inflight?: Promise<PulsePayload["trends"]> } | null =
   null;

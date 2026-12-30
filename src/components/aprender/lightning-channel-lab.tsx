@@ -148,7 +148,7 @@ export function LightningChannelLab({
             <p className="ap-risk rounded-md p-3" aria-live="polite">
               <span aria-hidden="true">✕ </span>
               <strong>{tCopy(lang, "statusIconFail")}: </strong>
-              {tCopy(lang, "lnFailSafe")}
+              {tCopy(lang, "walletFailed")} {pack.modules.walletSim.noLiquidityCase.explanation}
             </p>
           ) : null}
         </div>

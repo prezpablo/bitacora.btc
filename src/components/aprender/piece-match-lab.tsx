@@ -67,7 +67,7 @@ export function PieceMatchLab({
     const pieceId = selected.kind === "piece" ? selected.pairId : tile.pairId;
     const pair = pairs.find((row) => row.id === pieceId)!;
     setSelected(null);
-    setLive(labFill(w.wrong, { hint: pair.hint }));
+    setLive(`${labFill(w.wrong, { hint: pair.hint })} ${pair.piece}: ${pair.description}. ${pair.explain}`);
   };
 
   const move = (kind: "piece" | "desc", index: number, dir: number) => {
@@ -179,13 +179,12 @@ export function PieceMatchLab({
             {w.chain.map((step, index) => (
               <li key={step}>
                 {step}
-                {index < w.chain.length - 1 ? (
-                  <span className="sr-only"> {w.chainLeads} </span>
-                ) : null}
+                {index < w.chain.length - 1 ? <span aria-hidden="true"> → </span> : null}
                 {step === w.chain[5] ? <p className="ap-muted text-sm">{w.chainFeeNote}</p> : null}
                 {step === w.chain[5] ? (
                   <p>
-                    <span className="sr-only">{w.chainLeads} </span>→ {w.chainBranch}
+                    <span aria-hidden="true">→ </span>
+                    {w.chainBranch}
                   </p>
                 ) : null}
               </li>

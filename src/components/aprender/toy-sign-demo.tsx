@@ -20,9 +20,16 @@ export function ToySignDemo({ lang, toyKey }: { lang: AppLang; toyKey: ToyPrivat
   const [changed, setChanged] = useState(false);
   const [signature, setSignature] = useState<string | null>(null);
   const [verdict, setVerdict] = useState<"ok" | "fail" | null>(null);
-  const currentId: ToyMessageId | null = changed ? "B" : message;
-  const messageText =
-    changed && message === "A" ? s.changedMessage : message === "A" ? s.messageA : message === "B" ? s.messageB : "";
+  const currentId: ToyMessageId | null = !message ? null : changed ? (message === "A" ? "A2" : "B2") : message;
+  const messageText = !message
+    ? ""
+    : changed
+      ? message === "A"
+        ? s.changedMessage
+        : s.changedMessageB
+      : message === "A"
+        ? s.messageA
+        : s.messageB;
 
   return (
     <div className="space-y-3">
@@ -94,7 +101,7 @@ export function ToySignDemo({ lang, toyKey }: { lang: AppLang; toyKey: ToyPrivat
         <button
           type="button"
           className="ap-btn"
-          disabled={message !== "A" || !signature}
+          disabled={!message || !signature || changed}
           onClick={() => {
             setChanged(true);
             setVerdict(null);
@@ -106,6 +113,7 @@ export function ToySignDemo({ lang, toyKey }: { lang: AppLang; toyKey: ToyPrivat
       {verdict ? (
         <p className={verdict === "ok" ? "ap-ok rounded-md p-3" : "ap-warn rounded-md p-3"} aria-live="polite">
           {verdict === "ok" ? `✓ ${s.verifyOk}` : `✕ ${s.verifyFail}`}
+          {verdict === "fail" && currentId ? ` ${s.signatureValue.replace("{sig}", toySignature(pub, currentId))}` : ""}
         </p>
       ) : null}
     </div>

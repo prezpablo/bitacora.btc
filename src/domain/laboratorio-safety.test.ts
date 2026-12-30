@@ -41,20 +41,49 @@ test("laboratorio copy keeps es/pt/en key parity", () => {
   assert.equal(readJson("laboratorio.es.json").intro.games.length, 5);
 });
 
-test("toy phrases use invented words that are not in the BIP-39 English list", () => {
-  const english = new Set(
-    readFileSync(new URL("./bip39-english.txt", import.meta.url), "utf8")
-      .split(/\s+/)
-      .filter(Boolean),
-  );
-  assert.equal(english.size, 2048);
+function normalizeBip39(word: string): string {
+  return word.normalize("NFKD").replace(/\p{M}/gu, "").trim().toLowerCase();
+}
+
+test("toy phrases are absent from every official BIP-39 wordlist", () => {
+  const dir = new URL("./bip39/", import.meta.url);
+  const lists = readdirSync(dir).filter((name) => name.endsWith(".txt"));
+  assert.ok(lists.length >= 5);
+  for (const required of ["english.txt", "spanish.txt", "portuguese.txt", "french.txt", "italian.txt"]) {
+    assert.ok(lists.includes(required), required);
+  }
+  const banned = new Set<string>();
+  for (const name of lists) {
+    const words = readFileSync(new URL(name, dir), "utf8").split(/\s+/).filter(Boolean);
+    assert.equal(words.length, 2048, name);
+    for (const word of words) banned.add(normalizeBip39(word));
+  }
   for (const lang of ["es", "pt", "en"]) {
     const words = readJson(`laboratorio.${lang}.json`).stop2.phraseWords as string[];
     assert.equal(words.length, 12);
+    assert.equal(new Set(words.map(normalizeBip39)).size, 12);
     for (const word of words) {
-      assert.equal(english.has(word.toLowerCase()), false, `${lang} phrase word ${word} is in BIP-39 English`);
+      assert.equal(banned.has(normalizeBip39(word)), false, `${lang} phrase word ${word} is in a BIP-39 list`);
     }
   }
+});
+
+test("Lightning is never described as a shared account", () => {
+  const blob = [
+    readFileSync(new URL("../content/aprender/modulos-nuevos-v2.es.json", import.meta.url), "utf8"),
+    readFileSync(new URL("../content/aprender/modulos-nuevos-v2.pt.json", import.meta.url), "utf8"),
+    readFileSync(new URL("../content/aprender/modulos-nuevos-v2.en.json", import.meta.url), "utf8"),
+    readFileSync(new URL("../../docs/aprender/lightning.md", import.meta.url), "utf8"),
+    readFileSync(new URL("../content/aprender/laboratorio.es.json", import.meta.url), "utf8"),
+    readFileSync(new URL("../content/aprender/laboratorio.pt.json", import.meta.url), "utf8"),
+    readFileSync(new URL("../content/aprender/laboratorio.en.json", import.meta.url), "utf8"),
+  ].join("\n");
+  assert.doesNotMatch(blob, /cuenta compartida/i);
+  assert.doesNotMatch(blob, /conta compartilhada/i);
+  assert.doesNotMatch(blob, /shared (tab|account)/i);
+  assert.equal(readJson("laboratorio.es.json").warmup.pairs[7].piece, "Lightning");
+  assert.equal(readJson("laboratorio.pt.json").warmup.pairs[7].piece, "Lightning");
+  assert.equal(readJson("laboratorio.en.json").warmup.pairs[7].piece, "Lightning");
 });
 
 test("lab screens have no text inputs and show the example-data seal", () => {
@@ -78,7 +107,7 @@ test("lab screens have no text inputs and show the example-data seal", () => {
   assert.match(css, /\.ap-lab-seal/);
   const mind = readFileSync(new URL("../components/aprender/wallet-mind-stop.tsx", import.meta.url), "utf8");
   assert.match(mind, /CurrencySelector/);
-  assert.match(mind, /fxRateLine/);
+  assert.match(mind, /FxRateNote/);
   assert.match(mind, /AmountEquiv/);
 });
 

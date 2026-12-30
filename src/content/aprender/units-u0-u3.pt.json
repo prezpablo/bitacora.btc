@@ -72,7 +72,7 @@
           "Define o preço do dia."
         ],
         "correct": 1,
-        "why": "Um nó verifica regras e blocos; nunca faz custódia de fundos de terceiros."
+        "why": "Um nó verifica regras e blocos. Por si só, um nó não guarda suas chaves nem faz custódia dos seus fundos."
       },
       {
         "id": "u0-q4",
@@ -230,7 +230,7 @@
                 "label": "A cadeia apaga o histórico todo mês",
                 "effect": "O que entra na blockchain fica à vista de qualquer pessoa.",
                 "isCorrect": false,
-                "why": "Por isso vale cuidar da privacidade: pseudônimo não é anônimo."
+                "why": "Incorreto: a cadeia não apaga o histórico; o que entra fica registrado e à vista de qualquer pessoa."
               }
             ]
           },
@@ -353,7 +353,7 @@
                 "id": "c",
                 "text": "Reler cada palavra e seu número antes de guardar.",
                 "isTarget": true,
-                "why": "Correto: evita o erro mais comum, uma palavra copiada errado."
+                "why": "Correto: assim você evita copiar uma palavra errado."
               },
               {
                 "id": "d",
@@ -364,7 +364,7 @@
             ]
           },
           "certaintyPrompt": "Quanta certeza você tem sobre esses hábitos?",
-          "summaryWhy": "Sua frase de recuperação é a chave de reserva. Guarde-a em papel ou metal, fora da internet e longe de câmeras."
+          "summaryWhy": "Sua frase de recuperação é a chave de reserva. Guarde-a em papel ou metal, fora da internet e longe de câmeras. Antes de guardar fundos importantes, confira se o seu backup restaura a carteira, usando a função de restauração do aplicativo oficial da sua carteira e nunca um site."
         },
         {
           "id": "u2-s3-donde-guardar",
@@ -402,7 +402,7 @@
             ]
           },
           "certaintyPrompt": "Quanta certeza você tem dessa comparação?",
-          "summaryWhy": "Separar o backup da internet e do telefone diário evita as falhas mais comuns."
+          "summaryWhy": "Separar o backup da internet e do telefone diário evita as falhas mais comuns. Antes de guardar fundos importantes, confira se o seu backup restaura a carteira, usando a função de restauração do aplicativo oficial da sua carteira e nunca um site."
         },
         {
           "id": "u2-s4-plan-respaldo",
@@ -418,7 +418,7 @@
             "items": [
               {
                 "id": "a",
-                "text": "Deixar orientações claras para alguém de confiança sobre onde está o backup e como usá-lo.",
+                "text": "Deixar orientações claras para alguém de confiança sobre onde está o backup e como restaurar a carteira, sem escrever a frase nessas orientações.",
                 "isTarget": true,
                 "why": "Correto: evita que o acesso se perca por falta de instruções."
               },
@@ -470,7 +470,7 @@
                 "id": "a",
                 "text": "Entram em contato primeiro pelo chat sem você ter pedido ajuda.",
                 "isTarget": true,
-                "why": "Sinal de alerta: suporte real não inicia conversas pedindo dados."
+                "why": "Sinal de alerta: se alguém escrever para você primeiro oferecendo ajuda, pare e confira por um canal oficial que você mesmo procurou."
               },
               {
                 "id": "b",
@@ -591,7 +591,7 @@
             "options": [
               {
                 "id": "a",
-                "label": "Criar uma carteira nova com frase nova num aparelho limpo e mover o saldo para lá",
+                "label": "Criar uma carteira nova com frase nova num aparelho limpo, anotar e conferir essa frase, e mover o saldo para um endereço dessa carteira nova",
                 "effect": "Você deixa de usar as chaves comprometidas; uma frase vazada não pode ser «trocada».",
                 "isCorrect": true,
                 "why": "Correto: uma frase exposta fica comprometida para sempre, é preciso migrar para chaves novas."

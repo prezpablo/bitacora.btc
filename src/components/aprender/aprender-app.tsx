@@ -498,7 +498,7 @@ export function AprenderApp() {
         <Suspense fallback={<p role="status">{tCopy(lang, "labLoading")}</p>}>
         <WalletSim
           lang={lang}
-          currency={(progress.phase2?.wallet.currency ?? "USD") as WalletCurrency}
+          currency={(progress.phase2?.wallet.currency ?? "UYU") as WalletCurrency}
           certaintyLabels={labels}
           onCurrency={(currency) =>
             save({

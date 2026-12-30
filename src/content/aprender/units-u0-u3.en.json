@@ -72,7 +72,7 @@
           "Sets the daily price."
         ],
         "correct": 1,
-        "why": "A node verifies rules and blocks; it never custodies anyone's funds."
+        "why": "A node verifies rules and blocks. By itself, a node doesn't store your keys or custody your funds."
       },
       {
         "id": "u0-q4",
@@ -230,7 +230,7 @@
                 "label": "The chain erases history every month",
                 "effect": "Whatever enters the chain stays visible to anyone.",
                 "isCorrect": false,
-                "why": "That is why privacy matters: pseudonymous is not anonymous."
+                "why": "Incorrect: the chain doesn't erase history; what goes in stays recorded and visible to anyone."
               }
             ]
           },
@@ -353,7 +353,7 @@
                 "id": "c",
                 "text": "Double-check every word and its number before storing it.",
                 "isTarget": true,
-                "why": "Right: prevents the most common mistake, a miscopied word."
+                "why": "Right: this way you avoid copying a word incorrectly."
               },
               {
                 "id": "d",
@@ -364,7 +364,7 @@
             ]
           },
           "certaintyPrompt": "How sure are you about these habits?",
-          "summaryWhy": "Your recovery phrase is your backup key. Keep it on paper or metal, offline and away from cameras."
+          "summaryWhy": "Your recovery phrase is your backup key. Keep it on paper or metal, offline and away from cameras. Before storing significant funds, check that your backup restores the wallet, using the restore feature in your wallet's official app and never a website."
         },
         {
           "id": "u2-s3-donde-guardar",
@@ -402,7 +402,7 @@
             ]
           },
           "certaintyPrompt": "How sure are you about this comparison?",
-          "summaryWhy": "Keeping your backup offline and separate from your daily phone prevents the most frequent failures."
+          "summaryWhy": "Keeping your backup offline and separate from your daily phone prevents the most frequent failures. Before storing significant funds, check that your backup restores the wallet, using the restore feature in your wallet's official app and never a website."
         },
         {
           "id": "u2-s4-plan-respaldo",
@@ -418,7 +418,7 @@
             "items": [
               {
                 "id": "a",
-                "text": "Leave clear instructions for a trusted person on where the backup is and how to use it.",
+                "text": "Leave clear instructions for a trusted person on where the backup is and how to restore the wallet, without writing the phrase in those instructions.",
                 "isTarget": true,
                 "why": "Right: prevents access from being lost due to missing guidance."
               },
@@ -470,7 +470,7 @@
                 "id": "a",
                 "text": "They message you first without you asking for help.",
                 "isTarget": true,
-                "why": "Warning sign: real support does not cold-message asking for data."
+                "why": "Warning sign: if someone contacts you first offering help, stop and verify through an official channel that you found yourself."
               },
               {
                 "id": "b",
@@ -591,7 +591,7 @@
             "options": [
               {
                 "id": "a",
-                "label": "Create a new wallet with a new phrase on a clean device and move any balance there",
+                "label": "Create a new wallet with a new phrase on a clean device, write down and check that phrase, and move any balance to an address of that new wallet",
                 "effect": "You stop using the compromised keys; a leaked phrase cannot be “changed”.",
                 "isCorrect": true,
                 "why": "Right: an exposed phrase is compromised forever, so you must migrate to new keys."

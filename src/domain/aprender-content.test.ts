@@ -78,6 +78,28 @@ test("Phase 2 modules keep es/pt/en key parity and Optech source", () => {
   assert.equal(es.modules.walletSim.initialBalancesSats.onchain, 250000);
   assert.equal(es.modules.walletSim.initialBalancesSats.lightning, 80000);
   assert.equal(es.modules.walletSim.currencyConversion.livePriceApi, false);
+  assert.equal(es.modules.walletSim.currencyConversion.defaultCurrency, "UYU");
+  assert.equal(pt.modules.walletSim.currencyConversion.defaultCurrency, "UYU");
+  assert.equal(en.modules.walletSim.currencyConversion.defaultCurrency, "UYU");
+  assert.deepEqual(
+    es.modules.walletSim.currencyConversion.currencies.map((c: { id: string; illustrativePerBtc: number }) => [c.id, c.illustrativePerBtc]),
+    [
+      ["USD", 50000],
+      ["UYU", 2000000],
+      ["ARS", 80000000],
+      ["BRL", 280000],
+      ["MXN", 1000000],
+      ["CLP", 50000000],
+      ["COP", 170000000],
+    ],
+  );
+  const copy = readFileSync(new URL("../content/aprender/copy.ts", import.meta.url), "utf8");
+  assert.match(copy, /Tasa de ejemplo: hoy no pudimos obtener la cotización del día/);
+  assert.match(copy, /Taxa de exemplo: hoje não conseguimos obter a cotação do dia/);
+  assert.match(copy, /Example rate: we could not get today's quote/);
+  assert.match(copy, /Cotización de referencia aproximada del \{fecha\}/);
+  assert.match(copy, /Cotação de referência aproximada de \{fecha\}/);
+  assert.match(copy, /Approximate reference quote from \{fecha\}/);
   assert.deepEqual(
     es.modules.walletSim.currencyConversion.currencies.map((c: { id: string }) => c.id),
     ["USD", "UYU", "ARS", "BRL", "MXN", "CLP", "COP"],
@@ -88,13 +110,13 @@ test("Phase 2 modules keep es/pt/en key parity and Optech source", () => {
   assert.doesNotMatch(blob, /BTC Map oficial|es BTC Map/);
   assert.equal(
     es.modules.quantumExposureLab.scenes[0].options[1].why,
-    "Si ya gastaste desde una dirección, su llave pública quedó visible; volver a usarla deja expuestos los fondos nuevos.",
+    "Si ya gastaste desde una dirección, su llave pública quedó visible; volver a recibir ahí deja más expuestos los fondos nuevos y además daña tu privacidad.",
   );
-  assert.match(pt.modules.quantumExposureLab.scenes[0].options[1].why, /fundos novos/);
-  assert.match(en.modules.quantumExposureLab.scenes[0].options[1].why, /new funds exposed/);
-  assert.equal(es.modules.walletSim.noLiquidityCase.label, "Caso de ejemplo: ruta sin liquidez");
-  assert.equal(pt.modules.walletSim.noLiquidityCase.label, "Caso de exemplo: rota sem liquidez");
-  assert.equal(en.modules.walletSim.noLiquidityCase.label, "Example case: route without liquidity");
+  assert.match(pt.modules.quantumExposureLab.scenes[0].options[1].why, /privacidade/);
+  assert.match(en.modules.quantumExposureLab.scenes[0].options[1].why, /harms your privacy/);
+  assert.equal(es.modules.walletSim.noLiquidityCase.label, "Caso de ejemplo: el pago no encuentra camino");
+  assert.equal(pt.modules.walletSim.noLiquidityCase.label, "Caso de exemplo: o pagamento não encontra caminho");
+  assert.equal(en.modules.walletSim.noLiquidityCase.label, "Example case: the payment can't find a way through");
   assert.doesNotMatch(JSON.stringify(es) + JSON.stringify(pt) + JSON.stringify(en), /Caso real|Real case/);
 });
 
@@ -169,9 +191,12 @@ test("quantum scene 1 opens in plain language in es pt en", () => {
   const pt = readJson("modulos-nuevos-v2.pt.json");
   const en = readJson("modulos-nuevos-v2.en.json");
   assert.match(es.modules.quantumExposureLab.scenes[0].calmIntro, /llave pública sigue escondida detrás de un hash/);
+  assert.match(es.modules.quantumExposureLab.scenes[0].calmIntro, /Taproot/);
   assert.doesNotMatch(es.modules.quantumExposureLab.scenes[0].calmIntro, /Shor|Grover|ECDSA|Schnorr/);
-  assert.match(pt.modules.quantumExposureLab.scenes[0].calmIntro, /chave pública dele continua escondida/);
+  assert.match(pt.modules.quantumExposureLab.scenes[0].calmIntro, /chave pública continua escondida/);
+  assert.match(pt.modules.quantumExposureLab.scenes[0].calmIntro, /Taproot/);
   assert.match(en.modules.quantumExposureLab.scenes[0].calmIntro, /public key stays hidden behind a hash/);
+  assert.match(en.modules.quantumExposureLab.scenes[0].calmIntro, /Taproot/);
 });
 
 test("Aprender copy keeps es/pt/en keys for the new notebook and check strings", () => {

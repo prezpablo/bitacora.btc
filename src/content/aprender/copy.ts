@@ -179,8 +179,12 @@ export const APRENDER_COPY: Record<
     exampleTitle: string;
     exampleWarning: string;
     fxRateLine: string;
+    fxDailyBefore: string;
+    fxDailyAfter: string;
+    fxStaticRates: string;
     reviewRight: string;
     reviewWrong: string;
+    correctOption: string;
     routeAria: string;
     hopNoLiquidity: string;
     hopNotSent: string;
@@ -352,7 +356,7 @@ export const APRENDER_COPY: Record<
     lnBridge: "Nodo puente",
     lnMerchant: "Comercio",
     lnHop: "Salto {n}",
-    lnSimulateFail: "Probar una ruta sin liquidez",
+    lnSimulateFail: "Probar un pago que no encuentra camino",
     lnFailSafe: "El pago falló de forma segura. No se perdieron sats.",
     lnBefore: "Antes del pago",
     lnAfter: "Después del pago",
@@ -367,7 +371,7 @@ export const APRENDER_COPY: Record<
     walletSee1: "Ver 1 confirmación",
     walletSee6: "Ver 6 confirmaciones",
     walletPaid: "Pago liquidado al instante",
-    walletFailed: "Pago no enviado · sin liquidez en ruta",
+    walletFailed: "El pago no encontró camino.",
     walletReset: "Reiniciar saldos de ejemplo",
     walletQuestions: "Preguntas de verificación",
     walletNoInputs: "Solo hay destinatarios y facturas de ejemplo. No hay campos para frases, claves ni direcciones reales.",
@@ -381,8 +385,9 @@ export const APRENDER_COPY: Record<
     checkAnswer: "Comprobar respuesta",
     walletNeedAnswer: "Elegí una opción antes de comprobar la respuesta.",
     walletInsufficient: "El saldo de ejemplo no alcanza para este envío y su tarifa. Probá con otro destinatario o reiniciá los saldos.",
-    walletFailedLocal: "Pago no enviado · tu liquidez saliente no alcanza",
-    walletFailedLocalLead: "Esta factura supera tu liquidez saliente de ejemplo, así que el pago no sale. Tus sats siguen intactos en tu canal.",
+    walletFailedLocal: "Pago no enviado",
+    walletFailedLocalLead:
+      "No tenés suficientes sats disponibles en tu billetera Lightning para este pago y su comisión. El pago no se envió. Tus sats siguen en tu billetera.",
     walletHops: "Saltos: {n}",
     feeEtaNote: "(ejemplo; depende de la congestión)",
     confirmNote: "1 confirmación = tu transacción entró en un bloque. Esperar 6 es una costumbre, no una regla del protocolo.",
@@ -401,10 +406,16 @@ export const APRENDER_COPY: Record<
     exampleTitle: "Datos de ejemplo",
     exampleWarning: "usá solo destinatarios y facturas prearmados; nunca ingreses tu frase, claves ni direcciones reales.",
     fxRateLine: "{sats} sats = {local} · Tasa ilustrativa de ejemplo (1 ₿ = {btcLocal} · no es cotización de mercado)",
+    fxDailyBefore: "Cotización de referencia aproximada del {fecha} · ",
+    fxDailyAfter:
+      " · se actualiza una vez por día. Solo para aprender: no es una recomendación de compra ni de venta.",
+    fxStaticRates:
+      "Tasa de ejemplo: hoy no pudimos obtener la cotización del día. Solo para aprender: no es una recomendación de compra ni de venta.",
     reviewRight: "Correcta",
     reviewWrong: "Revisá esta opción",
+    correctOption: "Opción correcta",
     routeAria: "Ruta del pago de ejemplo",
-    hopNoLiquidity: "Sin liquidez",
+    hopNoLiquidity: "No puede pasar el pago",
     hopNotSent: "No enviado",
     labLoading: "Cargando…",
     findingsEmpty: "Todavía no sellaste hallazgos. Abrí una escena y verificá tu respuesta.",
@@ -436,7 +447,8 @@ export const APRENDER_COPY: Record<
     walletWhatIfOverResult: "El saldo de ejemplo no alcanza. El envío no sale y tus sats de ejemplo siguen igual.",
     walletWhatIfFeeResult: "Tarifa baja: {low} sats. Tarifa alta: {high} sats. La comisión depende del tamaño, no del monto.",
     walletWhatIfBigOk: "La compra grande de ejemplo se pagó. Tu liquidez saliente bajó.",
-    walletWhatIfBigFail: "La compra grande de ejemplo no sale: tu liquidez saliente no alcanza. Tus sats siguen en el canal.",
+    walletWhatIfBigFail:
+      "La compra grande de ejemplo no sale. No tenés suficientes sats disponibles en tu billetera Lightning para este pago y su comisión. Tus sats siguen en tu billetera.",
     quantumTapHint: "Tocá cada dirección para ver qué se ve en la cadena.",
     quantumRevealHidden: "Llave pública escondida detrás de un hash.",
     quantumRevealVisible: "Llave pública visible en la cadena.",
@@ -573,7 +585,7 @@ export const APRENDER_COPY: Record<
     lnBridge: "Nó ponte",
     lnMerchant: "Comércio",
     lnHop: "Salto {n}",
-    lnSimulateFail: "Testar uma rota sem liquidez",
+    lnSimulateFail: "Testar um pagamento que não encontra caminho",
     lnFailSafe: "O pagamento falhou com segurança. Nenhum sat foi perdido.",
     lnBefore: "Antes do pagamento",
     lnAfter: "Depois do pagamento",
@@ -588,7 +600,7 @@ export const APRENDER_COPY: Record<
     walletSee1: "Ver 1 confirmação",
     walletSee6: "Ver 6 confirmações",
     walletPaid: "Pagamento liquidado na hora",
-    walletFailed: "Pagamento não enviado · sem liquidez na rota",
+    walletFailed: "O pagamento não encontrou caminho.",
     walletReset: "Reiniciar saldos de exemplo",
     walletQuestions: "Perguntas de verificação",
     walletNoInputs: "Só há destinatários e faturas de exemplo. Não há campos para frases, chaves nem endereços reais.",
@@ -602,8 +614,9 @@ export const APRENDER_COPY: Record<
     checkAnswer: "Conferir resposta",
     walletNeedAnswer: "Escolha uma opção antes de conferir a resposta.",
     walletInsufficient: "O saldo de exemplo não é suficiente para este envio e sua taxa. Tente outro destinatário ou reinicie os saldos.",
-    walletFailedLocal: "Pagamento não enviado · sua liquidez de saída não alcança",
-    walletFailedLocalLead: "Esta fatura supera sua liquidez de saída de exemplo, então o pagamento não sai. Seus sats continuam intactos no seu canal.",
+    walletFailedLocal: "Pagamento não enviado",
+    walletFailedLocalLead:
+      "Você não tem sats suficientes disponíveis na sua carteira Lightning para este pagamento e sua taxa. O pagamento não foi enviado. Seus sats continuam na sua carteira.",
     walletHops: "Saltos: {n}",
     feeEtaNote: "(exemplo; depende do congestionamento)",
     confirmNote: "1 confirmação = sua transação entrou em um bloco. Esperar 6 é um costume, não uma regra do protocolo.",
@@ -622,10 +635,16 @@ export const APRENDER_COPY: Record<
     exampleTitle: "Dados de exemplo",
     exampleWarning: "use só destinatários e faturas prontos; nunca digite sua frase, chaves nem endereços reais.",
     fxRateLine: "{sats} sats = {local} · Taxa ilustrativa de exemplo (1 ₿ = {btcLocal} · não é cotação de mercado)",
+    fxDailyBefore: "Cotação de referência aproximada de {fecha} · ",
+    fxDailyAfter:
+      " · atualiza uma vez por dia. Só para aprender: não é uma recomendação de compra nem de venda.",
+    fxStaticRates:
+      "Taxa de exemplo: hoje não conseguimos obter a cotação do dia. Só para aprender: não é uma recomendação de compra nem de venda.",
     reviewRight: "Correta",
     reviewWrong: "Revise esta opção",
+    correctOption: "Opção correta",
     routeAria: "Rota do pagamento de exemplo",
-    hopNoLiquidity: "Sem liquidez",
+    hopNoLiquidity: "Não consegue repassar o pagamento",
     hopNotSent: "Não enviado",
     labLoading: "Carregando…",
     findingsEmpty: "Você ainda não selou descobertas. Abra uma cena e verifique sua resposta.",
@@ -657,7 +676,8 @@ export const APRENDER_COPY: Record<
     walletWhatIfOverResult: "O saldo de exemplo não alcança. O envio não sai e seus sats de exemplo continuam iguais.",
     walletWhatIfFeeResult: "Taxa baixa: {low} sats. Taxa alta: {high} sats. A taxa depende do tamanho, não do valor.",
     walletWhatIfBigOk: "A compra grande de exemplo foi paga. Sua liquidez de saída diminuiu.",
-    walletWhatIfBigFail: "A compra grande de exemplo não sai: sua liquidez de saída não alcança. Seus sats continuam no canal.",
+    walletWhatIfBigFail:
+      "A compra grande de exemplo não sai. Você não tem sats suficientes disponíveis na sua carteira Lightning para este pagamento e sua taxa. Seus sats continuam na sua carteira.",
     quantumTapHint: "Toque cada endereço para ver o que aparece na cadeia.",
     quantumRevealHidden: "Chave pública escondida atrás de um hash.",
     quantumRevealVisible: "Chave pública visível na cadeia.",
@@ -794,7 +814,7 @@ export const APRENDER_COPY: Record<
     lnBridge: "Bridge node",
     lnMerchant: "Merchant",
     lnHop: "Hop {n}",
-    lnSimulateFail: "Try a route without liquidity",
+    lnSimulateFail: "Try a payment that can't find a way through",
     lnFailSafe: "The payment failed safely. No sats were lost.",
     lnBefore: "Before the payment",
     lnAfter: "After the payment",
@@ -809,7 +829,7 @@ export const APRENDER_COPY: Record<
     walletSee1: "See 1 confirmation",
     walletSee6: "See 6 confirmations",
     walletPaid: "Payment settled instantly",
-    walletFailed: "Payment not sent · no liquidity on the route",
+    walletFailed: "The payment couldn't find a way through.",
     walletReset: "Reset example balances",
     walletQuestions: "Verification questions",
     walletNoInputs: "Only example recipients and invoices are shown. There are no fields for phrases, keys, or real addresses.",
@@ -823,8 +843,9 @@ export const APRENDER_COPY: Record<
     checkAnswer: "Check answer",
     walletNeedAnswer: "Choose an option before checking the answer.",
     walletInsufficient: "The example balance isn't enough for this send and its fee. Try another recipient or reset the example balances.",
-    walletFailedLocal: "Payment not sent · your outbound liquidity is not enough",
-    walletFailedLocalLead: "This invoice exceeds your example outbound liquidity, so the payment doesn't go out. Your sats stay safe in your channel.",
+    walletFailedLocal: "Payment not sent",
+    walletFailedLocalLead:
+      "You don't have enough sats available in your Lightning wallet for this payment and its fee. The payment was not sent. Your sats are still in your wallet.",
     walletHops: "Hops: {n}",
     feeEtaNote: "(example; depends on congestion)",
     confirmNote: "1 confirmation = your transaction entered a block. Waiting for 6 is a custom, not a protocol rule.",
@@ -843,10 +864,16 @@ export const APRENDER_COPY: Record<
     exampleTitle: "Example data",
     exampleWarning: "use only the prepared recipients and invoices; never enter your phrase, keys, or real addresses.",
     fxRateLine: "{sats} sats = {local} · Illustrative example rate (1 ₿ = {btcLocal} · not a market quote)",
+    fxDailyBefore: "Approximate reference quote from {fecha} · ",
+    fxDailyAfter:
+      " · updates once a day. For learning only: it is not a buy or sell recommendation.",
+    fxStaticRates:
+      "Example rate: we could not get today's quote. For learning only: it is not a buy or sell recommendation.",
     reviewRight: "Correct",
     reviewWrong: "Review this option",
+    correctOption: "Correct option",
     routeAria: "Example payment route",
-    hopNoLiquidity: "No liquidity",
+    hopNoLiquidity: "Can't pass the payment along",
     hopNotSent: "Not sent",
     labLoading: "Loading…",
     findingsEmpty: "You haven't sealed any findings yet. Open a scene and check your answer.",
@@ -878,7 +905,8 @@ export const APRENDER_COPY: Record<
     walletWhatIfOverResult: "The example balance is not enough. The send does not go out, and your example sats stay the same.",
     walletWhatIfFeeResult: "Low fee: {low} sats. High fee: {high} sats. The fee depends on size, not on the amount.",
     walletWhatIfBigOk: "The example big purchase was paid. Your outbound liquidity went down.",
-    walletWhatIfBigFail: "The example big purchase does not go out: your outbound liquidity is not enough. Your sats stay in the channel.",
+    walletWhatIfBigFail:
+      "The example big purchase does not go through. You don't have enough sats available in your Lightning wallet for this payment and its fee. Your sats are still in your wallet.",
     quantumTapHint: "Tap each address to see what shows on the chain.",
     quantumRevealHidden: "Public key hidden behind a hash.",
     quantumRevealVisible: "Public key visible on the chain.",

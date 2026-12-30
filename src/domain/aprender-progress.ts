@@ -62,14 +62,14 @@ export const Phase2ProgressSchema = z
     lightning: z.record(z.string().max(40), LabSealSchema).default({}),
     wallet: z
       .object({
-        currency: z.enum(["USD", "UYU", "ARS", "BRL", "MXN", "CLP", "COP"]).default("USD"),
+        currency: z.enum(["USD", "UYU", "ARS", "BRL", "MXN", "CLP", "COP"]).default("UYU"),
         questions: z.record(z.string().max(24), WalletQuestionSchema).default({}),
         onchainTried: z.array(z.string().max(24)).max(8).default([]),
         lightningTried: z.array(z.string().max(24)).max(8).default([]),
       })
       .strict()
       .default({
-        currency: "USD",
+        currency: "UYU",
         questions: {},
         onchainTried: [],
         lightningTried: [],
@@ -186,7 +186,7 @@ export function emptyPhase2(): Phase2Progress {
   return {
     quantum: {},
     lightning: {},
-    wallet: { currency: "USD", questions: {}, onchainTried: [], lightningTried: [] },
+    wallet: { currency: "UYU", questions: {}, onchainTried: [], lightningTried: [] },
   };
 }
 
@@ -363,7 +363,7 @@ export function phase2Used(phase2: Phase2Progress | undefined): boolean {
     Object.keys(phase2.wallet.questions).length > 0 ||
     phase2.wallet.onchainTried.length > 0 ||
     phase2.wallet.lightningTried.length > 0 ||
-    phase2.wallet.currency !== "USD"
+    phase2.wallet.currency !== "UYU"
   );
 }
 
