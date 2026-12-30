@@ -28,6 +28,7 @@ import {
   learnSectionInPort,
   navLabel,
   navUnderline,
+  navUnderlineForLocation,
   roomHub,
   sectionInPort,
   sectionLabel,
@@ -251,6 +252,44 @@ test("every Aprender tab underlines Aprender and lights its own chip", () => {
   assert.match(header, /SPY_SECTION_IDS/);
   assert.match(header, /sectionInPort/);
   assert.doesNotMatch(header, /spyOf\(hashId\) === "aprender"/);
+});
+
+test("?aprender= underlines Aprender even when the hash is empty", () => {
+  // El subrayado viejo solo mira el hash: sin hash queda Mapa.
+  assert.equal(navUnderline(""), "mapa");
+  // En un área corta el spy puede cruzar Comunidad; la URL de Aprender manda.
+  assert.equal(
+    spyOf(
+      sectionInPort(
+        [
+          { id: "aprender", top: 130, bottom: 228 },
+          { id: "comunidad", top: 253, bottom: 4461 },
+        ],
+        118,
+      ),
+    ),
+    "comunidad",
+  );
+  assert.equal(navUnderlineForLocation("", "?aprender=lecturas&paso=2"), "aprender");
+  assert.equal(navUnderlineForLocation("", "aprender=laboratorio&paso=2"), "aprender");
+  assert.equal(navUnderlineForLocation("", "?aprender=cuaderno&paso=1"), "aprender");
+  assert.equal(navUnderlineForLocation("", "?aprender=laboratorio"), "aprender");
+  assert.equal(navUnderlineForLocation("", "?lang=es"), "mapa");
+  assert.equal(navUnderlineForLocation("#historia", ""), "aprender");
+  assert.equal(
+    spyOf(
+      sectionInPort(
+        [
+          { id: "mapa", top: -690, bottom: 70 },
+          { id: "aprender", top: 96, bottom: 3284 },
+        ],
+        118,
+      ),
+    ),
+    "aprender",
+  );
+  const header = readFileSync(new URL("../components/site-header.tsx", import.meta.url), "utf8");
+  assert.match(header, /navUnderlineForLocation/);
 });
 
 test("#historia underlines Aprender, not Mapa", () => {

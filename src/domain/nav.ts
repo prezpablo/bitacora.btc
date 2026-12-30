@@ -350,6 +350,19 @@ export function navUnderline(hash: string, legal = false): string {
   return spyOf(id) || "mapa";
 }
 
+/**
+ * `?aprender=` abre un área o un paso y el hash puede seguir vacío.
+ * Sin hash, el subrayado viejo cae en Mapa.
+ */
+export function navUnderlineForLocation(hash: string, search = "", legal = false): string {
+  if (!legal) {
+    const raw = search.startsWith("?") ? search.slice(1) : search;
+    const area = new URLSearchParams(raw).get("aprender");
+    if (area === "cuaderno" || area === "lecturas" || area === "laboratorio") return "aprender";
+  }
+  return navUnderline(hash, legal);
+}
+
 /** La sección de Aprender que cruza la línea de lectura. Vacío si ninguna está a la vista. */
 export function learnSectionInPort(
   rows: readonly { id: string; top: number; bottom: number }[],
