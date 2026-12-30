@@ -9,17 +9,27 @@ export function HashOnboarding({
   lang,
   open,
   replay,
+  step: stepProp,
+  onStep,
   onComplete,
   onClose,
 }: {
   lang: AppLang;
   open: boolean;
   replay: boolean;
+  step?: number;
+  onStep?: (step: number) => void;
   onComplete: () => void;
   onClose: () => void;
 }) {
   const screens = ONBOARDING_SCREENS[lang];
-  const [step, setStep] = useState(0);
+  const [innerStep, setInnerStep] = useState(0);
+  const step = stepProp ?? innerStep;
+  const setStep = (next: number | ((cur: number) => number)) => {
+    const value = typeof next === "function" ? next(step) : next;
+    if (onStep) onStep(value);
+    else setInnerStep(value);
+  };
   const [text, setText] = useState(EXAMPLE);
   const [hash, setHash] = useState("");
   const [prevHash, setPrevHash] = useState("");
@@ -27,7 +37,6 @@ export function HashOnboarding({
   const [announce, setAnnounce] = useState("");
   const headingRef = useRef<HTMLHeadingElement>(null);
   const helpId = useId();
-  const titleId = useId();
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -79,7 +88,7 @@ export function HashOnboarding({
     <section
       id="antes-de-empezar"
       className="ap-card space-y-4"
-      aria-labelledby={titleId}
+      aria-labelledby="antes-de-empezar-title"
       data-onboarding=""
     >
       <ol className="flex flex-wrap gap-2" aria-label={tCopy(lang, "beforeStart")}>
@@ -96,7 +105,7 @@ export function HashOnboarding({
         ))}
       </ol>
       <h3
-        id={titleId}
+        id="antes-de-empezar-title"
         ref={headingRef}
         tabIndex={-1}
         className="font-display text-xl font-bold"

@@ -91,7 +91,7 @@ export function SeoFaq({ lang }: { lang: AppLang }) {
   const rows = FAQ[lang];
   return (
     <section id="faq-seo" className="scroll-mt-[var(--header-offset)] space-y-3" aria-labelledby="faq-seo-title">
-      <h2 id="faq-seo-title" className="font-display text-2xl font-medium tracking-tight text-foreground">
+      <h2 id="faq-seo-title" tabIndex={-1} className="font-display text-2xl font-medium tracking-tight text-foreground">
         {COPY[lang].faqTitle}
       </h2>
       <dl className="space-y-3">

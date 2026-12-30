@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Desk } from "@/components/dashboard/desk";
 import { getEventHtml } from "@/infrastructure/server-fns";
-import { retainLangSearch } from "@/lib/locale";
+import { retainHomeSearch } from "@/domain/aprender-nav";
 
 export const Route = createFileRoute("/")({
-  validateSearch: retainLangSearch,
+  validateSearch: retainHomeSearch,
   loader: () => getEventHtml(),
   component: Home,
 });

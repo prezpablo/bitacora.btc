@@ -130,7 +130,7 @@ export function MiningBlock() {
   return (
     <div className="space-y-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
       <div>
-        <h2 className="font-display text-2xl font-medium tracking-tight text-foreground sm:text-3xl">{t("mineTitle")}</h2>
+        <h2 id="minado-title" tabIndex={-1} className="font-display text-2xl font-medium tracking-tight text-foreground sm:text-3xl">{t("mineTitle")}</h2>
         <p className="mt-1 max-w-2xl text-base text-pretty text-muted-foreground">{t("mineLead")}</p>
       </div>
       {stepsOn ? (

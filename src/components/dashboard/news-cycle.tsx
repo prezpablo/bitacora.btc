@@ -68,7 +68,7 @@ export function NewsCycle({ data, fetching = false }: { data: PulsePayload | nul
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="flex items-center gap-2 text-base font-medium text-foreground">
+          <h2 id="pulso-title" tabIndex={-1} className="flex items-center gap-2 text-base font-medium text-foreground">
             <Radio className="size-4 text-long" aria-hidden="true" />
             {t("pulseTitle")}
           </h2>

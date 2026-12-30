@@ -5,12 +5,16 @@ import { useT, type CopyKey } from "@/lib/i18n";
 import { roomPortTop, scrollDeskTo } from "@/lib/desk-scroll";
 import { cn } from "@/lib/utils";
 
-/** El clic de la barra escribe el hash con replaceState. El router no siempre se entera. */
+/**
+ * El hash no viaja al servidor. El primer pintado queda vacío, igual que el SSR,
+ * y recién después se lee `location.hash`. El clic de la barra escribe el hash
+ * con replaceState; el router no siempre se entera.
+ */
 function useDeskHash() {
   const routeHash = useRouterState({
     select: (s) => String(s.location.hash || "").replace(/^#/, ""),
   });
-  const [hash, setHash] = useState(routeHash);
+  const [hash, setHash] = useState("");
   useEffect(() => {
     const read = () => setHash(window.location.hash.replace(/^#/, ""));
     read();
@@ -23,7 +27,7 @@ function useDeskHash() {
   }, []);
   useEffect(() => {
     const fromRoute = String(routeHash || "").replace(/^#/, "");
-    const fromWindow = window.location.hash.replace(/^#/, "");
+    const fromWindow = typeof window === "undefined" ? "" : window.location.hash.replace(/^#/, "");
     setHash(fromWindow || fromRoute);
   }, [routeHash]);
   return hash;

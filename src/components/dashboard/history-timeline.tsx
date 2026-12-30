@@ -10,7 +10,7 @@ export function HistoryTimeline() {
   return (
     <section className="space-y-5">
       <div>
-        <h2 className="font-display text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
+        <h2 id="historia-title" tabIndex={-1} className="font-display text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
           {t("historyTitle")}
         </h2>
         <p className="mt-1 max-w-2xl text-base text-pretty text-muted-foreground">{t("historyLead")}</p>
