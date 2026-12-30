@@ -31,7 +31,7 @@ export function reachedCardIds(progress: AprenderProgress, cards: readonly Album
 }
 
 export function sceneUnlocked(progress: AprenderProgress, sceneId: string): boolean {
-  if (!progress.onboarding.hashSeen || !progress.u0.done) return false;
+  if (!progress.u0.done) return false;
   const order = [...U1_SCENES, ...U2_SCENES, ...U3_SCENES];
   const idx = order.indexOf(sceneId);
   if (idx <= 0) return true;

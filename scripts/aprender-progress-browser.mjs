@@ -51,7 +51,7 @@ await context.addInitScript(() => {
 const page = await context.newPage();
 
 try {
-  await page.goto(`${origin}/?aprender=cuaderno&paso=1`, { waitUntil: "networkidle" });
+  await page.goto(`${origin}/?aprender=cuaderno&paso=antes`, { waitUntil: "networkidle" });
   await finishOnboarding(page);
   await page.goto(`${origin}/?aprender=cuaderno&paso=1`, { waitUntil: "networkidle" });
   await page.waitForFunction(() => {

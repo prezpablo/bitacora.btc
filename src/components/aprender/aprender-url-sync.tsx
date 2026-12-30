@@ -60,7 +60,7 @@ export function AprenderUrlSync() {
     const headingId = headingIdForPlace(place);
     if (!first && headingId && nearHeading(headingId)) return;
     if (first && hash && nearHeading(hash)) return;
-    const target = place.area === "lecturas" ? hash : hash === "laboratorio" ? "laboratorio" : hash;
+    const target = place.kind === "area" && place.area === "lecturas" ? hash : hash === "laboratorio" ? "laboratorio" : hash;
     if (target) scrollDeskTo(target);
   }, [hydrated, place]);
 

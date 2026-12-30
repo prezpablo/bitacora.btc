@@ -48,16 +48,19 @@ export const SCENE_IDS: readonly string[] = [...U1_SCENES, ...U2_SCENES, ...U3_S
 
 export type AprenderHub = { kind: "hub" };
 
+export type AprenderAlbum = { kind: "album" };
+
 export type AprenderPlace =
   | AprenderHub
-  | { kind: "area"; area: "cuaderno"; paso?: 1 | 2 | 3 | 4; escena?: string; mitos?: true; lab?: CuadernoLab }
+  | AprenderAlbum
+  | { kind: "area"; area: "cuaderno"; paso?: 1 | 2 | 3 | 4; antes?: true; escena?: string; mitos?: true; lab?: CuadernoLab }
   | { kind: "area"; area: "lecturas"; paso?: 1 | 2 | 3 | 4 | 5 }
   | { kind: "area"; area: "laboratorio"; paso?: 0 | 1 | 2 | 3 | 4 };
 
 export type HomeSearch = {
   lang?: AppLang;
-  aprender?: AprenderArea;
-  paso?: number;
+  aprender?: AprenderArea | "album";
+  paso?: number | "antes";
   escena?: string;
   mitos?: 1;
   lab?: CuadernoLab;
@@ -72,7 +75,7 @@ const SCENE_SET = new Set<string>(SCENE_IDS);
 /** Hash público → lugar de Aprender. `#faq-seo` queda en Qué es Bitácora. */
 export const LEGACY_HASH_PLACE: Readonly<Record<string, AprenderPlace>> = {
   aprender: { kind: "hub" },
-  cuaderno: { kind: "area", area: "cuaderno" },
+  cuaderno: { kind: "area", area: "cuaderno", antes: true },
   conciencia: { kind: "area", area: "lecturas", paso: 1 },
   "faq-seo": { kind: "area", area: "lecturas", paso: 1 },
   historia: { kind: "area", area: "lecturas", paso: 2 },
@@ -118,6 +121,7 @@ export function lecturaByHash(hash: string) {
 
 export function hashForPlace(place: AprenderPlace): string {
   if (place.kind === "hub") return "aprender";
+  if (place.kind === "album") return "album";
   if (place.area === "cuaderno") return "cuaderno";
   if (place.area === "laboratorio") return "laboratorio";
   if (place.paso) return lecturaByPaso(place.paso)?.hash ?? "aprender";
@@ -126,7 +130,9 @@ export function hashForPlace(place: AprenderPlace): string {
 
 export function headingIdForPlace(place: AprenderPlace): string | null {
   if (place.kind === "hub") return "aprender-hub-title";
+  if (place.kind === "album") return "album-21-title";
   if (place.area === "cuaderno") {
+    if (place.antes) return "antes-de-empezar-title";
     if (place.escena) return `escena-title-${place.escena}`;
     if (place.mitos) return "mitos-title";
     if (place.lab === "quantum") return "cuantica-title";
@@ -157,9 +163,12 @@ export function parseAprenderPlace(raw: Record<string, unknown> | null | undefin
   if (!raw) return { kind: "hub" };
   const areaRaw = asString(raw.aprender);
   if (!areaRaw) return { kind: "hub" };
+  if (areaRaw === "album") return { kind: "album" };
   if (!isAprenderArea(areaRaw)) return { kind: "hub" };
 
-  const hasPaso = raw.paso !== undefined && raw.paso !== null && raw.paso !== "";
+  const pasoRaw = asString(raw.paso);
+  const antes = areaRaw === "cuaderno" && pasoRaw === "antes";
+  const hasPaso = raw.paso !== undefined && raw.paso !== null && raw.paso !== "" && !antes;
   const paso = hasPaso ? asPaso(raw.paso) : null;
   if (hasPaso && (paso === null || !pasoAllowed(areaRaw, paso))) return { kind: "hub" };
 
@@ -181,6 +190,7 @@ export function parseAprenderPlace(raw: Record<string, unknown> | null | undefin
   return {
     kind: "area",
     area: "cuaderno",
+    ...(antes ? { antes: true as const } : {}),
     ...(paso ? { paso: paso as 1 | 2 | 3 | 4 } : {}),
     ...(escena ? { escena } : {}),
     ...(mitos ? { mitos } : {}),
@@ -204,8 +214,13 @@ export function searchFromPlace(place: AprenderPlace, lang?: AppLang | null): Ho
   const next: HomeSearch = {};
   if (lang) next.lang = lang;
   if (place.kind === "hub") return next;
+  if (place.kind === "album") {
+    next.aprender = "album";
+    return next;
+  }
   next.aprender = place.area;
-  if (place.paso !== undefined) next.paso = place.paso;
+  if (place.area === "cuaderno" && place.antes) next.paso = "antes";
+  else if (place.paso !== undefined) next.paso = place.paso;
   if (place.area === "cuaderno") {
     if (place.escena) next.escena = place.escena;
     if (place.mitos) next.mitos = 1;
@@ -275,17 +290,25 @@ export function cuadernoStepFromPlace(place: AprenderPlace): number {
 }
 
 export function placeOpensOnboarding(place: AprenderPlace): boolean {
-  return place.kind === "area" && place.area === "cuaderno" && place.paso === 1;
+  return place.kind === "area" && place.area === "cuaderno" && Boolean(place.antes);
+}
+
+export function cuadernoDisplayStep(place: AprenderPlace): number | null {
+  if (place.kind !== "area" || place.area !== "cuaderno") return null;
+  if (place.antes) return 1;
+  if (place.paso) return place.paso + 1;
+  return null;
 }
 
 export function placeIsStep(place: AprenderPlace): boolean {
+  if (place.kind === "album") return true;
   if (place.kind !== "area") return false;
   if (place.paso !== undefined) return true;
-  return place.area === "cuaderno" && Boolean(place.escena || place.mitos || place.lab);
+  return place.area === "cuaderno" && Boolean(place.antes || place.escena || place.mitos || place.lab);
 }
 
 export function placeIsInside(place: AprenderPlace): boolean {
-  return place.kind === "area";
+  return place.kind === "area" || place.kind === "album";
 }
 
 /** Vecinos del paso actual. Laboratorio: entrada, parada 0, luego 1–4. */
@@ -299,9 +322,15 @@ export function neighborPlaces(place: AprenderPlace): { prev: AprenderPlace | nu
     };
   }
   if (place.area === "cuaderno") {
+    if (place.antes) {
+      return {
+        prev: null,
+        next: { kind: "area", area: "cuaderno", paso: 1 },
+      };
+    }
     const paso = place.paso ?? 1;
     return {
-      prev: paso > 1 ? { kind: "area", area: "cuaderno", paso: (paso - 1) as 1 | 2 | 3 | 4 } : { kind: "area", area: "cuaderno" },
+      prev: paso > 1 ? { kind: "area", area: "cuaderno", paso: (paso - 1) as 1 | 2 | 3 | 4 } : { kind: "area", area: "cuaderno", antes: true },
       next: paso < 4 ? { kind: "area", area: "cuaderno", paso: (paso + 1) as 1 | 2 | 3 | 4 } : null,
     };
   }

@@ -18,6 +18,7 @@ export function CuriosityDoors({
   onSkip,
   onPlacement,
   onOpenScene,
+  quizOnly = false,
 }: {
   lang: AppLang;
   unlocked: boolean;
@@ -28,6 +29,7 @@ export function CuriosityDoors({
   onSkip: () => void;
   onPlacement: (score: number) => void;
   onOpenScene: (id: string) => void;
+  quizOnly?: boolean;
 }) {
   const pack = unitsFor(lang);
   const [answers, setAnswers] = useState<Record<string, number>>({});
@@ -55,6 +57,8 @@ export function CuriosityDoors({
 
   return (
     <section className="space-y-4" id="puertas" aria-labelledby="puertas-title">
+      {quizOnly ? null : (
+        <>
       <h3 id="puertas-title" className="font-display text-lg font-bold">
         {tCopy(lang, "doorsTitle")}
       </h3>
@@ -109,6 +113,8 @@ export function CuriosityDoors({
           </button>
         </p>
       ) : null}
+        </>
+      )}
       <div className="ap-card space-y-3">
         <h4 className="font-bold">{tCopy(lang, "placement")}</h4>
         <p className="ap-measure">{tCopy(lang, "placementLead")}</p>

@@ -9,6 +9,7 @@ import {
 } from "@/domain/aprender-progress";
 import { LECTURAS, type AprenderPlace } from "@/domain/aprender-nav";
 import type { AppLang } from "@/lib/locale";
+import { tCopy } from "@/content/aprender/copy";
 import { COPY } from "@/lib/i18n";
 
 export type HubStep = {
@@ -37,17 +38,27 @@ function unitDone(progress: AprenderProgress, scenes: readonly string[]) {
 export function cuadernoSteps(lang: AppLang, progress: AprenderProgress): HubStep[] {
   const pack = unitsFor(lang);
   const done = [
+    progress.onboarding.hashSeen,
     progress.u0.done,
     unitDone(progress, U1_SCENES) && Boolean(progress.u1Check?.passed),
     unitDone(progress, U2_SCENES),
     unitDone(progress, U3_SCENES),
   ];
-  const titles = [pack.u0.title, pack.units[0]?.title, pack.units[1]?.title, pack.units[2]?.title];
+  const titles = [
+    tCopy(lang, "beforeStart"),
+    pack.u0.title,
+    pack.units[0]?.title,
+    pack.units[1]?.title,
+    pack.units[2]?.title,
+  ];
   return titles.map((label, index) => ({
-    key: `u${index}`,
-    label: label ?? `U${index}`,
+    key: index === 0 ? "antes" : `u${index - 1}`,
+    label: label ?? `U${index - 1}`,
     done: Boolean(done[index]),
-    place: { kind: "area", area: "cuaderno", paso: (index + 1) as 1 | 2 | 3 | 4 },
+    place:
+      index === 0
+        ? { kind: "area", area: "cuaderno", antes: true }
+        : { kind: "area", area: "cuaderno", paso: index as 1 | 2 | 3 | 4 },
   }));
 }
 
@@ -104,12 +115,12 @@ export function hubCards(lang: AppLang, progress: AprenderProgress): HubCardMode
       area: "cuaderno",
       title: COPY[lang].aprenderCuaderno,
       lead: COPY[lang].aprenderCuadernoLead,
-      meta: COPY[lang].aprenderPasos.replace("{n}", "4"),
+      meta: COPY[lang].aprenderPasos.replace("{n}", "5"),
       steps: cuaderno,
       done: cuadernoDone,
-      total: 4,
+      total: 5,
       started: cuadernoDone > 0 || progress.onboarding.hashSeen || progress.u0.done,
-      continuePlace: firstOpen(cuaderno, { kind: "area", area: "cuaderno", paso: 1 }),
+      continuePlace: firstOpen(cuaderno, { kind: "area", area: "cuaderno", antes: true }),
     },
     {
       area: "lecturas",

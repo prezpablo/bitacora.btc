@@ -22,6 +22,7 @@ export function AprenderShell({
   const inside = placeIsInside(place);
   const step = placeIsStep(place);
   const lectura = place.kind === "area" && place.area === "lecturas" && place.paso ? lecturaByPaso(place.paso) : null;
+  const showStepNav = place.kind === "area" && (place.paso !== undefined || Boolean(place.area === "cuaderno" && place.antes));
   const read = lectura ? lecturaRead(progress, lectura.id) : false;
 
   return (
@@ -42,7 +43,7 @@ export function AprenderShell({
               </button>
             </p>
           ) : null}
-          {step ? <AprenderStepNav place={place} /> : null}
+          {showStepNav ? <AprenderStepNav place={place} /> : null}
         </div>
       ) : null}
     </div>

@@ -57,7 +57,7 @@ export function DeskLlegar({
         </div>
         <AprenderUrlSync />
         <AprenderShell place={place} progress={progress} ready={ready} onSave={save}>
-          {place.kind === "area" && place.area !== "lecturas" ? <AprenderApp /> : null}
+          {place.kind === "album" || (place.kind === "area" && place.area !== "lecturas") ? <AprenderApp /> : null}
           {showLectura(1) ? (
             <section id="conciencia" className="scroll-mt-[var(--header-offset)] space-y-4">
               <ConcienciaBlock />

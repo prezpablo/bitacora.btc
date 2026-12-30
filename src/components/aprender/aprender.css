@@ -749,6 +749,18 @@
   --ap-measure: 68ch;
   --ap-leading-body: 1.618;
 }
+.aprender-hub-lead {
+  font-size: 1rem;
+}
+.aprender-hub-album {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.4rem 0;
+  color: #9a5600;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .aprender-hub-card {
   display: flex;
   flex-direction: column;

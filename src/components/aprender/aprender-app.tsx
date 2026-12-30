@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { tCopy } from "@/content/aprender/copy";
 import { sceneById, unitsFor } from "@/content/aprender/load";
 import {
@@ -44,7 +44,6 @@ import { HashOnboarding } from "./hash-onboarding";
 import { LabIntro } from "./lab-intro";
 import { MythsDeck } from "./myths-deck";
 import { U1Check } from "./u1-check";
-import { UnitReading } from "./unit-reading";
 import { WorkbenchSim } from "./workbench-sim";
 import "./aprender.css";
 
@@ -57,6 +56,7 @@ const LabPath = lazy(() => import("./lab-path").then((m) => ({ default: m.LabPat
 
 function placeTitle(lang: ReturnType<typeof useAppLang>, place: AprenderPlace): string {
   if (place.kind === "hub") return COPY[lang].navAprender;
+  if (place.kind === "album") return COPY[lang].aprenderAlbumLink;
   if (place.area === "lecturas") {
     if (place.paso === 1) return COPY[lang].learnWhat;
     if (place.paso === 2) return COPY[lang].navHistoria;
@@ -71,6 +71,7 @@ function placeTitle(lang: ReturnType<typeof useAppLang>, place: AprenderPlace): 
     if (place.paso === 0) return pack.warmup.title;
     return labStopTitle(lang, place.paso);
   }
+  if (place.antes) return tCopy(lang, "beforeStart");
   if (place.escena) return sceneTitle(lang, place.escena);
   if (place.mitos) return tCopy(lang, "mythsEntry");
   if (place.lab === "quantum") return tCopy(lang, "quantumEntry");
@@ -102,6 +103,8 @@ export function AprenderApp() {
   const labView = labViewFromPlace(place);
   const cuadernoPaso = place.kind === "area" && place.area === "cuaderno" ? place.paso : undefined;
   const labOnly = place.kind === "area" && place.area === "laboratorio";
+  const albumOnly = place.kind === "album";
+  const antesOnly = place.kind === "area" && place.area === "cuaderno" && Boolean(place.antes);
 
   const go = (next: AprenderPlace) => {
     navigateAprender(next);
@@ -136,7 +139,7 @@ export function AprenderApp() {
 
   const scene = sceneId ? sceneById(lang, sceneId) : undefined;
   const labels = pack.ui.certainty;
-  const showOnboarding = ready && !labOnly && (!progress.onboarding.hashSeen || replay || placeOpensOnboarding(place));
+  const showOnboarding = ready && antesOnly;
 
   useEffect(() => {
     if (!hydrated) return;
@@ -158,8 +161,6 @@ export function AprenderApp() {
     ...next,
     album21: { ...next.album21, reached: reachedCardIds(next, cards) },
   });
-
-  const reading = useMemo(() => <UnitReading lang={lang} />, [lang]);
 
   const openScene = (id: string) => {
     if (!sceneUnlocked(progress, id) && progress.findings.every((f) => f.sceneId !== id)) {
@@ -216,7 +217,7 @@ export function AprenderApp() {
       className="aprender-root scroll-mt-[var(--header-offset)] space-y-6"
       aria-labelledby={labOnly ? "laboratorio-title" : "cuaderno-title"}
     >
-      {labOnly ? null : (
+      {labOnly || albumOnly || antesOnly ? null : (
       <header className="space-y-4">
         <h2
           id={cuadernoPaso ? `cuaderno-paso-${cuadernoPaso}-title` : "cuaderno-title"}
@@ -292,7 +293,7 @@ export function AprenderApp() {
           save(next);
           setReplay(false);
           setLive(tCopy(lang, "hashSeenLive"));
-          go({ kind: "hub" });
+          go({ kind: "area", area: "cuaderno", paso: 1 });
         }}
         onClose={() => {
           setReplay(false);
@@ -300,7 +301,6 @@ export function AprenderApp() {
         }}
       />
 
-      {!labOnly && !progress.onboarding.hashSeen ? <p className="ap-warn rounded-md p-3">{tCopy(lang, "needOnboarding")}</p> : null}
 
       {ready && labOnly ? (
         <Suspense fallback={<p role="status">{tCopy(lang, "labLoading")}</p>}>
@@ -365,9 +365,10 @@ export function AprenderApp() {
         </Suspense>
       ) : null}
 
-      {labOnly ? null : <CuriosityDoors
+      {labOnly || albumOnly || antesOnly || cuadernoPaso !== 1 ? null : <CuriosityDoors
         lang={lang}
-        unlocked={progress.onboarding.hashSeen}
+        quizOnly
+        unlocked
         mode={progress.mode}
         door={progress.preferredDoor}
         onMode={(mode: LearnMode) => save({ ...progress, mode })}
@@ -391,7 +392,7 @@ export function AprenderApp() {
         onOpenScene={openScene}
       />}
 
-      {ready && !labOnly ? (
+      {ready && !labOnly && !albumOnly && !antesOnly && cuadernoPaso !== 1 ? (
         <FieldNotebook
           lang={lang}
           progress={progress}
@@ -435,7 +436,7 @@ export function AprenderApp() {
         </p>
       ) : null}
 
-      {scene && progress.u0.done ? (
+      {scene && progress.u0.done && !albumOnly && !antesOnly ? (
         <article className="ap-card space-y-3" id={`escena-${scene.id}`}>
           <h3 id={`escena-title-${scene.id}`} tabIndex={-1} className="font-display text-lg font-bold">
             {scene.title}
@@ -593,7 +594,7 @@ export function AprenderApp() {
         </Suspense>
       ) : null}
 
-      {labOnly ? null : <Album21
+      {albumOnly ? <Album21
         lang={lang}
         progress={progress}
         onSeal={(cardId) =>
@@ -616,16 +617,8 @@ export function AprenderApp() {
           })
         }
         onNick={(nick) => save({ ...progress, album21: { ...progress.album21, finale: { nick } } })}
-      />}
+      /> : null}
 
-      {labOnly ? null : (
-      <section className="space-y-3" aria-labelledby="lectura-unidades">
-        <h3 id="lectura-unidades" className="font-display text-lg font-bold">
-          {tCopy(lang, "calmRead")}
-        </h3>
-        {reading}
-      </section>
-      )}
     </section>
   );
 }
