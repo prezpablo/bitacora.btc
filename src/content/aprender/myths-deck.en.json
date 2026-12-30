@@ -6,9 +6,9 @@
   "mythsDeck": {
     "id": "mod-mitos",
     "title": "Myths and facts",
-    "targetPhase": "Fase 1 (MVP)",
+    "targetPhase": "Phase 1 (MVP)",
     "mechanic": "MythsDeck + CertaintyMeter",
-    "objective": "Read each sentence and decide: myth, truth, or it depends? Then check.",
+    "objective": "Read each sentence and decide: myth, fact, or it depends? Then verify.",
     "items": [
       {
         "id": "myth-01",
