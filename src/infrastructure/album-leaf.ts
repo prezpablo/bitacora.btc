@@ -27,6 +27,7 @@ export type AlbumHttpResult = {
   body: unknown;
   contentType: string;
   cacheControl: string;
+  retryAfterSec?: number;
 };
 
 function json(status: number, body: unknown, cacheControl = "no-store"): AlbumHttpResult {
@@ -103,9 +104,18 @@ function dailyDigestCount(day: string): number {
   return Number(row?.n ?? 0);
 }
 
+function pruneAlbumHits(map: Map<string, number[]>, since: number) {
+  for (const [key, times] of map) {
+    const keep = times.filter((t) => t > since);
+    if (keep.length === 0) map.delete(key);
+    else if (keep.length !== times.length) map.set(key, keep);
+  }
+}
+
 function albumTooMany(key: string, max: number, windowMs: number): boolean {
   const now = Date.now();
   const since = now - windowMs;
+  pruneAlbumHits(hits, since);
   const arr = (hits.get(key) || []).filter((t) => t > since);
   if (arr.length >= max) {
     hits.set(key, arr);

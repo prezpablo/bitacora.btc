@@ -32,12 +32,13 @@ export type AlbumCardIssueInput = {
   nonce?: string;
 };
 
-function json(status: number, body: unknown): AlbumHttpResult {
+function json(status: number, body: unknown, retryAfterSec?: number): AlbumHttpResult {
   return {
     status,
     body,
     contentType: "application/json; charset=utf-8",
     cacheControl: "no-store",
+    retryAfterSec,
   };
 }
 
@@ -50,9 +51,18 @@ export function albumCardContentTypeOk(headers: HeaderLike): boolean {
   return parts.length === 2 && parts[1] === "charset=utf-8";
 }
 
+function pruneAlbumCardHits(since: number) {
+  for (const [key, times] of hits) {
+    const keep = times.filter((t) => t > since);
+    if (keep.length === 0) hits.delete(key);
+    else if (keep.length !== times.length) hits.set(key, keep);
+  }
+}
+
 function albumCardTooMany(key: string, max: number): boolean {
   const now = Date.now();
   const since = now - ALBUM_CARD_WINDOW_MS;
+  pruneAlbumCardHits(since);
   const arr = (hits.get(key) || []).filter((t) => t > since);
   if (arr.length >= max) {
     hits.set(key, arr);
@@ -61,6 +71,35 @@ function albumCardTooMany(key: string, max: number): boolean {
   arr.push(now);
   hits.set(key, arr);
   return false;
+}
+
+/**
+ * Global ceiling is a sliding window, not a day-long lockout.
+ * When it is full, only this request is refused, with Retry-After until the
+ * oldest hit leaves the window. Per-IP and per-prefix limits still apply first,
+ * so one actor cannot fill the ceiling alone.
+ */
+function albumCardGlobalRetryAfter(): number | null {
+  const now = Date.now();
+  const since = now - ALBUM_CARD_WINDOW_MS;
+  pruneAlbumCardHits(since);
+  const arr = (hits.get("album-card|global") || []).filter((t) => t > since);
+  if (arr.length < ALBUM_CARD_GLOBAL_MAX) {
+    arr.push(now);
+    hits.set("album-card|global", arr);
+    return null;
+  }
+  hits.set("album-card|global", arr);
+  const oldest = Math.min(...arr);
+  return Math.max(1, Math.ceil((oldest + ALBUM_CARD_WINDOW_MS - now) / 1000));
+}
+
+/** Test helper: fill the global sliding window without issuing cards. */
+export function seedAlbumCardGlobalHitsForTests(count: number, at = Date.now()) {
+  hits.set(
+    "album-card|global",
+    Array.from({ length: count }, () => at),
+  );
 }
 
 export function resetAlbumCardIssueMemory() {
@@ -94,11 +133,12 @@ export async function handleAlbumCardIssue(input: AlbumCardIssueInput): Promise<
     albumCardTooMany(
       `album-card|${prefix.family}|${hashIp(prefix.prefix, pepper)}`,
       ALBUM_CARD_PREFIX_MAX,
-    ) ||
-    albumCardTooMany("album-card|global", ALBUM_CARD_GLOBAL_MAX)
+    )
   ) {
     return json(429, { error: "rate" });
   }
+  const retryAfterSec = albumCardGlobalRetryAfter();
+  if (retryAfterSec !== null) return json(429, { error: "rate" }, retryAfterSec);
 
   let request;
   try {

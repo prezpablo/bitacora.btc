@@ -26,6 +26,8 @@ export type AlbumCatalogEntry = {
   milestoneId?: string;
   countryCode?: string;
   monumentId?: string;
+  /** False for locked phase-2 slots. Published, but not issuable. */
+  issuable: boolean;
 };
 
 export type AlbumCardDownloadInfo = {
@@ -34,6 +36,8 @@ export type AlbumCardDownloadInfo = {
   license: typeof ALBUM_CARD_LICENSE;
   credit: typeof ALBUM_CARD_CREDIT;
 };
+
+const ALBUM_ISSUABLE_CARD_ID = /^c(0[1-9]|1[0-6])$/;
 
 /** SHA-256 of the published illustration files under public/repaso/v/. */
 export const ALBUM_CATALOG_CARDS: readonly AlbumCatalogEntry[] = [
@@ -156,6 +160,7 @@ function art(cardId: string, image: string, illustrationSha256: string): AlbumCa
     illustrationSha256,
     license: ALBUM_CARD_LICENSE,
     credit: ALBUM_CARD_CREDIT,
+    issuable: ALBUM_ISSUABLE_CARD_ID.test(cardId),
   };
 }
 
@@ -181,6 +186,9 @@ export function catalogEntryForIssue(
 ): AlbumCatalogEntry | null {
   const row = catalog.find((entry) => entry.cardId === cardId);
   if (!row || row.kind !== kind) return null;
+  // Production allowlist issues c01-c16 only. c17-c21 stay published and locked.
+  if (catalog === ALBUM_CATALOG_CARDS && row.issuable !== true) return null;
+  if (row.issuable === false) return null;
   return row;
 }
 

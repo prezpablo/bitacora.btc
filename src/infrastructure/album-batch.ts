@@ -35,6 +35,17 @@ function sha256(data: Uint8Array): Uint8Array {
   return new Uint8Array(createHash("sha256").update(data).digest());
 }
 
+/** SQLITE_BUSY (5) or a uniqueness conflict. Other database errors are not a skip. */
+export function albumBatchConflict(err: unknown): boolean {
+  if (!err || typeof err !== "object") return false;
+  const row = err as { errcode?: unknown; message?: unknown };
+  if (row.errcode === 5 || row.errcode === 1555 || row.errcode === 2067) return true;
+  const message = typeof row.message === "string" ? row.message : "";
+  return /database is locked|SQLITE_BUSY|UNIQUE constraint failed|PRIMARY KEY constraint failed/i.test(
+    message,
+  );
+}
+
 export async function closeAlbumBatch(
   opts: {
     now?: Date;
@@ -109,8 +120,6 @@ export async function closeAlbumBatch(
 
   try {
     albumTx((db) => {
-      const again = db.prepare("SELECT batch FROM album_batches WHERE batch = ?").get(batch);
-      if (again) throw new Error("batch");
       db.prepare(
         `INSERT INTO album_batches(
         batch, manifest_text, signature_hex, manifest_hash, closed_at, file_sha256, nonce_hex,
@@ -135,8 +144,14 @@ export async function closeAlbumBatch(
         "INSERT INTO album_meta(key, value) VALUES('last_close_day', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
       ).run(montevideoDay(opts.now ?? new Date()));
     });
-  } catch {
-    return { ok: true, skipped: true, reason: "concurrent" };
+  } catch (err) {
+    if (albumBatchConflict(err)) return { ok: true, skipped: true, reason: "concurrent" };
+    const code =
+      err && typeof err === "object" && "errcode" in err
+        ? String((err as { errcode: unknown }).errcode)
+        : "unknown";
+    console.error(`album batch close failed errcode=${code}`);
+    return { ok: false, error: "db" };
   }
 
   return { ok: true, skipped: false, batch, root, count: unique.length };

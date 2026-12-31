@@ -266,6 +266,30 @@ export function parseJsonObjectNoDupes(text: string): Record<string, unknown> {
   return parsed as Record<string, unknown>;
 }
 
+/** Decode one JSON escape so "card\\u0049d" and "cardId" compare as the same key. */
+function decodeJsonEscape(text: string, index: number): string {
+  const esc = text[index];
+  if (esc === undefined) throw new Error("json");
+  if (esc === "u") {
+    const hex = text.slice(index + 1, index + 5);
+    if (!/^[0-9a-fA-F]{4}$/.test(hex)) throw new Error("json");
+    return String.fromCharCode(Number.parseInt(hex, 16));
+  }
+  const simple: Record<string, string> = {
+    '"': '"',
+    "\\": "\\",
+    "/": "/",
+    b: "\b",
+    f: "\f",
+    n: "\n",
+    r: "\r",
+    t: "\t",
+  };
+  const decoded = simple[esc];
+  if (decoded === undefined) throw new Error("json");
+  return decoded;
+}
+
 function assertNoDuplicateKeys(text: string): void {
   let i = 0;
   const skipWs = () => {
@@ -288,10 +312,8 @@ function assertNoDuplicateKeys(text: string): void {
       }
       if (ch === "\\") {
         i += 1;
-        const esc = text[i];
-        if (esc === undefined) throw new Error("json");
-        out += esc;
-        i += 1;
+        out += decodeJsonEscape(text, i);
+        i += text[i] === "u" ? 5 : 1;
         continue;
       }
       out += ch;

@@ -49,5 +49,6 @@ export default defineEventHandler(async (event) => {
   setResponseStatus(event, result.status);
   setHeader(event, "content-type", result.contentType);
   setHeader(event, "cache-control", result.cacheControl);
+  if (result.retryAfterSec) setHeader(event, "retry-after", String(result.retryAfterSec));
   return result.body;
 });

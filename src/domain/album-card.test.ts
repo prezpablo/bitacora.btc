@@ -148,6 +148,9 @@ test("unknown fields, nickname, lang, phrase and legacy v1 leaves are rejected",
     /body/,
   );
   assert.equal(catalogEntryForIssue("c01", "card")?.illustrationSha256, ART);
+  assert.equal(catalogEntryForIssue("c16", "card")?.cardId, "c16");
+  assert.equal(catalogEntryForIssue("c17", "card"), null);
+  assert.equal(catalogEntryForIssue("c21", "card"), null);
   assert.equal(catalogEntryForIssue("m-album-complete", "commemorative"), null);
   assert.equal(catalogEntryForIssue("p-uy", "country"), null);
   assert.equal(catalogEntryForIssue("n-cabildo-montevideo", "monument"), null);
@@ -156,6 +159,10 @@ test("unknown fields, nickname, lang, phrase and legacy v1 leaves are rejected",
 test("issue request JSON rejects duplicate keys", () => {
   assert.throws(
     () => parseJsonObjectNoDupes('{"cardId":"c01","cardId":"c02","kind":"card"}'),
+    /duplicate/,
+  );
+  assert.throws(
+    () => parseJsonObjectNoDupes('{"cardId":"c01","card\\u0049d":"c02","kind":"card"}'),
     /duplicate/,
   );
   const parsed = parseJsonObjectNoDupes('{"cardId":"c01","kind":"card"}');

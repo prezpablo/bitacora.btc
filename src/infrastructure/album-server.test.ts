@@ -9,10 +9,13 @@ import { ALBUM_SCHEMA_HASH, parseAlbumManifest } from "../domain/album-manifest.
 import { publishedManifestText } from "../domain/album-publish.ts";
 import { closeAlbumBatch, montevideoCloseAt, proofForLeaf } from "./album-batch.ts";
 import {
+  ALBUM_CARD_GLOBAL_MAX,
   ALBUM_CARD_IP_MAX,
   handleAlbumCardIssue,
   resetAlbumCardIssueMemory,
+  seedAlbumCardGlobalHitsForTests,
 } from "./album-card-issue.ts";
+import { albumBatchConflict } from "./album-batch.ts";
 import { fetchAgreedBlockHash } from "./album-explorer.ts";
 import {
   handleAlbumLeafSubmit,
@@ -437,6 +440,13 @@ test("card issuance stays disabled and signs only catalog fields", async () => {
     body: cardBody({ cardId: "p-uy", kind: "country" }),
   });
   assert.equal(unpublished.status, 400);
+  const locked = await handleAlbumCardIssue({
+    method: "POST",
+    url: "https://bitacorabtc.org/album/v1/card",
+    headers: cardHeaders({ "x-forwarded-for": "203.0.113.85" }),
+    body: cardBody({ cardId: "c17", kind: "card" }),
+  });
+  assert.equal(locked.status, 400);
   const wrongType = await handleAlbumCardIssue({
     method: "POST",
     url: "https://bitacorabtc.org/album/v1/card",
@@ -509,10 +519,48 @@ test("published catalog lists unique card ids", async () => {
   enableAlbum();
   const catalog = await handleAlbumPublicGet("/album/v1/catalog.json");
   assert.equal(catalog.status, 200);
-  const body = catalog.body as { entries: { cardId: string; kind: string }[] };
+  const body = catalog.body as { entries: { cardId: string; kind: string; issuable: boolean }[] };
   const ids = body.entries.map((row) => row.cardId);
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(ids.includes("c01"), true);
   assert.equal(ids.includes("c21"), true);
+  assert.equal(body.entries.find((row) => row.cardId === "c16")?.issuable, true);
+  assert.equal(body.entries.find((row) => row.cardId === "c17")?.issuable, false);
+  assert.equal(body.entries.find((row) => row.cardId === "c21")?.issuable, false);
   disableAlbum();
+});
+
+test("global card ceiling returns Retry-After and later recovers", async () => {
+  enableAlbum();
+  seedAlbumCardGlobalHitsForTests(ALBUM_CARD_GLOBAL_MAX);
+  const limited = await handleAlbumCardIssue({
+    method: "POST",
+    url: "https://bitacorabtc.org/album/v1/card",
+    headers: cardHeaders({ "x-forwarded-for": "198.51.100.20" }),
+    body: cardBody({ cardId: "c01", kind: "card" }),
+  });
+  assert.equal(limited.status, 429);
+  assert.equal(typeof limited.retryAfterSec, "number");
+  assert.equal((limited.retryAfterSec ?? 0) > 0, true);
+  seedAlbumCardGlobalHitsForTests(ALBUM_CARD_GLOBAL_MAX, Date.now() - 24 * 60 * 60_000 - 1);
+  const recovered = await handleAlbumCardIssue({
+    method: "POST",
+    url: "https://bitacorabtc.org/album/v1/card",
+    headers: cardHeaders({ "x-forwarded-for": "198.51.100.21" }),
+    body: cardBody({ cardId: "c01", kind: "card" }),
+  });
+  assert.equal(recovered.status, 200);
+  disableAlbum();
+});
+
+test("batch close treats only busy and unique conflicts as concurrent", () => {
+  assert.equal(albumBatchConflict({ errcode: 5, message: "database is locked" }), true);
+  assert.equal(
+    albumBatchConflict({ errcode: 1555, message: "UNIQUE constraint failed: album_batches.batch" }),
+    true,
+  );
+  assert.equal(albumBatchConflict({ errcode: 1, message: "no such table: album_batches" }), false);
+  const src = readFileSync(new URL("./album-batch.ts", import.meta.url), "utf8");
+  assert.match(src, /album batch close failed errcode=/);
+  assert.doesNotMatch(src, /console\.error\([^)]*leaf/);
 });
