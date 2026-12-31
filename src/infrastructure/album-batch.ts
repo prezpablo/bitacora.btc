@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, createPrivateKey, createPublicKey, randomBytes, verify } from "node:crypto";
 import { bytesToHex, hexToBytes } from "../domain/album-canonical.ts";
 import {
   ALBUM_SCHEMA_HASH,
@@ -11,24 +11,24 @@ import {
 import { albumLeafHash, buildInclusionProof, merkleRoot } from "../domain/album-merkle.ts";
 import { serializeDetachedOts } from "../domain/ots-file.ts";
 import { batchFileStem, publishedManifestBytes } from "../domain/album-publish.ts";
-import { albumFeatureReady } from "./album-enabled.ts";
-import { albumSigningKeyId, signAlbumHex } from "./album-sign.ts";
+import { albumFeatureReady, readAlbumKeyPem } from "./album-enabled.ts";
+import { assertAlbumSignerReady, signAlbumBytes } from "./album-sign.ts";
 import { albumTx, openAlbumSqlite } from "./album-store.ts";
 import { OTS_MIN_CALENDARS, submitOtsCommitment } from "./ots-stamp.ts";
 
 export type AlbumBatchResult =
-  | { ok: true; skipped: true; reason: "disabled" | "empty" }
+  | { ok: true; skipped: true; reason: "disabled" | "empty" | "concurrent" | "closed" }
   | { ok: true; skipped: false; batch: number; root: string; count: number }
   | { ok: false; error: string };
 
-export function montevideoCloseAt(now = new Date()): string {
-  const day = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Montevideo",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(now);
-  return `${day}T03:00:00Z`;
+export { montevideoCloseAt, montevideoDay } from "./album-time.ts";
+import { montevideoCloseAt, montevideoDay } from "./album-time.ts";
+
+export function albumCloseDue(now = new Date()): boolean {
+  const last = openAlbumSqlite()
+    .prepare("SELECT value FROM album_meta WHERE key = 'last_close_day'")
+    .get();
+  return String(last?.value ?? "") !== montevideoDay(now);
 }
 
 function sha256(data: Uint8Array): Uint8Array {
@@ -43,10 +43,16 @@ export async function closeAlbumBatch(
   } = {},
 ): Promise<AlbumBatchResult> {
   if (!opts.pem && !albumFeatureReady()) return { ok: true, skipped: true, reason: "disabled" };
+  if (!albumCloseDue(opts.now ?? new Date()) && !opts.pem) {
+    return { ok: true, skipped: true, reason: "closed" };
+  }
 
+  const closeDay = montevideoDay(opts.now ?? new Date());
   const pending = openAlbumSqlite()
-    .prepare("SELECT leaf_hash FROM album_leaves WHERE status = 'pending' ORDER BY leaf_hash ASC")
-    .all()
+    .prepare(
+      "SELECT leaf_hash FROM album_leaves WHERE status = 'pending' AND received_day < ? ORDER BY leaf_hash ASC",
+    )
+    .all(closeDay)
     .map((row) => String(row.leaf_hash));
   const unique = [...new Set(pending)];
   if (unique.length === 0) return { ok: true, skipped: true, reason: "empty" };
@@ -58,7 +64,12 @@ export async function closeAlbumBatch(
   const prev = last ? String(last.manifest_hash) : GENESIS_PREV_MANIFEST_HASH;
   const leafHashes = unique.map((hex) => hexToBytes(hex));
   const root = bytesToHex(await merkleRoot(leafHashes));
-  const keyId = await albumSigningKeyId(opts.pem);
+  let keyId: string;
+  try {
+    keyId = await assertAlbumSignerReady(batch, opts.pem);
+  } catch {
+    return { ok: false, error: "key" };
+  }
   const manifest: AlbumManifest = {
     v: 1,
     site: "bitacorabtc.org",
@@ -71,7 +82,17 @@ export async function closeAlbumBatch(
     schemaHash: ALBUM_SCHEMA_HASH,
   };
   const manifestBytes = canonicalManifestBytes(manifest);
-  const signatureHex = signAlbumHex(manifestSigInput(manifestBytes), opts.pem);
+  const pem = opts.pem ?? readAlbumKeyPem();
+  const sigInput = manifestSigInput(manifestBytes);
+  let signature: Uint8Array;
+  try {
+    signature = signAlbumBytes(sigInput, pem);
+    const pub = createPublicKey(createPrivateKey(pem));
+    if (!verify(null, sigInput, pub, signature)) return { ok: false, error: "sig" };
+  } catch {
+    return { ok: false, error: "sig" };
+  }
+  const signatureHex = Buffer.from(signature).toString("hex");
   const published = publishedManifestBytes(manifest, signatureHex);
   const manifestHash = bytesToHex(await albumManifestHash(manifestBytes, hexToBytes(signatureHex)));
   const fileHash = sha256(published);
@@ -86,30 +107,37 @@ export async function closeAlbumBatch(
     calendars: calendars.map((row) => Uint8Array.from(Buffer.from(row.stamp, "base64"))),
   });
 
-  albumTx((db) => {
-    const again = db.prepare("SELECT batch FROM album_batches WHERE batch = ?").get(batch);
-    if (again) throw new Error("batch");
-    db.prepare(
-      `INSERT INTO album_batches(
+  try {
+    albumTx((db) => {
+      const again = db.prepare("SELECT batch FROM album_batches WHERE batch = ?").get(batch);
+      if (again) throw new Error("batch");
+      db.prepare(
+        `INSERT INTO album_batches(
         batch, manifest_text, signature_hex, manifest_hash, closed_at, file_sha256, nonce_hex,
         calendars_json, ots_pending, ots_upgraded, ots_status
       ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 'pending')`,
-    ).run(
-      batch,
-      new TextDecoder().decode(published),
-      signatureHex,
-      manifestHash,
-      manifest.closedAt,
-      bytesToHex(fileHash),
-      bytesToHex(nonce),
-      JSON.stringify(calendars.map((row) => row.host)),
-      Buffer.from(ots),
-    );
-    const mark = db.prepare(
-      "UPDATE album_leaves SET status = 'included', batch = ? WHERE leaf_hash = ?",
-    );
-    for (const hash of unique) mark.run(batch, hash);
-  });
+      ).run(
+        batch,
+        new TextDecoder().decode(published),
+        signatureHex,
+        manifestHash,
+        manifest.closedAt,
+        bytesToHex(fileHash),
+        bytesToHex(nonce),
+        JSON.stringify(calendars.map((row) => row.host)),
+        Buffer.from(ots),
+      );
+      const mark = db.prepare(
+        "UPDATE album_leaves SET status = 'included', batch = ? WHERE leaf_hash = ?",
+      );
+      for (const hash of unique) mark.run(batch, hash);
+      db.prepare(
+        "INSERT INTO album_meta(key, value) VALUES('last_close_day', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+      ).run(montevideoDay(opts.now ?? new Date()));
+    });
+  } catch {
+    return { ok: true, skipped: true, reason: "concurrent" };
+  }
 
   return { ok: true, skipped: false, batch, root, count: unique.length };
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { generateKeyPairSync } from "node:crypto";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash, generateKeyPairSync } from "node:crypto";
+import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -9,10 +9,13 @@ import { ALBUM_SCHEMA_HASH, parseAlbumManifest } from "../domain/album-manifest.
 import { publishedManifestText } from "../domain/album-publish.ts";
 import { closeAlbumBatch, montevideoCloseAt, proofForLeaf } from "./album-batch.ts";
 import { fetchAgreedBlockHash } from "./album-explorer.ts";
-import { handleAlbumLeafSubmit, ALBUM_LEAF_IP_MAX } from "./album-leaf.ts";
-import { handleAlbumPublicGet } from "./album-public.ts";
+import {
+  handleAlbumLeafSubmit,
+  ALBUM_LEAF_IP_MAX,
+  resetAlbumRateLimitMemory,
+} from "./album-leaf.ts";
+import { handleAlbumProofLookup, handleAlbumPublicGet } from "./album-public.ts";
 import { resetAlbumSqliteForTests } from "./album-store.ts";
-import { resetRateLimitMemory } from "./rate-limit.ts";
 
 function headers(init: Record<string, string>) {
   return {
@@ -36,20 +39,44 @@ function base(extra: Record<string, string> = {}) {
 function enableAlbum() {
   const dir = mkdtempSync(join(tmpdir(), "album-"));
   const keyPath = join(dir, "album-TEST-ONLY.pem");
-  const { privateKey } = generateKeyPairSync("ed25519");
+  const keysPath = join(dir, "keys.json");
+  const { privateKey, publicKey } = generateKeyPairSync("ed25519");
   writeFileSync(keyPath, privateKey.export({ type: "pkcs8", format: "pem" }), { mode: 0o600 });
+  chmodSync(keyPath, 0o600);
+  const der = publicKey.export({ type: "spki", format: "der" });
+  const raw = der.subarray(der.length - 32);
+  const keyId = createHash("sha256").update(raw).digest("hex").slice(0, 16);
+  writeFileSync(
+    keysPath,
+    JSON.stringify({
+      v: 1,
+      keys: [
+        {
+          keyId,
+          publicKey: Buffer.from(raw).toString("hex"),
+          validFromBatch: 1,
+          validToBatch: null,
+          status: "active",
+        },
+      ],
+      transitions: [],
+      revocations: [],
+    }),
+  );
   process.env.BITACORA_ALBUM_ENABLED = "1";
   process.env.BITACORA_ALBUM_KEY_FILE = keyPath;
+  process.env.BITACORA_ALBUM_KEYS_FILE = keysPath;
   process.env.BITACORA_ALBUM_SQLITE = join(dir, "album.sqlite");
   process.env.NODE_ENV = "test";
   resetAlbumSqliteForTests();
-  resetRateLimitMemory();
+  resetAlbumRateLimitMemory();
   return dir;
 }
 
 function disableAlbum() {
   delete process.env.BITACORA_ALBUM_ENABLED;
   delete process.env.BITACORA_ALBUM_KEY_FILE;
+  delete process.env.BITACORA_ALBUM_KEYS_FILE;
   delete process.env.BITACORA_ALBUM_SQLITE;
   resetAlbumSqliteForTests();
 }
@@ -109,6 +136,13 @@ test("leaf body must be 32 bytes or 64 hex", () => {
     body: new TextEncoder().encode("ab".repeat(32)),
   });
   assert.equal(hex.status, 200);
+  const dup = handleAlbumLeafSubmit({
+    method: "POST",
+    url: "https://bitacorabtc.org/album/v1/leaf",
+    headers: base({ "content-type": "text/plain", "x-forwarded-for": "203.0.113.41" }),
+    body: new TextEncoder().encode("ab".repeat(32)),
+  });
+  assert.equal(dup.status, 409);
   disableAlbum();
 });
 
@@ -157,7 +191,8 @@ test("leaf submit never logs the digest", () => {
   assert.deepEqual(calls, []);
   const src = readFileSync(new URL("./album-leaf.ts", import.meta.url), "utf8");
   assert.doesNotMatch(src, /console\./);
-  assert.match(src, /tooManyMemory/);
+  assert.match(src, /albumTooMany/);
+  assert.doesNotMatch(src, /tooManyMemory/);
   disableAlbum();
 });
 
@@ -168,12 +203,14 @@ test("batch close chains, signs, stamps and serves proofs with cache headers", a
     url: "https://bitacorabtc.org/album/v1/leaf",
     headers: base(),
     body: digest,
+    now: new Date("2027-01-01T15:00:00Z"),
   });
   handleAlbumLeafSubmit({
     method: "POST",
     url: "https://bitacorabtc.org/album/v1/leaf",
     headers: base({ "x-forwarded-for": "203.0.113.41" }),
     body: new Uint8Array(32).fill(3),
+    now: new Date("2027-01-01T15:00:00Z"),
   });
   const pendingStamp = Uint8Array.from(
     Buffer.from(
@@ -202,8 +239,23 @@ test("batch close chains, signs, stamps and serves proofs with cache headers", a
   const proof = await proofForLeaf("09".repeat(32));
   assert.ok(proof);
   const proofGet = await handleAlbumPublicGet(`/album/v1/proofs/${"09".repeat(32)}.json`);
-  assert.equal(proofGet.status, 200);
-  assert.equal(proofGet.cacheControl, "public, max-age=31536000, immutable");
+  assert.equal(proofGet.status, 405);
+  const proofPost = await handleAlbumProofLookup({
+    method: "POST",
+    url: "https://bitacorabtc.org/album/v1/proof",
+    headers: base(),
+    body: digest,
+  });
+  assert.equal(proofPost.status, 200);
+  assert.equal(proofPost.cacheControl, "no-store");
+  const pending = await handleAlbumProofLookup({
+    method: "POST",
+    url: "https://bitacorabtc.org/album/v1/proof",
+    headers: base(),
+    body: new Uint8Array(32).fill(7),
+  });
+  assert.equal(pending.status, 404);
+  assert.equal(pending.cacheControl, "no-store");
   const ots = await handleAlbumPublicGet("/album/v1/manifests/000001.json.ots");
   assert.equal(ots.status, 200);
   assert.equal(ots.cacheControl, "public, max-age=60");
@@ -251,4 +303,51 @@ test("explorer helper returns a hash only when both hosts agree", async () => {
 
 test("Montevideo close stamp is 03:00 UTC", () => {
   assert.equal(montevideoCloseAt(new Date("2027-01-02T03:10:00Z")), "2027-01-02T03:00:00Z");
+});
+
+test("key file must be a private regular Ed25519 file", () => {
+  disableAlbum();
+  process.env.BITACORA_ALBUM_ENABLED = "1";
+  const dir = mkdtempSync(join(tmpdir(), "album-key-"));
+  const bad = join(dir, "rsa.pem");
+  const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  writeFileSync(bad, privateKey.export({ type: "pkcs8", format: "pem" }), { mode: 0o600 });
+  process.env.BITACORA_ALBUM_KEY_FILE = bad;
+  const post = handleAlbumLeafSubmit({
+    method: "POST",
+    url: "https://bitacorabtc.org/album/v1/leaf",
+    headers: base(),
+    body: digest,
+  });
+  assert.equal(post.status, 503);
+  disableAlbum();
+});
+
+test("revoked keys fail closed", async () => {
+  const { keyForBatch, parseAlbumKeyLog } = await import("../domain/album-keys.ts");
+  const log = parseAlbumKeyLog({
+    v: 1,
+    keys: [
+      {
+        keyId: "18a5600b8d26c56d",
+        publicKey: "11".repeat(32),
+        validFromBatch: 1,
+        validToBatch: null,
+        status: "revoked",
+      },
+    ],
+    transitions: [],
+    revocations: [],
+  });
+  assert.equal(keyForBatch(log, "18a5600b8d26c56d", 1), null);
+  assert.throws(
+    () =>
+      parseAlbumKeyLog({
+        v: 1,
+        keys: [],
+        transitions: [{ transition: {}, oldSignature: "00", newSignature: "00" }],
+        revocations: [],
+      }),
+    /unimplemented/,
+  );
 });

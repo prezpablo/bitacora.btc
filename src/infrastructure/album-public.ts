@@ -1,12 +1,12 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { HEX64 } from "../domain/album-canonical.ts";
 import { parseAlbumKeyLog } from "../domain/album-keys.ts";
 import { batchFileStem } from "../domain/album-publish.ts";
 import { albumDisabledStatus, albumFeatureReady } from "./album-enabled.ts";
 import { proofForLeaf } from "./album-batch.ts";
 import { openAlbumSqlite } from "./album-store.ts";
-import type { AlbumHttpResult } from "./album-leaf.ts";
+import { parseLeafDigest, type AlbumHttpResult, type AlbumLeafInput } from "./album-leaf.ts";
+import { sameOriginOk } from "./ots-stamp.ts";
 
 const IMMUTABLE = "public, max-age=31536000, immutable";
 const MUTABLE = "public, max-age=60";
@@ -34,7 +34,7 @@ export async function handleAlbumPublicGet(path: string): Promise<AlbumHttpResul
   const clean = path.replace(/^\/+/, "");
 
   if (clean === "keys.json" || clean === "album/v1/keys.json") {
-    const raw = readFileSync(join(process.cwd(), "public", "album", "keys.json"), "utf8");
+    const raw = readFileSync(join(process.cwd(), "public", "album", "v1", "keys.json"), "utf8");
     parseAlbumKeyLog(JSON.parse(raw));
     return result(200, raw, "application/json; charset=utf-8", MUTABLE);
   }
@@ -66,15 +66,8 @@ export async function handleAlbumPublicGet(path: string): Promise<AlbumHttpResul
     return result(200, Buffer.from(blob), "application/octet-stream", cache);
   }
 
-  const proof = clean.match(/^(?:album\/v1\/)?proofs\/([0-9a-f]{64})\.json$/);
-  if (proof) {
-    const leafHash = proof[1]!;
-    if (!HEX64.test(leafHash))
-      return result(400, { error: "body" }, "application/json; charset=utf-8", "no-store");
-    const built = await proofForLeaf(leafHash);
-    if (!built)
-      return result(404, { error: "pending" }, "application/json; charset=utf-8", MUTABLE);
-    return result(200, built, "application/json; charset=utf-8", IMMUTABLE);
+  if (/^(?:album\/v1\/)?proofs\//.test(clean) || clean === "proof" || clean === "album/v1/proof") {
+    return result(405, { error: "method" }, "application/json; charset=utf-8", "no-store");
   }
 
   const leaves = clean.match(/^(?:album\/v1\/)?leaves\/(\d{6})\.json$/);
@@ -87,7 +80,12 @@ export async function handleAlbumPublicGet(path: string): Promise<AlbumHttpResul
       return result(404, { error: "missing" }, "application/json; charset=utf-8", "no-store");
     return result(
       200,
-      { v: 1, batch, leafHashes: rows.map((row) => String(row.leaf_hash)) },
+      {
+        v: 1,
+        batch,
+        digestsReceived: rows.length,
+        leafHashes: rows.map((row) => String(row.leaf_hash)),
+      },
       "application/json; charset=utf-8",
       IMMUTABLE,
     );
@@ -114,4 +112,21 @@ export async function handleAlbumPublicGet(path: string): Promise<AlbumHttpResul
   }
 
   return result(404, { error: "missing" }, "application/json; charset=utf-8", "no-store");
+}
+
+export async function handleAlbumProofLookup(input: AlbumLeafInput): Promise<AlbumHttpResult> {
+  if (!albumFeatureReady()) return disabled();
+  if (input.method !== "POST") {
+    return result(405, { error: "method" }, "application/json; charset=utf-8", "no-store");
+  }
+  if (!sameOriginOk(input.url, input.headers)) {
+    return result(403, { error: "origin" }, "application/json; charset=utf-8", "no-store");
+  }
+  const leafHash = parseLeafDigest(input.body);
+  if (!leafHash)
+    return result(400, { error: "body" }, "application/json; charset=utf-8", "no-store");
+  const built = await proofForLeaf(leafHash);
+  if (!built)
+    return result(404, { error: "pending" }, "application/json; charset=utf-8", "no-store");
+  return result(200, built, "application/json; charset=utf-8", "no-store");
 }

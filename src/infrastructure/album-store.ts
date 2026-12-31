@@ -5,7 +5,7 @@
  * Both album processes use WAL and busy_timeout on album.sqlite only.
  */
 import { createRequire } from "node:module";
-import { mkdirSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 type Stmt = {
@@ -25,8 +25,13 @@ PRAGMA busy_timeout = 5000;
 PRAGMA synchronous = NORMAL;
 CREATE TABLE IF NOT EXISTS album_leaves (
   leaf_hash TEXT PRIMARY KEY,
+  received_day TEXT NOT NULL,
   status TEXT NOT NULL,
   batch INTEGER
+);
+CREATE TABLE IF NOT EXISTS album_meta (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS album_batches (
   batch INTEGER PRIMARY KEY,
@@ -64,9 +69,21 @@ export function openAlbumSqlite(): SqliteDb {
   const sqlite = req("node:sqlite") as { DatabaseSync: new (p: string) => SqliteDb };
   const opened = new sqlite.DatabaseSync(path);
   opened.exec(SCHEMA);
+  chmodAlbumFiles(path);
   db = opened;
   openedPath = path;
   return opened;
+}
+
+function chmodAlbumFiles(path: string) {
+  for (const file of [path, `${path}-wal`, `${path}-shm`]) {
+    if (!existsSync(file)) continue;
+    try {
+      chmodSync(file, 0o600);
+    } catch {
+      /* best effort */
+    }
+  }
 }
 
 export function resetAlbumSqliteForTests() {

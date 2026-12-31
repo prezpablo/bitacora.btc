@@ -37,7 +37,6 @@ export type AlbumKeyLog = {
   revocations: { revocation: AlbumKeyRevocation; signature: string; keyId: string }[];
 };
 
-const SIG128 = /^[0-9a-f]{128}$/;
 const CLOSED = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 
 export function parseAlbumKeyLog(value: unknown): AlbumKeyLog {
@@ -51,11 +50,14 @@ export function parseAlbumKeyLog(value: unknown): AlbumKeyLog {
   ) {
     throw new Error("keys");
   }
+  if (record.transitions.length > 0 || record.revocations.length > 0) {
+    throw new Error("unimplemented");
+  }
   return {
     v: 1,
     keys: record.keys.map(parseKeyRecord),
-    transitions: record.transitions.map(parseTransitionRow),
-    revocations: record.revocations.map(parseRevocationRow),
+    transitions: [],
+    revocations: [],
   };
 }
 
@@ -140,35 +142,6 @@ export function parseAlbumKeyRevocation(value: unknown): AlbumKeyRevocation {
   };
 }
 
-function parseTransitionRow(value: unknown) {
-  if (value === null || typeof value !== "object" || Array.isArray(value))
-    throw new Error("transition");
-  const row = value as Record<string, unknown>;
-  if (typeof row.oldSignature !== "string" || !SIG128.test(row.oldSignature))
-    throw new Error("oldSignature");
-  if (typeof row.newSignature !== "string" || !SIG128.test(row.newSignature))
-    throw new Error("newSignature");
-  return {
-    transition: parseAlbumKeyTransition(row.transition),
-    oldSignature: row.oldSignature,
-    newSignature: row.newSignature,
-  };
-}
-
-function parseRevocationRow(value: unknown) {
-  if (value === null || typeof value !== "object" || Array.isArray(value))
-    throw new Error("revocation");
-  const row = value as Record<string, unknown>;
-  if (typeof row.signature !== "string" || !SIG128.test(row.signature))
-    throw new Error("signature");
-  if (typeof row.keyId !== "string" || !HEX16.test(row.keyId)) throw new Error("keyId");
-  return {
-    revocation: parseAlbumKeyRevocation(row.revocation),
-    signature: row.signature,
-    keyId: row.keyId,
-  };
-}
-
 export function transitionSigInput(transition: AlbumKeyTransition, ack = false): Uint8Array {
   return taggedBytes(
     ack ? KEY_TRANSITION_ACK_TAG : KEY_TRANSITION_TAG,
@@ -185,11 +158,6 @@ export function keyForBatch(log: AlbumKeyLog, keyId: string, batch: number): Alb
   if (!key) return null;
   if (batch < key.validFromBatch) return null;
   if (key.validToBatch !== null && batch > key.validToBatch) return null;
-  if (key.status === "revoked") {
-    const revoked = log.revocations.some(
-      (row) => row.revocation.keyId === keyId && batch >= row.revocation.suspectFromBatch,
-    );
-    if (revoked) return null;
-  }
+  if (key.status === "revoked") return null;
   return key;
 }

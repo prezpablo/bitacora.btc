@@ -1,6 +1,10 @@
 import { createHash } from "node:crypto";
 import { calendarTimestampUrl, hostAllowed } from "../domain/ots-calendars.ts";
-import { BITCOIN_TAG, parseCalendarTimestamp, serializeDetachedOts } from "../domain/ots-file.ts";
+import {
+  calendarStampHasBitcoin,
+  parseCalendarTimestamp,
+  serializeDetachedOts,
+} from "../domain/ots-file.ts";
 import { albumFeatureReady } from "./album-enabled.ts";
 import { openAlbumSqlite } from "./album-store.ts";
 
@@ -10,16 +14,6 @@ export const ALBUM_UPGRADE_BACKOFF_MS = [1_000, 4_000, 16_000] as const;
 
 function sha256(data: Uint8Array): Uint8Array {
   return new Uint8Array(createHash("sha256").update(data).digest());
-}
-
-function hasBitcoin(bytes: Uint8Array): boolean {
-  outer: for (let i = 0; i <= bytes.length - BITCOIN_TAG.length; i++) {
-    for (let j = 0; j < BITCOIN_TAG.length; j++) {
-      if (bytes[i + j] !== BITCOIN_TAG[j]) continue outer;
-    }
-    return true;
-  }
-  return false;
 }
 
 async function fetchUpgrade(
@@ -77,7 +71,7 @@ export async function upgradePendingAlbumProofs(
     }
     if (stamps.length === 0) continue;
     const ots = serializeDetachedOts({ fileHash, nonce, calendars: stamps });
-    if (!hasBitcoin(ots)) continue;
+    if (!stamps.some((stamp) => calendarStampHasBitcoin(stamp))) continue;
     openAlbumSqlite()
       .prepare("UPDATE album_batches SET ots_upgraded = ?, ots_status = 'upgraded' WHERE batch = ?")
       .run(Buffer.from(ots), Number(row.batch));

@@ -191,7 +191,7 @@ PUB_HEX=$(openssl pkey -in "$KEY" -pubout -outform DER | tail -c 32 | od -An -tx
 KID=$(openssl pkey -in "$KEY" -pubout -outform DER | tail -c 32 | sha256sum | cut -c1-16)
 echo "publicKey $PUB_HEX"
 echo "keyId $KID"
-echo "Pegá esos dos valores en public/album/keys.json. No copies la clave privada."
+echo "Pegá esos dos valores en public/album/v1/keys.json. No copies la clave privada."
 touch "$ENV"
 chmod 600 "$ENV"
 grep -q '^BITACORA_ALBUM_KEY_FILE=' "$ENV" || printf 'BITACORA_ALBUM_KEY_FILE=%s\n' "$KEY" >> "$ENV"
@@ -199,13 +199,10 @@ grep -q '^BITACORA_ALBUM_ENABLED=' "$ENV" || printf 'BITACORA_ALBUM_ENABLED=0\n'
 install -m 644 "$APP/deploy/bitacora-album.service" /etc/systemd/system/bitacora-album.service
 install -m 644 "$APP/deploy/bitacora-album.timer" /etc/systemd/system/bitacora-album.timer
 systemctl daemon-reload
-systemctl enable --now bitacora-album.timer
-systemctl start bitacora-album.service
 systemctl is-active bitacora
-systemctl list-timers bitacora-album.timer --no-pager
 curl -s -o /dev/null -w "leaf %{http_code}\n" -X POST https://bitacorabtc.org/album/v1/leaf
 curl -s https://bitacorabtc.org/healthz; echo
 EOF
 ```
 
-Queda listo cuando `bitacora` sigue `active`, el timer aparece, `POST /album/v1/leaf` responde 404 mientras el flag está en 0, y en pantalla solo están `publicKey` y `keyId`.
+Queda listo cuando `bitacora` sigue `active`, `POST /album/v1/leaf` responde 404 mientras el flag está en 0, y en pantalla solo están `publicKey` y `keyId`. El timer se habilita recién cuando Pablo pone `BITACORA_ALBUM_ENABLED=1`. La unidad del álbum no declara `User=`, igual que `bitacora.service` del bootstrap: corre como root salvo que esa unidad tenga `User=`. El bloque detecta ese usuario con `systemctl show bitacora -p User` y deja la clave legible solo para él.

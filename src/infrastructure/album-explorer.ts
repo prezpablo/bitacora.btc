@@ -20,7 +20,9 @@ async function fetchHash(
       signal: ctrl.signal,
     });
     if (!res.ok) return null;
-    const text = (await res.text()).trim().toLowerCase();
+    const buf = new Uint8Array(await res.arrayBuffer());
+    if (buf.length === 0 || buf.length > 128) return null;
+    const text = new TextDecoder().decode(buf).trim().toLowerCase();
     return /^[0-9a-f]{64}$/.test(text) ? text : null;
   } catch {
     return null;
