@@ -49,16 +49,45 @@ export function parseLeafDigest(body: Uint8Array): string | null {
   return null;
 }
 
-/** Prefix only: IPv4 /24 or IPv6 /64. Never stored raw. */
-export function ipPrefix(raw: string): string {
+/** Normalize IPv4-mapped IPv6 before choosing a /24 or /64 prefix. Never stored raw. */
+export function normalizePeerIp(raw: string): string {
   const ip = raw.trim().toLowerCase();
+  const mapped = ip.match(/^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/);
+  if (mapped) return mapped[1]!;
+  const dotted = ip.match(/^0:0:0:0:0:ffff:(\d{1,3}(?:\.\d{1,3}){3})$/);
+  if (dotted) return dotted[1]!;
+  return ip;
+}
+
+/** Prefix only: IPv4 /24 or IPv6 /64. Never stored raw. */
+export function ipPrefix(raw: string): { family: "p24" | "p64" | "anon"; prefix: string } {
+  const ip = normalizePeerIp(raw);
   if (ip.includes(":")) {
-    const parts = ip.split(":").filter(Boolean);
-    return `${parts.slice(0, 4).join(":")}::/64`;
+    const parts = expandIpv6(ip);
+    if (!parts) return { family: "anon", prefix: "anon" };
+    return { family: "p64", prefix: `${parts.slice(0, 4).join(":")}::/64` };
   }
   const m = ip.match(/^(\d+)\.(\d+)\.(\d+)\.\d+$/);
-  if (m) return `${m[1]}.${m[2]}.${m[3]}.0/24`;
-  return "anon";
+  if (m) return { family: "p24", prefix: `${m[1]}.${m[2]}.${m[3]}.0/24` };
+  return { family: "anon", prefix: "anon" };
+}
+
+function expandIpv6(ip: string): string[] | null {
+  if (!ip.includes(":")) return null;
+  const halves = ip.split("::");
+  if (halves.length > 2) return null;
+  const head = halves[0] ? halves[0].split(":") : [];
+  const tail = halves.length === 2 && halves[1] ? halves[1].split(":") : [];
+  if (halves.length === 1 && head.length !== 8) return null;
+  const missing = 8 - head.length - tail.length;
+  if (missing < 0) return null;
+  const parts = [
+    ...head,
+    ...Array.from({ length: halves.length === 2 ? missing : 0 }, () => "0"),
+    ...tail,
+  ];
+  if (parts.length !== 8 || parts.some((part) => !/^[0-9a-f]{1,4}$/.test(part))) return null;
+  return parts.map((part) => part.padStart(4, "0"));
 }
 
 function nextMontevideoDay(day: string): string {
@@ -108,7 +137,8 @@ export function handleAlbumLeafSubmit(input: AlbumLeafInput): AlbumHttpResult {
   const ip = peerFromHeaders(input.headers);
   const pepper = resolveIpPepper();
   const ipKey = `album-leaf|${hashIp(ip, pepper)}`;
-  const prefixKey = `album-leaf|p|${hashIp(ipPrefix(ip), pepper)}`;
+  const prefix = ipPrefix(ip);
+  const prefixKey = `album-leaf|${prefix.family}|${hashIp(prefix.prefix, pepper)}`;
   if (
     albumTooMany(ipKey, ALBUM_LEAF_IP_MAX, ALBUM_LEAF_WINDOW_MS) ||
     albumTooMany(prefixKey, ALBUM_LEAF_PREFIX_MAX, ALBUM_LEAF_WINDOW_MS)

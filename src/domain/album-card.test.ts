@@ -1,171 +1,205 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { albumCardDownloadInfo } from "./album-catalog.ts";
+import { albumCardDownloadInfo, catalogEntryForIssue } from "./album-catalog.ts";
 import {
-  albumCardFields,
-  buildAlbumCard,
-  canonicalAlbumCardBytes,
-  parseAlbumCard,
+  albumLeafFields,
+  canonicalAlbumLeafBytes,
+  canonicalIssuedCardJson,
+  parseAlbumIssueRequest,
+  parseAlbumLeaf,
+  parseIssuedCard,
+  parseJsonObjectNoDupes,
+  randomAlbumNonce,
   randomAlbumSerial,
 } from "./album-card.ts";
+import { cardStatusAfterRevocation, keyForIssuedDay, parseAlbumKeyLog } from "./album-keys.ts";
 
 const SERIAL = "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f";
 const ART = "a8b0241f02961e99622613c06998e6a262e665d23464efb70e45be49fab18c61";
+const NONCE = "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf";
+const KEY = "da4a20f816b4b87c";
+const SIG = "41".repeat(64);
 
 function sampleCard() {
-  return buildAlbumCard({
+  return parseIssuedCard({
+    v: 1,
+    site: "bitacorabtc.org",
     kind: "card",
-    serial: SERIAL,
-    illustrationSha256: ART,
     cardId: "c01",
-    phrase: "Bitcoin empezó como un texto. Cualquiera puede leerlo.",
-    lang: "es",
+    edition: 1,
+    illustrationSha256: ART,
+    nonce: NONCE,
+    issuedDay: "2027-01-01",
+    keyId: KEY,
   });
 }
 
-test("canonical card bytes are stable, sorted and contain only allowed fields", () => {
-  const once = canonicalAlbumCardBytes(sampleCard());
-  const twice = canonicalAlbumCardBytes(sampleCard());
-  assert.deepEqual(once, twice);
-  const text = new TextDecoder().decode(once);
+function sampleLeaf() {
+  return parseAlbumLeaf({
+    v: 2,
+    site: "bitacorabtc.org",
+    card: sampleCard(),
+    cardSig: SIG,
+    serial: SERIAL,
+  });
+}
+
+test("canonical issued card bytes are stable, sorted and language-neutral", () => {
+  const text = canonicalIssuedCardJson(sampleCard());
   assert.doesNotMatch(text, /": |, |\{ |\[ /);
   assert.equal(
     text,
-    '{"cardId":"c01","edition":1,"illustrationSha256":"a8b0241f02961e99622613c06998e6a262e665d23464efb70e45be49fab18c61","kind":"card","lang":"es","phrase":"Bitcoin empezó como un texto. Cualquiera puede leerlo.","serial":"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f","site":"bitacorabtc.org","v":1}',
+    '{"cardId":"c01","edition":1,"illustrationSha256":"a8b0241f02961e99622613c06998e6a262e665d23464efb70e45be49fab18c61","issuedDay":"2027-01-01","keyId":"da4a20f816b4b87c","kind":"card","nonce":"a0a1a2a3a4a5a6a7a8a9aaabacadaeaf","site":"bitacorabtc.org","v":1}',
   );
-  const fields = albumCardFields(once);
-  assert.deepEqual(Object.keys(fields).sort(), [
-    "cardId",
-    "edition",
-    "illustrationSha256",
-    "kind",
-    "lang",
-    "phrase",
-    "serial",
-    "site",
-    "v",
-  ]);
+  assert.equal(text.includes("lang"), false);
+  assert.equal(text.includes("phrase"), false);
+  assert.equal(text.includes("serial"), false);
 });
 
-test("card metadata never includes nickname, answers, exact time or device data", () => {
-  const fields = albumCardFields(canonicalAlbumCardBytes(sampleCard()));
-  for (const key of [
-    "nickname",
-    "nick",
-    "answers",
-    "generatedAt",
-    "nonce",
-    "userAgent",
-    "device",
-    "timezone",
-    "salt",
-    "date",
-    "license",
-    "credit",
-    "traits",
-    "rarity",
-  ]) {
+test("leaf v2 commits to the issued card, signature and serial", () => {
+  const fields = albumLeafFields(canonicalAlbumLeafBytes(sampleLeaf()));
+  assert.deepEqual(Object.keys(fields).sort(), ["card", "cardSig", "serial", "site", "v"]);
+  assert.equal(fields.v, 2);
+  for (const key of ["nickname", "lang", "phrase", "salt", "license", "credit", "nonce"]) {
     assert.equal(key in fields, false);
   }
-  const text = new TextDecoder().decode(canonicalAlbumCardBytes(sampleCard()));
-  assert.equal(/\d{4}-\d{2}-\d{2}T/.test(text), false);
-  assert.equal(/\d{2}:\d{2}/.test(text), false);
-  assert.match(String(fields.serial), /^[0-9a-f]{64}$/);
 });
 
-test("serial is 32 random bytes as 64 hex chars", () => {
-  const serial = randomAlbumSerial((buf) => {
-    buf.fill(0xab);
-    return buf;
-  });
-  assert.equal(serial, "ab".repeat(32));
+test("serial is 32 random bytes and nonce is 16 random bytes", () => {
+  assert.equal(
+    randomAlbumSerial((buf) => {
+      buf.fill(0xab);
+      return buf;
+    }),
+    "ab".repeat(32),
+  );
+  assert.equal(
+    randomAlbumNonce((buf) => {
+      buf.fill(0xcd);
+      return buf;
+    }),
+    "cd".repeat(16),
+  );
 });
 
 test("licence and credit stay in downloadable catalog info, bound by illustration hash", () => {
-  const info = albumCardDownloadInfo(sampleCard());
+  const info = albumCardDownloadInfo(sampleLeaf());
   assert.equal(info.license, "CC BY-NC-SA 4.0");
   assert.equal(info.credit, "bitacorabtc.org");
   assert.equal(info.illustrationSha256, ART);
-  const leafText = new TextDecoder().decode(canonicalAlbumCardBytes(info.leaf));
+  const leafText = new TextDecoder().decode(canonicalAlbumLeafBytes(info.leaf));
   assert.equal(leafText.includes("license"), false);
   assert.equal(leafText.includes("credit"), false);
 });
 
-test("v1.1 kinds commemorative, country and monument parse", () => {
-  const commemorative = buildAlbumCard({
+test("v1.3 kinds commemorative, country and monument parse with unique cardIds", () => {
+  const commemorative = parseIssuedCard({
+    v: 1,
+    site: "bitacorabtc.org",
     kind: "commemorative",
-    serial: SERIAL,
+    cardId: "m-album-complete",
+    edition: 1,
     illustrationSha256: ART,
+    nonce: NONCE,
+    issuedDay: "2027-01-01",
+    keyId: KEY,
     milestoneId: "album-complete",
   });
-  assert.equal(commemorative.milestoneId, "album-complete");
-  const country = buildAlbumCard({
+  assert.equal(commemorative.cardId, "m-album-complete");
+  const country = parseIssuedCard({
+    v: 1,
+    site: "bitacorabtc.org",
     kind: "country",
-    serial: SERIAL,
+    cardId: "p-uy",
+    edition: 1,
     illustrationSha256: ART,
+    nonce: NONCE,
+    issuedDay: "2027-01-01",
+    keyId: KEY,
     countryCode: "UY",
-    phrase: "No need to ask permission. You can verify.",
-    lang: "en",
   });
   assert.equal(country.countryCode, "UY");
-  const monument = buildAlbumCard({
+  const monument = parseIssuedCard({
+    v: 1,
+    site: "bitacorabtc.org",
     kind: "monument",
-    serial: SERIAL,
+    cardId: "n-cabildo-montevideo",
+    edition: 1,
     illustrationSha256: ART,
+    nonce: NONCE,
+    issuedDay: "2027-01-01",
+    keyId: KEY,
     monumentId: "cabildo-montevideo",
     countryCode: "UY",
   });
   assert.equal(monument.monumentId, "cabildo-montevideo");
 });
 
-test("unknown fields, nickname, extras and old kind names are rejected", () => {
-  assert.throws(() => parseAlbumCard({ ...sampleCard(), nickname: "faro" }), /forbidden/);
-  assert.throws(() => parseAlbumCard({ ...sampleCard(), extra: true }), /unknown/);
-  assert.throws(() => parseAlbumCard({ ...sampleCard(), kind: "milestone" }), /kind/);
-  assert.throws(() => parseAlbumCard({ ...sampleCard(), kind: "country-special" }), /kind/);
-  assert.throws(() => parseAlbumCard({ ...sampleCard(), salt: "aa".repeat(32) }), /forbidden/);
-  assert.throws(() => parseAlbumCard({ ...sampleCard(), date: "2026-12-31" }), /forbidden/);
+test("unknown fields, nickname, lang, phrase and legacy v1 leaves are rejected", () => {
+  assert.throws(() => parseIssuedCard({ ...sampleCard(), nickname: "faro" }), /forbidden/);
+  assert.throws(() => parseIssuedCard({ ...sampleCard(), extra: true }), /unknown/);
+  assert.throws(() => parseIssuedCard({ ...sampleCard(), lang: "es" }), /forbidden/);
+  assert.throws(() => parseIssuedCard({ ...sampleCard(), phrase: "hola" }), /forbidden/);
+  assert.throws(() => parseAlbumLeaf({ ...sampleLeaf(), v: 1 }), /legacy/);
+  assert.throws(() => parseAlbumLeaf({ ...sampleLeaf(), serial: SERIAL, salt: "aa" }), /forbidden/);
   assert.throws(
-    () =>
-      parseAlbumCard({
-        kind: "commemorative",
-        v: 1,
-        site: "bitacorabtc.org",
-        serial: SERIAL,
-        edition: 1,
-        illustrationSha256: ART,
-        milestoneId: "album-complete",
-        commemorativeId: "album-complete",
-      }),
-    /unknown/,
+    () => parseAlbumIssueRequest({ cardId: "c01", kind: "card", nonce: NONCE }),
+    /body/,
   );
-  assert.throws(
-    () =>
-      parseAlbumCard({
-        kind: "country",
-        v: 1,
-        site: "bitacorabtc.org",
-        serial: SERIAL,
-        edition: 1,
-        illustrationSha256: ART,
-        countryCode: "UY",
-        phrase: "solo frase",
-      }),
-    /phrase/,
-  );
+  assert.equal(catalogEntryForIssue("c01", "card")?.illustrationSha256, ART);
+  assert.equal(catalogEntryForIssue("m-album-complete", "commemorative"), null);
+  assert.equal(catalogEntryForIssue("p-uy", "country"), null);
+  assert.equal(catalogEntryForIssue("n-cabildo-montevideo", "monument"), null);
 });
 
-test("a catalog phrase may contain the letters nft or token", () => {
-  const card = buildAlbumCard({
-    kind: "card",
-    serial: SERIAL,
-    illustrationSha256: ART,
-    cardId: "c01",
-    phrase: "A token of the lesson, not a collectible.",
-    lang: "en",
+test("issue request JSON rejects duplicate keys", () => {
+  assert.throws(
+    () => parseJsonObjectNoDupes('{"cardId":"c01","cardId":"c02","kind":"card"}'),
+    /duplicate/,
+  );
+  const parsed = parseJsonObjectNoDupes('{"cardId":"c01","kind":"card"}');
+  assert.deepEqual(parseAlbumIssueRequest(parsed), { cardId: "c01", kind: "card" });
+});
+
+test("card key day window and revocation predating rule", () => {
+  const log = parseAlbumKeyLog({
+    v: 1,
+    keys: [
+      {
+        keyId: KEY,
+        publicKey: "11".repeat(32),
+        validFromBatch: 1,
+        validToBatch: null,
+        validFromDay: "2027-01-01",
+        validToDay: "2027-12-31",
+        status: "active",
+      },
+    ],
+    transitions: [],
+    revocations: [],
   });
-  assert.equal(card.phrase, "A token of the lesson, not a collectible.");
+  assert.equal(keyForIssuedDay(log, KEY, "2027-01-01")?.keyId, KEY);
+  assert.equal(keyForIssuedDay(log, KEY, "2026-12-31"), null);
+  assert.equal(keyForIssuedDay(log, KEY, "2028-01-01"), null);
+  assert.equal(
+    cardStatusAfterRevocation({
+      compromisedAt: "2027-06-01T00:00:00Z",
+      otsBlockTime: "2027-05-30T00:00:00Z",
+    }),
+    "valid",
+  );
+  assert.equal(
+    cardStatusAfterRevocation({
+      compromisedAt: "2027-06-01T00:00:00Z",
+      otsBlockTime: "2027-05-31T12:00:00Z",
+    }),
+    "suspect",
+  );
+  assert.equal(
+    cardStatusAfterRevocation({ compromisedAt: "2027-06-01T00:00:00Z", otsBlockTime: null }),
+    "suspect",
+  );
 });
 
 test("card builder stays separate from the nickname PNG flow", () => {
@@ -176,5 +210,5 @@ test("card builder stays separate from the nickname PNG flow", () => {
   assert.match(cardSrc, /"nickname"/);
   assert.match(albumSrc, /isoWithMsAndTz/);
   assert.match(ui, /generatePng/);
-  assert.doesNotMatch(ui, /buildAlbumCard|canonicalAlbumCardBytes|randomAlbumSerial/);
+  assert.doesNotMatch(ui, /parseAlbumLeaf|canonicalAlbumLeafBytes|randomAlbumSerial/);
 });

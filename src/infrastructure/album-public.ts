@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import albumCards from "../content/aprender/album-cards-01-16.json" with { type: "json" };
+import { publishedAlbumCatalog } from "../domain/album-catalog.ts";
 import { parseAlbumKeyLog } from "../domain/album-keys.ts";
 import { batchFileStem } from "../domain/album-publish.ts";
 import { albumDisabledStatus, albumFeatureReady } from "./album-enabled.ts";
@@ -32,6 +34,18 @@ function disabled(): AlbumHttpResult {
 export async function handleAlbumPublicGet(path: string): Promise<AlbumHttpResult> {
   if (!albumFeatureReady()) return disabled();
   const clean = path.replace(/^\/+/, "");
+
+  if (clean === "catalog.json" || clean === "album/v1/catalog.json") {
+    const phrases = new Map<string, { es: string; pt: string; en: string }>();
+    for (const card of albumCards.cards) {
+      phrases.set(card.id, {
+        es: card.copy.es.phrase,
+        pt: card.copy.pt.phrase,
+        en: card.copy.en.phrase,
+      });
+    }
+    return result(200, publishedAlbumCatalog(phrases), "application/json; charset=utf-8", MUTABLE);
+  }
 
   if (clean === "keys.json" || clean === "album/v1/keys.json") {
     const raw = readFileSync(join(process.cwd(), "public", "album", "v1", "keys.json"), "utf8");

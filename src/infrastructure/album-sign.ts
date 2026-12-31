@@ -3,7 +3,7 @@ import { createPrivateKey, createPublicKey, sign, verify } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { bytesToHex } from "../domain/album-canonical.ts";
-import { keyForBatch, parseAlbumKeyLog } from "../domain/album-keys.ts";
+import { keyForBatch, keyForIssuedDay, parseAlbumKeyLog } from "../domain/album-keys.ts";
 import { albumKeyId } from "../domain/album-manifest.ts";
 import { readAlbumKeyPem } from "./album-enabled.ts";
 
@@ -36,6 +36,20 @@ export async function assertAlbumSignerReady(
   const keyId = await albumSigningKeyId(pem);
   const log = loadAlbumKeyLog();
   const key = keyForBatch(log, keyId, batch);
+  if (!key) throw new Error("key");
+  const pubHex = Buffer.from(albumPublicKeyRaw(pem)).toString("hex");
+  if (key.publicKey !== pubHex) throw new Error("key");
+  if (key.status !== "active") throw new Error("key");
+  return keyId;
+}
+
+export async function assertAlbumCardSignerReady(
+  issuedDay: string,
+  pem = readAlbumKeyPem(),
+): Promise<string> {
+  const keyId = await albumSigningKeyId(pem);
+  const log = loadAlbumKeyLog();
+  const key = keyForIssuedDay(log, keyId, issuedDay);
   if (!key) throw new Error("key");
   const pubHex = Buffer.from(albumPublicKeyRaw(pem)).toString("hex");
   if (key.publicKey !== pubHex) throw new Error("key");

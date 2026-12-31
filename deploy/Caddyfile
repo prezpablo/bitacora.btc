@@ -39,6 +39,12 @@ bitacorabtc.org {
 	request_body @album {
 		max_size 2KB
 	}
+	@albumcard path /album/v1/card
+	request_body @albumcard {
+		max_size 256B
+	}
+	@albumlog path /album /album/*
+	log_skip @albumlog
 	@ots path /ots
 	request_body @ots {
 		max_size 2KB

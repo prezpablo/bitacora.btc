@@ -8,6 +8,11 @@ import { catalogArtForCard, catalogArtForIllustration } from "../domain/album-ca
 import { ALBUM_SCHEMA_HASH, parseAlbumManifest } from "../domain/album-manifest.ts";
 import { publishedManifestText } from "../domain/album-publish.ts";
 import { closeAlbumBatch, montevideoCloseAt, proofForLeaf } from "./album-batch.ts";
+import {
+  ALBUM_CARD_IP_MAX,
+  handleAlbumCardIssue,
+  resetAlbumCardIssueMemory,
+} from "./album-card-issue.ts";
 import { fetchAgreedBlockHash } from "./album-explorer.ts";
 import {
   handleAlbumLeafSubmit,
@@ -56,6 +61,8 @@ function enableAlbum() {
           publicKey: Buffer.from(raw).toString("hex"),
           validFromBatch: 1,
           validToBatch: null,
+          validFromDay: "2020-01-01",
+          validToDay: null,
           status: "active",
         },
       ],
@@ -70,6 +77,7 @@ function enableAlbum() {
   process.env.NODE_ENV = "test";
   resetAlbumSqliteForTests();
   resetAlbumRateLimitMemory();
+  resetAlbumCardIssueMemory();
   return dir;
 }
 
@@ -230,7 +238,7 @@ test("batch close chains, signs, stamps and serves proofs with cache headers", a
   const text = String(manifest.body);
   assert.match(
     text,
-    /"schemaHash":"dd7ad0e04435eba0dbcb4b731ace642c5fa88c7ce437c21317bf1f66a23fda70"/,
+    /"schemaHash":"34271d67eaecbf1ee615d5668f9aad442858b8c537d522a7701774de37366977"/,
   );
   assert.equal(text.endsWith("\n"), true);
   const parsed = JSON.parse(text) as { manifest: unknown; signature: string };
@@ -288,7 +296,7 @@ test("manifest parser rejects a schemaHash other than ALBUM_SCHEMA_HASH", () => 
   );
   assert.equal(
     ALBUM_SCHEMA_HASH,
-    "dd7ad0e04435eba0dbcb4b731ace642c5fa88c7ce437c21317bf1f66a23fda70",
+    "34271d67eaecbf1ee615d5668f9aad442858b8c537d522a7701774de37366977",
   );
 });
 
@@ -333,6 +341,8 @@ test("revoked keys fail closed", async () => {
         publicKey: "11".repeat(32),
         validFromBatch: 1,
         validToBatch: null,
+        validFromDay: "2020-01-01",
+        validToDay: null,
         status: "revoked",
       },
     ],
@@ -350,4 +360,159 @@ test("revoked keys fail closed", async () => {
       }),
     /unimplemented/,
   );
+});
+
+function cardHeaders(extra: Record<string, string> = {}) {
+  return headers({
+    host: "bitacorabtc.org",
+    origin: "https://bitacorabtc.org",
+    "content-type": "application/json",
+    "x-forwarded-for": "203.0.113.80",
+    ...extra,
+  });
+}
+
+function cardBody(value: unknown) {
+  return new TextEncoder().encode(JSON.stringify(value));
+}
+
+test("card issuance stays disabled and signs only catalog fields", async () => {
+  disableAlbum();
+  const off = await handleAlbumCardIssue({
+    method: "POST",
+    url: "https://bitacorabtc.org/album/v1/card",
+    headers: cardHeaders(),
+    body: cardBody({ cardId: "c01", kind: "card" }),
+  });
+  assert.equal(off.status, 404);
+
+  enableAlbum();
+  const issued = await handleAlbumCardIssue({
+    method: "POST",
+    url: "https://bitacorabtc.org/album/v1/card",
+    headers: cardHeaders(),
+    body: cardBody({ cardId: "c01", kind: "card" }),
+    now: new Date("2027-01-01T15:04:05Z"),
+    nonce: "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf",
+  });
+  assert.equal(issued.status, 200);
+  assert.equal(issued.cacheControl, "no-store");
+  const body = issued.body as {
+    card: Record<string, unknown>;
+    sig: string;
+    keyId: string;
+  };
+  assert.equal(body.card.cardId, "c01");
+  assert.equal(body.card.kind, "card");
+  assert.equal(body.card.issuedDay, "2027-01-01");
+  assert.equal(body.card.nonce, "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf");
+  assert.equal(body.keyId, body.card.keyId);
+  assert.equal(body.sig.length, 128);
+  assert.equal("lang" in body.card, false);
+  assert.equal("phrase" in body.card, false);
+  assert.equal("serial" in body.card, false);
+  assert.equal(
+    body.card.illustrationSha256,
+    "a8b0241f02961e99622613c06998e6a262e665d23464efb70e45be49fab18c61",
+  );
+
+  const extra = await handleAlbumCardIssue({
+    method: "POST",
+    url: "https://bitacorabtc.org/album/v1/card",
+    headers: cardHeaders({ "x-forwarded-for": "203.0.113.81" }),
+    body: cardBody({ cardId: "c01", kind: "card", lang: "es" }),
+  });
+  assert.equal(extra.status, 400);
+  const mismatch = await handleAlbumCardIssue({
+    method: "POST",
+    url: "https://bitacorabtc.org/album/v1/card",
+    headers: cardHeaders({ "x-forwarded-for": "203.0.113.82" }),
+    body: cardBody({ cardId: "c01", kind: "country" }),
+  });
+  assert.equal(mismatch.status, 400);
+  const unpublished = await handleAlbumCardIssue({
+    method: "POST",
+    url: "https://bitacorabtc.org/album/v1/card",
+    headers: cardHeaders({ "x-forwarded-for": "203.0.113.83" }),
+    body: cardBody({ cardId: "p-uy", kind: "country" }),
+  });
+  assert.equal(unpublished.status, 400);
+  const wrongType = await handleAlbumCardIssue({
+    method: "POST",
+    url: "https://bitacorabtc.org/album/v1/card",
+    headers: cardHeaders({ "content-type": "text/plain", "x-forwarded-for": "203.0.113.84" }),
+    body: cardBody({ cardId: "c01", kind: "card" }),
+  });
+  assert.equal(wrongType.status, 415);
+  disableAlbum();
+});
+
+test("card issuance rate limit is 20 per IP", async () => {
+  enableAlbum();
+  for (let i = 0; i < ALBUM_CARD_IP_MAX; i++) {
+    const ok = await handleAlbumCardIssue({
+      method: "POST",
+      url: "https://bitacorabtc.org/album/v1/card",
+      headers: cardHeaders(),
+      body: cardBody({ cardId: "c01", kind: "card" }),
+      nonce: `${i.toString(16).padStart(2, "0")}${"ab".repeat(15)}`,
+    });
+    assert.equal(ok.status, 200);
+  }
+  const limited = await handleAlbumCardIssue({
+    method: "POST",
+    url: "https://bitacorabtc.org/album/v1/card",
+    headers: cardHeaders(),
+    body: cardBody({ cardId: "c02", kind: "card" }),
+  });
+  assert.equal(limited.status, 429);
+  disableAlbum();
+});
+
+test("card issuance logs nothing about the request", async () => {
+  enableAlbum();
+  const spies = ["log", "info", "warn", "error", "debug"] as const;
+  const calls: string[] = [];
+  const original = Object.fromEntries(spies.map((name) => [name, console[name]]));
+  for (const name of spies) {
+    console[name] = ((...args: unknown[]) => {
+      calls.push(args.map(String).join(" "));
+    }) as typeof console.log;
+  }
+  try {
+    await handleAlbumCardIssue({
+      method: "POST",
+      url: "https://bitacorabtc.org/album/v1/card",
+      headers: cardHeaders(),
+      body: cardBody({ cardId: "c01", kind: "card" }),
+    });
+  } finally {
+    for (const name of spies) console[name] = original[name] as typeof console.log;
+  }
+  assert.deepEqual(calls, []);
+  const joined = calls.join("\n");
+  assert.equal(joined.includes("c01"), false);
+  assert.equal(joined.includes("203.0.113.80"), false);
+  assert.equal(joined.includes("cardId"), false);
+  const src = readFileSync(new URL("./album-card-issue.ts", import.meta.url), "utf8");
+  const route = readFileSync(
+    new URL("../../server/routes/album/v1/card.post.ts", import.meta.url),
+    "utf8",
+  );
+  assert.doesNotMatch(src, /console\./);
+  assert.doesNotMatch(route, /console\./);
+  assert.doesNotMatch(src, /album_leaves|openAlbumSqlite|INSERT/);
+  disableAlbum();
+});
+
+test("published catalog lists unique card ids", async () => {
+  enableAlbum();
+  const catalog = await handleAlbumPublicGet("/album/v1/catalog.json");
+  assert.equal(catalog.status, 200);
+  const body = catalog.body as { entries: { cardId: string; kind: string }[] };
+  const ids = body.entries.map((row) => row.cardId);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.equal(ids.includes("c01"), true);
+  assert.equal(ids.includes("c21"), true);
+  disableAlbum();
 });

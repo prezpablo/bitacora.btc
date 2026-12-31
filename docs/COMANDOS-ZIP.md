@@ -191,7 +191,7 @@ PUB_HEX=$(openssl pkey -in "$KEY" -pubout -outform DER | tail -c 32 | od -An -tx
 KID=$(openssl pkey -in "$KEY" -pubout -outform DER | tail -c 32 | sha256sum | cut -c1-16)
 echo "publicKey $PUB_HEX"
 echo "keyId $KID"
-echo "Pegá esos dos valores en public/album/v1/keys.json. No copies la clave privada."
+echo "Pegá publicKey, keyId, validFromDay y validToDay en public/album/v1/keys.json. No copies la clave privada."
 touch "$ENV"
 chmod 600 "$ENV"
 grep -q '^BITACORA_ALBUM_KEY_FILE=' "$ENV" || printf 'BITACORA_ALBUM_KEY_FILE=%s\n' "$KEY" >> "$ENV"
@@ -201,8 +201,9 @@ install -m 644 "$APP/deploy/bitacora-album.timer" /etc/systemd/system/bitacora-a
 systemctl daemon-reload
 systemctl is-active bitacora
 curl -s -o /dev/null -w "leaf %{http_code}\n" -X POST https://bitacorabtc.org/album/v1/leaf
+curl -s -o /dev/null -w "card %{http_code}\n" -X POST https://bitacorabtc.org/album/v1/card
 curl -s https://bitacorabtc.org/healthz; echo
 EOF
 ```
 
-Queda listo cuando `bitacora` sigue `active`, `POST /album/v1/leaf` responde 404 mientras el flag está en 0, y en pantalla solo están `publicKey` y `keyId`. El timer se habilita recién cuando Pablo pone `BITACORA_ALBUM_ENABLED=1`. La unidad del álbum no declara `User=`, igual que `bitacora.service` del bootstrap: corre como root salvo que esa unidad tenga `User=`. El bloque detecta ese usuario con `systemctl show bitacora -p User` y deja la clave legible solo para él.
+Queda listo cuando `bitacora` sigue `active`, `POST /album/v1/leaf` y `POST /album/v1/card` responden 404 mientras el flag está en 0, y en pantalla solo están `publicKey` y `keyId`. El Caddyfile limita el cuerpo de `/album/v1/card` a 256 bytes y deja `/album` y `/album/*` fuera del access log (`log_skip`). El registro de claves lleva `validFromDay` y `validToDay`. El timer se habilita recién cuando Pablo pone `BITACORA_ALBUM_ENABLED=1`. La unidad del álbum no declara `User=`, igual que `bitacora.service` del bootstrap: corre como root salvo que esa unidad tenga `User=`. El bloque detecta ese usuario con `systemctl show bitacora -p User` y deja la clave legible solo para él.

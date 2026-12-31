@@ -1,30 +1,42 @@
 /**
- * Static album catalog metadata. Licence and credit are bound by cardId and
- * illustrationSha256, and appear in downloadable card info, outside the hashed leaf.
+ * Static album catalog. Licence and credit are bound by cardId and
+ * illustrationSha256. Issuance copies only these catalog fields.
  */
 import { HEX64 } from "./album-canonical.ts";
-import { ALBUM_CARD_ID, parseAlbumCard, type AlbumCard } from "./album-card.ts";
+import {
+  ALBUM_CARD_ID,
+  parseAlbumLeaf,
+  type AlbumCardKind,
+  type AlbumLeafV2,
+  type IssuedAlbumCard,
+} from "./album-card.ts";
 
 export const ALBUM_CARD_LICENSE = "CC BY-NC-SA 4.0";
 export const ALBUM_CARD_CREDIT = "bitacorabtc.org";
+export const ALBUM_CARD_EDITION = 1;
 
-export type AlbumCatalogArt = {
+export type AlbumCatalogEntry = {
   cardId: string;
+  kind: AlbumCardKind;
+  edition: number;
   image: string;
   illustrationSha256: string;
   license: typeof ALBUM_CARD_LICENSE;
   credit: typeof ALBUM_CARD_CREDIT;
+  milestoneId?: string;
+  countryCode?: string;
+  monumentId?: string;
 };
 
 export type AlbumCardDownloadInfo = {
-  leaf: AlbumCard;
+  leaf: AlbumLeafV2;
   illustrationSha256: string;
   license: typeof ALBUM_CARD_LICENSE;
   credit: typeof ALBUM_CARD_CREDIT;
 };
 
 /** SHA-256 of the published illustration files under public/repaso/v/. */
-export const ALBUM_CATALOG_CARDS: readonly AlbumCatalogArt[] = [
+export const ALBUM_CATALOG_CARDS: readonly AlbumCatalogEntry[] = [
   art(
     "c01",
     "/repaso/v/02.jpg",
@@ -135,9 +147,11 @@ export const ALBUM_CATALOG_CARDS: readonly AlbumCatalogArt[] = [
 const BY_CARD = new Map(ALBUM_CATALOG_CARDS.map((row) => [row.cardId, row]));
 const BY_HASH = new Map(ALBUM_CATALOG_CARDS.map((row) => [row.illustrationSha256, row]));
 
-function art(cardId: string, image: string, illustrationSha256: string): AlbumCatalogArt {
+function art(cardId: string, image: string, illustrationSha256: string): AlbumCatalogEntry {
   return {
     cardId,
+    kind: "card",
+    edition: ALBUM_CARD_EDITION,
     image,
     illustrationSha256,
     license: ALBUM_CARD_LICENSE,
@@ -145,32 +159,93 @@ function art(cardId: string, image: string, illustrationSha256: string): AlbumCa
   };
 }
 
-export function catalogArtForCard(cardId: string): AlbumCatalogArt {
+export function catalogArtForCard(cardId: string): AlbumCatalogEntry {
   if (!ALBUM_CARD_ID.test(cardId)) throw new Error("cardId");
   const row = BY_CARD.get(cardId);
   if (!row) throw new Error("cardId");
   return row;
 }
 
-export function catalogArtForIllustration(illustrationSha256: string): AlbumCatalogArt {
+export function catalogArtForIllustration(illustrationSha256: string): AlbumCatalogEntry {
   if (!HEX64.test(illustrationSha256)) throw new Error("illustrationSha256");
   const row = BY_HASH.get(illustrationSha256);
   if (!row) throw new Error("illustrationSha256");
   return row;
 }
 
+/** Allowlist lookup. cardId identifies the entry; kind is a cross-check. */
+export function catalogEntryForIssue(
+  cardId: string,
+  kind: string,
+  catalog: readonly AlbumCatalogEntry[] = ALBUM_CATALOG_CARDS,
+): AlbumCatalogEntry | null {
+  const row = catalog.find((entry) => entry.cardId === cardId);
+  if (!row || row.kind !== kind) return null;
+  return row;
+}
+
+/** Rebuild the issued card from catalog values plus server nonce, day and keyId. */
+export function issuedCardFromCatalog(
+  entry: AlbumCatalogEntry,
+  nonce: string,
+  issuedDay: string,
+  keyId: string,
+): IssuedAlbumCard {
+  const card: IssuedAlbumCard = {
+    v: 1,
+    site: "bitacorabtc.org",
+    kind: entry.kind,
+    cardId: entry.cardId,
+    edition: entry.edition,
+    illustrationSha256: entry.illustrationSha256,
+    nonce,
+    issuedDay,
+    keyId,
+  };
+  if (entry.kind === "commemorative") {
+    if (!entry.milestoneId) throw new Error("milestoneId");
+    card.milestoneId = entry.milestoneId;
+  } else if (entry.kind === "country") {
+    if (!entry.countryCode) throw new Error("countryCode");
+    card.countryCode = entry.countryCode;
+  } else if (entry.kind === "monument") {
+    if (!entry.monumentId || !entry.countryCode) throw new Error("monumentId");
+    card.monumentId = entry.monumentId;
+    card.countryCode = entry.countryCode;
+  }
+  return card;
+}
+
 export function albumCardDownloadInfo(leaf: unknown): AlbumCardDownloadInfo {
-  const parsed = parseAlbumCard(leaf);
-  const artRow =
-    parsed.kind === "card" && parsed.cardId
-      ? catalogArtForCard(parsed.cardId)
-      : catalogArtForIllustration(parsed.illustrationSha256);
-  if (artRow.illustrationSha256 !== parsed.illustrationSha256)
+  const parsed = parseAlbumLeaf(leaf);
+  const artRow = BY_CARD.get(parsed.card.cardId);
+  if (!artRow) throw new Error("cardId");
+  if (artRow.kind !== parsed.card.kind) throw new Error("kind");
+  if (artRow.illustrationSha256 !== parsed.card.illustrationSha256) {
     throw new Error("illustrationSha256");
+  }
+  if (artRow.edition !== parsed.card.edition) throw new Error("edition");
   return {
     leaf: parsed,
     illustrationSha256: artRow.illustrationSha256,
     license: artRow.license,
     credit: artRow.credit,
+  };
+}
+
+export function publishedAlbumCatalog(
+  phrases: ReadonlyMap<string, { es: string; pt: string; en: string }> = new Map(),
+): {
+  v: 1;
+  site: "bitacorabtc.org";
+  entries: Array<AlbumCatalogEntry & { phrases?: { es: string; pt: string; en: string } }>;
+} {
+  return {
+    v: 1,
+    site: "bitacorabtc.org",
+    entries: ALBUM_CATALOG_CARDS.map((entry) => {
+      const phrase = phrases.get(entry.cardId);
+      return phrase ? { ...entry, phrases: phrase } : { ...entry };
+    }),
   };
 }

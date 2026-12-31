@@ -1,5 +1,12 @@
 /** Album key log: public keys, rotation transitions and revocations. */
-import { ALBUM_SITE, HEX16, HEX64, canonicalBytes, taggedBytes } from "./album-canonical.ts";
+import {
+  ALBUM_SITE,
+  HEX16,
+  HEX64,
+  canonicalBytes,
+  isUtcDay,
+  taggedBytes,
+} from "./album-canonical.ts";
 
 export const KEY_TRANSITION_TAG = "bitacora/album/key-transition/v1";
 export const KEY_TRANSITION_ACK_TAG = "bitacora/album/key-transition-ack/v1";
@@ -10,6 +17,8 @@ export type AlbumKeyRecord = {
   publicKey: string;
   validFromBatch: number;
   validToBatch: number | null;
+  validFromDay: string;
+  validToDay: string | null;
   status: "active" | "retired" | "revoked";
 };
 
@@ -79,6 +88,15 @@ function parseKeyRecord(value: unknown): AlbumKeyRecord {
   ) {
     throw new Error("validToBatch");
   }
+  if (typeof row.validFromDay !== "string" || !isUtcDay(row.validFromDay)) {
+    throw new Error("validFromDay");
+  }
+  if (
+    row.validToDay !== null &&
+    (typeof row.validToDay !== "string" || !isUtcDay(row.validToDay))
+  ) {
+    throw new Error("validToDay");
+  }
   if (row.status !== "active" && row.status !== "retired" && row.status !== "revoked")
     throw new Error("status");
   return {
@@ -86,6 +104,8 @@ function parseKeyRecord(value: unknown): AlbumKeyRecord {
     publicKey: row.publicKey,
     validFromBatch: row.validFromBatch,
     validToBatch: row.validToBatch,
+    validFromDay: row.validFromDay,
+    validToDay: row.validToDay,
     status: row.status,
   };
 }
@@ -160,4 +180,38 @@ export function keyForBatch(log: AlbumKeyLog, keyId: string, batch: number): Alb
   if (key.validToBatch !== null && batch > key.validToBatch) return null;
   if (key.status === "revoked") return null;
   return key;
+}
+
+/** Card signatures are valid only inside the key's inclusive UTC day window. */
+export function keyForIssuedDay(
+  log: AlbumKeyLog,
+  keyId: string,
+  issuedDay: string,
+): AlbumKeyRecord | null {
+  const key = log.keys.find((row) => row.keyId === keyId);
+  if (!key) return null;
+  if (!isUtcDay(issuedDay)) return null;
+  if (issuedDay < key.validFromDay) return null;
+  if (key.validToDay !== null && issuedDay > key.validToDay) return null;
+  if (key.status === "revoked") return null;
+  return key;
+}
+
+export const REVOCATION_MARGIN_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * A revoked card stays valid only when its batch OTS Bitcoin time predates
+ * compromisedAt by the conservative margin. issuedDay alone cannot prove that.
+ */
+export function cardStatusAfterRevocation(input: {
+  compromisedAt: string;
+  otsBlockTime: string | null;
+  marginMs?: number;
+}): "valid" | "suspect" {
+  if (!input.otsBlockTime) return "suspect";
+  const compromised = Date.parse(input.compromisedAt);
+  const block = Date.parse(input.otsBlockTime);
+  if (!Number.isFinite(compromised) || !Number.isFinite(block)) return "suspect";
+  const margin = input.marginMs ?? REVOCATION_MARGIN_MS;
+  return block < compromised - margin ? "valid" : "suspect";
 }
