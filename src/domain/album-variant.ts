@@ -28,7 +28,10 @@ export type AlbumVariant = {
   bounds: number[];
 };
 
-/** SPEC example table. Weights stay cosmetic and are not a published prize chance. */
+/**
+ * SPEC example table. Weights are a spec example pending Pablo's decision.
+ * They stay cosmetic and are not a published prize chance.
+ */
 export const ALBUM_RARITY_V1: AlbumRarityTable = {
   v: 1,
   id: "rarity-v1",

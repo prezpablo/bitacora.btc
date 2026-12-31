@@ -8,14 +8,16 @@ import {
   sha256Bytes,
   utf8Bytes,
 } from "./album-canonical.ts";
+import { canonicalAlbumCardBytes, canonicalAlbumCardJson } from "./album-card.ts";
 import { verifyEd25519, webCryptoEd25519Available } from "./album-ed25519.ts";
-import { canonicalAlbumSpecLeafBytes, canonicalAlbumSpecLeafJson } from "./album-leaf.ts";
 import {
+  albumCardSchemaHash,
   albumKeyId,
   albumManifestHash,
   albumSchemaHash,
   canonicalManifestBytes,
   manifestSigInput,
+  parseAlbumManifest,
 } from "./album-manifest.ts";
 import {
   albumLeafHash,
@@ -61,12 +63,13 @@ const golden = JSON.parse(
 test("golden fixture is labeled TEST ONLY", () => {
   assert.match(golden.label, /TEST ONLY/);
   assert.equal(golden.publicKeyHex.length, 64);
+  assert.equal(golden.root, "de4e6ba2499c75026a610266149d0948d3b2ab4ed3dd5fabc856a0e2507f81a5");
 });
 
-test("SPEC leaves match golden canonical bytes, hashes and short serials", async () => {
+test("v1.1 leaves match golden canonical bytes, hashes and short serials", async () => {
   for (const row of golden.leaves) {
-    assert.equal(canonicalAlbumSpecLeafJson(row.leaf), row.canonical);
-    const bytes = canonicalAlbumSpecLeafBytes(row.leaf);
+    assert.equal(canonicalAlbumCardJson(row.leaf), row.canonical);
+    const bytes = canonicalAlbumCardBytes(row.leaf);
     const hash = await albumLeafHash(bytes);
     assert.equal(bytesToHex(hash), row.leafHash);
     const shortSerial = await shortSerialFromLeafHash(hash);
@@ -97,6 +100,10 @@ test("golden manifest canonical bytes, schema hash, signature and manifest hash 
     golden.manifestCanonical,
   );
   assert.equal(await albumSchemaHash(), (golden.manifest as { schemaHash: string }).schemaHash);
+  assert.equal(
+    await albumCardSchemaHash(),
+    "dd7ad0e04435eba0dbcb4b731ace642c5fa88c7ce437c21317bf1f66a23fda70",
+  );
   assert.equal(await albumKeyId(hexToBytes(golden.publicKeyHex)), golden.keyId);
   const manifestBytes = canonicalManifestBytes(golden.manifest);
   const sigInput = manifestSigInput(manifestBytes);
@@ -131,4 +138,16 @@ test("golden variants match leaf hash plus reversed anchor block hash", async ()
 test("schema hash helper is SHA-256 of the SPEC schema id", async () => {
   const digest = await sha256Bytes(utf8Bytes("bitacora-album-leaf-schema-v1"));
   assert.equal(bytesToHex(digest), await albumSchemaHash());
+});
+
+test("closedAt rejects impossible dates and later batches reject an all-zero prev hash", () => {
+  const base = golden.manifest as Record<string, unknown>;
+  assert.throws(
+    () => parseAlbumManifest({ ...base, closedAt: "2027-02-30T03:00:00Z" }),
+    /closedAt/,
+  );
+  assert.throws(
+    () => parseAlbumManifest({ ...base, batch: 2, prevManifestHash: "00".repeat(32) }),
+    /prevManifestHash/,
+  );
 });

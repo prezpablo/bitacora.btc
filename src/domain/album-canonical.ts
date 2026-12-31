@@ -1,4 +1,4 @@
-/** Canonical UTF-8 JSON for album cards, SPEC leaves, manifests and rarity tables. */
+/** Canonical UTF-8 JSON for album leaves, manifests and rarity tables. */
 
 export const ALBUM_SITE = "bitacorabtc.org";
 export const HEX64 = /^[0-9a-f]{64}$/;
@@ -66,17 +66,38 @@ export function isUtcDay(value: string): boolean {
   return dt.getUTCFullYear() === year && dt.getUTCMonth() === month - 1 && dt.getUTCDate() === day;
 }
 
-export function utcDay(now = new Date()): string {
-  return now.toISOString().slice(0, 10);
+export function isClosedAt(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(value)) return false;
+  if (!isUtcDay(value.slice(0, 10))) return false;
+  const hour = Number(value.slice(11, 13));
+  const minute = Number(value.slice(14, 16));
+  const second = Number(value.slice(17, 19));
+  return hour <= 23 && minute <= 59 && second <= 59;
+}
+
+function hasLoneSurrogate(text: string): boolean {
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    if (code >= 0xd800 && code <= 0xdbff) {
+      const next = text.charCodeAt(i + 1);
+      if (!(next >= 0xdc00 && next <= 0xdfff)) return true;
+      i += 1;
+    } else if (code >= 0xdc00 && code <= 0xdfff) {
+      return true;
+    }
+  }
+  return false;
 }
 
 function assertNfc(text: string): void {
+  if (hasLoneSurrogate(text)) throw new Error("surrogate");
   if (text !== text.normalize("NFC")) throw new Error("nfc");
 }
 
 /**
  * Canonical JSON: sorted keys (UTF-16 code units), no whitespace, UTF-8.
- * Strings must already be NFC. Numbers must be integers. `null` is rejected.
+ * Strings must already be NFC and must not contain lone surrogates.
+ * Numbers must be non-negative integers. `null` is rejected.
  */
 export function canonicalJson(value: unknown): string {
   if (value === null) throw new Error("null");
@@ -85,7 +106,8 @@ export function canonicalJson(value: unknown): string {
     return JSON.stringify(value);
   }
   if (typeof value === "number") {
-    if (!Number.isInteger(value) || !Number.isSafeInteger(value)) throw new Error("number");
+    if (!Number.isInteger(value) || !Number.isSafeInteger(value) || value < 0)
+      throw new Error("number");
     return JSON.stringify(value);
   }
   if (typeof value === "boolean") return JSON.stringify(value);

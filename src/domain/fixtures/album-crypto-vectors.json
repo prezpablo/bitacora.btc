@@ -1,7 +1,7 @@
 {
   "label": "TEST ONLY. Throwaway key. Not for production.",
-  "publicKeyHex": "a4dccff60a14df9fbce5435a2b3c52d2e2c21121131afb3a9c2c8b4b4259e223",
-  "keyId": "18a5600b8d26c56d",
+  "publicKeyHex": "fd982d3f0825e6ff2202d3c0d6827d08c64e3e17fc59f5690fedb43cc3d3ad89",
+  "keyId": "9a0515d9613186d9",
   "leaves": [
     {
       "leaf": {
@@ -22,25 +22,22 @@
     {
       "leaf": {
         "v": 1,
-        "kind": "card",
+        "kind": "commemorative",
         "site": "bitacorabtc.org",
-        "cardId": "c04",
         "edition": 1,
         "serial": "f0e0d0c0b0a090807060504030201000ffeeddccbbaa99887766554433221100",
-        "phrase": "Há um teto: vinte e um milhões. Depois, ninguém fabrica mais.",
-        "lang": "pt",
-        "illustrationSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+        "illustrationSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "milestoneId": "album-complete"
       },
-      "canonical": "{\"cardId\":\"c04\",\"edition\":1,\"illustrationSha256\":\"2222222222222222222222222222222222222222222222222222222222222222\",\"kind\":\"card\",\"lang\":\"pt\",\"phrase\":\"Há um teto: vinte e um milhões. Depois, ninguém fabrica mais.\",\"serial\":\"f0e0d0c0b0a090807060504030201000ffeeddccbbaa99887766554433221100\",\"site\":\"bitacorabtc.org\",\"v\":1}",
-      "leafHash": "0e3790bc6d312f1c1c7b4fee330a57f8224a4feac941970992d3144b955fe1e0",
-      "shortSerial": "G2Z4DKSRFY"
+      "canonical": "{\"edition\":1,\"illustrationSha256\":\"2222222222222222222222222222222222222222222222222222222222222222\",\"kind\":\"commemorative\",\"milestoneId\":\"album-complete\",\"serial\":\"f0e0d0c0b0a090807060504030201000ffeeddccbbaa99887766554433221100\",\"site\":\"bitacorabtc.org\",\"v\":1}",
+      "leafHash": "90f8c03baa11bf25b1328a7b044796e7d899de94cdc375cb91e9ec8c631536a5",
+      "shortSerial": "LMPMWSMAPQ"
     },
     {
       "leaf": {
         "v": 1,
-        "kind": "country-special",
+        "kind": "country",
         "site": "bitacorabtc.org",
-        "cardId": "c09",
         "edition": 1,
         "serial": "a1b2c3d4e5f60718293a4b5c6d7e8f90112233445566778899aabbccddeeff00",
         "phrase": "No need to ask permission. You can verify.",
@@ -48,26 +45,42 @@
         "illustrationSha256": "3333333333333333333333333333333333333333333333333333333333333333",
         "countryCode": "UY"
       },
-      "canonical": "{\"cardId\":\"c09\",\"countryCode\":\"UY\",\"edition\":1,\"illustrationSha256\":\"3333333333333333333333333333333333333333333333333333333333333333\",\"kind\":\"country-special\",\"lang\":\"en\",\"phrase\":\"No need to ask permission. You can verify.\",\"serial\":\"a1b2c3d4e5f60718293a4b5c6d7e8f90112233445566778899aabbccddeeff00\",\"site\":\"bitacorabtc.org\",\"v\":1}",
-      "leafHash": "eeeabe9690a897ded412adf68961bdf7035c4d65b458fb2f4479af9e7e8981b7",
-      "shortSerial": "HA2ITKHU3Z"
+      "canonical": "{\"countryCode\":\"UY\",\"edition\":1,\"illustrationSha256\":\"3333333333333333333333333333333333333333333333333333333333333333\",\"kind\":\"country\",\"lang\":\"en\",\"phrase\":\"No need to ask permission. You can verify.\",\"serial\":\"a1b2c3d4e5f60718293a4b5c6d7e8f90112233445566778899aabbccddeeff00\",\"site\":\"bitacorabtc.org\",\"v\":1}",
+      "leafHash": "31361182f0c00cd18428cc05eaa72ba861a2714b9e719e3279d9288029be2b4c",
+      "shortSerial": "R7XG6XRV4T"
+    },
+    {
+      "leaf": {
+        "v": 1,
+        "kind": "monument",
+        "site": "bitacorabtc.org",
+        "edition": 1,
+        "serial": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "illustrationSha256": "4444444444444444444444444444444444444444444444444444444444444444",
+        "monumentId": "cabildo-montevideo",
+        "countryCode": "UY"
+      },
+      "canonical": "{\"countryCode\":\"UY\",\"edition\":1,\"illustrationSha256\":\"4444444444444444444444444444444444444444444444444444444444444444\",\"kind\":\"monument\",\"monumentId\":\"cabildo-montevideo\",\"serial\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"site\":\"bitacorabtc.org\",\"v\":1}",
+      "leafHash": "101a0e15fccdcbaa9588ffd0cb438eeb87ea2178ad639f26c60af6fde21de640",
+      "shortSerial": "TR5PZFZDHL"
     }
   ],
   "sortedLeafHashes": [
     "0e1782b18a4070028c6d2e7e77829d45cb3364ac7fd0fab512592aca0f8b37c8",
-    "0e3790bc6d312f1c1c7b4fee330a57f8224a4feac941970992d3144b955fe1e0",
-    "eeeabe9690a897ded412adf68961bdf7035c4d65b458fb2f4479af9e7e8981b7"
+    "101a0e15fccdcbaa9588ffd0cb438eeb87ea2178ad639f26c60af6fde21de640",
+    "31361182f0c00cd18428cc05eaa72ba861a2714b9e719e3279d9288029be2b4c",
+    "90f8c03baa11bf25b1328a7b044796e7d899de94cdc375cb91e9ec8c631536a5"
   ],
-  "root": "f7a11097bc960e75122d87b7e07c254186cfd6c5c2ee4afa8c2501714c0cb34b",
+  "root": "de4e6ba2499c75026a610266149d0948d3b2ab4ed3dd5fabc856a0e2507f81a5",
   "inclusionProof": {
     "v": 1,
     "batch": 1,
-    "leafHash": "0e3790bc6d312f1c1c7b4fee330a57f8224a4feac941970992d3144b955fe1e0",
+    "leafHash": "101a0e15fccdcbaa9588ffd0cb438eeb87ea2178ad639f26c60af6fde21de640",
     "index": 1,
-    "count": 3,
+    "count": 4,
     "path": [
       "0e1782b18a4070028c6d2e7e77829d45cb3364ac7fd0fab512592aca0f8b37c8",
-      "eeeabe9690a897ded412adf68961bdf7035c4d65b458fb2f4479af9e7e8981b7"
+      "c07e0f3fca40d91d00fbeef5707c1eb19b45ba50b41e780566e3906101daab1b"
     ]
   },
   "manifest": {
@@ -75,15 +88,15 @@
     "site": "bitacorabtc.org",
     "batch": 1,
     "prevManifestHash": "0000000000000000000000000000000000000000000000000000000000000000",
-    "root": "f7a11097bc960e75122d87b7e07c254186cfd6c5c2ee4afa8c2501714c0cb34b",
-    "count": 3,
+    "root": "de4e6ba2499c75026a610266149d0948d3b2ab4ed3dd5fabc856a0e2507f81a5",
+    "count": 4,
     "closedAt": "2027-01-01T03:00:00Z",
-    "keyId": "18a5600b8d26c56d",
+    "keyId": "9a0515d9613186d9",
     "schemaHash": "dd7ad0e04435eba0dbcb4b731ace642c5fa88c7ce437c21317bf1f66a23fda70"
   },
-  "manifestCanonical": "{\"batch\":1,\"closedAt\":\"2027-01-01T03:00:00Z\",\"count\":3,\"keyId\":\"18a5600b8d26c56d\",\"prevManifestHash\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"root\":\"f7a11097bc960e75122d87b7e07c254186cfd6c5c2ee4afa8c2501714c0cb34b\",\"schemaHash\":\"dd7ad0e04435eba0dbcb4b731ace642c5fa88c7ce437c21317bf1f66a23fda70\",\"site\":\"bitacorabtc.org\",\"v\":1}",
-  "manifestSignatureHex": "84b62bcc2636edf49749e89c19aaea1d8697085e42395b2146e20a28838f59ca07170ea781f51ba2d7a3ceab7099dc1716def39f98e92fa347a29b97e7590c03",
-  "manifestHash": "eeb23083c44463a970fef0121bda4862b85007dfd5e6ad6b33b4bf474f7e90f4",
+  "manifestCanonical": "{\"batch\":1,\"closedAt\":\"2027-01-01T03:00:00Z\",\"count\":4,\"keyId\":\"9a0515d9613186d9\",\"prevManifestHash\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"root\":\"de4e6ba2499c75026a610266149d0948d3b2ab4ed3dd5fabc856a0e2507f81a5\",\"schemaHash\":\"dd7ad0e04435eba0dbcb4b731ace642c5fa88c7ce437c21317bf1f66a23fda70\",\"site\":\"bitacorabtc.org\",\"v\":1}",
+  "manifestSignatureHex": "9236759131a35de0454b56c3d974ca825b34d093c8048d8a90b61109b9ec0ee377b375113ffcd8847e9106568945d1d09e4e12c579585884a77e615dada38804",
+  "manifestHash": "cd5725bcd2aac316362780c1d6e40a6817b9dff36ab3bff36c40017a8e9a6124",
   "fakeAnchorBlockHashDisplay": "00000000000000000002a7c4c1e48d76c5a37902165a270156b7a8d72728a054",
   "fakeAnchorBlockHashInternalHex": "54a02827d7a8b75601275a160279a3c5768de4c1c4a702000000000000000000",
   "rarityTable": {
@@ -118,16 +131,23 @@
       "bounds": [3006477107, 3865470566, 4209067950, 4294967296]
     },
     {
-      "leafHash": "0e3790bc6d312f1c1c7b4fee330a57f8224a4feac941970992d3144b955fe1e0",
-      "digest": "255dccb53dd2bd21716cb3aa54b63919ecbe6e9011f45b67c63c9775e2155305",
-      "x": 626904245,
+      "leafHash": "101a0e15fccdcbaa9588ffd0cb438eeb87ea2178ad639f26c60af6fde21de640",
+      "digest": "bc3eb7a99923ad8da0bb85a06d0ac975074b5bac66193ea809784108212005ce",
+      "x": 3158226857,
+      "tier": "brillo",
+      "bounds": [3006477107, 3865470566, 4209067950, 4294967296]
+    },
+    {
+      "leafHash": "31361182f0c00cd18428cc05eaa72ba861a2714b9e719e3279d9288029be2b4c",
+      "digest": "8db4a95428633a1e606c33b72a54026cd0dd6dad8057d8d8955114a4c7c464bd",
+      "x": 2377427284,
       "tier": "comun",
       "bounds": [3006477107, 3865470566, 4209067950, 4294967296]
     },
     {
-      "leafHash": "eeeabe9690a897ded412adf68961bdf7035c4d65b458fb2f4479af9e7e8981b7",
-      "digest": "a5c7bb9e8de35eb9a6a2e2c624546809927246d244e923b0e0754e8f47969cbb",
-      "x": 2781330334,
+      "leafHash": "90f8c03baa11bf25b1328a7b044796e7d899de94cdc375cb91e9ec8c631536a5",
+      "digest": "a46ccdec8e0f7ab6629ef42cd970907f291007993095b26c8665ee3ac348bec5",
+      "x": 2758594028,
       "tier": "comun",
       "bounds": [3006477107, 3865470566, 4209067950, 4294967296]
     }
@@ -136,14 +156,14 @@
     "v": 1,
     "site": "bitacorabtc.org",
     "batch": 1,
-    "manifestHash": "eeb23083c44463a970fef0121bda4862b85007dfd5e6ad6b33b4bf474f7e90f4",
+    "manifestHash": "cd5725bcd2aac316362780c1d6e40a6817b9dff36ab3bff36c40017a8e9a6124",
     "attestationHeight": 900000,
     "anchorHeight": 900006,
     "anchorBlockHash": "00000000000000000002a7c4c1e48d76c5a37902165a270156b7a8d72728a054",
     "rarityTableId": "rarity-v1",
     "rarityTableHash": "eadaba23e6b739208c2619e87f6212f5ec6d61a9a4c4f5e84e418ee4bb7356a1",
-    "keyId": "18a5600b8d26c56d"
+    "keyId": "9a0515d9613186d9"
   },
-  "revealCanonical": "{\"anchorBlockHash\":\"00000000000000000002a7c4c1e48d76c5a37902165a270156b7a8d72728a054\",\"anchorHeight\":900006,\"attestationHeight\":900000,\"batch\":1,\"keyId\":\"18a5600b8d26c56d\",\"manifestHash\":\"eeb23083c44463a970fef0121bda4862b85007dfd5e6ad6b33b4bf474f7e90f4\",\"rarityTableHash\":\"eadaba23e6b739208c2619e87f6212f5ec6d61a9a4c4f5e84e418ee4bb7356a1\",\"rarityTableId\":\"rarity-v1\",\"site\":\"bitacorabtc.org\",\"v\":1}",
-  "revealSignatureHex": "e1ace0bedea05b1d1db60af6836ab7e7688dae9bc883e7369f48c7036cbdb7e84a7b851c8306e9a1ee671e78bd48944cd7250ada91066abf801c8938522fb30a"
+  "revealCanonical": "{\"anchorBlockHash\":\"00000000000000000002a7c4c1e48d76c5a37902165a270156b7a8d72728a054\",\"anchorHeight\":900006,\"attestationHeight\":900000,\"batch\":1,\"keyId\":\"9a0515d9613186d9\",\"manifestHash\":\"cd5725bcd2aac316362780c1d6e40a6817b9dff36ab3bff36c40017a8e9a6124\",\"rarityTableHash\":\"eadaba23e6b739208c2619e87f6212f5ec6d61a9a4c4f5e84e418ee4bb7356a1\",\"rarityTableId\":\"rarity-v1\",\"site\":\"bitacorabtc.org\",\"v\":1}",
+  "revealSignatureHex": "f6e87a4664d20b1eacb5a1424f188af7324efc04c5fc6a7aee3a315b55f61cfb3252bfdaf62bb00cecb3460880188e31420be1894088793afe771cdd22c90f0b"
 }

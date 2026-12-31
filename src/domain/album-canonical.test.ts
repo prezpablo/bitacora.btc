@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { canonicalJson, hexToBytes } from "./album-canonical.ts";
 import { deriveAlbumVariant } from "./album-variant.ts";
 
-test("canonical JSON sorts keys and rejects null, floats and non-NFC strings", () => {
+test("canonical JSON sorts keys and rejects null, floats, negatives, non-NFC and lone surrogates", () => {
   assert.equal(canonicalJson({ b: 1, a: "x" }), '{"a":"x","b":1}');
   assert.equal(
     canonicalJson({ tiers: [{ id: "comun", weight: 1 }] }),
@@ -11,7 +11,9 @@ test("canonical JSON sorts keys and rejects null, floats and non-NFC strings", (
   );
   assert.throws(() => canonicalJson({ a: null }), /null/);
   assert.throws(() => canonicalJson({ a: 1.5 }), /number/);
+  assert.throws(() => canonicalJson({ a: -1 }), /number/);
   assert.throws(() => canonicalJson({ a: "e\u0301" }), /nfc/);
+  assert.throws(() => canonicalJson({ a: "\uD800" }), /surrogate/);
 });
 
 test("variant derivation is deterministic for the same leaf and block", async () => {

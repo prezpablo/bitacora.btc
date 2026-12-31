@@ -7,17 +7,17 @@ import {
   canonicalBytes,
   concatBytes,
   hexToBytes,
+  isClosedAt,
   sha256Bytes,
   taggedBytes,
   utf8Bytes,
 } from "./album-canonical.ts";
-import { ALBUM_SPEC_LEAF_SCHEMA_ID } from "./album-leaf.ts";
-import { ALBUM_CARD_SCHEMA_ID } from "./album-card.ts";
+import { ALBUM_LEAF_SCHEMA_ID } from "./album-card.ts";
 
 export const MANIFEST_SIG_TAG = "bitacora/album/manifest-sig/v1";
 export const MANIFEST_HASH_TAG = "bitacora/album/manifest-hash/v1";
 export const GENESIS_PREV_MANIFEST_HASH = "00".repeat(32);
-export const CLOSED_AT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
+export const ALBUM_SCHEMA_HASH = "dd7ad0e04435eba0dbcb4b731ace642c5fa88c7ce437c21317bf1f66a23fda70";
 
 export type AlbumManifest = {
   v: 1;
@@ -31,14 +31,14 @@ export type AlbumManifest = {
   schemaHash: string;
 };
 
-export async function albumSchemaHash(
-  schemaId: string = ALBUM_SPEC_LEAF_SCHEMA_ID,
-): Promise<string> {
+export async function albumSchemaHash(schemaId: string = ALBUM_LEAF_SCHEMA_ID): Promise<string> {
   return bytesToHex(await sha256Bytes(utf8Bytes(schemaId)));
 }
 
 export async function albumCardSchemaHash(): Promise<string> {
-  return albumSchemaHash(ALBUM_CARD_SCHEMA_ID);
+  const hash = await albumSchemaHash(ALBUM_LEAF_SCHEMA_ID);
+  if (hash !== ALBUM_SCHEMA_HASH) throw new Error("schemaHash");
+  return hash;
 }
 
 export function parseAlbumManifest(value: unknown): AlbumManifest {
@@ -69,12 +69,14 @@ export function parseAlbumManifest(value: unknown): AlbumManifest {
   if (typeof record.root !== "string" || !HEX64.test(record.root)) throw new Error("root");
   if (typeof record.count !== "number" || !Number.isInteger(record.count) || record.count < 1)
     throw new Error("count");
-  if (typeof record.closedAt !== "string" || !CLOSED_AT.test(record.closedAt))
+  if (typeof record.closedAt !== "string" || !isClosedAt(record.closedAt))
     throw new Error("closedAt");
   if (typeof record.keyId !== "string" || !HEX16.test(record.keyId)) throw new Error("keyId");
   if (typeof record.schemaHash !== "string" || !HEX64.test(record.schemaHash))
     throw new Error("schemaHash");
   if (record.batch === 1 && record.prevManifestHash !== GENESIS_PREV_MANIFEST_HASH)
+    throw new Error("prevManifestHash");
+  if (record.batch >= 2 && record.prevManifestHash === GENESIS_PREV_MANIFEST_HASH)
     throw new Error("prevManifestHash");
   return {
     v: 1,
