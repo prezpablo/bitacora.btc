@@ -1,0 +1,12 @@
+[Unit]
+Description=Bitacora album close at 00:00 America/Montevideo and hourly OTS upgrade
+
+[Timer]
+OnCalendar=*-*-* 00:00:00
+Timezone=America/Montevideo
+OnCalendar=hourly
+Persistent=true
+RandomizedDelaySec=30s
+
+[Install]
+WantedBy=timers.target

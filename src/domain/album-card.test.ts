@@ -11,7 +11,7 @@ import {
 } from "./album-card.ts";
 
 const SERIAL = "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f";
-const ART = "11".repeat(32);
+const ART = "a8b0241f02961e99622613c06998e6a262e665d23464efb70e45be49fab18c61";
 
 function sampleCard() {
   return buildAlbumCard({
@@ -32,7 +32,7 @@ test("canonical card bytes are stable, sorted and contain only allowed fields", 
   assert.doesNotMatch(text, /": |, |\{ |\[ /);
   assert.equal(
     text,
-    '{"cardId":"c01","edition":1,"illustrationSha256":"1111111111111111111111111111111111111111111111111111111111111111","kind":"card","lang":"es","phrase":"Bitcoin empezó como un texto. Cualquiera puede leerlo.","serial":"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f","site":"bitacorabtc.org","v":1}',
+    '{"cardId":"c01","edition":1,"illustrationSha256":"a8b0241f02961e99622613c06998e6a262e665d23464efb70e45be49fab18c61","kind":"card","lang":"es","phrase":"Bitcoin empezó como un texto. Cualquiera puede leerlo.","serial":"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f","site":"bitacorabtc.org","v":1}',
   );
   const fields = albumCardFields(once);
   assert.deepEqual(Object.keys(fields).sort(), [

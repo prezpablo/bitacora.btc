@@ -72,7 +72,7 @@ export function parseAlbumManifest(value: unknown): AlbumManifest {
   if (typeof record.closedAt !== "string" || !isClosedAt(record.closedAt))
     throw new Error("closedAt");
   if (typeof record.keyId !== "string" || !HEX16.test(record.keyId)) throw new Error("keyId");
-  if (typeof record.schemaHash !== "string" || !HEX64.test(record.schemaHash))
+  if (typeof record.schemaHash !== "string" || record.schemaHash !== ALBUM_SCHEMA_HASH)
     throw new Error("schemaHash");
   if (record.batch === 1 && record.prevManifestHash !== GENESIS_PREV_MANIFEST_HASH)
     throw new Error("prevManifestHash");

@@ -101,7 +101,7 @@ El corte 1 sacó dependencias que no se importan en `src/`, `server/`, `scripts/
 |---|---|---|
 | **D-REV14-21** | P3 | La CSP reporta un `eval` de zod. Es benigno: `script-src` no trae `unsafe-eval`. Dejar el reporte. No abrir `unsafe-eval`. El 404 de `/logo` sigue en D-VIVO-04. |
 | **D-TILE-LATAM** | P3 | Recorte PMTiles de Latam solo si OpenFreeMap se calla. No ahora. |
-| **D-SQL-ONE** | P3 | Un solo proceso escribe `bitacora.sqlite`. No se parte la base mientras `node:sqlite` sea experimental. |
+| **D-SQL-ONE** | P3 | Un solo proceso escribe `bitacora.sqlite`. No se parte la base mientras `node:sqlite` sea experimental. El álbum usa `data/album.sqlite`, aparte. |
 | **D-REV15-02** | P3 | Los flujos ETF ya no salen de bitbo.io. fetchEtfFlows lee el JSON público de cryptokeyhole.com/api/v1/etfs/flows/days. La copia local usa la clave etf-cryptokeyhole, no la de Bitbo. La cobertura es parcial: el panel lo dice y no muestra el acumulado como si fuera todo el mercado. Si falla y hay copia anterior de esta fuente, withLastKnown la devuelve; si no hay copia, getEtfFlows da null y el panel no aparece. Falta evaluar una fuente de respaldo. |
 
 ## Cerrado

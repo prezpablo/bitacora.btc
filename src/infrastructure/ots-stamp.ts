@@ -115,6 +115,24 @@ async function submitCalendar(
   }
 }
 
+/** Internal calendar submit used by /ots and by the album batch job. */
+export async function submitOtsCommitment(
+  digest: Uint8Array,
+  fetchImpl: typeof fetch = fetch,
+): Promise<{ host: string; stamp: string }[]> {
+  if (digest.length !== OTS_DIGEST_BYTES) return [];
+  const settled = await Promise.allSettled(
+    OTS_CALENDAR_HOSTS.map((host) => submitCalendar(host, digest, fetchImpl)),
+  );
+  return settled
+    .filter(
+      (row): row is PromiseFulfilledResult<{ host: string; stamp: string } | null> =>
+        row.status === "fulfilled",
+    )
+    .map((row) => row.value)
+    .filter((row): row is { host: string; stamp: string } => Boolean(row));
+}
+
 export async function handleOtsStamp(input: OtsStampInput): Promise<OtsStampResult> {
   const lang = langOf(input.headers);
   if (input.method !== "POST") return json(405, { error: GENERIC_MSG[lang] });
@@ -124,18 +142,15 @@ export async function handleOtsStamp(input: OtsStampInput): Promise<OtsStampResu
 
   const ip = peerFromHeaders(input.headers);
   const ipKey = `ots|${hashIp(ip, resolveIpPepper())}`;
-  if (tooManyMemory(ipKey, OTS_IP_MAX, OTS_WINDOW_MS) || tooManyMemory("ots|global", OTS_GLOBAL_MAX, OTS_WINDOW_MS)) {
+  if (
+    tooManyMemory(ipKey, OTS_IP_MAX, OTS_WINDOW_MS) ||
+    tooManyMemory("ots|global", OTS_GLOBAL_MAX, OTS_WINDOW_MS)
+  ) {
     return json(429, { error: RATE_MSG[lang] });
   }
 
   const fetchImpl = input.fetchImpl ?? fetch;
-  const settled = await Promise.allSettled(
-    OTS_CALENDAR_HOSTS.map((host) => submitCalendar(host, input.body, fetchImpl)),
-  );
-  const calendars = settled
-    .filter((row): row is PromiseFulfilledResult<{ host: string; stamp: string } | null> => row.status === "fulfilled")
-    .map((row) => row.value)
-    .filter((row): row is { host: string; stamp: string } => Boolean(row));
+  const calendars = await submitOtsCommitment(input.body, fetchImpl);
 
   if (calendars.length < OTS_MIN_CALENDARS) return json(502, { error: GENERIC_MSG[lang] });
   return json(200, { calendars });

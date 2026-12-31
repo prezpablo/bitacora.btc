@@ -1,0 +1,11 @@
+[Unit]
+Description=Bitacora album daily batch close and OTS upgrade
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/var/www/bitacora
+EnvironmentFile=-/etc/bitacora.env
+ExecStart=/usr/bin/node --experimental-strip-types /var/www/bitacora/scripts/album-batch.ts
+Nice=10
+TimeoutStartSec=180
