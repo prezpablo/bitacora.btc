@@ -13,7 +13,7 @@ const MANIFEST = {
   count: 1,
   closedAt: "2027-01-01T03:00:00Z",
   keyId: "18a5600b8d26c56d",
-  schemaHash: "dd7ad0e04435eba0dbcb4b731ace642c5fa88c7ce437c21317bf1f66a23fda70",
+  schemaHash: "34271d67eaecbf1ee615d5668f9aad442858b8c537d522a7701774de37366977",
 };
 
 test("WebCrypto Ed25519 is detected in this runtime", async () => {

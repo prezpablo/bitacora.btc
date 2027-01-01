@@ -35,6 +35,20 @@ bitacorabtc.org {
 	handle @extractors {
 		abort
 	}
+	@album path /album/v1/*
+	request_body @album {
+		max_size 2KB
+	}
+	@albumcard path /album/v1/card
+	request_body @albumcard {
+		max_size 256B
+	}
+	@albumlog path /album /album/*
+	log_skip @albumlog
+	@ots path /ots
+	request_body @ots {
+		max_size 2KB
+	}
 	reverse_proxy 127.0.0.1:8080 {
 		header_up X-Real-IP {remote_host}
 		transport http {

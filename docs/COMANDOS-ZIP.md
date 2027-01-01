@@ -165,3 +165,45 @@ EOF
 ```
 
 Queda hecha cuando diga `active`, `{"ok":true}` y `pepper_chars 64`. No pegar el contenido de `/etc/bitacora.env`. `/legal` nombra la fecha en el ZIP siguiente, no en este bloque.
+
+---
+
+## 5. Álbum verificable — clave y timer, opcional, una vez
+
+No es el deploy. No cambia el bloque de la sección 2. El álbum sigue apagado hasta el PR de UI: no pongas `BITACORA_ALBUM_ENABLED=1` en este paso. Como root, una vez. El bloque no imprime la clave privada.
+
+```bash
+bash <<'EOF'
+set -euo pipefail
+KEY=/etc/bitacora/album-signing.key
+ENV=/etc/bitacora.env
+APP=/var/www/bitacora
+SVC_USER=$(systemctl show bitacora -p User | cut -d= -f2)
+if [ -z "$SVC_USER" ]; then SVC_USER=root; fi
+install -d -o "$SVC_USER" -g "$SVC_USER" -m 0700 /etc/bitacora
+if [ ! -f "$KEY" ]; then
+  umask 077
+  openssl genpkey -algorithm ed25519 -out "$KEY"
+fi
+chown "$SVC_USER":"$SVC_USER" "$KEY"
+chmod 0400 "$KEY"
+PUB_HEX=$(openssl pkey -in "$KEY" -pubout -outform DER | tail -c 32 | od -An -tx1 | tr -d ' \n')
+KID=$(openssl pkey -in "$KEY" -pubout -outform DER | tail -c 32 | sha256sum | cut -c1-16)
+echo "publicKey $PUB_HEX"
+echo "keyId $KID"
+echo "Pegá publicKey, keyId, validFromDay y validToDay en public/album/v1/keys.json. No copies la clave privada."
+touch "$ENV"
+chmod 600 "$ENV"
+grep -q '^BITACORA_ALBUM_KEY_FILE=' "$ENV" || printf 'BITACORA_ALBUM_KEY_FILE=%s\n' "$KEY" >> "$ENV"
+grep -q '^BITACORA_ALBUM_ENABLED=' "$ENV" || printf 'BITACORA_ALBUM_ENABLED=0\n' >> "$ENV"
+install -m 644 "$APP/deploy/bitacora-album.service" /etc/systemd/system/bitacora-album.service
+install -m 644 "$APP/deploy/bitacora-album.timer" /etc/systemd/system/bitacora-album.timer
+systemctl daemon-reload
+systemctl is-active bitacora
+curl -s -o /dev/null -w "leaf %{http_code}\n" -X POST https://bitacorabtc.org/album/v1/leaf
+curl -s -o /dev/null -w "card %{http_code}\n" -X POST https://bitacorabtc.org/album/v1/card
+curl -s https://bitacorabtc.org/healthz; echo
+EOF
+```
+
+Queda listo cuando `bitacora` sigue `active`, `POST /album/v1/leaf` y `POST /album/v1/card` responden 404 mientras el flag está en 0, y en pantalla solo están `publicKey` y `keyId`. El Caddyfile limita el cuerpo de `/album/v1/card` a 256 bytes y deja `/album` y `/album/*` fuera del access log (`log_skip`). El registro de claves lleva `validFromDay` y `validToDay`. El timer se habilita recién cuando Pablo pone `BITACORA_ALBUM_ENABLED=1`. La unidad del álbum no declara `User=`, igual que `bitacora.service` del bootstrap: corre como root salvo que esa unidad tenga `User=`. El bloque detecta ese usuario con `systemctl show bitacora -p User` y deja la clave legible solo para él.

@@ -17,7 +17,9 @@ import { ALBUM_LEAF_SCHEMA_ID } from "./album-card.ts";
 export const MANIFEST_SIG_TAG = "bitacora/album/manifest-sig/v1";
 export const MANIFEST_HASH_TAG = "bitacora/album/manifest-hash/v1";
 export const GENESIS_PREV_MANIFEST_HASH = "00".repeat(32);
-export const ALBUM_SCHEMA_HASH = "dd7ad0e04435eba0dbcb4b731ace642c5fa88c7ce437c21317bf1f66a23fda70";
+export const ALBUM_SCHEMA_HASH = "34271d67eaecbf1ee615d5668f9aad442858b8c537d522a7701774de37366977";
+export const ALBUM_SCHEMA_HASH_V1 =
+  "dd7ad0e04435eba0dbcb4b731ace642c5fa88c7ce437c21317bf1f66a23fda70";
 
 export type AlbumManifest = {
   v: 1;
@@ -72,7 +74,8 @@ export function parseAlbumManifest(value: unknown): AlbumManifest {
   if (typeof record.closedAt !== "string" || !isClosedAt(record.closedAt))
     throw new Error("closedAt");
   if (typeof record.keyId !== "string" || !HEX16.test(record.keyId)) throw new Error("keyId");
-  if (typeof record.schemaHash !== "string" || !HEX64.test(record.schemaHash))
+  if (record.schemaHash === ALBUM_SCHEMA_HASH_V1) throw new Error("legacy");
+  if (typeof record.schemaHash !== "string" || record.schemaHash !== ALBUM_SCHEMA_HASH)
     throw new Error("schemaHash");
   if (record.batch === 1 && record.prevManifestHash !== GENESIS_PREV_MANIFEST_HASH)
     throw new Error("prevManifestHash");

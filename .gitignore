@@ -9,6 +9,8 @@ artifacts/
 screenshots/
 attachments/
 *.log
+*.key
+*.pem
 .env
 .env.*
 !.env.example

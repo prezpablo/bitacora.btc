@@ -1,8 +1,8 @@
 /** Detached OpenTimestamps serializer. No third-party OTS library. */
 
 export const OTS_HEADER_MAGIC = Uint8Array.from([
-  0x00, 0x4f, 0x70, 0x65, 0x6e, 0x54, 0x69, 0x6d, 0x65, 0x73, 0x74, 0x61, 0x6d, 0x70, 0x73, 0x00, 0x00, 0x50, 0x72,
-  0x6f, 0x6f, 0x66, 0x00, 0xbf, 0x89, 0xe2, 0xe8, 0x84, 0xe8, 0x92, 0x94,
+  0x00, 0x4f, 0x70, 0x65, 0x6e, 0x54, 0x69, 0x6d, 0x65, 0x73, 0x74, 0x61, 0x6d, 0x70, 0x73, 0x00,
+  0x00, 0x50, 0x72, 0x6f, 0x6f, 0x66, 0x00, 0xbf, 0x89, 0xe2, 0xe8, 0x84, 0xe8, 0x92, 0x94,
 ]);
 export const OTS_MAJOR_VERSION = 1;
 export const OP_SHA256 = 0x08;
@@ -201,6 +201,22 @@ export function parseCalendarTimestamp(bytes: Uint8Array): Stamp {
   const stamp = readStamp(r, 0);
   if (r.left !== 0) throw new Error("trailing");
   return stamp;
+}
+
+function stampHasBitcoin(stamp: Stamp): boolean {
+  if (
+    stamp.attestations.some(
+      (att) =>
+        att.tag.length === BITCOIN_TAG.length && att.tag.every((b, i) => b === BITCOIN_TAG[i]),
+    )
+  ) {
+    return true;
+  }
+  return stamp.ops.some((row) => stampHasBitcoin(row.stamp));
+}
+
+export function calendarStampHasBitcoin(bytes: Uint8Array): boolean {
+  return stampHasBitcoin(parseCalendarTimestamp(bytes));
 }
 
 export function serializeDetachedOts(input: {
